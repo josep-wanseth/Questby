@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The art of SideQuest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Caprasimo&family=Figtree:wght@400;600;800&family=Fredoka:wght@400;600;700&family=Grandstander:wght@400;600;800&family=Lexend:wght@400;600;800&family=Lilita+One&family=Nunito:wght@400;600;800;900&family=Pixelify+Sans:wght@700&family=Rubik:wght@400;600;800;900&display=swap">
+<link rel="stylesheet" href="../style.css">
+<style>
+html,body{height:auto}body{display:block;overflow:visible}html{background:var(--bg)}
+.in{max-width:1180px;margin:auto;padding:26px max(16px,4vw) 70px}h1{font-size:36px;line-height:1.05}h2{font-size:28px;margin:0}h3{margin:22px 0 10px}p{max-width:64ch}
+.hero{position:relative;border-radius:26px;overflow:hidden;height:300px;margin:18px 0}.hero>svg{width:100%;height:100%;display:block}
+.base{width:100%;border-collapse:collapse;margin-top:12px}.base th,.base td{text-align:start;padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}.base th{font-size:15px}
+section{margin-top:52px}.hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.hd span{font-weight:700;color:var(--acc)}
+.g{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}.g.s{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c{background:var(--tint);border-radius:16px;padding:10px 4px;text-align:center;font-weight:700;font-size:14px;line-height:1.2;overflow:hidden}.c svg{display:block;width:100%;height:104px}.c.a svg{height:auto;aspect-ratio:1;max-width:96px;margin:0 auto 4px}.c.h svg{height:auto;aspect-ratio:160/152}
+.c.m{padding:0 0 10px}.c.m svg{height:auto;aspect-ratio:3/2;margin-bottom:8px}
+.sws{display:flex;flex-wrap:wrap;gap:12px 8px}.sws div{width:70px;text-align:center;font-size:13px;line-height:1.2}.sws i{display:block;width:46px;height:46px;border-radius:50%;margin:0 auto 5px;box-shadow:inset 0 0 0 1px #8886}
+.o{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px;font-family:var(--fb);display:grid;gap:6px;align-content:center;overflow:hidden}.o strong{font:var(--fw) 25px/1.1 var(--ft)}.o small{font-size:14px;color:var(--soft)}.o .sm{justify-content:flex-start}.o .go{pointer-events:none}
+.o .st{padding:0;gap:0;margin:0;display:flex;align-items:stretch;height:44px;border-radius:10px;overflow:hidden}.o .st i{flex:1;height:auto}
+section>.hd+p{margin:6px 0 14px}.g.q{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:760px){h1{font-size:54px}h2{font-size:36px}.hero{height:430px}.g{grid-template-columns:repeat(8,minmax(0,1fr))}.g.s{grid-template-columns:repeat(3,minmax(0,1fr))}.g.f{grid-template-columns:repeat(5,minmax(0,1fr))}.g.x{grid-template-columns:repeat(6,minmax(0,1fr))}.g.q{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body><div class="in" id="r"></div>
+<script src="../buildings.js"></script><script src="../worlds.js"></script><script src="../theme.js"></script><script src="../people.js"></script><script src="../avatar.js"></script>
+<script>
+{
+const G=People,K=Theme,F=Worlds,A=Avatar,H=Buildings,U={...F.norm({}),...K.norm({})},P=G.PRE.map(p=>p.o),n=Object.keys;
+const dq=matchMedia('(prefers-color-scheme:dark)'),dk=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':dq.matches};
+const ic={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',hero:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/>'},I=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`;
+const c=(x,t='',k='')=>`<div class="c ${k}">${x}${t}</div>`,g=(l,k='')=>`<div class="g ${k}">${l.join('')}</div>`,nm=v=>v.n||(Array.isArray(v)?v[0]:v),gen=(l,f='flat',x)=>G.svg(G.ready(l,f,x)),
+ ent=(T,f)=>Object.entries(T).map(([k,v])=>f(k,nm(v))),sw=(l,N)=>`<div class="sws">${l.map((x,i)=>`<div><i style="background:${x}"></i>${N?N[i]:''}</div>`).join('')}</div>`,
+ sec=(t,w,d,x)=>`<section><div class="hd"><h2>${t}</h2><span>${w}</span></div><p class="muted">${d}</p>${x}</section>`,TU='Chosen in the tutorial',OP='Changed in settings',
+ o=(k,v,x)=>`<div class="o" ${K.attrs({...U,[k]:v})} style="${K.css({...U,[k]:v})}">${x}</div>`,h=(m,e,col,w=0,x='none')=>H.svg({m,e,c:col,w,x}),COL=['#d8452b','#e8643c','#f0b400','#3f9a5a','#2f8f9d','#1765c4','#6b5bd2','#e2476f'];
+const one=P[5],av=x=>A.svg({k:'p5',...x},P[0],'flat');
+function draw(){K.put(document.documentElement,U);for(const k of'bpi')document.body.dataset[k]=U[k];
+document.getElementById('r').innerHTML=`<h1>The art of SideQuest</h1><p style="margin-top:10px;font-size:18px">A toy town with chunky round shapes, where your tasks are quests. Everything has a default look, and each user changes it to their taste.</p>
+<div class="hero">${F.svg(U,dk(),'40 440 960 560',[[0,330],[5,690],[2,900]].map(([i,x])=>`<g transform="translate(${x} ${i==0?880:862})">${G.g(G.ready(P[i],'flat',{p:i==5?'wave':'still'}))}</g>`).join(''))}</div>
+<section style="margin-top:34px"><h2>Default look</h2><table class="base"><thead><tr><th>Part</th><th>Default</th><th>Where to choose it</th></tr></thead><tbody>${[['Font',K.FU[U.t][0],'Settings'],['Avatar shape',A.FO[A.norm({}).s][0],'Settings'],['Character','The first of the eight','Tutorial'],['Avatar','Your character’s face','Tutorial'],['Buildings',H.ES.iso[0],'Tutorial'],['World',`${F.MUN[U.f][0]}, ${F.EST[U.e].toLowerCase()}, light: ${F.LUZ[U.l].toLowerCase()}`,'Tutorial'],['Colour',K.CO[U.c][0],'Tutorial'],['Buttons, markers and icons',`${K.BO[U.b][0]}, ${K.PI[U.p][0].toLowerCase()} and ${K.IC[U.i][0].toLowerCase()}`,'Tutorial']].map(r=>`<tr>${r.map((x,i)=>`<td>${i?x:`<strong>${x}</strong>`}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="muted" style="margin-top:12px">Whatever is chosen in the tutorial can also be changed later.</p></section>`
++sec('Characters',TU,`8 ready to use, with no names, and an editor with ${n(G.BD).length} bodies, ${n(G.EY).length} eyes, ${n(G.HS).length} hairstyles and ${n(G.WE).length} kinds of clothes.`,g(P.map(p=>c(gen(p))))
+ +'<h3>Bodies</h3>'+g(ent(G.BD,(k,v)=>c(gen({...one,b:k}),v)),'f')+'<h3>Eyes</h3>'+g(ent(G.EY,(k,v)=>c(A.svg({k:'self'},{...one,e:k},'flat'),v,'a')),'f')+'<h3>Hairstyles</h3>'+g(ent(G.HS,(k,v)=>c(A.svg({k:'self'},{...P[4],h:k,e:'shiny'},'flat'),v,'a')),'f')
+ +'<h3>Clothes</h3>'+g(ent(G.WE,(k,v)=>c(gen({...one,w:k}),v)),'f')+'<h3>Drawing styles</h3>'+g(ent(G.FI,(k,v)=>c(gen(one,k),v)),'f')+'<h3>Ages, pets and accessories</h3>'+g([...ent(G.AG,(k,v)=>c(gen({...P[3],a:'none',g:k}),v)),c(gen({pet:'dog',s:1,c:0}),'Dog'),c(gen({pet:'cat',s:4,c:0}),'Cat'),...['glasses','beard','headphones'].map(k=>c(gen({...P[3],a:k}),G.AC[k]))]))
++sec('Skin',TU,'5 natural tones and 9 fantasy ones. They work for people, animals and monsters.',sw(G.SK,G.SN)+'<div style="height:16px"></div>'+g([5,6,7,8,9,10,11,12].map((s,i)=>c(gen({...P[i],s})))))
++sec('Avatar',TU,`${n(A.IM).length} images or your own photo, with ${n(A.GE).length} expressions, ${n(A.FO).length} shapes, ${n(A.BO).length} borders and ${n(A.FN).length} backgrounds. The shape is round by default and can be changed in settings.`,g([...n(A.IM).slice(1).map(k=>c(A.svg({k},P[0],'flat'),'','a')),c(av({k:'cat',p:5}),'','a')])
+ +[['Expressions','g',A.GE],['Shapes','s',A.FO],['Borders','b',A.BO],['Backgrounds','f',A.FN]].map(([t,k,T])=>`<h3>${t}</h3>`+g(ent(T,(v,m)=>c(av({bc:2,[k]:v}),m,'a')),'x')).join(''))
++sec('Buildings',TU,`${n(H.MOD).length} models in ${n(H.ES).length} styles, with ${COL.length} colours, ${H.PAR.length} walls and ${n(H.AD).length-1} decorations. The style is chosen in the tutorial; each building can be changed separately.`,g(ent(H.ES,(k,v)=>c(h('house',k,COL[0]),v,'h')),'f')+'<h3>Models</h3>'+g(ent(H.MOD,(k,v)=>c(h(k,'iso',COL[n(H.MOD).indexOf(k)%8]),v,'h')),'f')+'<h3>Decorations</h3>'+g(ent(H.AD,(k,v)=>c(h('house','iso',COL[5],0,k),v,'h')),'x')+'<h3>Colours</h3>'+sw(COL))
++sec('World',TU,`${n(F.MUN).length} worlds, ${n(F.EST).length} seasons and ${n(F.LUZ).length-2} lights. The light can follow the clock or dark mode.`,g(ent(F.MUN,(k,v)=>c(F.svg({...U,f:k,l:'day'},false,'300 600 480 320'),v,'m')),'s')+'<h3>Seasons</h3>'+g(ent(F.EST,(k,v)=>c(F.svg({...U,f:'valley',e:k,l:'day'},false,'300 600 480 320'),v,'m')),'q')+'<h3>Lights</h3>'+g(['day','dusk','night'].map(k=>c(F.svg({...U,l:k},false,'300 600 480 320'),F.LUZ[k],'m')),'s'))
++sec('Font',OP,`${n(K.FU).length} pairs. Round is the default; one is designed to be read with less effort.`,g(ent(K.FU,(k,v)=>o('t',k,`<strong>${v}</strong><small>Buy bread and milk, 18:30</small>`)),'s'))
++sec('Colour',TU,`${n(K.CO).length} themes. The bar, buttons and background change together, at night too.`,g(ent(K.CO,(k,v)=>o('c',k,`<span class="st"><i style="background:var(--nav)"></i><i style="background:var(--btn)"></i><i style="background:var(--tint)"></i></span><small>${v}</small>`)),'s'))
++sec('Buttons, markers and icons',TU,'The small pieces you touch the most.','<h3>Buttons</h3>'+g(ent(K.BO,(k,v)=>o('b',k,`<span class="sm"><span class="go">Save</span></span><small>${v}</small>`)),'q')+'<h3>Map markers</h3>'+g(ent(K.PI,(k,v)=>o('p',k,`<span class="sm"><span class="pin"><span class="m"><i>3</i></span></span></span><small>${v}</small>`)),'q')+'<h3>Icons</h3>'+g(ent(K.IC,(k,v)=>o('i',k,`<span class="sm">${I('map')+I('cal')+I('hero')}</span><small>${v}</small>`)),'s'))
++sec('Final bosses','Set by the app','Each big challenge has a monster. Its colour and shape come from the challenge name.',g(['Moving house','Exam','Driving test','Marathon','Taxes'].map((t,i)=>c(`<svg viewBox="-92 -130 184 146" aria-hidden="true">${A.beast([i,i%3])}</svg>`)),'f'))
++`<section><h2>Design rules</h2><ul style="display:grid;gap:8px;padding:0;margin:12px 0 0;max-width:64ch;list-style:none"><li>Few colours per drawing. Each building has one main colour.</li><li>The app names nobody: the user writes the names.</li><li>No gear or items: you do quests and level up.</li><li>The colours of each quest type stay the same in every theme, so they are always recognisable.</li></ul></section>`}
+draw();dq.addEventListener('change',draw);new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script></body></html>

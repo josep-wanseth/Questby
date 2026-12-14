@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SideQuest buildings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;--bar:light-dark(#fff,#17152b);--bi:light-dark(#1d1a38,#f4f2ff);--tint:light-dark(#eceaf6,#2b2850);--pick:light-dark(#1d1a38,#ffd34d);--on:light-dark(#fff,#1d1a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;font:16px/1.5 Figtree,system-ui,sans-serif;background:var(--bar);color:var(--bi);overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:34px;font-weight:800;line-height:1.05}h2{font-size:30px;font-weight:800;line-height:1.1}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #1c7ed6;outline-offset:2px}
+svg{display:block;width:100%}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+header{padding-block:26px 14px}header p{margin-top:6px;max-width:62ch}
+#bar{position:sticky;top:0;z-index:2;background:var(--bar);border-bottom:1px solid #0002}
+#bar .in{display:flex;gap:8px 26px;overflow-x:auto;padding-block:8px;align-items:center;scrollbar-width:none}
+.g{display:flex;gap:4px;align-items:center;flex:none;font-weight:700;font-size:15px}.g>span{margin-right:4px}
+.s{width:44px;height:44px;border-radius:50%;padding:6px;border:3px solid transparent}.s i{display:block;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px #0004}
+.c{padding:0 12px;border-radius:12px;background:var(--tint)}
+.s[aria-pressed=true]{border-color:var(--pick)}.c[aria-pressed=true]{background:var(--pick);color:var(--on)}
+section{padding-block:34px 40px;color:#1d1a38}section p{margin:4px 0 16px}
+section.n{color:#f4f2ff}
+.all{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px}
+figure{margin:0;text-align:center;font-size:14px;font-weight:700}
+@media(min-width:640px){.all{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 12px}h1{font-size:46px}h2{font-size:38px}figure{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="in"><h1>SideQuest buildings</h1><p>15 buildings in 5 styles. Change colour, wall and decoration, and they all update. In the app, each building can have its own mix.</p></header>
+<div id="bar"><div class="in" id="ctl"></div></div>
+<main id="m"></main>
+<script src="../buildings.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),C=Buildings,BG={jelly:['#8fd98a','#23504f'],iso:['#7cd0e8','#1d3f63'],storybook:['#f3dfb0','#4a3a50'],pixel:['#79c96c','#20474a'],life:['#ffc3ad','#59355c']};
+const MIX=['#d8452b','#3f9a5a','#f0b400','#6b5bd2','#2f8f9d','#1765c4','#e8643c','#6b5bd2','#e2476f','#1765c4','#f0b400','#2f8f9d','#3f9a5a','#e8643c','#d8452b'];
+let S={c:'mix',w:0,x:'none',n:false};
+const b=(k,v,on,cls,inner,l)=>`<button class="${cls}" data-k="${k}" data-v="${v}" aria-pressed="${on}" ${l?`aria-label="${l}"`:''}>${inner}</button>`;
+function draw(){
+ $('ctl').innerHTML=`<div class="g"><span>Colour</span>${b('c','mix',S.c=='mix','c','Mixed')}${C.COL.map((c,i)=>b('c',c,S.c==c,'s',`<i style="background:${c}"></i>`,'Colour '+(i+1))).join('')}</div><div class="g"><span>Wall</span>${C.PAR.map((c,i)=>b('w',i,S.w==i,'s',`<i style="background:${c}"></i>`,'Wall '+(i+1))).join('')}</div><div class="g"><span>Decoration</span>${Object.entries(C.AD).map(([k,n])=>b('x',k,S.x==k,'c',n)).join('')}</div><div class="g">${b('n',1,S.n,'c','Night')}</div>`;
+ $('m').innerHTML=Object.entries(C.ES).map(([e,t])=>`<section class="${S.n?'n':''}" style="background:${BG[e][+S.n]}"><div class="in"><h2>${t[0]}</h2><p>${t[1]}</p><div class="all">${Object.entries(C.MOD).map(([m,n],i)=>`<figure>${C.svg({m,e,c:S.c=='mix'?MIX[i]:S.c,w:S.w,x:S.x},S.n)}<figcaption>${n}</figcaption></figure>`).join('')}</div></div></section>`).join('')}
+$('ctl').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const{k,v}=t.dataset,x=$('ctl').scrollLeft;S[k]=k=='n'?!S.n:k=='w'?+v:v;draw();$('ctl').scrollLeft=x;$('ctl').querySelector(`[data-k="${k}"][data-v="${v}"]`).focus({preventScroll:true})});
+draw();
+}
+</script>
+</body>
+</html>

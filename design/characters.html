@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SideQuest characters</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17152b);--ink:light-dark(#1d1a38,#f4f2ff);--soft:light-dark(#5b5776,#b9b5d6);--line:light-dark(#dcd9ea,#3a3660);--tint:light-dark(#eef4fb,#2b2850);--pick:light-dark(#1d1a38,#ffd34d);--onpick:light-dark(#fff,#1d1a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:16px;font-weight:800}h2{font-size:32px;font-weight:800;line-height:1.05}h3{font-size:18px;font-weight:800;line-height:1.2}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:0}
+:focus-visible{outline:3px solid #1c7ed6;outline-offset:2px}
+svg,canvas{display:block}canvas{image-rendering:pixelated}
+#stage{background:#ffd45e;color:#1d1a38;overflow:hidden}
+#stage header{display:flex;justify-content:space-between;gap:12px;padding:12px max(16px,4vw);font-size:15px}
+#crew{display:flex;justify-content:center;align-items:flex-end;height:clamp(210px,36vh,330px);gap:0;background:linear-gradient(#0000 82%,#f0b93a 82%)}
+#crew>*{height:74%;flex:none;margin:0 -1.5%}#crew>.me{height:100%}
+#crew svg,#crew canvas{height:100%;width:auto;aspect-ratio:90/135}
+main{max-width:1240px;margin:auto;padding:22px max(16px,4vw) 110px}
+#prog{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:20px}
+#prog button{font-size:14px;font-weight:700;text-align:start;border-top:6px solid var(--line);padding-top:5px;color:var(--soft)}
+#prog .ok{border-color:#2fa866}#prog [aria-current]{border-color:var(--pick);color:var(--ink)}
+#ask{max-width:66ch;margin:6px 0 18px;color:var(--soft)}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.o{display:flex;flex-direction:column;text-align:start;border-radius:20px;background:var(--tint);border:3px solid transparent;overflow:hidden;position:relative}
+.o[aria-pressed=true]{border-color:var(--pick)}
+.o[aria-pressed=true]::after{content:"Chosen";position:absolute;top:8px;right:8px;background:var(--pick);color:var(--onpick);font-weight:800;font-size:13px;border-radius:9px;padding:2px 9px}
+.o .a{background:#bfe3f7;display:grid;place-items:end center;height:196px;padding-top:12px}
+.o:nth-child(5n+2) .a{background:#ffd9c7}.o:nth-child(5n+3) .a{background:#d3ecc4}.o:nth-child(5n+4) .a{background:#dcd3f5}.o:nth-child(5n+5) .a{background:#ffe9a8}
+.a svg,.a canvas{height:100%;width:auto;aspect-ratio:90/135;min-height:0}
+.o .t{padding:11px 13px 14px;display:grid;gap:4px;font-size:15px;line-height:1.4}.o .t span{color:var(--soft)}
+#opts:not(.ten)>.o:nth-child(5){grid-column:1/-1}
+.sw{display:flex;flex-wrap:wrap;gap:6px}.sw button{width:44px;height:44px;padding:4px;border-radius:50%;border:3px solid transparent}.sw [aria-pressed=true]{border-color:var(--pick)}.sw i{display:block;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}
+.ch{display:flex;flex-wrap:wrap;gap:8px}.ch button{padding:0 14px;border-radius:12px;background:var(--tint);font-weight:700;border:3px solid transparent}.ch [aria-pressed=true]{border-color:var(--pick)}
+#more{display:flex;flex-wrap:wrap;gap:18px 34px;margin-top:22px}#more h3{margin-bottom:8px}
+.sheet,.two{display:grid;gap:26px}
+.rowp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:20px;background:#bfe3f7;color:#1d1a38;margin-top:10px;padding:10px 4px 12px;row-gap:10px}
+.rowp figure{margin:0;display:grid;justify-items:center;font-size:14px;font-weight:700;gap:4px}.rowp svg,.rowp canvas{width:min(100%,128px);height:auto}
+.r2{grid-template-columns:repeat(2,minmax(0,1fr))}.face svg,.face canvas{aspect-ratio:1}
+.grass{background:#79c96c;border-radius:20px;margin-top:10px;display:flex;flex-wrap:wrap;gap:10px 16px;padding:16px;align-items:flex-end}.grass svg,.grass canvas{height:60px;width:40px}
+.grass .av{width:48px;height:48px;border-radius:50%;overflow:hidden;background:#fff;border:3px solid #fff}.grass .av svg,.grass .av canvas{width:100%;height:100%}
+#sum{background:var(--tint);border-radius:14px;padding:12px 15px;user-select:all;margin:10px 0}
+#bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;padding:10px max(16px,4vw)}
+.bt{padding:0 18px;border-radius:13px;font-weight:800;background:var(--tint);min-height:48px}.bt.p{background:var(--pick);color:var(--onpick)}
+.bt:disabled{visibility:hidden}
+@media(max-width:619px){#crew>.x{display:none}#crew{height:210px}#crew>*{margin:0 -5%}#prog button{font-size:0}#prog{margin-bottom:10px}}
+@media(min-width:620px){#opts{grid-template-columns:repeat(3,minmax(0,1fr))}#opts:not(.ten)>.o:nth-child(5){grid-column:auto}.rowp{grid-template-columns:repeat(6,minmax(0,1fr))}.two .rowp{grid-template-columns:repeat(4,minmax(0,1fr))}.two .rowp.r3{grid-template-columns:repeat(3,minmax(0,1fr))}h2{font-size:40px}}
+@media(min-width:980px){#opts{grid-template-columns:repeat(5,minmax(0,1fr))}.o .a{height:236px}.two{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="peg" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feOffset in="d" dx="2" dy="3" result="s"/><feFlood flood-color="#1d1a38" flood-opacity=".28"/><feComposite in2="s" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="pla" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="b"/><feOffset in="b" dx="-2.6" dy="-3.4" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="e1"/><feFlood flood-color="#2a1250" flood-opacity=".42"/><feComposite in2="e1" operator="in" result="dk"/><feOffset in="b" dx="2" dy="2.600" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="e2"/><feFlood flood-color="#fff" flood-opacity=".42"/><feComposite in2="e2" operator="in" result="lt"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="dk"/><feMergeNode in="lt"/></feMerge></filter>
+</defs></svg>
+<section id="stage"><header><h1>SideQuest: characters</h1><span>Section 1 of 5</span></header><div id="crew" role="img" aria-label="Your character with four neighbours in the chosen style"></div></section>
+<main><nav id="prog" aria-label="Steps"></nav><h2 id="q" tabindex="-1"></h2><p id="ask"></p><div id="body"></div></main>
+<div id="bar"><button class="bt" id="prev">Back</button><button class="bt p" id="next"></button></div>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='sidequest-characters',INK='#2c1f3d';
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mx=(a,b,t)=>{const x=hx(a),y=hx(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const dk=(c,t=.2)=>mx(c,'#1a1040',t),lt=(c,t=.4)=>mx(c,'#ffffff',t);
+const D=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`,O=(x,y,r,f,ry=r,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry}" fill="${f}" ${e}/>`;
+const SK=['#ffdcc2','#f0bd92','#cf9060','#99613a','#63402c'],HC=['#2b1d1a','#6b3f25','#c0642a','#f2c14b','#e8e6f0','#e2497a','#2fa6a0'],CC=['#e8482f','#f39b1d','#2fa866','#1c7ed6','#7a55d6','#e2497a','#27304f'];
+
+// Sizes: head (width, height, squareness), shoulders, torso, legs
+const BD={
+ bighead:{n:'Big head',d:'The head is over half the body. Expressions read even when tiny, but clothes show less.',r:29,y:27,k:.6,s:14,b:22,l:10},
+ compact:{n:'Compact',d:'Short and sturdy, with an almost square head. Easy to read, and clothes stand out.',r:20,y:20,k:.76,s:18,b:30,l:15},
+ balanced:{n:'Balanced',d:'Classic cartoon proportions. Allows more poses; the face is a bit small.',r:17,y:18,k:.56,s:15,b:33,l:27},
+ lanky:{n:'Lanky',d:'Long legs and a small head. Elegant, though expressions get lost on the map.',r:13.5,y:15,k:.56,s:11.5,b:37,l:40},
+ bean:{n:'Jelly',d:'Head and body in one piece. The simplest to animate and the least human.',r:23,y:23,k:.6,s:23,b:34,l:9,one:1}};
+const FI={flat:['Plain','Flat colours with no outline. Clean and modern, like Duolingo.'],ink:['Outlined','A dark line around it. Stands out on any background and looks like a comic.'],clay:['Clay','Soft light and shade, with volume. The showiest; a bit heavier on phones.'],sticker:['Sticker','White border and shadow. Stands apart from the map very well.'],pixel:['Pixel','Classic console. Lots of personality, but fine details get lost.']};
+const EY={shiny:['Shiny oval','Simple and lively. Works at any size.'],dot:['Dot','The bare minimum. Calm and sweet.'],white:['Bulging','With white around them: you can see where they look.'],sparkle:['Sparkling','Big and colourful. Very expressive, anime style.'],smile:['Smiling','Always happy. Leaves less room to look sad or angry.']};
+const HS={short:'Short',long:'Long',curls:'Curls',bun:'Bun',fringe:'Fringe',pigtails:'Pigtails',braids:'Braids',mohawk:'Mohawk',headscarf:'Headscarf',bald:'Bald'};
+const WE={tshirt:['T-shirt','Everyday wear. The basis for everyone.'],hoodie:['Hoodie','Hood, strings and pocket.'],dress:['Dress','Flared skirt and belt.'],coat:['Coat','Long, with buttons and a scarf.'],adventure:['Adventure','Tunic, belt and cape. Fits the quests.']};
+const AC={none:'None',glasses:'Glasses',beard:'Beard',headphones:'Headphones'};
+
+const cap=(c,e)=>D('M-1.070 0Q-1.160-1.200 0-1.200T1.070 0Q.78-.72 0-.72T-1.070 0z',c,e);
+const back=(h,c,e)=>({long:()=>D('M-1.200-.1Q-1.220-1.250 0-1.250T1.200-.1V1.050Q.7 1.350 0 1.300T-1.200 1.050z',c,e),curls:()=>[...Array(9)].map((_,i)=>{const a=Math.PI*(.88+i*.155);return O((Math.cos(a)*1.02).toFixed(2),(Math.sin(a)*1.02).toFixed(2),.42,c,.42,e)}).join(''),bun:()=>O(0,-1.35,.46,c,.46,e),fringe:()=>D('M-1.180-.1Q-1.200-1.230 0-1.230T1.180-.1L1.220.75Q.7.95 0 .95T-1.220.75z',c,e),pigtails:()=>[-1,1].map(s=>D(`M${s*.85}-.55Q${s*1.500}-1 ${s*1.480}-.1Q${s*1.500}.5 ${s*1.150}.65Q${s*1.200} 0 ${s*.85}-.2z`,c,e)+O(s*.98,-.42,.14,'#ff6f83',.14)).join(''),braids:()=>[-1,1].map(s=>[.35,.68,.98,1.240].map((y,i)=>O(s*(1.020+i*.04),y,.25-i*.02,c,.23,e)).join('')+O(s*1.160,1.440,.11,'#ffd34d',.11)).join(''),headscarf:()=>D('M-1.150-.1Q-1.250 1-1.250 1.350Q0 1.750 1.250 1.350Q1.250 1 1.150-.1z',c,e)}[h]||(()=>''))();
+const front=(h,c,e)=>({short:()=>D('M-1.080.02Q-1.280-1.250-.05-1.250Q1.250-1.300 1.080.02Q.95-.45.55-.62Q-.1-.35-.62-.6Q-.95-.4-1.080.02z',c,e),long:()=>D('M-1.100.2Q-1.200-1.220 0-1.220T1.100.2Q.9-.35.25-.8Q-.5-.4-1.100.2z',c,e),curls:()=>[-.62,-.2,.22,.64].map((x,i)=>O(x,-.8+(i%3?-.08:.1),.31,c,.31)).join(''),bun:()=>cap(c,e),pigtails:()=>D('M-1.070 0Q-1.160-1.200 0-1.200T1.070 0Q.75-.45 0-.85Q-.75-.45-1.070 0z',c,e),braids:()=>D('M-1.090.3Q-1.180-1.200 0-1.200T1.090.3Q.85-.4 0-.88Q-.85-.4-1.090.3z',c,e),fringe:()=>D('M-1.120.25Q-1.200-1.220 0-1.220T1.120.25L.95-.33Q0-.22-.95-.33z',c,e),mohawk:()=>D('M-1.020-.1Q-1.050-1.080 0-1.080T1.020-.1Q.8-.72 0-.78T-1.020-.1z',c,'opacity=".35"')+D('M-.34-.72Q-.75-1.350-.3-1.750L-.08-1.450.12-1.850.28-1.480.6-1.650Q.6-1.100.36-.72Q0-.86-.34-.72z',c,e),headscarf:()=>D('M-1.180 0A1.180 1.200 0 1 1 1.180 0Q1.150 1.200 0 1.200T-1.180 0zM-.84.05Q-.82.86 0 .86T.84.05Q.82-.7 0-.7T-.84.05z',c,'fill-rule="evenodd" '+e)}[h]||(()=>''))();
+
+function person(o){
+ const q=BD[o.b];let{r,y:ry,k,s:sw,b:bh,l:leg,one}=q,hair=o.hc;const kid=o.g=='child',old=o.g=='elder';
+ if(kid){bh*=.68;leg*=.6;sw*=.82;r*=.9;ry*=.9}if(old)hair='#dfdce8';
+ const ink=o.f=='ink',cl=x=>o.f=='clay'&&x?`<g filter="url(#pla)">${x}</g>`:x;
+ const e=ink?`stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`:'',eu=ink?`stroke="${INK}" stroke-width="${(2.4/r).toFixed(3)}" stroke-linejoin="round"`:'';
+ const limb=(d,w,c)=>(ink?D(d,'none',`stroke="${INK}" stroke-width="${w+4.6}" stroke-linecap="round" stroke-linejoin="round"`):'')+D(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
+ const W=o.w,c=o.c,sk=o.s,hip=-leg,sh=-(leg+bh),cy=one?sh-ry*.1:sh-ry*.84,u=x=>x?`<g transform="translate(0 ${cy})scale(${r} ${ry})">${x}</g>`:'';
+ const fl={tshirt:[.96,0],hoodie:[1.080,.05],dress:[1.600,.45],coat:[1.320,.5],adventure:[1.180,.25]}[W],wb=(one?sw*(1+(fl[0]-1)*.35):sw*fl[0]),bot=hip+leg*fl[1],p=o.p||'still',walk=p=='walk';
+ // legs
+ const lc=W=='dress'?sk:'#33406b',lx=sw*.46,lw=Math.max(5.5,sw*.48),shoe=(x,y)=>D(`M${x-lw*.6} ${y}q0-5.500 ${lw*.6}-5.500 ${lw*.95} .5 ${lw*1.050} 5.500z`,W=='adventure'?'#8a4f2c':'#fff',e);
+ let g=cl(limb(`M${-lx} ${hip-3}L${-lx-(walk?5:0)} -4`,lw,lc)+limb(`M${lx} ${hip-3}L${lx+(walk?5:0)} ${walk?-7:-4}`,lw,dk(lc,.12))+shoe(-lx-(walk?5:0),0)+shoe(lx+(walk?5:0),walk?-3:0));
+ // cape and back hair
+ const cape=W=='adventure'?D(`M${-sw*.8} ${sh+2}Q${-sw*1.900} ${hip-4} ${-sw*1.700} ${hip+leg*.4}Q0 ${hip+leg*.6} ${sw*1.700} ${hip+leg*.4}Q${sw*1.900} ${hip-4} ${sw*.8} ${sh+2}z`,c=='#f39b1d'?'#1c7ed6':'#f7b928',e):'';
+ g=cl(cape)+cl(u(back(o.h,hair,eu)))+g;
+ // arms
+ const aw=Math.max(5.5,sw*.44),ax=sw*.86,ay=sh+(one?bh*.42:7),hx1=Math.max(sw+9,r+6),pos={still:[[sw+6,hip-2],[sw+6,hip-2]],wave:[[sw+6,hip-2],[hx1,sh-12]],cheer:[[hx1,sh-14],[hx1,sh-14]],walk:[[sw+8,hip-6],[sw+3,hip-1]]}[p];
+ const ac=dk(c,.1),arm=(i)=>{const z=i?1:-1,[x,y]=pos[i],X=x*z,A=ax*z,mxx=(Math.max(x,ax)+3)*z,my=(ay+y)/2,d=`M${A} ${ay}Q${mxx} ${my} ${X} ${y}`,hf=`M${A} ${ay}Q${(A+mxx)/2} ${(ay+my)/2} ${(A+2*mxx+X)/4} ${(ay+2*my+y)/4}`;
+  return (W=='tshirt'||W=='dress'?limb(d,aw*.86,sk)+limb(hf,aw*1.150,ac):limb(d,aw*1.080,ac))+O(X,y,aw*.62,sk,aw*.62,e)};
+ g+=cl(arm(0)+arm(1));
+ // torso
+ const top=one?cy:sh,body=one?`M${-sw} ${cy}L${-wb} ${bot-8}Q${-wb} ${bot+2} 0 ${bot+2}T${wb} ${bot-8}L${sw} ${cy}z`:`M${-sw*.55} ${sh}Q${-sw} ${sh} ${-sw} ${sh+9}L${-wb} ${bot-3}Q${-wb} ${bot+1} ${-wb+4} ${bot+1}Q0 ${bot+4} ${wb-4} ${bot+1}Q${wb} ${bot+1} ${wb} ${bot-3}L${sw} ${sh+9}Q${sw} ${sh} ${sw*.55} ${sh}z`;
+ const line=(d,cc,w=2)=>D(d,'none',`stroke="${cc}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`),ny=one?cy+ry*.86:sh,m=ny+(hip-ny)*.55;
+ let dt='';
+ if(W=='tshirt')dt=(one?'':D(`M${-sw*.45} ${sh-1}Q0 ${sh+9} ${sw*.45} ${sh-1}z`,sk))+D(`M${-sw*.97} ${m-3}Q0 ${m} ${sw*.97} ${m-3}V${m+3}Q0 ${m+6} ${-sw*.97} ${m+3}z`,lt(c,.6));
+ if(W=='hoodie')dt=D(`M${-sw*.95} ${ny+1}Q0 ${ny+15} ${sw*.95} ${ny+1}Q0 ${ny-5} ${-sw*.95} ${ny+1}z`,dk(c,.22),e)+(one?'':line(`M-4 ${ny+7}v7M4 ${ny+7}v6`,'#fff',1.800))+(one?'':D(`M${-sw*.5} ${hip-3}l3-${bh*.24}h${sw-6}l3 ${bh*.24}z`,dk(c,.14)));
+ if(W=='dress')dt=D(`M${-sw*1.080} ${m}Q0 ${m+4} ${sw*1.080} ${m}l1.500 5Q0 ${m+9} ${-sw*1.080-1.5} ${m+5}z`,lt(c,.6))+line(`M${-wb+3} ${bot-4}Q0 ${bot} ${wb-3} ${bot-4}`,lt(c,.6),2.400);
+ if(W=='coat')dt=line(`M0 ${ny+10}V${bot+1}`,dk(c,.35))+[0,1,2].filter(i=>ny+16+i*Math.max(5.5,bh*.17)<bot-2).map(i=>O(4.500,ny+16+i*Math.max(5.5,bh*.17),1.600,'#ffd34d')).join('')+D(`M${-sw*.9} ${ny}Q0 ${ny+12} ${sw*.9} ${ny}L${sw*.82} ${ny+6}Q0 ${ny+17} ${-sw*.82} ${ny+6}z`,lt(c,.62),e)+D(`M${-sw*.5} ${ny+8}l-1 13 7 1 0-12z`,lt(c,.62),e);
+ if(W=='adventure')dt=D(`M${-sw*.6} ${ny-1}L0 ${ny+11}L${sw*.6} ${ny-1}L0 ${ny+4}z`,'#fff')+D(`M${-sw*1.040} ${m+2}Q0 ${m+6} ${sw*1.040} ${m+2}v5Q0 ${m+12} ${-sw*1.040} ${m+7}z`,'#7a4526',e)+D(`M-3.500 ${m+3}h7v7h-7z`,'#ffd34d',e);
+ const neck=one?'':D(`M${-r*.3} ${sh-6}h${r*.6}v8h${-r*.6}z`,dk(sk,.12));
+ g+=cl(neck+D(body,c,e))+dt;
+ // head
+ const K=(a)=>a*k,hp=`M0 ${cy-ry}C${K(r)} ${cy-ry} ${r} ${cy-K(ry)} ${r} ${cy}S${K(r)} ${cy+ry} 0 ${cy+ry}S${-r} ${cy+K(ry)} ${-r} ${cy}S${-K(r)} ${cy-ry} 0 ${cy-ry}z`;
+ g+=cl((o.h=='headscarf'?'':O(-r,cy+ry*.12,r*.17,dk(sk,.06),r*.2,e)+O(r,cy+ry*.12,r*.17,dk(sk,.06),r*.2,e))+D(hp,sk,e));
+ if(o.a=='beard')g+=cl(u(D('M-1.010.1Q-1 1.180 0 1.180T1.010.1Q.8.45.42.42Q0 .3-.42.42Q-.8.45-1.010.1z',old?hair:mx(hair,'#2b1d1a',.12),eu)));
+ // face
+ const z=r/20,X=r*.4,Y=cy+ry*.1,mo=o.m||'normal',arc=(x,up)=>line(`M${x-4.500*z} ${Y+(up?1.5:-1)*z}Q${x} ${Y+(up?-5.5:5)*z} ${x+4.500*z} ${Y+(up?1.5:-1)*z}`,INK,2.500*z),big=mo=='surprised'?1.180:1;
+ g+=[-1,1].map(i=>{const x=X*i;if(mo=='happy'||(o.e=='smile'&&!['asleep','surprised'].includes(mo)))return arc(x,1);if(mo=='asleep')return arc(x,0);
+  return({dot:()=>O(x,Y,2.500*z*big,INK,3*z*big),smile:()=>O(x,Y,2.500*z*big,INK,3*z*big),shiny:()=>O(x,Y,3.800*z*big,INK,5.600*z*big)+O(x+1.300*z,Y-2.200*z,1.300*z,'#fff',1.600*z),white:()=>O(x,Y-z,6.600*z*big,'#fff',7.600*z*big,ink?e:'')+O(x+1.200*z,Y,3.200*z,INK,4*z)+O(x+2.200*z,Y-1.500*z,1.100*z,'#fff'),sparkle:()=>O(x,Y,5.400*z*big,INK,7.600*z*big)+O(x,Y+2.800*z,3.800*z,mx(c,'#4ab8ff',.45),3.900*z)+O(x+1.800*z,Y-3*z,1.900*z,'#fff',2.300*z)+O(x-2*z,Y+3*z,1*z,'#fff')+line(`M${x-5.500*z} ${Y-5*z}Q${x} ${Y-10*z} ${x+5.500*z} ${Y-5*z}`,INK,1.600*z)}[o.e])()}).join('');
+ if(mo=='sad'||mo=='angry'){const t=mo=='sad'?-1:1;g+=[-1,1].map(i=>line(`M${i*(X-4.500*z)} ${Y-(10.500-3*t)*z}L${i*(X+4.500*z)} ${Y-(10.500+1.500*t)*z}`,INK,2.300*z)).join('')}
+ const MY=cy+ry*.56,wc=o.a=='beard'?'#fff':'#7d2f45';
+ g+=O(0,cy+ry*.32,2.200*z,dk(sk,.2),1.700*z)+(o.a=='beard'?'':[-1,1].map(i=>O(i*r*.66,cy+ry*.42,3.600*z,'#ff5f78',2.300*z,'opacity=".42"')).join(''));
+ g+=mo=='happy'?D(`M${-5.500*z} ${MY-2*z}Q0 ${MY-.5*z} ${5.500*z} ${MY-2*z}Q${5*z} ${MY+6*z} 0 ${MY+6*z}T${-5.500*z} ${MY-2*z}z`,'#7d2f45')+O(0,MY+3.800*z,2.800*z,'#ff8a97',1.700*z):mo=='surprised'?O(0,MY+1.500*z,2.600*z,wc,3.500*z):mo=='asleep'?O(0,MY+z,1.700*z,wc,1.500*z):line(mo=='sad'?`M${-4*z} ${MY+3*z}Q0 ${MY-2*z} ${4*z} ${MY+3*z}`:mo=='angry'?`M${-3.500*z} ${MY+z}H${3.500*z}`:`M${-4*z} ${MY-z}Q0 ${MY+4*z} ${4*z} ${MY-z}`,wc,2*z);
+ g+=cl(u(front(o.h,hair,eu)));
+ if(o.a=='glasses'||old)g+=`<g fill="#ffffff40" stroke="${INK}" stroke-width="${1.900*z}"><circle cx="${-X*1.040}" cy="${Y}" r="${7.300*z}"/><circle cx="${X*1.040}" cy="${Y}" r="${7.300*z}"/><path d="M${-X*1.040+7.300*z} ${Y-z}H${X*1.040-7.300*z}"/></g>`;
+ if(o.a=='headphones')g+=cl(line(`M${-r*1.080} ${cy}C${-r*1.100} ${cy-ry*1.680} ${r*1.100} ${cy-ry*1.680} ${r*1.080} ${cy}`,INK,3.200*z)+[-1,1].map(i=>O(i*r*1.080,cy+ry*.1,4.500*z,'#ff5f78',6.500*z,e)).join(''));
+ if(old)g+=line(`M${sw+7} ${hip-5}V0M${sw+3} ${hip-5}q5-5 8 1`,'#8a4f2c',3);
+ if(mo=='asleep')g+=`<text x="${r*.92}" y="${cy-ry*.95}" font-family="Figtree,sans-serif" font-weight="800" font-size="13" fill="${INK}">z</text>`;
+ return(o.f=='pixel'||o.f=='sticker'?'':O(0,1,sw+9,'#1d1a3826',4))+(o.f=='sticker'?`<g filter="url(#peg)">${g}</g>`:g)}
+
+// Draws in SVG or, for pixel, on a small canvas scaled up without smoothing
+let jobs=[];
+const full=o=>{const q=BD[o.b],t=Math.round(q.l+q.b+q.y*(q.one?1.85:2.6)+(q.one?0:6));return[-45,-t,90,t+8]},headBox=o=>{const q=BD[o.b],c=q.one?-(q.l+q.b)-q.y*.1:-(q.l+q.b)-q.y*.84,w=q.r*1.500;return[-w,c-w*1.050,w*2,w*2].map(v=>+v.toFixed(1))};
+function art(o,head){const v=head?headBox(o):S.i==0&&!head?[-45,-127,90,135]:full(o),ar=head?'':` style="aspect-ratio:${v[2]}/${v[3]}"`;if(o.f!='pixel')return`<svg viewBox="${v.join(' ')}"${ar} aria-hidden="true">${person(o)}</svg>`;
+ const w=head?30:46,h=head?30:Math.round(46*v[3]/v[2]);jobs.push([person(o),v,w,h]);return`<canvas${ar} width="${w}" height="${h}" data-j="${jobs.length-1}" aria-hidden="true"></canvas>`}
+function flush(){const l=jobs;jobs=[];document.querySelectorAll('canvas[data-j]').forEach(cv=>{const j=l[cv.dataset.j];cv.removeAttribute('data-j');if(!j)return;const[s,v,w,h]=j,i=new Image;
+ i.onload=()=>{const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0,w,h);const d=x.getImageData(0,0,w,h),a=d.data,n=[];for(let p=0;p<w*h;p++){const t=a[p*4+3]>120;n.push(t);a[p*4+3]=t?255:0;for(let q=0;q<3;q++)a[p*4+q]=Math.min(255,Math.round(a[p*4+q]/28)*28)}
+  for(let p=0;p<w*h;p++)if(!n[p]&&(p%w&&n[p-1]||(p+1)%w&&n[p+1]||n[p-w]||n[p+w])){a[p*4]=44;a[p*4+1]=31;a[p*4+2]=61;a[p*4+3]=255}x.putImageData(d,0,0)};
+ i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*4}" height="${h*4}" viewBox="${v.join(' ')}">${s}</svg>`)})}
+
+const STEPS=[['b','Body','What body do they have?','The decision that matters most: it sets how much of the face shows on the map. They all wear the same so you compare only the shape.'],['f','Finish','How are they painted?','The same character in five techniques.'],['e','Eyes','What eyes do they have?','Most of the personality is here. Look at the neighbours above too.'],['h','Hairstyle','These are the hairstyles','They are all in the app for each person to choose. Tap one to try it.'],['w','Clothes','And these are the clothes','All included too. Tap one to try it and change the colour below.'],['z','Summary','This is how your people look','The same style with everything the app needs. Go back to any step to change it.']];
+let S={b:'bighead',f:'flat',e:'shiny',h:'short',w:'adventure',a:'none',s:1,hc:1,c:0,i:0};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const[k,t]of[['b',BD],['f',FI],['e',EY],['h',HS],['w',WE],['a',AC]])if(Object.hasOwn(t,o[k]))S[k]=o[k];for(const[k,n]of[['s',5],['hc',7],['c',7],['i',6]])if(Number.isInteger(o[k])&&o[k]>=0&&o[k]<n)S[k]=o[k]}catch{}
+const me=(x={})=>({b:S.b,f:S.f,e:S.e,h:S.h,w:S.w,a:S.a,s:SK[S.s],hc:HC[S.hc],c:CC[S.c],...x});
+const ot=(h,hc,s,c,w,a='none',x={})=>me({h,hc:HC[hc],s:SK[s],c:CC[c],w,a,...x});
+const pals=()=>[ot('curls',0,3,1,'hoodie'),ot('headscarf',6,2,5,'coat'),ot('long',2,0,3,'dress'),ot('bald',0,4,4,'tshirt','beard')];
+const card=(k,v,n,d,o)=>`<button class="o" data-k="${k}" data-v="${v}" aria-pressed="${S[k]==v}"><span class="a">${art(o)}</span><span class="t"><h3>${n}</h3>${d?`<span>${d}</span>`:''}</span></button>`;
+const sws=(k,n,l)=>`<div><h3>${n}</h3><div class="sw">${l.map((c,i)=>`<button data-k="${k}" data-n="1" data-v="${i}" aria-label="${n} ${i+1}" aria-pressed="${S[k]==i}"><i style="background:${c}"></i></button>`).join('')}</div></div>`;
+const fig=(o,t,h)=>`<figure>${art(o,h)}<figcaption>${t}</figcaption></figure>`;
+const sum=()=>`Characters. Body: ${BD[S.b].n}. Finish: ${FI[S.f][0]}. Eyes: ${EY[S.e][0]}. My character: ${HS[S.h]}, ${WE[S.w][0].toLowerCase()}, complemento ${AC[S.a].toLowerCase()}.`;
+function draw(){jobs=[];const[k,,t,d]=STEPS[S.i],p=pals(),i0=S.i;S.i=1;
+ $('crew').innerHTML=`<div class="x">${art(p[0])}</div><div>${art(p[1])}</div><div class="me">${art(me({p:'wave'}))}</div><div>${art(p[2])}</div><div class="x">${art(p[3])}</div>`;S.i=i0;
+ $('prog').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" aria-label="Step ${i+1}: ${s[1]}" class="${i<S.i?'ok':''}" ${i==S.i?'aria-current="step"':''}>${s[1]}</button>`).join('');
+ $('q').textContent=t;$('ask').textContent=d;
+ const T={b:BD,f:FI,e:EY,w:WE}[k];
+ $('body').innerHTML=k=='z'?`<div class="sheet">
+ <section><h3>Expressions</h3><div class="rowp face">${[['normal','Normal'],['happy','Quest done'],['surprised','New quest'],['sad','Streak lost'],['angry','Facing the boss'],['asleep','No tasks']].map(m=>fig(me({m:m[0]}),m[1],1)).join('')}</div></section>
+ <div class="two"><section><h3>Poses</h3><div class="rowp r2" style="background:#ffd9c7">${[['still','Still'],['walk','Walking'],['wave','Waving'],['cheer','Celebrating']].map(m=>fig(me({p:m[0],m:m[0]=='cheer'?'happy':'normal'}),m[1])).join('')}</div></section>
+ <section><h3>Ages</h3><div class="rowp r3" style="background:#d3ecc4">${[['child','Child'],['','Adult'],['elder','Elderly']].map(m=>fig(me({g:m[0]}),m[1])).join('')}</div></section></div>
+ <section><h3>Actual size on the map</h3><div class="grass">${[me(),...p,ot('pigtails',3,1,2,'tshirt','none',{g:'child'}),ot('bun',4,0,4,'coat','none',{g:'elder'})].map(o=>art(o)).join('')}${[me(),p[0],p[1]].map(o=>`<div class="av">${art(o,1)}</div>`).join('')}</div></section>
+ <section><h3>Your choice</h3><p id="sum"></p><button class="bt p" id="copy">Copy my choice</button><p id="msg" role="status" style="color:var(--soft);margin-top:8px">Saves your choice as text.</p></section></div>`
+ :`<div id="opts" class="${k=='h'?'ten':''}">${k=='h'?Object.entries(HS).map(([v,n])=>card('h',v,n,'',me({h:v}))).join(''):Object.entries(T).map(([v,x])=>card(k,v,x.n||x[0],x.d||x[1],me({[k]:v}))).join('')}</div><div id="more">${k=='h'?sws('hc','Hair colour',HC)+sws('s','Skin',SK)+`<div><h3>Accessory</h3><div class="ch">${Object.entries(AC).map(([v,n])=>`<button data-k="a" data-v="${v}" aria-pressed="${S.a==v}">${n}</button>`).join('')}</div></div>`:k=='w'?sws('c','Clothes colour',CC):''}</div>`;
+ if(k=='z')$('sum').textContent=sum();
+ $('prev').disabled=!S.i;$('next').hidden=S.i==5;$('next').textContent=S.i<5?'Next: '+STEPS[S.i+1][1].toLowerCase():'';
+ flush();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+const go=i=>{S.i=i;draw();scrollTo(0,0);$('q').focus({preventScroll:true})};
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const{k,v,n,i}=t.dataset;
+ if(i)return go(+i);if(t.id=='next')return go(S.i+1);if(t.id=='prev')return go(S.i-1);
+ if(t.id=='copy'){const ms=m=>$('msg').textContent=m;navigator.clipboard.writeText(sum()).then(()=>ms('Copied.'),()=>{getSelection().selectAllChildren($('sum'));ms('Could not copy it. The text is selected: copy it yourself.')});return}
+ if(k){S[k]=n?+v:v;draw();document.querySelector(`[data-k="${k}"][data-v="${v}"]`)?.focus({preventScroll:true})}});
+draw();
+}
+</script>
+</body>
+</html>

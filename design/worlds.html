@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SideQuest worlds</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;--bar:light-dark(#fff,#17152b);--bi:light-dark(#1d1a38,#f4f2ff);--tint:light-dark(#eceaf6,#2b2850);--pick:light-dark(#1d1a38,#ffd34d);--on:light-dark(#fff,#1d1a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;font:16px/1.5 Figtree,system-ui,sans-serif;background:var(--bar);color:var(--bi);overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:34px;font-weight:800;line-height:1.05}h2{font-size:26px;font-weight:800;line-height:1.1}h3{font-size:22px;font-weight:800}
+button{font:inherit;font-weight:700;font-size:15px;color:inherit;border:0;cursor:pointer;min-height:44px;padding:0 14px;border-radius:12px;background:var(--tint);white-space:nowrap}
+button[aria-pressed=true]{background:var(--pick);color:var(--on)}
+:focus-visible{outline:3px solid #1c7ed6;outline-offset:2px}
+.in{max-width:1320px;margin:auto;padding-inline:max(16px,4vw)}
+header{padding-block:26px 14px}header p{margin-top:6px;max-width:62ch}
+#bar{position:sticky;top:0;z-index:2;background:var(--bar);border-bottom:1px solid #0002}
+#bar .in{display:flex;gap:8px 26px;overflow-x:auto;padding-block:8px;align-items:center;scrollbar-width:none}
+.g{display:flex;gap:4px;align-items:center;flex:none;font-weight:700;font-size:15px}.g>span{margin-right:4px}
+svg{display:block;width:100%;border-radius:18px}
+#w{display:grid;gap:30px 18px;padding-block:24px 44px}#w svg{aspect-ratio:3/2}#w h3{margin-top:10px}
+#all{padding-block:34px 60px;border-top:1px solid #8884}#pick{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 20px}
+#mix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#mix svg{aspect-ratio:1;border-radius:12px}#mix b{grid-column:1/-1;margin-top:8px}#mix b:first-child{margin:0}
+#mix figure{margin:0;font-size:14px;text-align:center}
+@media(min-width:700px){#w{grid-template-columns:repeat(2,minmax(0,1fr))}#mix svg{aspect-ratio:3/2}h1{font-size:46px}h2{font-size:34px}}
+@media(min-width:1150px){#w{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="in"><h1>SideQuest worlds</h1><p>6 worlds, 4 seasons and 3 lights. Change the season and light, and they all update at once.</p></header>
+<div id="bar"><div class="in" id="ctl"></div></div>
+<main class="in"><div id="w"></div><section id="all"><h2>Every mix of one world</h2><div id="pick"></div><div id="mix"></div></section></main>
+<script src="../buildings.js"></script><script src="../worlds.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),F=Worlds,L={day:'Day',dusk:'Sunset',night:'Night'};let S={e:'summer',l:'day',f:'miniature'};
+const b=(k,v,n)=>`<button data-k="${k}" data-v="${v}" aria-pressed="${S[k]==v}">${n}</button>`,bs=(k,t)=>Object.entries(t).map(([v,n])=>b(k,v,Array.isArray(n)?n[0]:n)).join('');
+const mix=()=>{$('pick').innerHTML=bs('f',F.MUN);$('mix').innerHTML=Object.entries(F.EST).map(([e,n])=>`<b>${n}</b>`+Object.entries(L).map(([l,m])=>`<figure>${F.svg({f:S.f,e,l},false,'300 620 420 330')}<figcaption>${m}</figcaption></figure>`).join('')).join('')};
+const top=()=>{$('ctl').innerHTML=`<div class="g"><span>Season</span>${bs('e',F.EST)}</div><div class="g"><span>Light</span>${bs('l',L)}</div>`;$('w').innerHTML=Object.entries(F.MUN).map(([f,t])=>`<article>${F.svg({f,e:S.e,l:S.l})}<h3>${t[0]}</h3><p>${t[1]}</p></article>`).join('')};
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const{k,v}=t.dataset,x=$('ctl').scrollLeft;S[k]=v;k=='f'?mix():top();$('ctl').scrollLeft=x;document.querySelector(`[data-k="${k}"][data-v="${v}"]`).focus({preventScroll:true})});
+top();mix();
+}
+</script>
+</body>
+</html>

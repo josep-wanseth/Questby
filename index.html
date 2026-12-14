@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SideQuest</title>
+<meta name="description" content="Turn your to-dos and calendar into side quests in an illustrated town you build yourself.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Caprasimo&family=Figtree:wght@400;600;800&family=Fredoka:wght@400;600;700&family=Grandstander:wght@400;600;800&family=Lexend:wght@400;600;800&family=Lilita+One&family=Nunito:wght@400;600;800;900&family=Pixelify+Sans:wght@700&family=Rubik:wght@400;600;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-tab="map">
+<header><button id="avh" data-a="tab" data-v="hero" aria-label="My character"></button><h1>SideQuest</h1><div class="lv"><div><span id="lvt"></span><span id="lvx"></span></div><div class="bar"><i id="lvb"></i></div></div></header>
+<main>
+<div id="mw"><div id="map" aria-label="Town map"><div id="world"></div></div>
+<div id="make"><button data-a="menu" id="mk" aria-expanded="false" aria-controls="menu"></button><div id="menu" hidden></div></div>
+<div id="mv" role="status" hidden><span id="mvt"></span><button data-a="nomove">Cancel</button></div></div>
+<section id="panel" aria-live="polite"></section>
+</main>
+<nav id="nav"></nav>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="f">
+<h2 id="dt">New quest</h2>
+<label>What do you have to do?<input id="ft" required autocomplete="off" placeholder="Buy tomorrow at 6pm: milk, bread"></label>
+<p class="muted" id="hint">Write it your way: the place, date and list fill themselves in.</p>
+<label>Place or person<select id="fp"></select></label>
+<fieldset class="seg"><legend>When</legend>
+<label><input type="radio" name="k" id="ks" value="side" checked>No date</label>
+<label><input type="radio" name="k" id="km" value="main">With date</label>
+<label><input type="radio" name="k" id="kd" value="daily">Every day</label></fieldset>
+<div class="two" id="when"><label>Day<input type="date" id="fd"></label><label>Time<input type="time" id="fh"></label></div>
+<label>List (one item per line)<textarea id="fi" rows="3"></textarea></label>
+<fieldset class="pl0"><legend>How hard is it for you?</legend><div class="dif"><button type="button" data-a="dif" data-v="20">Easy</button><button type="button" data-a="dif" data-v="40">Normal</button><button type="button" data-a="dif" data-v="80">Hard</button><button type="button" data-a="dif" data-v="150">Epic</button><span class="xpi"><input type="number" id="fx" min="5" max="500" required inputmode="numeric" aria-label="Experience it gives"></span></div></fieldset>
+<button type="button" class="alt" id="big" data-a="big" style="justify-content:center">It’s something big: make it a final boss</button>
+<div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button type="button" class="alt" id="del" data-a="del">Delete</button><button class="go">Save</button></div>
+</form></dialog>
+<dialog id="gd" aria-labelledby="gt"><form id="gf">
+<h2 id="gt">New challenge</h2>
+<label>What do you want to achieve?<input id="gn" required maxlength="120" autocomplete="off" placeholder="I want to do a backflip"></label>
+<fieldset class="seg" style="grid-template-columns:1fr 1fr"><legend>Type</legend><label><input type="radio" name="gk" id="gb" value="boss" checked>Final boss</label><label><input type="radio" name="gk" id="gs" value="skill">Skill</label></fieldset>
+<div id="gen" style="display:grid;gap:8px"><button type="button" class="alt" data-a="template" style="justify-content:center">Use a template</button>
+<p class="muted">Your own steps usually work best.</p></div>
+<p class="muted" id="gm" role="status" hidden></p><button type="button" class="alt" id="gback" data-a="gback" hidden>Bring back the previous steps</button>
+<fieldset class="pl0"><legend>Steps. The last one is the goal.</legend><div id="gl"></div><button type="button" class="alt" id="sadd" data-a="sadd">Add step</button></fieldset>
+<div class="two"><label>Attribute it raises<select id="gc"></select></label><label>Reward for finishing<span class="xpi"><input type="number" id="gx" min="0" max="1000" required inputmode="numeric"></span></label></div>
+<div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button class="go" id="gok">Create challenge</button></div></form></dialog>
+<dialog id="bd" class="ed" aria-labelledby="bt"><form id="bf"><div class="pv gr"><h2 id="bt"></h2><div class="fv" id="zv"></div><button type="button" class="alt" data-a="zr">Random</button></div>
+<label class="nm">Name<input id="bn" required maxlength="30" autocomplete="off" placeholder="My brother’s house"></label>
+<div class="tb" id="zn" role="group" aria-label="Parts"></div><div class="bdy" id="zb"></div>
+<div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button class="go" id="bok"></button></div></form></dialog>
+<dialog id="pd" aria-labelledby="pt"><form id="pf"><h2 id="pt"></h2>
+<div class="two"><label>Name<input id="pn" required maxlength="30" autocomplete="off" placeholder="Their name"></label><label>Who they are<input id="pr" maxlength="30" autocomplete="off" placeholder="Brother, boss..."></label></div>
+<div class="look"><div id="pm"></div><button type="button" class="alt" data-a="plook">Change look</button></div>
+<label>Where they live<select id="pb"></select></label>
+<div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button type="button" class="alt" id="pdel" data-a="pdel">Delete</button><button class="go" id="pok"></button></div></form></dialog>
+<dialog id="nd" aria-labelledby="nt"><h2 id="nt"></h2><div id="nb"></div></dialog>
+<dialog id="ch" class="ed" aria-labelledby="ct"><form id="cf"><div class="pv"><h2 id="ct"></h2><div class="fv" id="cv"></div><button type="button" class="alt" data-a="xr">Random</button></div>
+<div class="tb" id="cn" role="group" aria-label="Parts"></div><div class="bdy" id="cb"></div>
+<div class="top"><button type="button" class="alt" id="cc" data-a="xc"></button><button class="go">Save</button></div></form></dialog>
+<dialog id="ud" class="ed dsg" aria-label="Your design"><form id="uf"><div class="pv" id="uv"></div>
+<div class="tb" id="un" role="group" aria-label="Design parts"></div><div class="bdy" id="ub"></div>
+<div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button class="go">Save</button></div></form></dialog>
+<dialog id="vd" class="ed" aria-labelledby="vh2"><form id="vfm"><div class="pv avs"><h2 id="vh2">Your avatar</h2><div class="fv" id="vv"></div><button type="button" class="alt" data-a="vr">Random</button></div>
+<div class="tb" id="vn" role="group" aria-label="Avatar parts"></div><div class="bdy" id="vb"></div>
+<div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button class="go">Save</button></div></form></dialog>
+<dialog id="td" class="ed tut" aria-labelledby="tt"><form id="tf"><div class="tp"><div><h2 id="tt" tabindex="-1"></h2><span id="tn"></span></div><button type="button" class="alt" data-a="tskip">Skip</button></div><div class="bar"><i id="tp"></i></div><div class="tvw" id="tv"></div>
+<div class="bdy" id="tb"></div>
+<div class="top"><button type="button" class="alt" id="tbk" data-a="tbk">Back</button><span></span><button class="go" id="tgo"></button></div></form></dialog>
+<dialog id="win"><div id="wb"></div><button class="go" data-a="close">Continue</button></dialog>
+<script src="buildings.js"></script>
+<script src="worlds.js"></script>
+<script src="theme.js"></script>
+<script src="people.js"></script>
+<script src="avatar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
