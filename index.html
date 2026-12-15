@@ -12,8 +12,8 @@
 <header><button id="avh" data-a="tab" data-v="hero" aria-label="My character"></button><h1>SideQuest</h1><div class="lv"><div><span id="lvt"></span><span id="lvx"></span></div><div class="bar"><i id="lvb"></i></div></div></header>
 <main>
 <div id="mw"><div id="map" aria-label="Town map"><div id="world"></div></div>
-<div id="make"><button data-a="menu" id="mk" aria-expanded="false" aria-controls="menu"></button><div id="menu" hidden></div></div>
-<div id="mv" role="status" hidden><span id="mvt"></span><button data-a="nomove">Cancel</button></div></div>
+<button id="plb" data-a="plans"></button><div id="make"><button data-a="menu" id="mk" aria-expanded="false" aria-controls="menu"></button><div id="menu" hidden></div></div>
+<div id="mv" role="status" hidden><span id="mvt"></span><span class="mvb"><button data-a="nomove">Cancel</button><button id="mvok" class="go" data-a="mvok" hidden>Build here</button></span></div></div>
 <section id="panel" aria-live="polite"></section>
 </main>
 <nav id="nav"></nav>
@@ -26,7 +26,8 @@
 <fieldset class="seg"><legend>When</legend>
 <label><input type="radio" name="k" id="ks" value="side" checked>No date</label>
 <label><input type="radio" name="k" id="km" value="main">With date</label>
-<label><input type="radio" name="k" id="kd" value="daily">Every day</label></fieldset>
+<label><input type="radio" name="k" id="kd" value="daily">Repeats</label></fieldset>
+<div class="ev" id="every"><span>Every</span><input type="number" id="fn" min="1" max="30" inputmode="numeric" aria-label="Every how many days"><span id="fnd">days</span></div>
 <div class="two" id="when"><label>Day<input type="date" id="fd"></label><label>Time<input type="time" id="fh"></label></div>
 <label>List (one item per line)<textarea id="fi" rows="3"></textarea></label>
 <fieldset class="pl0"><legend>How hard is it for you?</legend><div class="dif"><button type="button" data-a="dif" data-v="20">Easy</button><button type="button" data-a="dif" data-v="40">Normal</button><button type="button" data-a="dif" data-v="80">Hard</button><button type="button" data-a="dif" data-v="150">Epic</button><span class="xpi"><input type="number" id="fx" min="5" max="500" required inputmode="numeric" aria-label="Experience it gives"></span></div></fieldset>
@@ -34,15 +35,23 @@
 <div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button type="button" class="alt" id="del" data-a="del">Delete</button><button class="go">Save</button></div>
 </form></dialog>
 <dialog id="gd" aria-labelledby="gt"><form id="gf">
-<h2 id="gt">New challenge</h2>
+<h2 id="gt">New challenge</h2><p class="muted gpg" id="gpg"></p>
+<div id="g1">
 <label>What do you want to achieve?<input id="gn" required maxlength="120" autocomplete="off" placeholder="I want to do a backflip"></label>
 <fieldset class="seg" style="grid-template-columns:1fr 1fr"><legend>Type</legend><label><input type="radio" name="gk" id="gb" value="boss" checked>Final boss</label><label><input type="radio" name="gk" id="gs" value="skill">Skill</label></fieldset>
-<div id="gen" style="display:grid;gap:8px"><button type="button" class="alt" data-a="template" style="justify-content:center">Use a template</button>
-<p class="muted">Your own steps usually work best.</p></div>
+<div id="gen"><h3>Ideas to get you started</h3><p class="muted">Tap one to load its steps. You can change everything.</p><div id="gi" class="gi"></div>
+<p class="muted">Or write your own goal. If there is a template for it, this button fills in the steps.</p><button type="button" class="alt" data-a="template" style="justify-content:center">Use a template</button></div>
 <p class="muted" id="gm" role="status" hidden></p><button type="button" class="alt" id="gback" data-a="gback" hidden>Bring back the previous steps</button>
-<fieldset class="pl0"><legend>Steps. The last one is the goal.</legend><div id="gl"></div><button type="button" class="alt" id="sadd" data-a="sadd">Add step</button></fieldset>
-<div class="two"><label>Attribute it raises<select id="gc"></select></label><label>Reward for finishing<span class="xpi"><input type="number" id="gx" min="0" max="1000" required inputmode="numeric"></span></label></div>
-<div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button class="go" id="gok">Create challenge</button></div></form></dialog>
+<fieldset class="pl0"><legend>Steps. The last one is the goal.</legend><div class="seg sm2"><label><input type="radio" name="sm" id="mb2" value="box">One by one</label><label><input type="radio" name="sm" id="mt2" value="text">All in one text</label></div><div id="gl"></div>
+<div id="gq" hidden><textarea id="gw" rows="4" aria-label="All the steps, separated by commas" placeholder="Choose the recipe, buy the ingredients, cook dinner"></textarea><p class="muted">Separate each step with a comma.</p><p class="muted" id="gk2" role="status"></p><ol id="gr"></ol></div><button type="button" class="alt" id="sadd" data-a="sadd">Add step</button></fieldset>
+<label>Attribute it raises<select id="gc"></select></label>
+<div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button class="go" id="gnx">Next</button></div></div>
+<div id="g2" hidden><p class="muted">Choose the experience of each step. Tap a step to change where it appears or give it a day. Beating the whole challenge gives an extra reward.</p>
+<fieldset class="pl0"><legend>The same for every step</legend><div class="dif"><button type="button" data-a="gall" data-v="20">Easy</button><button type="button" data-a="gall" data-v="40">Normal</button><button type="button" data-a="gall" data-v="80">Hard</button><button type="button" data-a="gall" data-v="150">Epic</button><span class="xpi"><input type="number" id="ga" min="5" max="500" inputmode="numeric" aria-label="Experience for every step"></span></div></fieldset>
+<fieldset class="pl0"><legend>Or step by step</legend><ol id="gxl"></ol></fieldset>
+<label>Reward for finishing<span class="xpi"><input type="number" id="gx" min="0" max="1000" required inputmode="numeric"></span></label>
+<p class="gsum" id="gsum" role="status"></p>
+<div class="top"><button type="button" class="alt" data-a="gprev">Back</button><button class="go" id="gok">Create challenge</button></div></div></form></dialog>
 <dialog id="bd" class="ed" aria-labelledby="bt"><form id="bf"><div class="pv gr"><h2 id="bt"></h2><div class="fv" id="zv"></div><button type="button" class="alt" data-a="zr">Random</button></div>
 <label class="nm">Name<input id="bn" required maxlength="30" autocomplete="off" placeholder="My brother’s house"></label>
 <div class="tb" id="zn" role="group" aria-label="Parts"></div><div class="bdy" id="zb"></div>
@@ -65,7 +74,12 @@
 <dialog id="td" class="ed tut" aria-labelledby="tt"><form id="tf"><div class="tp"><div><h2 id="tt" tabindex="-1"></h2><span id="tn"></span></div><button type="button" class="alt" data-a="tskip">Skip</button></div><div class="bar"><i id="tp"></i></div><div class="tvw" id="tv"></div>
 <div class="bdy" id="tb"></div>
 <div class="top"><button type="button" class="alt" id="tbk" data-a="tbk">Back</button><span></span><button class="go" id="tgo"></button></div></form></dialog>
+<dialog id="pkd" aria-labelledby="pkt"><form id="pkf"><h2 id="pkt">Choose quests</h2><p class="muted">Tick what you want in this plan. New ones go at the end.</p><div id="pkl"></div>
+<div class="top"><button type="button" class="alt" data-a="pkno">Cancel</button><button class="go">Save</button></div></form></dialog>
+<dialog id="skd" aria-labelledby="skt"><h2 id="skt">Skip the rest?</h2><p>Everything you haven’t chosen yet (character, avatar, buildings, world and colours) will be chosen at random. You can change it any time in Character.</p>
+<div class="top"><button type="button" class="alt" data-a="skno">Keep choosing</button><button type="button" class="go" data-a="skgo">Skip and surprise me</button></div></dialog>
 <dialog id="win"><div id="wb"></div><button class="go" data-a="close">Continue</button></dialog>
+<script src="i18n.js"></script>
 <script src="buildings.js"></script>
 <script src="worlds.js"></script>
 <script src="theme.js"></script>

@@ -7,20 +7,20 @@ const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mx=(a,b,t)=>{const x=hx(
 const dk=(c,t=.2)=>mx(c,'#1a1040',t),lt=(c,t=.4)=>mx(c,'#ffffff',t);
 const D=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`,O=(x,y,r,f,ry=r,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry}" fill="${f}" ${e}/>`;
 // The first 5 are natural and the rest are fantasy. Always add at the end: they are saved by position
-const SK=['#ffdcc2','#f0bd92','#cf9060','#99613a','#63402c','#86c96b','#4fc0ad','#6db1ee','#a98ae0','#f08fb6','#f0954a','#ffd75e','#e2604f','#a7acba'],SN=['Very light','Light','Medium','Tan','Dark','Green','Turquoise','Blue','Purple','Pink','Orange','Yellow','Red','Grey'],HC=['#2b1d1a','#6b3f25','#c0642a','#f2c14b','#e8e6f0','#e2497a','#2fa6a0'],CC=['#e8482f','#f39b1d','#2fa866','#1c7ed6','#7a55d6','#e2497a','#27304f'];
+const SK=['#ffdcc2','#f0bd92','#cf9060','#99613a','#63402c','#86c96b','#4fc0ad','#6db1ee','#a98ae0','#f08fb6','#f0954a','#ffd75e','#e2604f','#a7acba'],SN=[_t('Very light'),_t('Light|skin'),_t('Medium'),_t('Tan'),_t('Dark'),_t('Green'),_t('Turquoise'),_t('Blue'),_t('Purple'),_t('Pink'),_t('Orange'),_t('Yellow'),_t('Red'),_t('Grey')],HC=['#2b1d1a','#6b3f25','#c0642a','#f2c14b','#e8e6f0','#e2497a','#2fa6a0'],CC=['#e8482f','#f39b1d','#2fa866','#1c7ed6','#7a55d6','#e2497a','#27304f'];
 
 // Sizes: head (width, height, squareness), shoulders, torso, legs
 const BD={
- bighead:{n:'Big head',d:'The head is over half the body. Expressions read even when tiny, but clothes show less.',r:29,y:27,k:.6,s:14,b:22,l:10},
- compact:{n:'Compact',d:'Short and sturdy, with an almost square head. Easy to read, and clothes stand out.',r:20,y:20,k:.76,s:18,b:30,l:15},
- balanced:{n:'Balanced',d:'Classic cartoon proportions. Allows more poses; the face is a bit small.',r:17,y:18,k:.56,s:15,b:33,l:27},
- lanky:{n:'Lanky',d:'Long legs and a small head. Elegant, though expressions get lost on the map.',r:13.5,y:15,k:.56,s:11.5,b:37,l:40},
- bean:{n:'Jelly',d:'Head and body in one piece. The simplest to animate and the least human.',r:23,y:23,k:.6,s:23,b:34,l:9,one:1}};
-const FI={flat:['Plain','Flat colours with no outline. Clean and modern, like Duolingo.'],ink:['Outlined','A dark line around it. Stands out on any background and looks like a comic.'],clay:['Clay','Soft light and shade, with volume. The showiest; a bit heavier on phones.'],sticker:['Sticker','White border and shadow. Stands apart from the map very well.'],pixel:['Pixel','Classic console. Lots of personality, but fine details get lost.']};
-const EY={shiny:['Shiny oval','Simple and lively. Works at any size.'],dot:['Dot','The bare minimum. Calm and sweet.'],white:['Bulging','With white around them: you can see where they look.'],sparkle:['Sparkling','Big and colourful. Very expressive, anime style.'],smile:['Smiling','Always happy. Leaves less room to look sad or angry.']};
-const HS={short:'Short',long:'Long',curls:'Curls',bun:'Bun',fringe:'Fringe',pigtails:'Pigtails',braids:'Braids',mohawk:'Mohawk',headscarf:'Headscarf',bald:'Bald'};
-const WE={tshirt:['T-shirt','Everyday wear. The basis for everyone.'],hoodie:['Hoodie','Hood, strings and pocket.'],dress:['Dress','Flared skirt and belt.'],coat:['Coat','Long, with buttons and a scarf.'],adventure:['Adventure','Tunic, belt and cape. Fits the quests.']};
-const AC={none:'None',glasses:'Glasses',beard:'Beard',headphones:'Headphones'};
+ bighead:{n:_t('Big head'),d:_t('The head is over half the body. Expressions read even when tiny, but clothes show less.'),r:29,y:27,k:.6,s:14,b:22,l:10},
+ compact:{n:_t('Compact'),d:_t('Short and sturdy, with an almost square head. Easy to read, and clothes stand out.'),r:20,y:20,k:.76,s:18,b:30,l:15},
+ balanced:{n:_t('Balanced'),d:_t('Classic cartoon proportions. Allows more poses; the face is a bit small.'),r:17,y:18,k:.56,s:15,b:33,l:27},
+ lanky:{n:_t('Lanky'),d:_t('Long legs and a small head. Elegant, though expressions get lost on the map.'),r:13.5,y:15,k:.56,s:11.5,b:37,l:40},
+ bean:{n:_t('Jelly'),d:_t('Head and body in one piece. The simplest to animate and the least human.'),r:23,y:23,k:.6,s:23,b:34,l:9,one:1}};
+const FI={flat:[_t('Plain'),_t('Flat colours with no outline. Clean and modern, like Duolingo.')],ink:[_t('Outlined'),_t('A dark line around it. Stands out on any background and looks like a comic.')],clay:[_t('Clay'),_t('Soft light and shade, with volume. The showiest; a bit heavier on phones.')],sticker:[_t('Sticker'),_t('White border and shadow. Stands apart from the map very well.')]};
+const EY={shiny:[_t('Shiny oval'),_t('Simple and lively. Works at any size.')],dot:[_t('Dot'),_t('The bare minimum. Calm and sweet.')],white:[_t('Bulging'),_t('With white around them: you can see where they look.')],sparkle:[_t('Sparkling'),_t('Big and colourful. Very expressive, anime style.')],smile:[_t('Smiling'),_t('Always happy. Leaves less room to look sad or angry.')]};
+const HS={short:_t('Short'),long:_t('Long'),curls:_t('Curls'),bun:_t('Bun'),fringe:_t('Fringe'),pigtails:_t('Pigtails'),braids:_t('Braids'),mohawk:_t('Mohawk'),headscarf:_t('Headscarf'),bald:_t('Bald')};
+const WE={tshirt:[_t('T-shirt'),_t('Everyday wear. The basis for everyone.')],hoodie:[_t('Hoodie'),_t('Hood, strings and pocket.')],dress:[_t('Dress'),_t('Flared skirt and belt.')],coat:[_t('Coat'),_t('Long, with buttons and a scarf.')],adventure:[_t('Adventure'),_t('Tunic, belt and cape. Fits the quests.')]};
+const AC={none:_t('None'),glasses:_t('Glasses'),beard:_t('Beard'),headphones:_t('Headphones')};
 
 const cap=(c,e)=>D('M-1.070 0Q-1.160-1.200 0-1.200T1.070 0Q.78-.72 0-.72T-1.070 0z',c,e);
 const back=(h,c,e)=>({long:()=>D('M-1.200-.1Q-1.220-1.250 0-1.250T1.200-.1V1.050Q.7 1.350 0 1.300T-1.200 1.050z',c,e),curls:()=>[...Array(9)].map((_,i)=>{const a=Math.PI*(.88+i*.155);return O((Math.cos(a)*1.02).toFixed(2),(Math.sin(a)*1.02).toFixed(2),.42,c,.42,e)}).join(''),bun:()=>O(0,-1.35,.46,c,.46,e),fringe:()=>D('M-1.180-.1Q-1.200-1.230 0-1.230T1.180-.1L1.220.75Q.7.95 0 .95T-1.220.75z',c,e),pigtails:()=>[-1,1].map(s=>D(`M${s*.85}-.55Q${s*1.500}-1 ${s*1.480}-.1Q${s*1.500}.5 ${s*1.150}.65Q${s*1.200} 0 ${s*.85}-.2z`,c,e)+O(s*.98,-.42,.14,'#ff6f83',.14)).join(''),braids:()=>[-1,1].map(s=>[.35,.68,.98,1.240].map((y,i)=>O(s*(1.020+i*.04),y,.25-i*.02,c,.23,e)).join('')+O(s*1.160,1.440,.11,'#ffd34d',.11)).join(''),headscarf:()=>D('M-1.150-.1Q-1.250 1-1.250 1.350Q0 1.750 1.250 1.350Q1.250 1 1.150-.1z',c,e)}[h]||(()=>''))();
@@ -73,10 +73,10 @@ function person(o){
  if(o.a=='headphones')g+=cl(line(`M${-r*1.080} ${cy}C${-r*1.100} ${cy-ry*1.680} ${r*1.100} ${cy-ry*1.680} ${r*1.080} ${cy}`,INK,3.200*z)+[-1,1].map(i=>O(i*r*1.080,cy+ry*.1,4.500*z,'#ff5f78',6.500*z,e)).join(''));
  if(old)g+=line(`M${sw+7} ${hip-5}V0M${sw+3} ${hip-5}q5-5 8 1`,'#8a4f2c',3);
  if(mo=='asleep')g+=`<text x="${r*.92}" y="${cy-ry*.95}" font-family="Figtree,sans-serif" font-weight="800" font-size="13" fill="${INK}">z</text>`;
- return(o.f=='pixel'||o.f=='sticker'?'':O(0,1,sw+9,'#1d1a3826',4))+(o.f=='sticker'?`<g filter="url(#peg)">${g}</g>`:g)}
+ return(o.f=='sticker'?'':O(0,1,sw+9,'#1d1a3826',4))+(o.f=='sticker'?`<g filter="url(#peg)">${g}</g>`:g)}
 
 
-const AG={adult:'Adult',child:'Child',elder:'Elderly'},FUR=['#f6d2b3','#e0a878','#a86b42','#6b4028','#8d8a99','#f7f3ea',...SK.slice(5)];
+const AG={child:_t('Child'),adult:_t('Adult'),elder:_t('Elderly')},FUR=['#f6d2b3','#e0a878','#a86b42','#6b4028','#8d8a99','#f7f3ea',...SK.slice(5)];
 // The 8 ready-made characters: body, eyes, hair, hair colour, skin, clothes, colour, accessory
 const PRE=[['bighead','shiny','short',1,1,'adventure',0,'none'],['compact','white','bald',0,4,'hoodie',1,'beard'],['balanced','shiny','mohawk',5,0,'coat',2,'glasses'],['lanky','shiny','short',0,3,'tshirt',3,'headphones'],
 ['bighead','sparkle','long',2,0,'adventure',4,'none'],['balanced','shiny','headscarf',6,2,'coat',5,'none'],['compact','white','braids',0,3,'dress',1,'none'],['bean','shiny','bun',3,1,'tshirt',2,'glasses']].map(x=>({o:{b:x[0],e:x[1],h:x[2],hc:x[3],s:x[4],w:x[5],c:x[6],a:x[7],g:'adult'}}));
@@ -84,21 +84,19 @@ const pick=(t,k,d)=>Object.hasOwn(t,k)?k:d,col=(l,v)=>/^#[0-9a-f]{6}$/i.test(v)?
 // Saved look -> data ready to draw
 const ready=(l,f,x={})=>l.pet?{pet:l.pet=='cat'?'cat':'dog',s:col(FUR,l.s),c:col(CC,l.c),f,...x}:{b:pick(BD,l.b,'compact'),e:pick(EY,l.e,'shiny'),h:pick(HS,l.h,'short'),w:pick(WE,l.w,'tshirt'),a:pick(AC,l.a,'none'),g:pick(AG,l.g,'adult'),hc:col(HC,l.hc),s:col(SK,l.s),c:col(CC,l.c),f,...x};
 function petG({pet,s,c,f}){const d=pet=='dog',k=dk(s,.28),g=`<path d="M14-12q16-4 12-20" fill="none" stroke="${s}" stroke-width="6" stroke-linecap="round"/>`+D('M-12 2V-14q0-10 14-10t14 12V2H8V-6H-4V2z',s)+D('M-14-16h14v6h-14z',c)+O(-8,-28,13,s)+(d?D('M-20-36q-9 4-5 18 7-2 7-14zM3-38q9 4 5 18-7-2-7-14z',k):D('M-20-32l0-17 10 8zM4-32l0-17-10 8z',s)+D('M-18-36v-8l5 5zM2-36v-8l-5 5z','#ff9aa8'))+O(-13,-29,2.200,INK,2.800)+O(-3.500,-29,2.200,INK,2.800)+O(-12.300,-30,.8,'#fff')+O(-2.800,-30,.8,'#fff')+O(-8.300,-23.500,2.800,INK,2);
- const z=`<g transform="scale(1.25)">${g}</g>`,q={ink:'tin',sticker:'peg',clay:'pla'}[f];return(f=='pixel'||f=='sticker'?'':O(2,1,20,'#1d1a3826',4))+(q?`<g filter="url(#${q})">${z}</g>`:z)}
+ const z=`<g transform="scale(1.25)">${g}</g>`,q={ink:'tin',sticker:'peg',clay:'pla'}[f];return(f=='sticker'?'':O(2,1,20,'#1d1a3826',4))+(q?`<g filter="url(#${q})">${z}</g>`:z)}
 const raw=o=>o.pet?petG(o):person(o);
 const tall=o=>{if(o.pet)return 66;const q=BD[o.b];return Math.round(q.l+q.b+q.y*(q.one?1.9:2.6)+(q.one?2:6))};
 // Pixel, and on the map also the filtered finishes, are rendered once to an image: walking then costs no battery
 const memo=new Map;let n=0;
 function ras(o){const k=JSON.stringify(o);let m=memo.get(k);const t=tall(o)+4,W=112,H=t+12,box=[-56,-t,W,H];
- if(!m){if(memo.size>300)memo.clear();m={i:'px'+n++,u:''};memo.set(k,m);const px=o.f=='pixel',z=px?.5:4,w=W*z,h=Math.round(H*z),im=new Image;
-  im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0,w,h);
-   if(px){const d=x.getImageData(0,0,w,h),a=d.data,on=[];for(let p=0;p<w*h;p++){const s=a[p*4+3]>120;on.push(s);a[p*4+3]=s?255:0;for(let q=0;q<3;q++)a[p*4+q]=Math.min(255,Math.round(a[p*4+q]/28)*28)}
-    for(let p=0;p<w*h;p++)if(!on[p]&&(p%w&&on[p-1]||(p+1)%w&&on[p+1]||on[p-w]||on[p+w]))a.set([44,31,61,255],p*4);x.putImageData(d,0,0)}
-   m.u=cv.toDataURL();document.querySelectorAll('.'+m.i).forEach(e=>e.innerHTML=tag(m.u))}catch{}};
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*(px?4:1)}" height="${h*(px?4:1)}" viewBox="${box.join(' ')}"><defs>${DEFS}</defs>${raw(o)}</svg>`)}
- const tag=u=>`<image href="${u}" x="-56" y="${-t}" width="${W}" height="${H}" ${o.f=='pixel'?'style="image-rendering:pixelated"':''}/>`;
+ if(!m){if(memo.size>300)memo.clear();m={i:'px'+n++,u:''};memo.set(k,m);const z=4,w=Math.round(W*z),h=Math.round(H*z),src=raw(o),im=new Image;
+  im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0,w,h);const out=cv;
+   m.u=out.toDataURL();document.querySelectorAll('.'+m.i).forEach(e=>e.innerHTML=tag(m.u))}catch{}};
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*4}" height="${h*4}" viewBox="${box.join(' ')}"><defs>${DEFS}</defs>${src}</svg>`)}
+ const tag=u=>`<image href="${u}" x="-56" y="${-t}" width="${W}" height="${H}"/>`;
  return`<g class="${m.i}">${m.u?tag(m.u):raw({...o,f:'flat'})}</g>`}
-const g=(o,map)=>o.f=='pixel'||map&&(o.f=='clay'||o.f=='sticker'||o.pet&&o.f=='ink')?ras(o):raw(o);
+const g=(o,map)=>map&&(o.f=='clay'||o.f=='sticker'||o.pet&&o.f=='ink')?ras(o):raw(o);
 const svg=(o,wide)=>{const t=tall(o)+(wide&&o.pet?30:0),w=wide?106:o.pet?80:92;return`<svg viewBox="${-w/2} ${-t} ${w} ${t+9}" aria-hidden="true">${g(o)}</svg>`};
 const random=()=>{const r=t=>{const k=Object.keys(t);return k[Math.random()*k.length|0]};return{b:r(BD),e:r(EY),h:r(HS),hc:+r(HC),s:Math.random()<.7?Math.random()*5|0:+r(SK),w:r(WE),c:+r(CC),a:r(AC),g:'adult'}};
 // Centre and radius of the head, to crop the face in avatars
