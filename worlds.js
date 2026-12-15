@@ -1,26 +1,59 @@
-// SideQuest worlds. A background is{f world, e season, l light}. Draws the map ground and gives its colours.
+// SideQuest worlds. The town is a grid of tiles: 60 building plots of 2×2 tiles with one-tile streets between them.
+// The user paints the rest (water, trees, animals...). A look is {f world, e season, l light}: it only changes how tiles are drawn.
 window.Worlds=(()=>{
-// --- Town geometry: 20 plots joined by streets and a river ---
-const W=1340,H=1560,C=4;
-const SL=[[165,215],[495,190],[830,220],[1165,200],[150,490],[490,485],[840,505],[1180,485],[185,850],[520,860],[840,840],[1175,855],[160,1150],[500,1165],[845,1145],[1185,1160],[180,1450],[515,1460],[835,1445],[1170,1460]];
-const CV={'0-1':[330,165],'1-2':[665,235],'4-5':[320,530],'5-6':[665,450],'8-9':[350,895],'9-10':[680,815],'0-4':[120,350],'1-5':[535,335],'2-6':[880,365],'4-8':[125,670],'5-9':[465,670],'6-10':[885,670]};
-const E=[];SL.forEach((a,i)=>{for(const j of[i%C<C-1?i+1:-1,i+C])if(SL[j]){const b=SL[j],z=j==i+1,w=i%2?38:-38;E.push([i,j,...(CV[i+'-'+j]||[(a[0]+b[0])/2+(z?0:w),(a[1]+b[1])/2+(z?w:0)])])}});
-const link=(a,b)=>E.find(e=>e[0]==a&&e[1]==b||e[0]==b&&e[1]==a),seg=(a,b)=>{const e=link(a,b);return`M${SL[a]}Q${e[2]} ${e[3]} ${SL[b]}`};
-let NE=E,roads='';const use=(n=E)=>{NE=n;roads=n.map(e=>seg(e[0],e[1])).join('')};use();
-const river='M-40 650C140 600 260 720 480 665S800 620 1040 700 1250 740 1400 660';
-const key=(a,b)=>Math.min(a,b)+'-'+Math.max(a,b),nb=i=>E.filter(e=>e[0]==i||e[1]==i).map(e=>e[0]==i?e[1]:e[0]);
-function net(occ,root){const on=new Set(occ),T=new Set,K=new Set;if(!on.size)return[];T.add(on.has(root)?root:occ[0]);
- for(const e of E)if(on.has(e[0])&&on.has(e[1]))K.add(key(e[0],e[1]));
- for(;;){const p={},q=[...T];for(const t of T)p[t]=-1;let hit=null;
-  while(q.length){const x=q.shift();if(on.has(x)&&!T.has(x)){hit=x;break}for(const n of nb(x))if(!(n in p)){p[n]=x;q.push(n)}}
-  if(hit==null)break;for(let x=hit;p[x]!=-1;x=p[x]){K.add(key(x,p[x]));T.add(x)}}
- return E.filter(e=>K.has(key(e[0],e[1])))}
-const RB=[[[-40,650],[140,600],[260,720],[480,665]],[[480,665],[700,610],[800,620],[1040,700]],[[1040,700],[1280,780],[1250,740],[1400,660]]];
-const BR=[[146,652],[481,663],[869,658],[1196,712]],brs=()=>BR.filter((b,i)=>NE.some(e=>e[0]==4+i&&e[1]==8+i));
-const TR=[],FL=[];[[330,350],[665,345],[1005,350],[335,1000],[675,1000],[1010,1000],[340,1305],[680,1310],[1010,1305],[40,350],[1300,350],[40,1000],[1300,1000],[40,1300],[1300,1300],[330,60],[1010,60],[340,1545],[1010,1545]].forEach(([x,y],i)=>{const e=x<60||x>1280||y<80||y>1520;
- TR.push(...(i%2?[[x-34,y-6,.95],[x+30,y-16,1.05],[x+2,y+20,.9]]:[[x-26,y,.95],[x+24,y-8,1.05]]));if(!e)FL.push([x+(i%2?58:-56),y+34])});
+// --- Grid ---
+const T=70,C=6,SR=10,CN=3*C+1,RN=3*SR+1,W=CN*T,H=RN*T,N=CN*RN;
+const cxy=t=>[(t%CN)*T+T/2,(t/CN|0)*T+T/2],tile=(c,r)=>c<0||r<0||c>=CN||r>=RN?-1:r*CN+c;
+const cor=t=>t%CN%3==0||(t/CN|0)%3==0;
+// Plot s: tiles (3i+1..3i+2, 3j+1..3j+2). SL is the point a building stands on; its door is the street tile below it
+const SL=[];for(let j=0;j<SR;j++)for(let i=0;i<C;i++)SL.push([(3*i+2)*T,(3*j+2)*T+30]);
+// The door is the street tile below the plot, or another one round it when that one is water
+let LM='';const door=(s,M=LM)=>{const i=3*(s%C),j=3*(s/C|0),l=[tile(i+2,j+3),tile(i+1,j+3),tile(i+2,j),tile(i+1,j),tile(i,j+2),tile(i+3,j+2)].filter(t=>t>=0);return l.find(t=>!isW(M[t]||'.'))??l[0]},siteT=s=>{const c=3*(s%C)+1,r=3*(s/C|0)+1;return[tile(c,r),tile(c+1,r),tile(c,r+1),tile(c+1,r+1)]};
+const siteOf=t=>cor(t)?-1:((t/CN|0)/3|0)*C+((t%CN)/3|0);
+const nbs=t=>{const c=t%CN,r=t/CN|0;return[tile(c+1,r),tile(c-1,r),tile(c,r+1),tile(c,r-1)].filter(x=>x>=0)};
+// Old saves had 20 plots in 4 columns: they keep their place in the middle of the new grid
+const old2new=s=>(2+(s/4|0))*C+1+s%4;
 
-// --- Pieces ---
+// --- Pieces the user can paint. Ground ones join with their neighbours ---
+const PC=[['w',_t('Water'),'ground'],['s',_t('Sand'),'ground'],['n',_t('Snow'),'ground'],['r',_t('Path'),'ground'],
+ ['t',_t('Tree'),'nature'],['T',_t('Forest'),'nature'],['m',_t('Mountain'),'nature'],['f',_t('Flowers'),'nature'],['g',_t('Vegetable patch'),'nature'],
+ ['h',_t('Little house'),'town'],['q',_t('Park'),'town'],['v',_t('Fence'),'town'],['l',_t('Street lamp'),'town'],['b',_t('Bench'),'town'],
+ ['P',_t('Penguin'),'animals'],['Q',_t('Emperor penguin'),'animals'],['R',_t('Baby penguin'),'animals'],['d',_t('Duck'),'animals'],['u',_t('Bunny'),'animals'],['o',_t('Fox'),'animals']];
+const GR={ground:_t('Ground'),nature:_t('Nature'),town:_t('Town'),animals:_t('Animals')};
+const isW=k=>k=='w'||k=='d',isS=k=>k=='s',isN=k=>'nPQR'.includes(k),SOFT='.tTfg';
+const buildable=(M,s)=>siteT(s).every(t=>SOFT.includes(M[t]));
+// Buildings sit on bare ground: soft things under them go away
+const clear=(M,sites)=>{const a=[...M];for(const s of sites)for(const t of siteT(s))if(SOFT.includes(a[t]))a[t]='.';return a.join('')};
+const put=(M,t,k)=>M.slice(0,t)+k+M.slice(t+1);
+
+// A new town: a river, woods and mountains round the edges, a lake with a duck and penguins in the snow
+function fresh(){const a=Array(N).fill('.'),set=(c,r,k)=>{const t=tile(c,r);if(t>=0)a[t]=k},site=(i,j,l)=>l.forEach((k,n)=>set(3*i+1+n%2,3*j+1+(n>>1),k));
+ for(let c=0;c<CN;c++)set(c,12,'w');set(5,12,'w');
+ site(0,0,['m','m','T','m']);site(1,0,['T','t','.','T']);site(4,0,['t','f','.','t']);site(5,0,['n','P','R','n']);
+ site(0,1,['T','T','t','f']);site(5,1,['m','T','T','t']);site(0,6,['f','t','T','T']);site(5,7,['T','t','f','T']);
+ site(0,8,['T','T','u','t']);site(2,8,['w','w','w','d']);site(4,8,['t','o','f','.']);site(1,9,['T','m','T','T']);site(5,9,['m','m','T','m']);site(3,9,['t','T','f','t']);
+ set(0,0,'T');set(18,0,'T');set(0,30,'T');set(18,30,'T');return a.join('')}
+
+// --- Streets: painted paths, plus the cheapest way to join every building's door to the rest ---
+const COST={r:1,'.':3,f:4,s:3,g:6,n:5,w:40,d:40};
+const hp=(h,x)=>{h.push(x);let i=h.length-1;while(i){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}},
+ hpop=h=>{const t=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<h.length&&h[a][0]<h[m][0])m=a;if(b<h.length&&h[b][0]<h[m][0])m=b;if(m==i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return t};
+function roads(M,occ,root){LM=M;const R=new Set;for(let t=0;t<N;t++)if(M[t]=='r')R.add(t);if(!occ.length)return R;
+ const tree=new Set([door(occ.includes(root)?root:occ[0])]),ok=t=>cor(t)||M[t]=='r';let left=[...new Set(occ.map(door))].filter(d=>!tree.has(d));
+ while(left.length){const dist=new Map,prev=new Map,h=[],want=new Set(left);for(const t of tree){dist.set(t,0);h.push([0,t])}let hit=null;
+  while(h.length){const[d,t]=hpop(h);if(d>dist.get(t))continue;if(want.has(t)){hit=t;break}
+   for(const n of nbs(t))if(ok(n)){const nd=d+(COST[M[n]]??60);if(nd<(dist.get(n)??1e9)){dist.set(n,nd);prev.set(n,t);hp(h,[nd,n])}}}
+  if(hit==null)break;for(let t=hit;!tree.has(t);t=prev.get(t))tree.add(t);left=left.filter(d=>!tree.has(d))}
+ for(const t of tree)R.add(t);return R}
+// The way between two buildings along the streets: an SVG path and the plots whose door it passes
+const sm=P=>{let d=`M${P[0][0]} ${P[0][1]}`;for(let i=1;i<P.length-1;i++){const[a,b]=P[i],[p,q]=P[i-1],[u,w]=P[i+1];d+=`L${(p+a)/2} ${(q+b)/2}Q${a} ${b} ${(u+a)/2} ${(w+b)/2}`}const z=P.at(-1);return d+`L${z[0]} ${z[1]}`};
+function way(R,a,b){if(a==b)return{d:'',pass:[]};const s=door(a),e=door(b),p=new Map([[s,-1]]),q=[s];
+ while(q.length){const t=q.shift();if(t==e)break;for(const n of nbs(t))if(R.has(n)&&!p.has(n)){p.set(n,t);q.push(n)}}
+ const l=[];if(p.has(e))for(let t=e;t!=-1;t=p.get(t))l.unshift(t);const ds=new Map(SL.map((_,i)=>[door(i),i]));
+ return{d:sm([SL[a],...l.map(cxy),SL[b]]),pass:l.slice(1,-1).map(t=>ds.get(t)).filter(x=>x!=null&&x!=a&&x!=b)}}
+const at=(x,y)=>tile(Math.floor(x/T),Math.floor(y/T));
+
+// --- Drawing pieces ---
 const D=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,O=(x,y,a,f,b=a,x2='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${x2}/>`,G=(x,y,s,c)=>`<g transform="translate(${x} ${y})scale(${s})">${c}</g>`;
 const ln=(d,c,w,x='')=>D(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}`),v=n=>`var(--${n})`;
 const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mx=(a,b,t)=>{const x=hx(a),y=hx(b);return'#'+x.map((n,i)=>Math.round(n+(y[i]-n)*t).toString(16).padStart(2,'0')).join('')};
@@ -28,56 +61,90 @@ const lf=i=>i%3==1?'b':'';
 const tree=(x,y,s,i)=>G(x,y,s,O(9,3,24,v('shadow'),7)+R(-4,-18,8,20,v('trunk'))+O(0,-34,22,v('leaf2'+lf(i)))+O(-5,-39,16,v('leaf'+lf(i)))+D('M-19-44Q-14-58 0-57T19-44Q10-50 4-44T-8-45-19-44z',v('cap')));
 // Isometric cube: base centred on (0,y), half width a, height h
 const cub=(y,a,h,t,l,r)=>{const b=a*.58;return D(`M${-a} ${y-b}L0 ${y}V${y-h}L${-a} ${y-b-h}z`,l)+D(`M${a} ${y-b}L0 ${y}V${y-h}L${a} ${y-b-h}z`,r)+D(`M0 ${y-h}L${-a} ${y-b-h}L0 ${y-2*b-h}L${a} ${y-b-h}z`,t)};
-const cap=t=>v('top'+t);
-const cube=(x,y,s,i)=>{const t=lf(i);return G(x,y,s,D('M0 6L-20-5 14-24 46-5 24 8z',v('shadow'))+cub(2,5,16,v('trunk'),v('trunk'),v('trunk'))+cub(-8,21,26,cap(t),v('leaf'+t),v('leaf2'+t))+cub(-38,14,17,cap(t),v('leaf'+t),v('leaf2'+t)))};
-const rock=(x,y,s)=>G(x,y,s,D('M-4 4L-18-5 8-16 30-4 14 6z',v('shadow'))+cub(2,16,12,v('stone'),v('stone2'),v('stone3'))+cub(4,8,7,v('stone'),v('stone2'),v('stone3')));
-const flow=(a,b,n)=>G(a,b,1.15,[[0,0],[17,7],[-13,9]].map(([x,y],i)=>O(x-4,y,3.4,v('fl'+(n+i)%2))+O(x+4,y,3.4,v('fl'+(n+i)%2))+O(x,y-4,3.4,v('fl'+(n+i)%2))+O(x,y+4,3.4,v('fl'+(n+i)%2))+O(x,y,2.6,v('flc'))).join(''));
-const flows=()=>FL.map(([x,y],i)=>flow(x,y,i)).join('');
+const cube=(x,y,s,i)=>{const t=lf(i);return G(x,y,s,D('M0 6L-20-5 14-24 46-5 24 8z',v('shadow'))+cub(2,5,16,v('trunk'),v('trunk'),v('trunk'))+cub(-8,21,26,v('top'+t),v('leaf'+t),v('leaf2'+t))+cub(-38,14,17,v('top'+t),v('leaf'+t),v('leaf2'+t)))};
 const palm=(x,y,s)=>G(x,y,s,O(10,2,18,v('shadow'),5)+ln('M-2 1Q4-24-1-46',v('trunk'),7)+D('M-1-46Q-30-64-38-36Q-20-50-1-44Q-20-44-24-22Q-9-38-1-44Q13-38 21-20Q22-42-1-45Q20-52 37-34Q30-65-1-46z',v('leaf'))+D('M-1-47Q-22-60-34-46Q-18-52-1-44Q16-54 33-46Q22-60-1-47z',v('cap')));
-const isl='M-128 4Q-134-58-62-74T78-66T128 4Q116 64 30 66T-128 4z';
-const pts=()=>E.map(e=>{const a=SL[e[0]],b=SL[e[1]],o=[];for(let i=0;i<=40;i++){const t=i/40,u=1-t;o.push([u*u*a[0]+2*u*t*e[2]+t*t*b[0],u*u*a[1]+2*u*t*e[3]+t*t*b[1]])}return o});
+const flow=(a,b,n,s=1)=>G(a,b,s,[[0,0],[17,7],[-13,9]].map(([x,y],i)=>O(x-4,y,3.4,v('fl'+(n+i)%2))+O(x+4,y,3.4,v('fl'+(n+i)%2))+O(x,y-4,3.4,v('fl'+(n+i)%2))+O(x,y+4,3.4,v('fl'+(n+i)%2))+O(x,y,2.6,v('flc'))).join(''));
+const INKQ=`stroke="${v('ink')}" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"`;
+const pine=(x,y,s,i)=>G(x,y,s,D('M0 0V-9M-15-9L0-46 15-9z',v('leaf'+lf(i)),INKQ)+D('M-6-30L0-46 6-30 2-34-1-29z',v('cap')));
+const mount=(x,y,s)=>G(x,y,s,O(0,10,58,v('shadow'),16)+D('M-54 8L-4-74 0 22z',v('stone2'))+D('M0 22L-4-74 54 8z',v('stone3'))+D('M-26-30L-4-74 0-30-12-36z',v('snow'))+D('M0-30L-4-74 22-34 10-38z',v('ice')));
+const inkMount=(x,y,s)=>G(x,y,s,D('M-44 0L-8-60 8-46 18-56 50 0z',v('sand'),INKQ)+D('M-8-60L4-26M18-56l6 24M10-34l8 22','none',INKQ)+D('M-19-42L-8-60 0-52-5-40-11-46z',v('cap')));
+const bob=c=>`<g class="bob">${c}</g>`;
+// Cute animals, about 40 units tall, standing on (0,0)
+const ANI={
+ P:()=>O(0,2,15,'#0003',4)+O(0,-18,15,'#1f2340',19)+O(0,-14,10,'#fff',14)+O(-5,-27,2.6,'#1f2340')+O(5,-27,2.6,'#1f2340')+O(-4.4,-27.8,.9,'#fff')+O(5.6,-27.8,.9,'#fff')+D('M-4-23L0-19 4-23z','#f59a23')+O(-6,1,5,'#f59a23',2.4)+O(6,1,5,'#f59a23',2.4)+O(-8,-20,2.6,'#ff9fb2',1.6)+O(8,-20,2.6,'#ff9fb2',1.6),
+ Q:()=>O(0,2,17,'#0003',4)+O(0,-21,16,'#33405c',23)+O(0,-16,10.5,'#fff',16)+O(-9,-33,4.5,'#ffc629',5.5)+O(9,-33,4.5,'#ffc629',5.5)+O(0,-36,10,'#22283f',9)+O(-4,-36,2.4,'#fff')+O(4,-36,2.4,'#fff')+O(-4,-36,1.3,'#22283f')+O(4,-36,1.3,'#22283f')+D('M-3-31L0-25 3-31z','#f28c3a')+O(-6,1,5,'#3a3a46',2.4)+O(6,1,5,'#3a3a46',2.4),
+ R:()=>O(0,2,12,'#0003',3)+O(0,-13,13,'#b8bfcb',14)+O(0,-19,9,'#fff',7)+O(-3.5,-20,2.2,'#2b2f3c')+O(3.5,-20,2.2,'#2b2f3c')+O(-3,-20.8,.8,'#fff')+O(4,-20.8,.8,'#fff')+D('M-2.5-16.5L0-13.5 2.5-16.5z','#2b2f3c')+D('M-6-26Q0-34 6-26Q0-29-6-26z','#2b2f3c')+O(-4,1,4,'#2b2f3c',2),
+ d:()=>ln('M-16 2q8 5 16 0t16 0',v('water2'),3)+O(0,-6,13,'#fff7d6',8)+O(7,-16,7,'#fff7d6')+D('M13-17l7 2-7 3z','#f59a23')+O(9,-18,1.6,'#2b2f3c')+D('M-12-8q-6-6-2-10q3 5 6 6z','#f3e6b8'),
+ u:()=>O(0,2,13,'#0003',3)+O(0,-10,12,'#fff',11)+O(-5,-34,3.6,'#fff',11)+O(5,-34,3.6,'#fff',11)+O(-5,-34,1.8,'#ffb3c4',7.5)+O(5,-34,1.8,'#ffb3c4',7.5)+O(0,-21,9.5,'#fff',8.5)+O(-3.5,-22,1.7,'#2b2f3c')+O(3.5,-22,1.7,'#2b2f3c')+O(0,-19,1.4,'#ff8fa8')+O(11,-6,4,'#fff')+O(-6.5,-18.5,2,'#ffc4d1',1.3)+O(6.5,-18.5,2,'#ffc4d1',1.3),
+ o:()=>O(0,2,16,'#0003',3.5)+D('M8-8q16-6 18-20q-10 2-14 10z','#f07a2a')+D('M22-24q4-2 4 2q-4 2-6 0z','#fff')+O(0,-10,11,'#f07a2a',10)+O(0,-8,6,'#fff',6)+D('M-11-24L-8-38-2-28zM11-24L8-38 2-28z','#f07a2a')+D('M-8-27L-7.5-34-4-29zM8-27L7.5-34 4-29z','#3a2620')+O(0,-22,10.5,'#f07a2a',8.5)+D('M-10-21q10 12 20 0q-2 6-10 7q-8-1-10-7z','#fff')+O(-4,-23,1.7,'#2b2f3c')+O(4,-23,1.7,'#2b2f3c')+O(0,-17.5,1.8,'#2b2f3c')};
+// One object on a tile, standing on the point (x,y) at the tile's lower middle
+function thing(k,x,y,i,f,M,t,night,be){const tr=(a,b,s)=>f=='islands'?palm(a,b,s*.8):f=='treasure'?pine(a,b,s,i):f=='valley'?tree(a,b,s*.8,i):cube(a,b,s*.75,i),y0=y+22;
+ switch(k){case't':return tr(x,y0-4,1);case'T':return tr(x-16,y0-12,.85)+tr(x+16,y0-16,.9)+tr(x,y0,.95);
+ case'm':return f=='treasure'?inkMount(x,y0,.75):mount(x,y0-2,.62);case'f':return flow(x-2,y+6,i,.9);
+ case'g':return G(x,y+6,1,R(-28,-18,56,36,v('soil'),6)+[-10,4].map(b=>R(-24,b-3,48,6,v('soil2'),3)+[-17,-4,9,22].map(a=>O(a,b-5,5,v('leaf'),4)+O(a-2,b-7,2.5,v('top'))).join('')).join(''));
+ case'h':{const m=['house','cabin','house','apartments'][i%4],c=['#d8452b','#6b5bd2','#2f8f9d','#e8a33c','#3f9a5a'][i%5];return`<g transform="translate(${x} ${y0-4})scale(.36)">${Buildings.draw({m,e:be||'iso',c,w:0,x:'none'},night)}</g>`}
+ case'q':return G(x,y+4,1,O(0,4,30,v('shadow'),12)+O(0,0,28,v('leaf2'),13)+O(0,-2,27,v('leaf'),12)+O(-18,-6,7,v('leaf2'),6)+O(18,-6,7,v('leaf2'),6)+O(0,0,15,v('stone2'),7)+O(0,-2,13,v('water'),5.5)+R(-2.5,-16,5,14,v('stone'),2)+O(0,-17,5,v('water2'),3));
+ case'v':{const c=t%CN,r=t/CN|0,a=M[tile(c+1,r)]=='v',l=M[tile(c-1,r)]=='v',dn=M[tile(c,r+1)]=='v',up=M[tile(c,r-1)]=='v',pt=(a1,b1)=>R(a1-3,b1-20,6,22,v('wood2'),2),rl=(x1,y1,x2,y2)=>ln(`M${x1} ${y1-14}L${x2} ${y2-14}M${x1} ${y1-6}L${x2} ${y2-6}`,v('wood'),4);
+  return G(x,y+12,1,(l?rl(-35,0,0,0):'')+(a?rl(0,0,35,0):'')+(up?rl(0,-35,0,0):'')+(dn?rl(0,0,0,35):'')+(!l&&!a&&!up&&!dn?rl(-22,0,22,0)+pt(-22,0)+pt(22,0):'')+pt(0,0))}
+ case'l':return G(x,y+16,1,O(0,2,9,v('shadow'),3)+R(-2.5,-50,5,52,'#3d4256',2)+R(-8,-58,16,10,'#3d4256',3)+R(-5,-55,10,6,night?'#ffe07a':'#fff4c4',2)+(night?O(0,-52,22,'#ffe07a',22,'opacity=".25"'):''));
+ case'b':return G(x,y+12,1,O(0,2,20,v('shadow'),4)+R(-18,-14,36,6,v('wood'),2)+R(-18,-24,36,6,v('wood'),2)+R(-15,-9,4,10,v('wood2'))+R(11,-9,4,10,v('wood2')));
+ default:return ANI[k]?G(x,y0-4,1,bob(ANI[k]())):''}}
+
+// A tile with its outer corners rounded: a corner is round when neither neighbour on that side is of the same kind
+function tileP(t,same,q=24){const c=t%CN,r=t/CN|0,x=c*T,y=r*T,n=(a,b)=>{const u=tile(c+a,r+b);return u>=0&&same(u)},tl=!n(-1,0)&&!n(0,-1),tr=!n(1,0)&&!n(0,-1),br=!n(1,0)&&!n(0,1),bl=!n(-1,0)&&!n(0,1),k=s=>s?q:0;
+ return`M${x+k(tl)} ${y}H${x+T-k(tr)}${tr?`Q${x+T} ${y} ${x+T} ${y+q}`:''}V${y+T-k(br)}${br?`Q${x+T} ${y+T} ${x+T-q} ${y+T}`:''}H${x+k(bl)}${bl?`Q${x} ${y+T} ${x} ${y+T-q}`:''}V${y+k(tl)}${tl?`Q${x} ${y} ${x+q} ${y}`:''}z`}
+const shape=(M,f)=>{let d='';for(let t=0;t<N;t++)if(f(M[t]))d+=tileP(t,u=>f(M[u]));return d};
 let uid=0;
-// --- The six worlds ---
-const DR={
-miniature(){const id='fq'+ ++uid;return`<defs><pattern id="${id}" width="134" height="78" patternUnits="userSpaceOnUse">${D('M67 0L134 39 67 78 0 39z',v('grass2'))}</pattern></defs>`+R(0,0,W,H,v('grass'))+`<rect width="${W}" height="${H}" fill="url(#${id})" opacity=".42"/>`
- +ln(river,v('bank'),96)+`<g transform="translate(0 9)">${ln(river,v('water'),76)}</g>`+ln('M60 640q60-8 110 14M300 688q70 18 130-4M590 652q80-18 150-14M960 702q70 24 130 22',v('water2'),6)
- +`<g transform="translate(0 9)">${ln(roads,v('edge'),38)}</g>`+ln(roads,v('road'),36)+ln(roads,v('edge'),3,'stroke-dasharray="12 18" opacity=".75"')
- +brs().map(([x,y])=>R(x-27,y-40,10,94,v('wood2'))+R(x-27,y-52,10,92,v('wood'))+R(x+17,y-40,10,94,v('wood2'))+R(x+17,y-52,10,92,v('wood'))).join('')
- +flows()+TR.map(([x,y,s=1],i)=>cube(x,y,s*1.05,i)).join('')},
-valley(){return R(0,0,W,H,v('grass'))+D(`M0 0H${W}V80Q1000 20 480 90T0 70zM240 300q90-60 190 0t-30 110-190-20zM610 320q100-70 190 10t-60 90-150-30zM930 300q110-60 180 10t-50 100-150-30zM250 950q110-50 190 20t-60 90-160-40zM930 960q110-60 190 10t-60 100-160-40zM590 1250q110-60 190 10t-60 90-160-30zM0 ${H}V1500Q400 1560 800 1510T${W} 1530V${H}z`,v('grass2'))+ln(river,v('edge'),86)+ln(river,v('water'),72)+ln('M60 628q60-8 110 14M300 676q70 18 130-4M590 640q80-18 150-14M960 690q70 24 130 22',v('water2'),6)+ln(roads,v('edge'),40)+ln(roads,v('road'),30)+brs().map(([x,y])=>R(x-25,y-46,9,92,v('wood'),3)+R(x+16,y-46,9,92,v('wood'),3)).join('')+flows()+TR.map(([x,y,s=1],i)=>tree(x,y,s,i)).join('')},
-islands(){return R(0,0,W,H,v('water'))+ln([[60,60],[330,60],[660,90],[1000,60],[320,340],[660,360],[1010,350],[310,640],[640,690],[1000,670],[330,1010],[670,1000],[1000,1010],[320,1310],[660,1300],[1000,1300],[330,1530],[1280,680],[40,680],[660,1540],[1290,1310],[30,1300]].map(([x,y])=>`M${x} ${y}q11-11 22 0t22 0`).join(''),v('water2'),5)
- +ln(roads,v('wood2'),34,'transform="translate(0 7)"')+D(roads,'none',`stroke="${v('wood2')}" stroke-width="34"`)+D(roads,'none',`stroke="${v('wood')}" stroke-width="30" stroke-dasharray="12 3"`)
- +SL.map(([x,y],i)=>G(x,y-12,1,D(isl,v('water2'),`stroke="${v('water2')}" stroke-width="30" stroke-linejoin="round" opacity=".6" transform="translate(0 9)"`)+D(isl,v('sand2'),'transform="translate(0 11)"')+D(isl,v('sand'))+G(0,-5,.82,D(isl,v('grass')))+palm(-96,-22,.95)+(i%2?palm(100,-30,.85):palm(98,-26,.7))+flow(-60,44,i))).join('')
- +[[330,480,1],[1010,1180,1],[660,1170,.8]].map(([x,y,s])=>G(x,y-120,s,ln('M-36 14q36 12 72 0',v('water2'),5)+D('M-30 2h62l-11 17h-40z',v('route'))+D('M0-2V-48L33-2z',v('paper'))+D('M-5-2V-36L-26-2z',v('sand')))).join('')},
-treasure(){const k=v('ink'),q=`stroke="${k}" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"`,mt=(x,y,s)=>G(x,y,s,D('M-44 0L-8-60 8-46 18-56 50 0z',v('sand'),q)+D('M-8-60L4-26M18-56l6 24M10-34l8 22','none',q)+D('M-19-42L-8-60 0-52-5-40-11-46z',v('cap'))),pi=(x,y,s,i)=>G(x,y,s,D('M0 0V-9M-15-9L0-46 15-9z',v('leaf'+lf(i)),q)+D('M-6-30L0-46 6-30 2-34-1-29z',v('cap'))),id='fq'+ ++uid;
- return`<defs><radialGradient id="${id}" r=".78"><stop offset=".5" stop-color="${v('paper')}"/><stop offset="1" stop-color="${v('paper2')}"/></radialGradient></defs>`+R(0,0,W,H,`url(#${id})`)+[[200,330,90],[1010,420,110],[640,1010,120],[300,1330,80],[1090,1320,100]].map(([x,y,r])=>O(x,y,r,v('paper2'),r*.7,'opacity=".45"')).join('')
- +ln(river,k,80)+ln(river,v('water'),73)+ln('M60 640q14-9 28 0t28 0M300 690q14-9 28 0t28 0M620 636q14-9 28 0t28 0M980 700q14-9 28 0t28 0',k,3,'opacity=".6"')
- +ln(roads,v('road'),28)+ln(roads,v('route'),6,'stroke-dasharray="20 18"')+brs().map(([x,y])=>ln(`M${x-22} ${y-44}q-6 44 0 88M${x+22} ${y-44}q6 44 0 88`,k,5)).join('')
- +TR.map(([x,y,s=1],i)=>i%7==3?mt(x,y,s):pi(x,y,s*1.05,i)).join('')
- +G(1010,950,1.2,`<circle r="44" fill="${v('road')}" ${q}/>`+D('M0-62L12 0 0 62-12 0z',v('route'),q)+D('M-62 0L0-12 62 0 0 12z',v('sand'),q))
- +ln(`M24 28Q330 12 660 26T1316 22Q1330 400 1314 790T1318 1534Q900 1548 600 1534T22 1538Q10 1100 24 780T24 28z`,k,4,'opacity=".5"')}};
+// --- The ground of a town: grass, sand, water, snow and streets ---
+function draw(o,M,Rd){const{f}=norm(o);M??=fresh();Rd??=new Set;const id='fq'+ ++uid;let g='';
+ if(f=='treasure')g+=`<defs><radialGradient id="${id}" r=".78"><stop offset=".5" stop-color="${v('paper')}"/><stop offset="1" stop-color="${v('paper2')}"/></radialGradient></defs>`+R(0,0,W,H,`url(#${id})`)+[[200,330,90],[1010,420,110],[640,1010,120],[300,1530,80],[1090,1720,100],[500,2000,90]].map(([x,y,r])=>O(x,y,r,v('paper2'),r*.7,'opacity=".45"')).join('');
+ else if(f=='miniature')g+=`<defs><pattern id="${id}" width="140" height="81" patternUnits="userSpaceOnUse">${D('M70 0L140 40.5 70 81 0 40.5z',v('grass2'))}</pattern></defs>`+R(0,0,W,H,v('grass'))+`<rect width="${W}" height="${H}" fill="url(#${id})" opacity=".42"/>`;
+ else g+=R(0,0,W,H,v('grass'))+[[240,300],[930,330],[600,700],[250,1050],[960,1000],[600,1420],[250,1780],[980,1750],[620,2080]].map(([x,y],i)=>O(x,y,110+i%3*20,v('grass2'),60,'opacity=".6"')).join('');
+ const sa=shape(M,isS),wa=shape(M,isW),sn=shape(M,isN),ink=f=='treasure';
+ if(sa)g+=D(sa,v('sand'),`stroke="${ink?v('ink'):v('sand2')}" stroke-width="${ink?3.5:6}" paint-order="stroke"`);
+ if(wa)g+=(f=='islands'?D(wa,v('sand'),`stroke="${v('sand')}" stroke-width="22" stroke-linejoin="round"`):'')+D(wa,v('water'),`stroke="${ink?v('ink'):f=='islands'?v('sand2'):v('bank')}" stroke-width="${ink?3.5:f=='islands'?4:9}" paint-order="stroke"`)
+  +[...M].map((k,t)=>isW(k)&&k!='d'&&t%3==0?(([x,y])=>ln(`M${x-14} ${y}q7-6 14 0t14 0`,v('water2'),3,'opacity=".8"'))(cxy(t)):'').join('');
+ if(sn)g+=D(sn,v('snow'),`stroke="${ink?v('ink'):v('ice')}" stroke-width="${ink?3.5:6}" paint-order="stroke"`);
+ // Streets: a line between each pair of neighbouring street tiles; bridges where they cross water
+ let rd='';for(const t of Rd){const[x,y]=cxy(t),c=t%CN;let one=true;for(const u of[c<CN-1?t+1:-1,t+CN])if(u>=0&&u<N&&Rd.has(u)){const[a,b]=cxy(u);rd+=`M${x} ${y}L${a} ${b}`;one=false}if(one&&!Rd.has(t-1)&&!Rd.has(t-CN))rd+=`M${x} ${y}h.1`}
+ if(rd)g+=f=='treasure'?ln(rd,v('road'),26)+ln(rd,v('route'),6,'stroke-dasharray="18 16"'):f=='valley'?ln(rd,v('edge'),36)+ln(rd,v('road'),28):`<g transform="translate(0 5)">${ln(rd,v('edge'),36)}</g>`+ln(rd,v('road'),32)+(f=='miniature'?ln(rd,v('edge'),3,'stroke-dasharray="10 14" opacity=".75"'):'');
+ for(const t of Rd)if(isW(M[t])){const[x,y]=cxy(t),hz=Rd.has(t-1)||Rd.has(t+1);g+=G(x,y,1,`<g transform="rotate(${hz?90:0})">${[-24,-12,0,12,24].map(d=>R(-21,d-5,42,10,v('wood'),2)).join('')+R(-24,-34,5,68,v('wood2'),2)+R(19,-34,5,68,v('wood2'),2)}</g>`)}
+ if(f=='treasure')g+=ln(`M24 28Q330 12 660 26T1306 22Q1320 700 1304 1400T1308 2146Q900 2160 600 2146T22 2150Q10 1500 24 900T24 28z`,v('ink'),4,'opacity=".5"');
+ return g}
+// The objects, each with the y it stands on, to be mixed and sorted with the buildings
+function things(o,M,night,be){const{f}=norm(o);M??=fresh();const l=[];for(let t=0;t<N;t++){const k=M[t];if('.wsnr'.includes(k))continue;const[x,y]=cxy(t);l.push([y+20,thing(k,x,y,t,f,M,t,night,be)])}return l}
+// A piece by itself, for the palette
+function icon(o,k){const{f}=norm(o),gk=isW(k)?'water':isS(k)?'sand':isN(k)?'snow':k=='r'?'road':'grass';
+ return`<svg viewBox="-42 -64 84 88" aria-hidden="true"><rect x="-36" y="-30" width="72" height="52" rx="12" fill="${v(gk)}" stroke="${gk=='road'?v('edge'):'none'}" stroke-width="4"/>${'wsnr'.includes(k)?'':thing(k,0,-16,k=='h'?0:7,f,k,-1,false)}</svg>`}
+
 // --- Colours: by day, per world and season. Light tints them afterwards ---
 const LAND={
  spring:{grass:'#a3dc8c',grass2:'#88ca78',grassb:'#b3e49c',leaf:'#5fbb6b',leaf2:'#3f9650',leafb:'#f6b3c4',leaf2b:'#dd86a0',fl0:'#ffffff',fl1:'#f79ab2',flc:'#ffd24a'},
  summer:{grass:'#8ed08b',grass2:'#76bf78',grassb:'#9bd896',leaf:'#3f9a5a',leaf2:'#2f7f4b',leafb:'#52a862',leaf2b:'#378a4f',fl0:'#ffffff',fl1:'#ffe07a',flc:'#f0a52c'},
  autumn:{grass:'#d8c582',grass2:'#c6ae67',grassb:'#e0d094',leaf:'#d98a35',leaf2:'#b3651f',leafb:'#b9502f',leaf2b:'#90381f',fl0:'#c9702f',fl1:'#e2ab45',flc:'#8f4a1f'},
- winter:{grass:'#e6eff6',grass2:'#d0dfea',grassb:'#f3f8fb',leaf:'#4f9080',leaf2:'#38705f',leafb:'#5b9a8a',leaf2b:'#427b6b',fl0:'#ffffff',fl1:'#b9d0e0',flc:'#e3edf4',cap:'#ffffff',water:'#86c3e2',water2:'#d4edf8',edge:'#b9cbd8',road:'#f5f1e8',sand:'#eef0ec',sand2:'#c3ccd0',shadow:'#a9c0cf',bank:'#a5bccb'}};
-const BASE={road:'#fbf3dd',edge:'#d9c9a0',water:'#4bb4ea',water2:'#93d8f8',shadow:'#4f9c5e',trunk:'#8a5a3b',wood:'#b87a48',wood2:'#8a5730',stone:'#d9dbe2',stone2:'#b4b8c4',stone3:'#8f94a5',bank:'#b98f5e',sand:'#ffe3a1',sand2:'#d9a95f',route:'#c8432c',paper:'#f8ebca',paper2:'#e2c48d',ink:'#6b4a34',soil:'#b9704e',soil2:'#98533f',sky:'#5cc3e6',sky2:'#d6f1ef',cloud:'#ffffff',cap:''};
-const MOD={miniature:{road:'#f3efe4',edge:'#c5bda6'},islands:{water:'#35bcd9',water2:'#8fe2ea'},
- treasure:{water:'#a9cfc6',road:'#fdf6e0',sand:'#f3dfb4'}};
+ winter:{grass:'#e6eff6',grass2:'#d0dfea',grassb:'#f3f8fb',leaf:'#4f9080',leaf2:'#38705f',leafb:'#5b9a8a',leaf2b:'#427b6b',fl0:'#ffffff',fl1:'#b9d0e0',flc:'#e3edf4',cap:'#ffffff',water:'#86c3e2',water2:'#d4edf8',edge:'#b9cbd8',road:'#f5f1e8',sand:'#eef0ec',sand2:'#c3ccd0',shadow:'#a9c0cf',bank:'#a5bccb',snow:'#ffffff',ice:'#bcd3e2'}};
+const BASE={road:'#fbf3dd',edge:'#d9c9a0',water:'#4bb4ea',water2:'#93d8f8',shadow:'#4f9c5e',trunk:'#8a5a3b',wood:'#b87a48',wood2:'#8a5730',stone:'#d9dbe2',stone2:'#b4b8c4',stone3:'#8f94a5',bank:'#b98f5e',sand:'#ffe3a1',sand2:'#d9a95f',route:'#c8432c',paper:'#f8ebca',paper2:'#e2c48d',ink:'#6b4a34',soil:'#b9704e',soil2:'#98533f',snow:'#f4f8fb',ice:'#c9e3f0',grass:'#8ed08b',cap:''};
+const MOD={miniature:{road:'#f3efe4',edge:'#c5bda6'},valley:{road:'#f1dfb2',edge:'#d2b77e'},islands:{water:'#35bcd9',water2:'#8fe2ea',road:'#f6e6bd',edge:'#d9b977'},
+ treasure:{water:'#a9cfc6',road:'#fdf6e0',sand:'#f3dfb4',grass:'#f3e4bd'}};
 const INK={spring:{leaf:'#cbd7a2',leafb:'#ecc3bd'},summer:{leaf:'#b5c48a',leafb:'#c6cf9c'},autumn:{leaf:'#dfaa66',leafb:'#cc8253'},winter:{leaf:'#c3cfc4',leafb:'#d5dcd2',paper:'#f3efe2',paper2:'#cfcdbf',water:'#bcd6dc',sand:'#e8e2d0',road:'#fffdf6'}};
-const MUN={miniature:[_t('Miniature'),_t('Diamond meadow, kerbed streets and block trees. Made for the Miniature buildings.')],valley:[_t('Valley'),_t('Gentle hills, a river and dirt paths.')],islands:[_t('Islands'),_t('Every place is an island, joined to the others by walkways.')],treasure:[_t('Treasure map'),_t('Parchment and ink, with routes marked in red.')]};
+const MUN={miniature:[_t('Miniature'),_t('Diamond meadow, kerbed streets and block trees. Made for the Miniature buildings.')],valley:[_t('Valley'),_t('Gentle hills, round trees and dirt paths.')],islands:[_t('Islands'),_t('Turquoise sea, sandy shores and palm trees.')],treasure:[_t('Treasure map'),_t('Parchment and ink, with routes marked in red.')]};
 const EST={spring:_t('Spring'),summer:_t('Summer'),autumn:_t('Autumn'),winter:_t('Winter')},LUZ={auto:_t('Automatic'),clock:_t('By the clock'),day:_t('Day'),dusk:_t('Sunset'),night:_t('Night')};
 const ok=(t,k,d)=>Object.hasOwn(t,k)?k:d,norm=o=>({f:ok(MUN,o?.f,'miniature'),e:ok(EST,o?.e,'summer'),l:ok(LUZ,o?.l,'auto')});
 // auto follows light or dark mode; clock checks the time
 const light=(o,dark)=>{const l=norm(o).l;if(l=='auto')return dark?'night':'day';if(l!='clock')return l;const h=new Date().getHours();return h>=7&&h<18?'day':h>=18&&h<21?'dusk':'night'};
 function vars(o,dark){const{f,e}=norm(o),l=light(o,dark),c={...BASE,...MOD[f],...LAND[e],...(f=='treasure'?INK[e]:{})};
- if(f=='islands'&&e!='winter')c.shadow='#4f9c5e';if(f=='islands'&&e=='winter')c.water='#6db9d4';if(e=='autumn')c.shadow='#a88f4c';
+ if(f=='treasure')c.grass=MOD.treasure.grass;if(f=='islands'&&e!='winter')c.shadow='#4f9c5e';if(f=='islands'&&e=='winter')c.water='#6db9d4';if(e=='autumn')c.shadow='#a88f4c';
  c.top=mx(c.leaf,'#ffffff',.22);c.topb=mx(c.leafb,'#ffffff',.22);if(e=='winter')c.top=c.topb='#ffffff';
- const t=k=>{if(!c[k])return'transparent';let x=c[k];if(l=='dusk'){if(k=='sky')return'#7a6bb0';if(k=='sky2')return'#ffc39a';return/water/.test(k)?mx(x,'#f48fb0',.34):mx(mx(x,'#ff9a4a',.15),'#8a3f7a',.06)}if(l=='night'){if(k=='sky')return'#141a42';if(k=='sky2')return'#3d4a86';if(k=='route')return'#e0674f';if(k=='ink')return'#1c1a36';if(k=='cloud')return'#5a669c';if(/paper|sand/.test(k)&&f=='treasure')return mx(x,'#2b2348',.6);return mx(x,/water/.test(k)?'#101f5c':e=='winter'?'#16275e':'#0f1c40',/leaf|top/.test(k)?(e=='winter'?.4:.5):k=='road'||k=='edge'&&f!='grid'?.54:e=='winter'?.56:.66)}return x};
+ const t=k=>{if(!c[k])return'transparent';let x=c[k];if(l=='dusk')return/water/.test(k)?mx(x,'#f48fb0',.34):mx(mx(x,'#ff9a4a',.15),'#8a3f7a',.06);
+  if(l=='night'){if(k=='route')return'#e0674f';if(k=='ink')return'#1c1a36';if(/paper|sand|grass/.test(k)&&f=='treasure')return mx(x,'#2b2348',.6);return mx(x,/water/.test(k)?'#101f5c':e=='winter'?'#16275e':'#0f1c40',/leaf|top/.test(k)?(e=='winter'?.4:.5):k=='road'||k=='edge'?.54:e=='winter'?.56:.66)}return x};
  return Object.keys(c).map(k=>`--${k}:${t(k)}`).join(';')}
-const draw=(o,ed)=>{if(ed)use(ed);const s=DR[norm(o).f]();use();return s},tint=l=>l=='dusk'?`<rect width="${W}" height="${H}" fill="#ff7a3c" opacity=".1" pointer-events="none"/>`:'';
+const tint=l=>l=='dusk'?`<rect width="${W}" height="${H}" fill="#ff7a3c" opacity=".1" pointer-events="none"/>`:'';
 // Thumbnail with buildings for the catalogue and the editor
-const SHOW=[['library',4,'#2f8f9d'],['square',5,'#e8643c'],['clinic',6,'#3f9a5a'],['house',8,'#d8452b'],['market',9,'#1765c4'],['park',10,'#d8452b']];
-function svg(o,dark,box='20 290 960 640',extra=''){const l=light(o,dark),n=l=='night';return`<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" style="${vars(o,dark)}" aria-hidden="true">${draw(o)}${SHOW.map(([m,s,c])=>`<g transform="translate(${SL[s][0]} ${SL[s][1]-26})scale(1.12)">${Buildings.draw({m,e:o.house||'iso',c,w:0,x:'none'},n)}</g>`).join('')}${extra}${tint(l)}</svg>`}
-return{W,H,C,SL,E,link,seg,net,draw,vars,light,tint,norm,svg,MUN,EST,LUZ}})();
+const SHOW=[['library',13,'#2f8f9d'],['square',14,'#e8643c'],['house',20,'#d8452b'],['market',21,'#1765c4'],['park',22,'#d8452b']];
+// A busy corner of a town, so each world shows its water, trees, snow and animals
+const SAMPLE=(()=>{const a=[...fresh()],site=(s,l)=>{const c=3*(s%C)+1,r=3*(s/C|0)+1;l.forEach((k,n)=>a[(r+(n>>1))*CN+c+n%2]=k)};
+ site(12,['T','t','f','T']);site(15,['n','P','Q','R']);site(19,['t','f','T','t']);site(25,['T','u','t','f']);site(26,['m','T','t','m']);site(27,['f','t','g','f']);site(28,['h','t','f','h']);return a.join('')})();
+function svg(o,dark,box='260 450 800 533',extra=''){const l=light(o,dark),n=l=='night',M=SAMPLE,occ=SHOW.map(s=>s[1]);
+ const b=SHOW.map(([m,s,c])=>[SL[s][1],`<g transform="translate(${SL[s][0]} ${SL[s][1]-19})scale(.8)">${Buildings.draw({m,e:o.house||'iso',c,w:0,x:'none'},n)}</g>`]);
+ return`<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" style="${vars(o,dark)}" aria-hidden="true">${draw(o,clear(M,occ),roads(M,occ,20))}${[...things(o,clear(M,occ),n,o.house),...b].sort((a,c)=>a[0]-c[0]).map(x=>x[1]).join('')}${extra}${tint(l)}</svg>`}
+return{T,C,CN,RN,W,H,N,SL,door,siteT,siteOf,cor,at,cxy,old2new,PC,GR,fresh,buildable,clear,put,roads,way,draw,things,icon,vars,light,tint,norm,svg,MUN,EST,LUZ}})();
