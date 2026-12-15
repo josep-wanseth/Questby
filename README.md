@@ -11,7 +11,8 @@ Turn your to-dos and calendar into side quests in an illustrated town you build 
 - **Final bosses:** big goals split into smaller quests, with eight ready-made goals to start from, such as a handstand or a new language.
 - **Two ways to add steps:** one box per step, or a single text where every comma is a step.
 - **Your own experience:** after writing the steps, choose the XP of each one, or the same for all, and the reward for finishing.
-- **Repeating quests:** every day, every 2 days, weekly...
+- **Repeating quests:** every few days, or on the days of the week you choose, at a time.
+- **Deadlines and reminders:** quests have the day you want to do them and, apart, an optional deadline; bosses and plans can have a deadline too. Choose one or more reminders before each: at the time, 10 or 30 minutes, an hour, one or two days, or a week.
 - **Plans:** named lists, with an optional day, of the quests you will do in order; the map draws the route and walks you to the next stop.
 - **A clean map:** only the town until you tap a building.
 - **A town of tiles:** zoom with the buttons or two fingers, and decorate any free tile with water, sand, snow, paths, trees, mountains, little houses, parks, fences, lamps, benches, penguins, ducks, bunnies and foxes. Streets join every building on their own.
@@ -20,6 +21,7 @@ Turn your to-dos and calendar into side quests in an illustrated town you build 
 - **Calendar:** weekly view and `.ics` import.
 - **Two languages:** English and Spanish, switchable at any time.
 - **Progress:** levels, attributes, streaks, achievements and place mastery.
+- **Accounts:** sign in with Google or with email and password to keep your game in the cloud and open it on any device, or play without an account in this browser only. Log out and delete the account from Character.
 
 ## Make it yours
 
@@ -42,7 +44,27 @@ There is nothing to install or build. Open `index.html` in a browser, or serve t
 python -m http.server 8000
 ```
 
-Then go to `http://localhost:8000`. Fonts load from Google Fonts. Your data stays in your browser's local storage.
+Then go to `http://localhost:8000`. Fonts load from Google Fonts. Without an account, your data stays in your browser's local storage.
+
+## Accounts and cloud saves
+
+Accounts use [Firebase](https://firebase.google.com) on its free plan. To turn them on:
+
+1. Create a Firebase project and add a web app to it.
+2. Paste its `firebaseConfig` into `firebase-config.js`.
+3. In Authentication, enable the Google and Email/Password providers, and add the site's domain to the authorised domains.
+4. Create a Firestore database and publish the rules in `firestore.rules`, so each player can only read and write their own game.
+
+Each game is stored at `users/{user id}` as the same text the browser keeps locally.
+
+## Reminders
+
+While the app is open, reminders show as notifications (or inside the app). To get them with the app closed:
+
+1. In Firebase, go to Project settings → Cloud Messaging → Web Push certificates, generate a key pair and paste the public key into `FIREBASE_VAPID` in `firebase-config.js`.
+2. In Project settings → Service accounts, generate a private key. In the GitHub repository, go to Settings → Secrets and variables → Actions and save its whole content as a secret called `FIREBASE_SERVICE_ACCOUNT`. Never commit this file.
+
+Every 10 minutes, `.github/workflows/reminders.yml` runs `tools/send-reminders.mjs`, which sends the reminders that are due to each player's devices. GitHub pauses scheduled workflows after 60 days without changes in the repository; it sends an email and they can be turned back on with one click. On iPhone, notifications only work after adding the web to the home screen.
 
 ## Project structure
 
@@ -55,6 +77,8 @@ Then go to `http://localhost:8000`. Fonts load from Google Fonts. Your data stay
 | `worlds.js` | The tile map, streets, decoration pieces, worlds, seasons and light |
 | `theme.js` | Fonts, colours, buttons, markers and icons |
 | `i18n.js` | Interface language and the Spanish texts |
+| `cloud.js`, `firebase-config.js`, `firestore.rules` | Accounts and cloud saves |
+| `sw.js`, `manifest.json`, `tools/`, `.github/workflows/` | Reminders that arrive with the app closed |
 | `design/` | Interactive design catalogues; start with `design/art-guide.html` |
 | `journey/` | How the design evolved, with screenshots |
 

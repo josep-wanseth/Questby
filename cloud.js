@@ -1,0 +1,29 @@
+// SideQuest accounts: sign in with Google or with email and password, and keep the game in the cloud (Firebase).
+// The Firebase code is only downloaded when it is needed. Without firebase-config.js, accounts are off.
+window.Cloud=(()=>{
+const V='10.12.2',U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`,ready=!!window.FIREBASE_CONFIG?.apiKey;
+let A,F,fb,auth,db,user=null,started=null;
+function init(){if(!ready)return Promise.reject(Object.assign(new Error('off'),{code:'off'}));
+ return started??=(async()=>{const[app,a,f]=await Promise.all(['app','auth','firestore'].map(m=>import(U(m))));A=a;F=f;
+  fb=app.initializeApp(window.FIREBASE_CONFIG);auth=a.getAuth(fb);auth.languageCode=I18n.lang;db=f.getFirestore(fb);
+  // Wait for the first answer: is someone signed in on this device?
+  user=await new Promise(ok=>{const stop=a.onAuthStateChanged(auth,u=>{stop();ok(u)})});a.onAuthStateChanged(auth,u=>user=u);
+  try{await a.getRedirectResult(auth)}catch{}return user})().catch(e=>{started=null;throw e})}
+const go=async f=>{await init();return f()},ref=()=>F.doc(db,'users',user.uid),isG=u=>u.providerData.some(p=>p.providerId=='google.com');
+const signed=r=>(user=r.user);
+return{ready,init,
+ get user(){return user&&{uid:user.uid,email:user.email,google:isG(user)}},
+ // Google opens a window; where windows are blocked, the whole page goes to Google and comes back
+ google:()=>go(async()=>{const p=new A.GoogleAuthProvider();try{return signed(await A.signInWithPopup(auth,p))}catch(e){if(e.code=='auth/popup-blocked'){await A.signInWithRedirect(auth,p);return null}throw e}}),
+ signIn:(e,p)=>go(async()=>signed(await A.signInWithEmailAndPassword(auth,e,p))),
+ signUp:(e,p)=>go(async()=>signed(await A.createUserWithEmailAndPassword(auth,e,p))),
+ reset:e=>go(()=>A.sendPasswordResetEmail(auth,e)),
+ out:()=>go(async()=>{await A.signOut(auth);user=null}),
+ load:()=>go(async()=>{const s=await F.getDoc(ref());return s.exists()?s.data():null}),
+ put:d=>go(()=>F.setDoc(ref(),d,{merge:true})),
+ // Push reminders: this device's address for Firebase Cloud Messaging, kept in the player's document
+ token:(reg,vapidKey)=>go(async()=>{const m=await import(U('messaging'));const t=await m.getToken(m.getMessaging(fb),{vapidKey,serviceWorkerRegistration:reg});if(t)await F.setDoc(ref(),{tok:{[t]:Date.now()}},{merge:true});return t}),
+ untoken:t=>go(()=>F.updateDoc(ref(),new F.FieldPath('tok',t),F.deleteField())),
+ // Deleting asks who you are again first: Google in a window, email with the password. Then the game and the account go
+ remove:pw=>go(async()=>{const u=auth.currentUser;if(isG(u))await A.reauthenticateWithPopup(u,new A.GoogleAuthProvider());else await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,pw));
+  await F.deleteDoc(ref());await A.deleteUser(u);user=null})}})();

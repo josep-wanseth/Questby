@@ -1,0 +1,26 @@
+name: Reminders
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: key
+        run: echo "on=${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}" >> "$GITHUB_OUTPUT"
+      - if: steps.key.outputs.on == 'true'
+        uses: actions/checkout@v4
+      - if: steps.key.outputs.on == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - if: steps.key.outputs.on == 'true'
+        working-directory: tools
+        run: npm install --no-save --no-package-lock firebase-admin@12
+      - if: steps.key.outputs.on == 'true'
+        working-directory: tools
+        run: node send-reminders.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

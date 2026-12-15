@@ -93,9 +93,22 @@ function setLang(l){if(l==I18n.lang)return;const m=I18n.map(l),f=x=>Object.hasOw
 const langs=()=>`<h3>${_t('Language')}</h3><div class="cho">${[['en','English'],['es','Español']].map(([k,n])=>`<button type="button" data-a="lang" data-v="${k}" lang="${k}" aria-pressed="${k==I18n.lang}">${n}</button>`).join('')}</div>`;
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch{} if(!S?.q)S=seed();
 let placing=null,shown=false,openPl=null,plans=false,openG=null,openP=null,moving=null,D=null,tab='map',sel=null,day=plus(0),walking=false,prev=null,edit=null,auto=false,tt;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const isDone=q=>q.k=='daily'?!!q.done&&q.done>plus(-(q.n||1)):!!q.done; // a repeating quest stays done for n days
-const late=q=>q.k=='main'&&!isDone(q)&&q.day<plus(0);
+let onSave=()=>{};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}onSave()};
+// A repeating quest stays done for n days, or, on chosen days of the week, until the next of those days
+const wkly=q=>q.k=='daily'&&q.rp=='w'&&q.wd?.length,lastOcc=q=>{for(let i=0;i<7;i++){const d=plus(-i);if(q.wd.includes(toD(d).getDay()))return d}return plus(-6)};
+const isDone=q=>q.k=='daily'?!!q.done&&(wkly(q)?q.done>=lastOcc(q):q.done>plus(-(q.n||1))):!!q.done;
+// A moment from a day and an optional time
+const atT=(d,t,def='09:00')=>{const x=toD(d),[h,m]=(t||def).split(':');x.setHours(+h,+m,0,0);return+x};
+// Late: past its deadline, or, without one, past the day it was planned for
+const late=q=>!isDone(q)&&(q.dl?atT(q.dl,q.dlt,'23:59')<Date.now():q.k=='main'&&q.day<plus(0));
+// --- Deadlines, days of the week and reminders ---
+const WD=[1,2,3,4,5,6,0],wdShort=d=>new Date(2024,0,7+d).toLocaleDateString(I18n.lang,{weekday:'short'}),wdLong=d=>new Date(2024,0,7+d).toLocaleDateString(I18n.lang,{weekday:'long'});
+const REM=()=>[[0,_t('At the time')],[10,_t('10 min before')],[30,_t('30 min before')],[60,_t('1 hour before')],[1440,_t('1 day before')],[2880,_t('2 days before')],[10080,_t('1 week before')]];
+const remUI=(l=[])=>REM().map(([m,n])=>`<button type="button" class="rmc" data-a="rem" data-v="${m}" aria-pressed="${l.includes(m)}">${n}</button>`).join('');
+const remOf=el=>[...el.querySelectorAll('.rmc[aria-pressed=true]')].map(b=>+b.dataset.v);
+const wdUI=(l=[])=>WD.map(d=>`<button type="button" class="wdc" data-a="wd" data-v="${d}" aria-pressed="${l.includes(d)}" aria-label="${wdLong(d)}">${wdShort(d).replace('.','').slice(0,ES?2:3)}</button>`).join('');
+const dlTxt=o=>o.dl?_t('Deadline')+' '+dayName(o.dl).toLowerCase()+(o.dlt?' '+o.dlt:''):'';
+const rpTxt=q=>(wkly(q)?WD.filter(d=>q.wd.includes(d)).map(d=>wdShort(d).replace('.','')).join(', '):every(q.n))+(q.time?' · '+q.time:'');
 const ord=(a,b)=>((a.day||'9')+(a.time||'99')).localeCompare((b.day||'9')+(b.time||'99'));
 const goal=q=>q?.g&&S.g.find(g=>g.id==q.g), steps=g=>S.q.filter(q=>q.g==g.id);
 const locked=q=>(q.after||[]).some(i=>{const a=S.q.find(x=>x.id==i);return a&&!isDone(a)});
@@ -120,13 +133,13 @@ function settle(g){if(!g||g.done)return;const l=steps(g);if(!l.length){S.g=S.g.f
 
 // --- Views ---
 const card=(q,open,where=true)=>{const d=isDone(q),n=q.items.filter(i=>i.d).length;
- const G=goal(q),w=G&&q.k=='side'?(G.type=='boss'?(_t('Boss:')+' '):(_t('Skill:')+' '))+G.t:q.k=='daily'?every(q.n):q.k=='side'?_t('Side quest'):(late(q)?(_t('Overdue,')+' '):'')+dayName(q.day)+(q.time?' '+q.time:'');
+ const G=goal(q),w=(late(q)?(_t('Overdue,')+' '):'')+(G&&q.k=='side'?(G.type=='boss'?(_t('Boss:')+' '):(_t('Skill:')+' '))+G.t:q.k=='daily'?rpTxt(q):q.k=='side'?_t('Side quest'):dayName(q.day)+(q.time?' '+q.time:''))+(q.dl?' · '+dlTxt(q):'');
  return`<article class="q ${G?G.type:q.k} ${d?'done':''}"><div class="qh"><button class="tick" data-a="done" data-v="${q.id}" aria-label="${d?_t('Reopen'):_t('Complete')}: ${esc(q.t)}"><i>${I('ok')}</i></button>
  <button class="qt" data-a="edit" data-v="${q.id}"><strong>${esc(q.t)}</strong><small><em>${esc(w)}</em>${whoOf(q)?(' '+_t('with')+' ')+esc(whoOf(q).n):where?(' '+_t('in')+' ')+esc(P[q.p].n):''}${q.items.length?`, ${n} ${_t('of')} ${q.items.length} ${_t('on the list')}`:''}</small></button><span class="xp">+${xpOf(q)} XP</span></div>`+
  (open&&!d&&q.items.length?`<ul>${q.items.map((i,j)=>`<li><label><input type="checkbox" data-c="${q.id}" data-j="${j}" ${i.d?'checked':''}><span>${esc(i.t)}</span></label></li>`).join('')}</ul><form class="add" data-add="${q.id}"><input id="add-${q.id}" aria-label="${_t('Add to the list')}" placeholder="${_t('Add something')}" autocomplete="off"><button class="alt">${_t('Add')}</button></form>`:'')+'</article>'};
 const sect=(h,l,open)=>l.length?`<h3>${h}</h3>`+l.map(q=>card(q,open)).join(''):'';
 const gc=g=>{const l=steps(g),n=l.filter(isDone).length,nx=l.find(q=>!isDone(q)&&!locked(q)),b=g.type=='boss';
- return`<button class="bc ${g.type}" data-a="goal" data-v="${g.id}">${b?svgB(g.t,g.done):svgH(level(S.xp))}<span><strong>${esc(g.t)}</strong><small>${g.done?(b?_t('Defeated'):_t('Mastered')):(_t('Now:')+' ')+esc(nx?nx.t:'')}</small><span class="bar"><i style="width:${(b?l.length-n:n)/(l.length||1)*100}%"></i></span><small style="margin:5px 0 0">${b?`${_t('Health')} ${l.length-n} ${_t('of')} ${l.length}`:`${n} ${_t('of')} ${l.length} ${_t('done')}`}</small></span></button>`};
+ return`<button class="bc ${g.type}" data-a="goal" data-v="${g.id}">${b?svgB(g.t,g.done):svgH(level(S.xp))}<span><strong>${esc(g.t)}</strong><small>${g.done?(b?_t('Defeated'):_t('Mastered')):(_t('Now:')+' ')+esc(nx?nx.t:'')}</small>${g.dl&&!g.done?`<small class="${atT(g.dl,g.dlt,'23:59')<Date.now()?'lt':''}">${dlTxt(g)}</small>`:''}<span class="bar"><i style="width:${(b?l.length-n:n)/(l.length||1)*100}%"></i></span><small style="margin:5px 0 0">${b?`${_t('Health')} ${l.length-n} ${_t('of')} ${l.length}`:`${n} ${_t('of')} ${l.length} ${_t('done')}`}</small></span></button>`};
 // The tree places each step by how many previous steps it needs
 function goalTree(g){const l=steps(g),dep=q=>{const a=(q.after||[]).map(i=>l.find(x=>x.id==i)).filter(Boolean);return a.length?1+Math.max(...a.map(dep)):0},R=[];l.forEach(q=>(R[dep(q)]??=[]).push(q));
  const pos={};R.forEach((r,y)=>r.forEach((q,x)=>pos[q.id]=[(x+.5)/r.length*100,(y+.5)/R.length*100]));
@@ -149,7 +162,7 @@ plans(){return`<button class="shut" data-a="hide" aria-label="${_t('Close')}">${
  +`<div class="row"><button class="go" data-a="plnew">${_t('New plan')}</button></div>`},
 plan(){const p=plan(),l=pq(p),nx=l.find(q=>!isDone(q)),B=S.g.filter(g=>!g.done);
  return`<button class="shut" data-a="hide" aria-label="${_t('Close')}">${I('x')}</button><div class="top"><button class="alt" data-a="plback">${_t('All plans')}</button></div>
- <div class="two"><label>${_t('Name')}<input id="pln" maxlength="40" autocomplete="off" value="${esc(p.n)}"></label><label>${_t('Day (optional)')}<input type="date" id="pld" value="${p.d||''}"></label></div>
+ <div class="two"><label>${_t('Name')}<input id="pln" maxlength="40" autocomplete="off" value="${esc(p.n)}"></label><label>${_t('Day (optional)')}<input type="date" id="pld" value="${p.d||''}"></label></div><div class="two"><label>${_t('Deadline (optional)')}<input type="date" id="pldl" value="${p.dl||''}"></label><label>${_t('Time')}<input type="time" id="pldlt" value="${p.dlt||''}"></label></div><fieldset class="pl0" id="plrm"><legend>${_t('Remind me')}</legend><div class="rms">${remUI(p.rem||[])}</div></fieldset>
  ${nx?(nx.p==S.at?`<p class="muted" style="margin:12px 0 0">${_t('You are at')} ${esc(P[S.at].n)}: ${esc(nx.t)}</p>`:`<div class="row"><button class="go" data-a="plgo" ${walking?'disabled':''}>${_t('Go to the next one:')} ${esc(P[nx.p].n)}</button></div>`):l.length?`<p class="muted" style="margin:12px 0 0">${_t('Plan complete!')}</p>`:''}
  <ol class="plst">${l.map((q,i)=>`<li><b>${i+1}</b><div>${card(q,false)}<div class="sb"><button data-a="plup" data-v="${i}" aria-label="${_t('Move up')}" ${i?'':'disabled'}>${I('up')}</button><button data-a="pldown" data-v="${i}" aria-label="${_t('Move down')}" ${i<l.length-1?'':'disabled'}>${I('down')}</button><button data-a="plrm" data-v="${i}" aria-label="${_t('Take out of the plan')}">${I('x')}</button></div></div></li>`).join('')}</ol>
  ${l.length?'':`<p class="muted">${_t('Empty plan. Choose quests you already have or write a new one.')}</p>`}
@@ -160,11 +173,11 @@ who(){const x=S.pp.find(p=>p.id==openP),l=S.q.filter(q=>q.who==x.id&&!isDone(q)&
  return`<div class="top"><button class="alt" data-a="cancel">${_t('Back|return')}</button><button class="alt" data-a="editp" data-v="${x.id}">${_t('Edit person')}</button></div><div class="who">${svgP(x)}<div><h2>${esc(x.n)}</h2><p class="muted">${x.r?esc(x.r)+'. ':''}${_t('Lives in')} ${esc(P[x.b].n)}.</p></div></div>${l.length?l.map(q=>card(q,true,false)).join(''):`<p class="muted" style="margin-top:14px">${_t('You have nothing pending with')} ${esc(x.n)}.</p>`}<div class="row"><button class="go" data-a="new">${_t('New quest with')} ${esc(x.n)}</button></div>`},
 zone(){const z=sel,l=ids.filter(i=>P[i].z==z);return`<div class="top"><div><h2>${_t('Going to:')} ${z}</h2><p class="muted">${mis(l.flatMap(at).length)} ${_t('in this area. Choose the first stop.')}</p></div><button class="alt" data-a="cancel">${_t('Back|return')}</button></div>`+l.filter(i=>at(i).length).map(i=>`<div class="top"><h3>${esc(P[i].n)}</h3><button class="alt" data-a="pick" data-v="${i}">${_t('See route')}</button></div>${at(i).map(q=>card(q,false,false)).join('')}`).join('')},
 list(){const o=S.q.filter(q=>!isDone(q)&&!locked(q)).sort(ord),k=x=>o.filter(q=>q.k==x&&!(q.g&&x=='side')),B=S.g.filter(g=>g.type=='boss').sort((a,b)=>!!a.done-!!b.done),d=S.q.filter(isDone);
- return`<h2>${_t('Quests')}</h2><p class="muted">${o.length?mis(o.length)+(' '+_t('to do')):_t('All done. Create another with the + button.')}</p><h3>${_t('Final bosses')}</h3>${B.length?B.map(gc).join(''):('<p class="muted">'+_t('A final boss is something big, split into quests.')+'</p>')}<div class="row"><button class="alt" data-a="newgoal" data-v="boss">${_t('New final boss')}</button></div>`+sect(_t('Main'),k('main'))+sect(_t('Side quests, whenever it suits you'),k('side'))+sect(_t('Daily'),k('daily'))+sect(_t('Completed'),d)},
-cal(){const b=toD(day),mon=-((b.getDay()+6)%7),w=[...Array(7)].map((_,i)=>plus(mon+i,b)),on=d=>S.q.filter(q=>q.k=='main'&&q.day==d).sort(ord),l=on(day);
+ return`<h2>${_t('Quests')}</h2><p class="muted">${o.length?mis(o.length)+(' '+_t('to do')):_t('All done. Create another with the + button.')}</p><h3>${_t('Final bosses')}</h3>${B.length?B.map(gc).join(''):('<p class="muted">'+_t('A final boss is something big, split into quests.')+'</p>')}<div class="row"><button class="alt" data-a="newgoal" data-v="boss">${_t('New final boss')}</button></div>`+sect(_t('Main'),k('main'))+sect(_t('Side quests, whenever it suits you'),k('side'))+sect(_t('Repeating'),k('daily'))+sect(_t('Completed'),d)},
+cal(){const b=toD(day),mon=-((b.getDay()+6)%7),w=[...Array(7)].map((_,i)=>plus(mon+i,b)),on=d=>S.q.filter(q=>q.k=='main'&&q.day==d||q.dl==d||wkly(q)&&q.wd.includes(toD(d).getDay())).sort(ord),l=on(day);
  return`<div class="top"><h2 style="text-transform:capitalize">${b.toLocaleDateString(I18n.lang,{month:'long',year:'numeric'})}</h2><div><button class="alt" data-a="day" data-v="${plus(-7,b)}" aria-label="${_t('Previous week')}">‹</button> <button class="alt" data-a="day" data-v="${plus(7,b)}" aria-label="${_t('Next week')}">›</button></div></div>
  <div class="week">${w.map(d=>`<button data-a="day" data-v="${d}" aria-pressed="${d==day}" aria-label="${dayName(d)}, ${mis(on(d).length)}">${(ES?'LMXJVSD':'MTWTFSS')[(toD(d).getDay()+6)%7]}<b>${toD(d).getDate()}</b>${on(d).slice(0,3).map(()=>'<i></i>').join('')}</button>`).join('')}</div>
- <h3>${dayName(day)}</h3>${l.length?l.map(q=>card(q,true)).join(''):('<p class="muted">'+_t('Nothing scheduled this day. A good time for a side quest.')+'</p>')}${day==plus(0)?sect(_t('Overdue'),S.q.filter(late).sort(ord)):''}
+ <h3>${dayName(day)}</h3>${l.length?l.map(q=>card(q,true)).join(''):('<p class="muted">'+_t('Nothing scheduled this day. A good time for a side quest.')+'</p>')}${day==plus(0)?sect(_t('Overdue'),S.q.filter(q=>late(q)&&!l.includes(q)).sort(ord)):''}
  <div class="row"><label class="alt" for="ics">${I('cal')}${_t('Import calendar (.ics)')}</label><input type="file" id="ics" accept=".ics,text/calendar" hidden></div><p class="muted" style="margin-top:8px">${_t('Google Calendar, Apple and Outlook export this format.')}</p>`},
 hero(){const L=level(S.xp),K=S.g.filter(g=>g.type=='skill').sort((a,b)=>!!a.done-!!b.done);
  return`<div class="me"><button class="avb" data-a="av" aria-label="${_t('Change avatar')}">${svgA()}</button><div><h2>${esc(selfN())}</h2><p>${_t('Level')} ${L}</p><div class="bar"><i style="width:${S.xp%200/2}%"></i></div><p style="margin:6px 0 0">${200-S.xp%200} ${_t('XP to level up')}</p></div><div class="row wide"><button class="alt" data-a="av">${_t('Change avatar')}</button><button class="alt" data-a="self">${_t('Change character')}</button></div></div>
@@ -174,7 +187,7 @@ hero(){const L=level(S.xp),K=S.g.filter(g=>g.type=='skill').sort((a,b)=>!!a.done
  <h3>${_t('Achievements:')} ${S.ach.length} ${_t('of')} ${ACH.length}</h3><div class="ach">${ACH.map(a=>{const got=S.ach.includes(a.n);return`<div class="${got?'got':''}"><b>${a.n}</b>${a.d}${got?'':` (${Math.min(a.f(),a.m)} ${_t('of')} ${a.m})`}</div>`}).join('')}</div>
  <h3>${_t('Place mastery')}</h3><p class="muted" style="margin-bottom:8px">${_t('Every 5 quests in a place earn you a star.')}</p>${ids.map(i=>{const c=S.cnt[i]||0;return`<div class="pl"><span>${esc(P[i].n)}</span><div class="bar"><i style="width:${c%5*20}%"></i></div><b>${c/5|0} ★</b></div>`}).join('')}
  <h3>${_t('Design')}</h3><p class="muted">${_t('Change the map world, font, colours and buttons.')}</p><div class="row"><button class="alt" data-a="ui">${_t('Change the design')}</button><button class="alt" data-a="tu">${_t('Replay the tutorial')}</button></div>
- ${langs()}<h3>${_t('Data')}</h3><p class="muted">${S.ex?(_t('You are seeing sample quests and progress.')+' '):''}${_t('Everything is saved only in this browser.')}</p><div class="row"><button class="alt" data-a="zero">${_t('Start from scratch')}</button><button class="alt" data-a="demo">${_t('Load sample')}</button></div>`}};
+ ${langs()}${acct()}${ntfBox()}<h3>${_t('Data')}</h3>${S.ex?`<p class="muted">${_t('You are seeing sample quests and progress.')}</p>`:''}<div class="row"><button class="alt" data-a="zero">${_t('Start from scratch')}</button><button class="alt" data-a="demo">${_t('Load sample')}</button></div>`}};
 const isZone=()=>ZN.includes(sel);
 function draw(){
  if(sel&&!isZone()&&!P[sel])sel=null;if(!S.pp.some(p=>p.id==openP))openP=null;
@@ -220,7 +233,7 @@ const plan=()=>S.pl.find(p=>p.id==openPl),pq=p=>p.it.map(id=>S.q.find(q=>q.id==i
 function pickQ(){const p=plan(),l=S.q.filter(q=>!isDone(q)||p.it.includes(q.id)),by=ids.filter(i=>l.some(q=>q.p==i));
  $('pkl').innerHTML=by.length?by.map(i=>`<h3>${esc(P[i].n)}</h3>`+l.filter(q=>q.p==i).sort(ord).map(q=>{const G=goal(q);return`<label class="pkr"><input type="checkbox" value="${q.id}" ${p.it.includes(q.id)?'checked':''}><span><strong>${esc(q.t)}</strong><small>${G?esc((G.type=='boss'?_t('Boss:'):_t('Skill:'))+' '+G.t):q.k=='daily'?every(q.n):q.k=='main'?dayName(q.day):_t('Side quest')}${locked(q)?', '+_t('after the previous step'):''}</small></span></label>`}).join('')).join(''):`<p class="muted">${_t('You have nothing pending. Write a new one in the plan.')}</p>`;$('pkd').showModal()}
 $('pkf').onsubmit=e=>{e.preventDefault();const p=plan(),c=[...$('pkl').querySelectorAll('input:checked')].map(x=>x.value);$('pkd').close();act(()=>{p.it=[...p.it.filter(id=>c.includes(id)),...c.filter(id=>!p.it.includes(id))]},_t('Plan updated'))};
-$('panel').addEventListener('input',e=>{const p=plan();if(!p)return;if(e.target.id=='pln')p.n=e.target.value;if(e.target.id=='pld')p.d=e.target.value;save()});
+$('panel').addEventListener('input',e=>{const p=plan();if(!p)return;if(e.target.id=='pln')p.n=e.target.value;if(e.target.id=='pld')p.d=e.target.value;if(e.target.id=='pldl')p.dl=e.target.value;if(e.target.id=='pldlt')p.dlt=e.target.value;save()});
 $('panel').addEventListener('change',e=>{if(e.target.id=='pld')draw()});
 // A new quest written in the plan: free, or as a step of a challenge before its goal
 document.addEventListener('submit',e=>{if(e.target.id!='plf')return;e.preventDefault();const raw=$('plt').value.trim(),p=plan();if(!raw||!p)return;const o=parse(raw[0].toUpperCase()+raw.slice(1)),v=unval(o.v),g=S.g.find(x=>x.id==$('plg').value);
@@ -269,8 +282,10 @@ const num=(e,a,b,d)=>{const n=Math.round(+e);return e!==''&&Number.isFinite(n)?M
 const lines=()=>$('fi').value.split('\n').map(x=>x.trim()).filter(Boolean);
 let fxT=false;const fxA=()=>{if(!fxT)$('fx').value=({main:50,side:30,daily:20})[kind()]+lines().length*5};
 const kind=()=>document.querySelector('[name=k]:checked').value;
-const when=()=>{$('when').hidden=kind()!='main';$('fd').required=kind()=='main';$('every').hidden=kind()!='daily';$('fnd').textContent=+$('fn').value==1?_t('day'):_t('days')};
-function fill(o){$('fp').innerHTML=opts(o.v);$({side:'ks',main:'km',daily:'kd'}[o.k]).checked=true;$('fd').value=o.day;$('fh').value=o.time;$('fn').value=o.n||1;$('fi').value=o.items.map(i=>i.t||i).join('\n');when();fxA()}
+const rpv=()=>document.querySelector('[name=rp]:checked').value;
+const when=()=>{const k=kind(),w=rpv()=='w';$('when').hidden=k!='main';$('fd').required=k=='main';$('rep').hidden=k!='daily';$('every').hidden=w;$('wds').hidden=!w;$('dlw').hidden=k=='daily';
+ $('frm').hidden=k=='side'&&!$('fdl').value;$('fnd').textContent=+$('fn').value==1?_t('day'):_t('days')};
+function fill(o){$('fp').innerHTML=opts(o.v);$({side:'ks',main:'km',daily:'kd'}[o.k]).checked=true;$('fd').value=o.k=='main'?o.day:'';$('fh').value=o.k=='main'?o.time:'';$(o.rp=='w'?'rpw':'rpn').checked=true;$('wds').innerHTML=wdUI(o.wd||[]);$('frt').value=o.k=='daily'?o.time||'':'';$('fdl').value=o.dl||'';$('fdlt').value=o.dlt||'';$('frms').innerHTML=remUI(o.rem||[]);$('fn').value=o.n||1;$('fi').value=o.items.map(i=>i.t||i).join('\n');when();fxA()}
 function open(q){edit=q||null;auto=!q;$('dt').textContent=q?_t('Edit quest'):_t('New quest');$('hint').hidden=!!q;$('del').hidden=!q;$('big').hidden=!!q;$('ft').value=q?q.t:'';
  fxT=!!q;if(q)$('fx').value=xpOf(q);
  fill(q?{...q,v:val(q)}:{v:openP?'p:'+openP:'b:'+(sel&&!isZone()?sel:S.at),k:'side',day:'',time:'',items:[]});$('dlg').showModal();$('ft').focus()}
@@ -278,7 +293,8 @@ $('fx').oninput=()=>fxT=true;$('fn').oninput=when;
 $('ft').oninput=e=>{if(auto&&e.target.value.trim())fill(parse(e.target.value))};
 $('f').onchange=e=>{if(e.target.id=='fx')return;if(e.target.id!='ft'){if(auto)$('ft').value=parse($('ft').value||' ').t;auto=false}when();fxA();if(kind()=='main'&&!$('fd').value)$('fd').value=plus(0)};
 $('f').onsubmit=e=>{e.preventDefault();const raw=$('ft').value.trim();if(!raw)return;const k=kind(),old=edit?.items||[];
- const o={t:auto?parse(raw).t:raw,...unval($('fp').value),x:num($('fx').value,5,500,30),k,n:k=='daily'?num($('fn').value,1,30,1):1,day:k=='main'?$('fd').value:'',time:k=='main'?$('fh').value:'',items:lines().map(t=>({t,d:!!old.find(i=>i.t==t)?.d}))};
+ const rp=k=='daily'?rpv():'n',wd=[...$('wds').querySelectorAll('[aria-pressed=true]')].map(b=>+b.dataset.v),dl=k!='daily'?$('fdl').value:'';
+ const o={t:auto?parse(raw).t:raw,...unval($('fp').value),x:num($('fx').value,5,500,30),k,n:k=='daily'?num($('fn').value,1,30,1):1,rp,wd:rp=='w'?(wd.length?wd:[new Date().getDay()]):[],day:k=='main'?$('fd').value:'',time:k=='main'?$('fh').value:k=='daily'?$('frt').value:'',dl,dlt:dl?$('fdlt').value:'',rem:remOf($('frm')),items:lines().map(t=>({t,d:!!old.find(i=>i.t==t)?.d}))};
  const id=edit?.id;$('dlg').close();act(()=>{id?Object.assign(S.q.find(q=>q.id==id),o):S.q.push({id:uid(),done:'',...o})},id?_t('Quest updated'):(_t('New quest at')+' ')+P[o.p].n)};
 
 // --- Challenges: templates and editing ---
@@ -286,7 +302,7 @@ const gk=()=>document.querySelector('[name=gk]:checked').value;
 // D is the editor draft:{t,cat,w,s:[steps],id?,old?}
 function openGoal(type,t='',g){D={id:g?.id,w:g?.w||'',s:g?steps(g).map(q=>({id:q.id,t:q.t,how:q.how,p:q.p,who:q.who,x:xpOf(q),day:q.day||'',time:q.time||'',after:q.after||[],ok:isDone(q)})):[]};
  $(type=='boss'?'gb':'gs').checked=true;$('gt').textContent=g?_t('Edit challenge'):_t('New challenge');$('gok').textContent=g?_t('Save'):_t('Create challenge');$('gen').hidden=!!g;$('gn').value=g?g.t:t;$('gx').value=g?.x??(type=='boss'?200:150);
- $('gc').innerHTML=Object.keys(CAT).map(c=>`<option value="${c}">${CAT[c]}</option>`).join('');$('gc').value=g?.cat||'life';say('');if(!g){slots();ideas()}rows();page(1);$('gd').showModal();$('gd').scrollTop=0;if(!g)$('gn').focus()}
+ $('gdl').value=g?.dl||'';$('gdlt').value=g?.dlt||'';$('grms').innerHTML=remUI(g?.rem||[]);$('gc').innerHTML=Object.keys(CAT).map(c=>`<option value="${c}">${CAT[c]}</option>`).join('');$('gc').value=g?.cat||'life';say('');if(!g){slots();ideas()}rows();page(1);$('gd').showModal();$('gd').scrollTop=0;if(!g)$('gn').focus()}
 // The challenge is made in two pages: first the steps, then the experience each one gives
 function page(n){$('g1').hidden=n==2;$('g2').hidden=n!=2;$('gpg').textContent=n==2?_t('2 of 2: experience, place and day'):_t('1 of 2: steps');if(n==2)xpRows();$('gd').scrollTop=0}
 const when2=x=>`${about(x)}, ${x.day?dayName(x.day)+(x.time?' '+x.time:''):_t('No date').toLowerCase()}`;
@@ -342,9 +358,9 @@ document.querySelectorAll('[name=gk]').forEach(r=>r.onchange=()=>{if(!D.id)$('gx
 function reopen(g){S.xp=Math.max(0,S.xp-g.won);S.st[g.cat]=Math.max(0,(S.st[g.cat]||0)-g.won);g.done='';g.won=0}
 $('gf').onsubmit=e=>{e.preventDefault();const t=$('gn').value.trim(),s=D.s.map(x=>({...x,t:x.t.trim()})).filter(x=>x.t);if(!t||!s.length){say(_t('Write the name and at least one step.'));page(1);$('gm').scrollIntoView({block:'center'});return}
  if($('g2').hidden){D.s=D.s.filter(x=>x.t.trim());return page(2)}
- tidy(s);const type=gk(),d={t,cat:$('gc').value,w:D.w,x:num($('gx').value,0,1000,150),s},id=D.id;$('gd').close();
- act(()=>{if(!id){openG=addGoal(d,type).id;tab=type=='boss'?'list':'hero';return}
-  const g=S.g.find(g=>g.id==id),old=steps(g);if(g.done&&(g.cat!=d.cat||s.some(x=>!x.ok)))reopen(g);Object.assign(g,{t,type,cat:d.cat,x:d.x});
+ tidy(s);const type=gk(),d={t,cat:$('gc').value,w:D.w,x:num($('gx').value,0,1000,150),s},id=D.id,dd={dl:$('gdl').value,dlt:$('gdl').value?$('gdlt').value:'',rem:remOf($('grm'))};$('gd').close();
+ act(()=>{if(!id){const ng=Object.assign(addGoal(d,type),dd);openG=ng.id;tab=type=='boss'?'list':'hero';return}
+  const g=S.g.find(g=>g.id==id),old=steps(g);if(g.done&&(g.cat!=d.cat||s.some(x=>!x.ok)))reopen(g);Object.assign(g,{t,type,cat:d.cat,x:d.x,...dd});
   const l=s.map((x,i)=>{const q=old.find(q=>q.id==x.id)||stepQ(x,id);return Object.assign(q,{t:x.t,p:x.p,who:x.who||'',x:x.x,after:x.after,fin:i==s.length-1,k:x.day?'main':'side',day:x.day||'',time:x.day&&x.time||''})});
   S.q=S.q.filter(q=>q.g!=id).concat(l);settle(g)},id?_t('Challenge updated'):type=='boss'?_t('A final boss appears'):_t('New skill in your tree'));$('panel').scrollTop=0};
 
@@ -519,6 +535,8 @@ tab(v){if(deco)setDeco(false);openG=openP=openPl=null;plans=false;if(moving)setM
 pick(v){if(walking||placing!=null)return;if(moving)return moveTo(P[v].s);openG=openP=openPl=null;plans=false;tab='map';shown=true;sel=v==S.at?null:v;draw();$('panel').scrollTop=0;look(P[v].x,P[v].y,true)},
 zin(){zoom(kNow()*1.35)},zout(){zoom(kNow()/1.35)},deco(){if(walking)return;if(moving)setMove(null);if(placing!=null)setPlace(null);tab='map';setDeco(!deco)},ddone(){setDeco(false)},dundo(){if(!undo.length)return;S.map=undo.pop();save();repaint();palDraw()},pgrp(v){pg=v;palDraw()},brush(v){brush=v;palDraw()},
 plans(){if(walking)return;sel=null;openP=null;openPl=null;plans=!plans||!!openPl;tab='map';shown=plans;draw();$('panel').scrollTop=0},plan(v){openPl=v;plans=true;shown=true;draw();$('panel').scrollTop=0},plback(){openPl=null;draw()},
+rem(v,b){const on=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',on);const p=b.closest('#plrm')&&plan();if(p){p.rem=remOf($('plrm'));save()}if(on)askNotify()},
+wd(v,b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true')},ntf(){askNotify(true)},
 plnew(){const p={id:uid(),n:_t('Plan')+' '+(S.pl.length+1),d:'',it:[]};act(()=>S.pl.push(p));openPl=p.id;plans=shown=true;draw();$('pln').select()},
 pldel(){const id=openPl;openPl=null;act(()=>{S.pl=S.pl.filter(p=>p.id!=id)},_t('Plan deleted'))},plpick:()=>pickQ(),pkno(){$('pkd').close()},
 plup(v){const l=plan().it;act(()=>{[l[v-1],l[v]]=[l[v],l[v-1]]})},pldown(v){const l=plan().it;act(()=>{[l[+v+1],l[v]]=[l[v],l[+v+1]]})},plrm(v){act(()=>plan().it.splice(v,1))},
@@ -531,10 +549,101 @@ done(v){const q=S.q.find(q=>q.id==v),d=isDone(q),x=xpOf(q),c=catOf(q),l0=level(S
  if(d)act(()=>{q.done='';const g=goal(q);if(g?.done)reopen(g);const m=q.won||x;S.xp=Math.max(0,S.xp-m);S.st[c]=Math.max(0,(S.st[c]||0)-m);S.cnt[q.p]=Math.max(0,(S.cnt[q.p]||0)-1)},_t('Quest reopened'));
  else act(()=>{q.done=plus(0);q.won=x;S.xp+=x;S.st[c]=(S.st[c]||0)+x;S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));if(q.k=='daily')q.items.forEach(i=>i.d=false);settle(goal(q))},l1>l0?`${_t('You reached level')} ${l1}! +${x} XP`:`${_t('Quest complete, +')}${x} XP`)},
 zero(){act(()=>{S={at:'house',xp:0,log:[],cnt:{},q:[],g:[],tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av,em:S.em};openG=null},_t('New game'));sel=null;draw()},demo(){act(()=>{S={...seed(),tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av};openG=null},_t('Sample loaded'));sel=null;draw()}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?.id!='mk'){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false)}if(b)A[b.dataset.a](b.dataset.v)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?.id!='mk'){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false)}if(b)A[b.dataset.a](b.dataset.v,b)});
 $('panel').addEventListener('change',e=>{const c=e.target;if(c.id=='ics'&&c.files[0])ics(c.files[0]);else if(c.dataset.c){const q=S.q.find(q=>q.id==c.dataset.c);q.items[c.dataset.j].d=c.checked;save();const s=c.closest('.q').querySelector('small');s.lastChild.textContent=s.lastChild.textContent.replace(/\d+ de/,q.items.filter(i=>i.d).length+(' '+_t('of')))}});
 $('panel').addEventListener('submit',e=>{if(!e.target.dataset.add)return;e.preventDefault();const id=e.target.dataset.add,v=$('add-'+id).value.trim();if(!v)return;S.q.find(q=>q.id==id).items.push({t:v,d:false});save();draw();$('add-'+id)?.focus()});
 fix();$('mk').innerHTML=I('plus')+_t('Create');$('dcb').innerHTML=I('pen')+_t('Decorate');$('zin').innerHTML=I('plus');$('zout').innerHTML=I('minus');$('zin').setAttribute('aria-label',_t('Zoom in'));$('zout').setAttribute('aria-label',_t('Zoom out'));$('dundo').innerHTML=I('undo')+_t('Undo');$('menu').innerHTML=`<button data-a="newb">${svgM({m:'house',c:COL[0],e:S.be||'iso'})}${_t('Create building')}</button><button data-a="newp">${svgP({o:People.PRE[6].o})}${_t('Create person')}</button><button data-a="ui">${Worlds.svg({...S.ui,house:S.be},isDark(),"420 640 200 190")}${_t('Change design')}</button>`;
-draw();look(P[S.at].x,P[S.at].y);if(!S.tu||!S.self?.n)A.tu();
+// --- Accounts: the game always lives in this browser, and also in the cloud once you sign in ---
+const AK='sidequest-account',SK='sidequest-sync',DK='sidequest-dirty',getL=k=>{try{return localStorage.getItem(k)}catch{}},setL=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+const me1=()=>Cloud.ready?Cloud.user:null,linked=()=>me1()&&getL(AK)==me1().uid;
+async function push(){if(!linked())return;const t=Date.now();try{await Cloud.put({save:getL(KEY),lang:I18n.lang,t,al:alarms(t,t+14*864e5).slice(0,300).map(({k,at,t,b})=>({k,at,t,b}))});setL(SK,t);setL(DK,null)}catch{}}
+function apply(d){setL(KEY,d.save);if(d.lang)setL('sidequest-lang',d.lang);setL(SK,d.t);setL(DK,null);location.reload()}
+let cloudD=null;
+// After signing in: bring the cloud game here, send this one up, or ask which to keep when both have progress
+async function linkCloud(){const u=me1();let d;try{d=await Cloud.load()}catch{return}
+ const mine=getL(AK)==u.uid,sync=+getL(SK)||0,dirty=!!getL(DK),own=!!S.tu&&!S.ex&&(S.xp>0||S.q.length>0);setL(AK,u.uid);
+ if(!d||!d.save)return push();if(d.save==getL(KEY)){setL(SK,d.t);setL(DK,null);return}
+ if(mine){if(d.t<=sync)return dirty?push():undefined;if(!dirty)return apply(d)}else if(!own)return apply(d);
+ cloudD=d;const lv=j=>{try{return level(JSON.parse(j).xp)}catch{return 1}};
+ acDraw(`<h2>${_t('You have two games')}</h2><p>${_t('Your account already has a game, and this device has another one. Which one do you want to keep? The other will be replaced.')}</p>
+ <div class="kp"><button type="button" class="alt" data-a="kcloud"><b>${_t('The one in my account')}</b><span>${_t('Level')} ${lv(d.save)} · ${new Date(d.t).toLocaleDateString(I18n.lang)}</span></button><button type="button" class="alt" data-a="klocal"><b>${_t('The one on this device')}</b><span>${_t('Level')} ${level(S.xp)}</span></button></div>`,false)}
+let pushT;onSave=()=>{if(linked()){setL(DK,'1');clearTimeout(pushT);pushT=setTimeout(push,2500)}};addEventListener('visibilitychange',()=>{if(document.hidden&&getL(DK))push()});addEventListener('online',()=>{if(getL(DK))push()});
+// Messages for what can go wrong when signing in
+const authErr=e=>({off:_t('Accounts are not set up yet.'),'auth/invalid-email':_t('That email doesn’t look right.'),'auth/missing-password':_t('Write your password.'),'auth/invalid-credential':_t('Wrong email or password.'),'auth/wrong-password':_t('Wrong password.'),'auth/user-not-found':_t('There is no account with that email.'),
+ 'auth/email-already-in-use':_t('There is already an account with that email. Sign in instead.'),'auth/weak-password':_t('The password needs at least 6 characters.'),'auth/too-many-requests':_t('Too many tries. Wait a moment and try again.'),'auth/network-request-failed':_t('No connection. Check your internet and try again.'),
+ 'auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/user-cancelled':''}[e?.code]??(e?.code=='off'||!navigator.onLine?_t('No connection. Check your internet and try again.'):_t('Something went wrong. Try again.')));
+// The sign-in page: Google, email and password, or play without an account
+let lg={m:'in',free:false,email:''};
+const G_ICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.5 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
+function lgDraw(msg='',ok=false){const L=$('ld'),em=esc(lg.email);
+ L.innerHTML=lg.m=='guest'?`<div class="lgw"><h2>${_t('Play without an account?')}</h2><p class="warn">${_t('Your game will be saved only in this browser. If you clear the browser’s data, use private browsing or change phone, you will lose it.')}</p><p class="muted">${_t('You can create an account later in Character, and your game will go with you.')}</p>
+  <div class="row"><button type="button" class="alt" data-a="lback">${_t('Back')}</button><button type="button" class="go" data-a="lguestok">${_t('Play without an account')}</button></div></div>`
+ :`<form id="lf" class="lgw" novalidate>${lg.free?`<button type="button" class="shut" data-a="lclose" aria-label="${_t('Close')}">${I('x')}</button>`:''}<h1>SideQuest</h1><p class="muted">${lg.m=='up'?_t('Create your account to keep your game safe and play it on your phone and computer.'):_t('Sign in to keep your game safe and play it on your phone and computer.')}</p>
+  <button type="button" class="gg" data-a="lgoogle">${G_ICON}${_t('Continue with Google')}</button><p class="or"><span>${_t('or with your email')}</span></p>
+  <label>${_t('Email')}<input id="lem" type="email" autocomplete="email" inputmode="email" value="${em}" required></label>
+  <label>${_t('Password')}<input id="lpw" type="password" autocomplete="${lg.m=='up'?'new-password':'current-password'}" minlength="6" required>${lg.m=='up'?`<small class="muted">${_t('At least 6 characters.')}</small>`:''}</label>
+  ${msg?`<p class="${ok?'okm':'err'}" role="alert">${esc(msg)}</p>`:''}<button class="go wide">${lg.m=='up'?_t('Create account'):_t('Sign in')}</button>
+  <div class="lgl">${lg.m=='up'?`<button type="button" data-a="lmode">${_t('I already have an account')}</button>`:`<button type="button" data-a="lmode">${_t('Create an account')}</button><button type="button" data-a="lforgot">${_t('Forgot your password?')}</button>`}</div>
+  ${lg.free?'':`<p class="or"><span></span></p><button type="button" class="alt wide" data-a="lguest">${_t('Play without an account')}</button>${langs()}`}</form>`;
+ $('lf')?.addEventListener('submit',lgMail)}
+function lgOpen(free=false){lg={m:'in',free,email:lg.email};lgDraw();if(!$('ld').open)$('ld').showModal()}
+const lgVals=()=>{lg.email=$('lem').value.trim();return[lg.email,$('lpw').value]};
+async function lgDone(){const u=me1();if(!u)return;$('ld').close();await linkCloud();pushSetup();draw();toast(_t('Signed in as')+' '+u.email);if(!lg.free)start2()}
+async function lgMail(e){e.preventDefault();const[em,pw]=lgVals(),b=e.target.querySelector('.go');b.disabled=true;try{await(lg.m=='up'?Cloud.signUp(em,pw):Cloud.signIn(em,pw));await lgDone()}catch(x){lgDraw(authErr(x))}}
+$('ld').addEventListener('cancel',e=>{if(!lg.free)e.preventDefault()});
+// The account box in Character and its two dialogs: log out and delete the account
+function acDraw(h,close=true){$('ad').innerHTML=(close?`<button type="button" class="shut" data-a="acx" aria-label="${_t('Close')}">${I('x')}</button>`:'')+h;if(!$('ad').open)$('ad').showModal()}
+$('ad').addEventListener('cancel',e=>{if(cloudD)e.preventDefault()});
+const acct=()=>{const u=me1();return`<h3>${_t('Account')}</h3>`+(u?`<p class="muted">${_t('Signed in as')} <b>${esc(u.email||'')}</b>. ${_t('Your game is saved in your account, so you can open it on any device.')}</p><div class="row"><button class="alt" data-a="lout">${_t('Log out')}</button><button class="alt danger" data-a="ldel">${_t('Delete account')}</button></div>`
+ :`<p class="warn">${_t('Your game is saved only in this browser. If you clear the browser’s data or change phone, you will lose it.')}</p><div class="row"><button class="go" data-a="login">${_t('Sign in or create an account')}</button></div>`)};
+function wipe(){[KEY,AK,SK,DK,PK].forEach(k=>setL(k,null));location.reload()}
+async function start(){let u=null,up=true;if(Cloud.ready)try{u=await Cloud.init()}catch{up=false}
+ if(u){await linkCloud();pushSetup();return start2()}const a=getL(AK);
+ if(a=='guest'||a&&!up)return start2();lgOpen()}
+const start2=()=>{ring();if(!S.tu||!S.self?.n)A.tu()};
+Object.assign(A,{
+ lgoogle:async()=>{try{if(await Cloud.google())await lgDone()}catch(x){const m=authErr(x);if(m)lgDraw(m)}},
+ lmode(){lgVals();lg.m=lg.m=='up'?'in':'up';lgDraw()},
+ async lforgot(){const[em]=lgVals();if(!em)return lgDraw(_t('Write your email first and tap here again.'));try{await Cloud.reset(em);lgDraw(_t('We sent you an email to choose a new password.'),true)}catch(x){lgDraw(authErr(x))}},
+ lguest(){lgVals();lg.m='guest';lgDraw()},lback(){lg.m='in';lgDraw()},
+ lguestok(){setL(AK,'guest');$('ld').close();start2()},lclose(){$('ld').close()},login(){lgOpen(true)},
+ kcloud(){apply(cloudD)},async klocal(){cloudD=null;$('ad').close();await push();toast(_t('Saved in your account'))},acx(){if(!cloudD)$('ad').close()},
+ lout(){acDraw(`<h2>${_t('Log out?')}</h2><p>${_t('Your game stays safe in your account. This device will forget it until you sign in again.')}</p><div class="row"><button type="button" class="alt" data-a="acx">${_t('Cancel')}</button><button type="button" class="go" data-a="loutok">${_t('Log out')}</button></div>`)},
+ async loutok(){if(getL(DK))await push();const t=getL(PK);try{if(t)await Cloud.untoken(t);await Cloud.out()}catch{}wipe()},
+ ldel(){const g=me1()?.google;acDraw(`<h2>${_t('Delete your account?')}</h2><p>${_t('Your account and the game saved in it will be deleted for ever. This cannot be undone.')}</p>${g?`<p class="muted">${_t('Google will ask you to confirm it’s you.')}</p>`:`<label>${_t('Write your password to confirm')}<input id="dpw" type="password" autocomplete="current-password"></label>`}<p id="derr" class="err" role="alert" hidden></p>
+  <div class="row"><button type="button" class="alt" data-a="acx">${_t('Cancel')}</button><button type="button" class="go danger" data-a="ldelok">${_t('Delete for ever')}</button></div>`)},
+ async ldelok(){const p=$('dpw')?.value,e=$('derr');try{await Cloud.remove(p);wipe()}catch(x){const m=authErr(x);if(m){e.textContent=m;e.hidden=false}}}});
+// --- Reminders: worked out from the dates, shown while the app is open and sent by push when it is closed ---
+const dur=m=>({10:'10 min',30:'30 min',60:_t('1 hour'),1440:_t('1 day'),2880:_t('2 days'),10080:_t('1 week')})[m];
+// Every reminder that falls between two moments: quests (their day and deadline), repeating quests, bosses and plans
+function alarms(a,b){const out=[],far=b+7*864e5;
+ const add=(id,t,when,dl,rem)=>{for(const m of rem||[]){const at=when-m*6e4;if(at>a&&at<=b){const d=new Date(when),hm=d.toTimeString().slice(0,5);
+  out.push({k:`${id}-${when}-${m}`,at,t,b:(dl?_t('Deadline')+(m?' '+_t('in')+' '+dur(m):' '+_t('now')):m?_t('In')+' '+dur(m):_t('Now'))+' · '+dayName(iso(d)).toLowerCase()+' '+hm})}}};
+ const days=(from,to)=>{const l=[];for(let d=toD(iso(new Date(from)));+d<=to;d.setDate(d.getDate()+1))l.push(iso(d));return l};
+ for(const q of S.q){if(!q.rem?.length)continue;
+  if(q.k=='daily'){const ok=d=>!q.done||d>q.done;
+   if(wkly(q))days(a-864e5,far).filter(d=>q.wd.includes(toD(d).getDay())&&ok(d)).forEach(d=>add(q.id,q.t,atT(d,q.time),false,q.rem));
+   else{let d=isDone(q)?plus(q.n||1,toD(q.done)):plus(0);for(let i=0;i<60&&atT(d,q.time)<=far;i++,d=plus(q.n||1,toD(d)))add(q.id,q.t,atT(d,q.time),false,q.rem)}continue}
+  if(isDone(q))continue;if(q.k=='main'&&q.day)add(q.id,q.t,atT(q.day,q.time),false,q.rem);if(q.dl)add(q.id+'d',q.t,atT(q.dl,q.dlt),true,q.rem)}
+ for(const g of S.g)if(!g.done&&g.dl)add(g.id,g.t,atT(g.dl,g.dlt),true,g.rem);
+ for(const p of S.pl||[]){const l=pq(p);if(l.length&&l.every(isDone))continue;const n=p.n||_t('Plan');if(p.d)add(p.id,n,atT(p.d,''),false,p.rem);if(p.dl)add(p.id+'d',n,atT(p.dl,p.dlt),true,p.rem)}
+ return out.sort((x,y)=>x.at-y.at)}
+// Notifications need the browser's permission. Asked for the first time a reminder is chosen
+const NK='sidequest-alarm',PK='sidequest-push',canN=()=>'Notification' in window&&'serviceWorker' in navigator;
+let swReg=null;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
+async function askNotify(open){if(!canN())return open&&toast(_t('This browser cannot show notifications.'));
+ if(Notification.permission=='default')await Notification.requestPermission();
+ if(Notification.permission=='granted'){await pushSetup();if(open)toast(_t('Reminders are on'))}else if(open)toast(_t('Notifications are blocked. Allow them in the browser settings.'));if(open)draw()}
+async function pushSetup(){if(!linked()||!window.FIREBASE_VAPID||!canN()||Notification.permission!='granted')return;
+ try{const t=await Cloud.token(await navigator.serviceWorker.ready,window.FIREBASE_VAPID);if(t){setL(PK,t);setL(DK,'1');push()}}catch{}}
+// While the app is open: show what is due now; when it opens, say what was missed
+function ring(){const now=Date.now(),last=+getL(NK)||now;setL(NK,now);if(now-last>14*864e5)return;const l=alarms(last,now);if(!l.length)return;
+ const fresh=l.filter(x=>now-x.at<5*6e4),old=l.length-fresh.length;
+ if(fresh.length&&!getL(PK)&&canN()&&Notification.permission=='granted'&&swReg)fresh.forEach(x=>swReg.showNotification(x.t,{body:x.b,tag:x.k}));
+ else if(fresh.length)toast(fresh[0].t+' · '+fresh[0].b);
+ if(old)setTimeout(()=>toast(old==1?_t('You missed a reminder:')+' '+l[0].t:`${_t('You missed')} ${old} ${_t('reminders')}`),fresh.length?4500:0)}
+setInterval(ring,30000);
+const ntfBox=()=>{const p=canN()?Notification.permission:'no';return`<h3>${_t('Reminders')}</h3><p class="muted">${p=='granted'?(getL(PK)?_t('Reminders arrive even with the app closed.'):_t('Reminders show while the app is open. With an account they will also arrive with the app closed.')):p=='denied'?_t('Notifications are blocked. Allow them in the browser settings.'):p=='no'?_t('This browser cannot show notifications.'):_t('Choose “Remind me” in a quest, boss or plan, and turn on notifications here.')}</p>${p=='default'?`<div class="row"><button class="alt" data-a="ntf">${_t('Turn on notifications')}</button></div>`:''}`};
+draw();look(P[S.at].x,P[S.at].y);start();
 const repaint=()=>{sync();draw()};setInterval(sync,300000);dark.addEventListener('change',repaint);new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }

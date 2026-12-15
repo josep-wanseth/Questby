@@ -1,0 +1,10 @@
+{
+  "name": "SideQuest",
+  "short_name": "SideQuest",
+  "description": "Turn your to-dos and calendar into side quests in an illustrated town you build yourself.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#211c44",
+  "theme_color": "#211c44"
+}
