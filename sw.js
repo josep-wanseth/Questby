@@ -1,6 +1,17 @@
-// Shows the reminders that arrive by push while the app is closed, and opens the app when one is tapped.
-self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+// Keeps a copy of the app so it opens without internet, shows the reminders that arrive by push,
+// and opens the app when one is tapped.
+const V='sidequest-1',APP=['./','index.html','style.css','i18n.js','firebase-config.js','cloud.js','buildings.js','worlds.js','theme.js','people.js','avatar.js','app.js','manifest.json'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(APP)).catch(()=>{}))});
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!=V)await caches.delete(k);await self.clients.claim()})()));
+// The app's own files come from the internet when there is a connection, so changes arrive at once, and from the copy when there is not.
+// Fonts and the Firebase code never change at the same address, so their copy is used first.
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!='GET')return;
+ if(u.origin==location.origin)e.respondWith(fresh(r));
+ else if(u.hostname=='fonts.googleapis.com'||u.hostname=='fonts.gstatic.com'||u.hostname=='www.gstatic.com'&&u.pathname.startsWith('/firebasejs/'))e.respondWith(kept(r))});
+async function fresh(r){const c=await caches.open(V);
+ try{const n=await Promise.race([fetch(r),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),6000))]);if(n.ok)c.put(r,n.clone());return n}
+ catch{return await c.match(r,{ignoreSearch:true})||(r.mode=='navigate'&&await c.match('./'))||Response.error()}}
+async function kept(r){const c=await caches.open(V),m=await c.match(r);if(m)return m;const n=await fetch(r);if(n.ok||n.type=='opaque')c.put(r,n.clone());return n}
 self.addEventListener('push',e=>{let d={};try{const j=e.data.json();d=j.data||j.notification||j}catch{}
  e.waitUntil(self.registration.showNotification(d.title||'SideQuest',{body:d.body||'',tag:d.tag||undefined}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();

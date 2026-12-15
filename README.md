@@ -12,6 +12,8 @@ Turn your to-dos and calendar into side quests in an illustrated town you build 
 - **Two ways to add steps:** one box per step, or a single text where every comma is a step.
 - **Your own experience:** after writing the steps, choose the XP of each one, or the same for all, and the reward for finishing.
 - **Repeating quests:** every few days, or on the days of the week you choose, at a time.
+- **Works without internet:** after the first visit the app keeps a copy of itself, so it opens and saves offline; with an account, changes go up when the connection is back.
+- **Map size:** 36, 48 or 60 plots. A smaller map runs better on slow phones; it can only be made smaller if every building still fits.
 - **Deadlines and reminders:** quests have the day you want to do them and, apart, an optional deadline; bosses and plans can have a deadline too. Choose one or more reminders before each: at the time, 10 or 30 minutes, an hour, one or two days, or a week.
 - **Plans:** named lists, with an optional day, of the quests you will do in order; the map draws the route and walks you to the next stop.
 - **A clean map:** only the town until you tap a building.
@@ -78,7 +80,8 @@ Every 10 minutes, `.github/workflows/reminders.yml` runs `tools/send-reminders.m
 | `theme.js` | Fonts, colours, buttons, markers and icons |
 | `i18n.js` | Interface language and the Spanish texts |
 | `cloud.js`, `firebase-config.js`, `firestore.rules` | Accounts and cloud saves |
-| `sw.js`, `manifest.json`, `tools/`, `.github/workflows/` | Reminders that arrive with the app closed |
+| `sw.js` | Copy of the app for offline use, and reminders that arrive with the app closed |
+| `manifest.json`, `tools/`, `.github/workflows/` | Reminders that arrive with the app closed |
 | `design/` | Interactive design catalogues; start with `design/art-guide.html` |
 | `journey/` | How the design evolved, with screenshots |
 

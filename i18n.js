@@ -840,6 +840,20 @@ const ES={
 "Choose “Remind me” in a quest, boss or plan, and turn on notifications here.":"Elige «Avisarme» en una misión, jefe o plan, y activa aquí las notificaciones.",
 "Turn on notifications":"Activar notificaciones",
 "Repeating":"Se repiten",
+"Map size":"Tamaño del mapa",
+"A smaller map runs better on slow phones.":"Un mapa más pequeño va mejor en móviles lentos.",
+"Small":"Pequeño",
+"Medium size":"Mediano",
+"Large":"Grande",
+"plots":"parcelas",
+"Your buildings do not fit":"Tus edificios no caben",
+"You have {n} buildings and this map only has room for {m}. Remove {k} to make it smaller.":"Tienes {n} edificios y en este mapa solo caben {m}. Quita {k} para poder hacerlo más pequeño.",
+"There are not enough free plots at the top of the map for the buildings at the bottom. Clear water, mountains or little houses there with Decorate, or remove some buildings.":"No hay bastantes parcelas libres en la parte de arriba del mapa para los edificios de abajo. Quita agua, montañas o casitas de ahí con Decorar, o quita algún edificio.",
+"OK":"Vale",
+"Make the map smaller?":"¿Hacer el mapa más pequeño?",
+"The bottom of the map goes, with what you painted there.":"Se quitará la parte de abajo del mapa, con lo que hayas pintado ahí.",
+"The buildings there move to the nearest free plots.":"Los edificios que hay ahí se moverán a las parcelas libres más cercanas.",
+"Shrink the map":"Hacerlo más pequeño",
 };
 const KEY='sidequest-lang',root=document.documentElement;let saved;try{saved=localStorage.getItem(KEY)}catch{}
 const lang=root.dataset.lang||(['en','es'].includes(saved)?saved:/^es/i.test(navigator.language)?'es':'en');

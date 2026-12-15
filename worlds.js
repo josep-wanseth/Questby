@@ -1,8 +1,10 @@
-// SideQuest worlds. The town is a grid of tiles: 60 building plots of 2×2 tiles with one-tile streets between them.
+// SideQuest worlds. The town is a grid of tiles: 36, 48 or 60 building plots of 2×2 tiles with one-tile streets between them.
 // The user paints the rest (water, trees, animals...). A look is {f world, e season, l light}: it only changes how tiles are drawn.
 window.Worlds=(()=>{
 // --- Grid ---
-const T=70,C=6,SR=10,CN=3*C+1,RN=3*SR+1,W=CN*T,H=RN*T,N=CN*RN;
+// The player picks how many rows of plots the town has (a smaller map is lighter on slow phones). It is read from the saved game before anything is drawn
+const SZ=[6,8,10],SR=(()=>{try{const m=JSON.parse(localStorage.getItem('sidequest'))?.ms;if(SZ.includes(m))return m}catch{}return 10})();
+const T=70,C=6,CN=3*C+1,RN=3*SR+1,W=CN*T,H=RN*T,N=CN*RN;
 const cxy=t=>[(t%CN)*T+T/2,(t/CN|0)*T+T/2],tile=(c,r)=>c<0||r<0||c>=CN||r>=RN?-1:r*CN+c;
 const cor=t=>t%CN%3==0||(t/CN|0)%3==0;
 // Plot s: tiles (3i+1..3i+2, 3j+1..3j+2). SL is the point a building stands on; its door is the street tile below it
@@ -32,7 +34,9 @@ function fresh(){const a=Array(N).fill('.'),set=(c,r,k)=>{const t=tile(c,r);if(t
  site(0,0,['m','m','T','m']);site(1,0,['T','t','.','T']);site(4,0,['t','f','.','t']);site(5,0,['n','P','R','n']);
  site(0,1,['T','T','t','f']);site(5,1,['m','T','T','t']);site(0,6,['f','t','T','T']);site(5,7,['T','t','f','T']);
  site(0,8,['T','T','u','t']);site(2,8,['w','w','w','d']);site(4,8,['t','o','f','.']);site(1,9,['T','m','T','T']);site(5,9,['m','m','T','m']);site(3,9,['t','T','f','t']);
- set(0,0,'T');set(18,0,'T');set(0,30,'T');set(18,30,'T');return a.join('')}
+ set(0,0,'T');set(CN-1,0,'T');set(0,RN-1,'T');set(CN-1,RN-1,'T');return a.join('')}
+// A town painted on a map of another size: rows are cut at the bottom, or added from a new town
+const fit=M=>M.length>N?M.slice(0,N):M+fresh().slice(M.length);
 
 // --- Streets: painted paths, plus the cheapest way to join every building's door to the rest ---
 const COST={r:1,'.':3,f:4,s:3,g:6,n:5,w:40,d:40};
@@ -147,4 +151,4 @@ const SAMPLE=(()=>{const a=[...fresh()],site=(s,l)=>{const c=3*(s%C)+1,r=3*(s/C|
 function svg(o,dark,box='260 450 800 533',extra=''){const l=light(o,dark),n=l=='night',M=SAMPLE,occ=SHOW.map(s=>s[1]);
  const b=SHOW.map(([m,s,c])=>[SL[s][1],`<g transform="translate(${SL[s][0]} ${SL[s][1]-19})scale(.8)">${Buildings.draw({m,e:o.house||'iso',c,w:0,x:'none'},n)}</g>`]);
  return`<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" style="${vars(o,dark)}" aria-hidden="true">${draw(o,clear(M,occ),roads(M,occ,20))}${[...things(o,clear(M,occ),n,o.house),...b].sort((a,c)=>a[0]-c[0]).map(x=>x[1]).join('')}${extra}${tint(l)}</svg>`}
-return{T,C,CN,RN,W,H,N,SL,door,siteT,siteOf,cor,at,cxy,old2new,PC,GR,fresh,buildable,clear,put,roads,way,draw,things,icon,vars,light,tint,norm,svg,MUN,EST,LUZ}})();
+return{T,C,SR,SZ,fit,CN,RN,W,H,N,SL,door,siteT,siteOf,cor,at,cxy,old2new,PC,GR,fresh,buildable,clear,put,roads,way,draw,things,icon,vars,light,tint,norm,svg,MUN,EST,LUZ}})();

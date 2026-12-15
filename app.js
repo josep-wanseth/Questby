@@ -83,7 +83,10 @@ function addGoal(d,type,doneN=0){const g={id:uid(),type,t:d.t,cat:d.cat,w:d.w||'
 // Fills in whatever a new or imported save is missing
 const fix=()=>{S.st??={};S.ach??=[];
  if(!S.b){S.b=BASE();S.pp=[];if(S.ex){S.b.bank=mk(_t('Bank'),'bank','#2f8f9d',3);S.b.cbro=mk(_t('My brother’s house'),'cabin','#6b5bd2',11);S.pp.push({id:'bro',n:_t('My brother'),r:_t('Brother'),o:{b:'balanced',e:'shiny',h:'short',hc:1,s:1,w:'tshirt',c:1,a:'beard',g:'adult'},b:'cbro'});S.q.push(Q(_t('Pay the rent by transfer'),'bank','main',plus(1)),{...Q(_t('Wish my brother a happy birthday'),'cbro','main',plus(4)),who:'bro'})}}
- if(typeof S.map!='string'||S.map.length!=Worlds.N){if(S.map==null)Object.values(S.b).forEach(b=>b.s=Worlds.old2new(b.s));S.map=Worlds.fresh()}
+ if(typeof S.map!='string'||S.map.length%Worlds.CN){if(S.map==null)Object.values(S.b).forEach(b=>b.s=Worlds.old2new(b.s));S.map=Worlds.fresh()}else if(S.map.length!=Worlds.N)S.map=Worlds.fit(S.map);
+ // After making the map smaller, buildings that were at the bottom move to the nearest free plot
+ const used=new Set(Object.values(S.b).map(b=>b.s)),gap=(a,b)=>Math.abs(a%C-b%C)+Math.abs((a/C|0)-(b/C|0));
+ for(const b of Object.values(S.b))if(b.s>=SL.length){const sp=SL.map((_,i)=>i).filter(i=>!used.has(i)).sort((x,y)=>gap(x,b.s)-gap(y,b.s)),i=sp.find(i=>Worlds.buildable(S.map,i))??sp[0];if(i!=null){used.add(i);b.s=i}}
  S.av=Avatar.norm(S.av);S.ui={...Worlds.norm(S.ui),...Theme.norm(S.ui)};
  sync();if(!S.g){S.g=[];if(S.ex){S.st={life:120,body:90,mind:60,social:40};addGoal(fromT(TPL[0]),'boss');addGoal(fromT(TPL[1]),'skill',1);addGoal(fromT(TPL[3]),'skill')}S.ach=ACH.filter(a=>a.f()>=a.m).map(a=>a.n)}};
 // Changes the language. Default names and sample texts are translated; whatever the user wrote stays
@@ -187,6 +190,7 @@ hero(){const L=level(S.xp),K=S.g.filter(g=>g.type=='skill').sort((a,b)=>!!a.done
  <h3>${_t('Achievements:')} ${S.ach.length} ${_t('of')} ${ACH.length}</h3><div class="ach">${ACH.map(a=>{const got=S.ach.includes(a.n);return`<div class="${got?'got':''}"><b>${a.n}</b>${a.d}${got?'':` (${Math.min(a.f(),a.m)} ${_t('of')} ${a.m})`}</div>`}).join('')}</div>
  <h3>${_t('Place mastery')}</h3><p class="muted" style="margin-bottom:8px">${_t('Every 5 quests in a place earn you a star.')}</p>${ids.map(i=>{const c=S.cnt[i]||0;return`<div class="pl"><span>${esc(P[i].n)}</span><div class="bar"><i style="width:${c%5*20}%"></i></div><b>${c/5|0} ★</b></div>`}).join('')}
  <h3>${_t('Design')}</h3><p class="muted">${_t('Change the map world, font, colours and buttons.')}</p><div class="row"><button class="alt" data-a="ui">${_t('Change the design')}</button><button class="alt" data-a="tu">${_t('Replay the tutorial')}</button></div>
+ <h3>${_t('Map size')}</h3><p class="muted">${_t('A smaller map runs better on slow phones.')}</p><div class="cho">${Worlds.SZ.map((r,i)=>`<button type="button" data-a="msz" data-v="${r}" aria-pressed="${r==Worlds.SR}">${[_t('Small'),_t('Medium size'),_t('Large')][i]} <small>${r*C} ${_t('plots')}</small></button>`).join('')}</div>
  ${langs()}${acct()}${ntfBox()}<h3>${_t('Data')}</h3>${S.ex?`<p class="muted">${_t('You are seeing sample quests and progress.')}</p>`:''}<div class="row"><button class="alt" data-a="zero">${_t('Start from scratch')}</button><button class="alt" data-a="demo">${_t('Load sample')}</button></div>`}};
 const isZone=()=>ZN.includes(sel);
 function draw(){
@@ -537,6 +541,12 @@ zin(){zoom(kNow()*1.35)},zout(){zoom(kNow()/1.35)},deco(){if(walking)return;if(m
 plans(){if(walking)return;sel=null;openP=null;openPl=null;plans=!plans||!!openPl;tab='map';shown=plans;draw();$('panel').scrollTop=0},plan(v){openPl=v;plans=true;shown=true;draw();$('panel').scrollTop=0},plback(){openPl=null;draw()},
 rem(v,b){const on=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',on);const p=b.closest('#plrm')&&plan();if(p){p.rem=remOf($('plrm'));save()}if(on)askNotify()},
 wd(v,b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true')},ntf(){askNotify(true)},
+// Map size: a bigger map is changed at once; a smaller one only if every building still fits in the plots that stay
+msz(v){v=+v;if(v==Worlds.SR)return;if(v>Worlds.SR)return reSize(v);const cap=v*C,n=ids.length,out=ids.filter(i=>P[i].s>=cap).length,room=SL.map((_,i)=>i).filter(i=>i<cap&&on(i)==null&&Worlds.buildable(S.map,i)).length;
+ if(n>cap)return acDraw(`<h2>${_t('Your buildings do not fit')}</h2><p>${_t('You have {n} buildings and this map only has room for {m}. Remove {k} to make it smaller.').replace('{n}',n).replace('{m}',cap).replace('{k}',n-cap)}</p><div class="row"><button type="button" class="go" data-a="acx">${_t('OK')}</button></div>`);
+ if(out>room)return acDraw(`<h2>${_t('Your buildings do not fit')}</h2><p>${_t('There are not enough free plots at the top of the map for the buildings at the bottom. Clear water, mountains or little houses there with Decorate, or remove some buildings.')}</p><div class="row"><button type="button" class="go" data-a="acx">${_t('OK')}</button></div>`);
+ mszV=v;acDraw(`<h2>${_t('Make the map smaller?')}</h2><p>${_t('The bottom of the map goes, with what you painted there.')}${out?' '+_t('The buildings there move to the nearest free plots.'):''}</p><div class="row"><button type="button" class="alt" data-a="acx">${_t('Cancel')}</button><button type="button" class="go" data-a="mszok">${_t('Shrink the map')}</button></div>`)},
+mszok(){reSize(mszV)},
 plnew(){const p={id:uid(),n:_t('Plan')+' '+(S.pl.length+1),d:'',it:[]};act(()=>S.pl.push(p));openPl=p.id;plans=shown=true;draw();$('pln').select()},
 pldel(){const id=openPl;openPl=null;act(()=>{S.pl=S.pl.filter(p=>p.id!=id)},_t('Plan deleted'))},plpick:()=>pickQ(),pkno(){$('pkd').close()},
 plup(v){const l=plan().it;act(()=>{[l[v-1],l[v]]=[l[v],l[v-1]]})},pldown(v){const l=plan().it;act(()=>{[l[+v+1],l[v]]=[l[v],l[+v+1]]})},plrm(v){act(()=>plan().it.splice(v,1))},
@@ -552,7 +562,7 @@ zero(){act(()=>{S={at:'house',xp:0,log:[],cnt:{},q:[],g:[],tu:S.tu,self:S.self,f
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?.id!='mk'){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false)}if(b)A[b.dataset.a](b.dataset.v,b)});
 $('panel').addEventListener('change',e=>{const c=e.target;if(c.id=='ics'&&c.files[0])ics(c.files[0]);else if(c.dataset.c){const q=S.q.find(q=>q.id==c.dataset.c);q.items[c.dataset.j].d=c.checked;save();const s=c.closest('.q').querySelector('small');s.lastChild.textContent=s.lastChild.textContent.replace(/\d+ de/,q.items.filter(i=>i.d).length+(' '+_t('of')))}});
 $('panel').addEventListener('submit',e=>{if(!e.target.dataset.add)return;e.preventDefault();const id=e.target.dataset.add,v=$('add-'+id).value.trim();if(!v)return;S.q.find(q=>q.id==id).items.push({t:v,d:false});save();draw();$('add-'+id)?.focus()});
-fix();$('mk').innerHTML=I('plus')+_t('Create');$('dcb').innerHTML=I('pen')+_t('Decorate');$('zin').innerHTML=I('plus');$('zout').innerHTML=I('minus');$('zin').setAttribute('aria-label',_t('Zoom in'));$('zout').setAttribute('aria-label',_t('Zoom out'));$('dundo').innerHTML=I('undo')+_t('Undo');$('menu').innerHTML=`<button data-a="newb">${svgM({m:'house',c:COL[0],e:S.be||'iso'})}${_t('Create building')}</button><button data-a="newp">${svgP({o:People.PRE[6].o})}${_t('Create person')}</button><button data-a="ui">${Worlds.svg({...S.ui,house:S.be},isDark(),"420 640 200 190")}${_t('Change design')}</button>`;
+{const m=S.map;fix();if(S.map.length!=m?.length)save()}$('mk').innerHTML=I('plus')+_t('Create');$('dcb').innerHTML=I('pen')+_t('Decorate');$('zin').innerHTML=I('plus');$('zout').innerHTML=I('minus');$('zin').setAttribute('aria-label',_t('Zoom in'));$('zout').setAttribute('aria-label',_t('Zoom out'));$('dundo').innerHTML=I('undo')+_t('Undo');$('menu').innerHTML=`<button data-a="newb">${svgM({m:'house',c:COL[0],e:S.be||'iso'})}${_t('Create building')}</button><button data-a="newp">${svgP({o:People.PRE[6].o})}${_t('Create person')}</button><button data-a="ui">${Worlds.svg({...S.ui,house:S.be},isDark(),"420 640 200 190")}${_t('Change design')}</button>`;
 // --- Accounts: the game always lives in this browser, and also in the cloud once you sign in ---
 const AK='sidequest-account',SK='sidequest-sync',DK='sidequest-dirty',getL=k=>{try{return localStorage.getItem(k)}catch{}},setL=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 const me1=()=>Cloud.ready?Cloud.user:null,linked=()=>me1()&&getL(AK)==me1().uid;
@@ -631,6 +641,7 @@ function alarms(a,b){const out=[],far=b+7*864e5;
 // Notifications need the browser's permission. Asked for the first time a reminder is chosen
 const NK='sidequest-alarm',PK='sidequest-push',canN=()=>'Notification' in window&&'serviceWorker' in navigator;
 let swReg=null;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
+let mszV;function reSize(v){S.ms=v;save();location.reload()}
 async function askNotify(open){if(!canN())return open&&toast(_t('This browser cannot show notifications.'));
  if(Notification.permission=='default')await Notification.requestPermission();
  if(Notification.permission=='granted'){await pushSetup();if(open)toast(_t('Reminders are on'))}else if(open)toast(_t('Notifications are blocked. Allow them in the browser settings.'));if(open)draw()}
