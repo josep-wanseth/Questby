@@ -91,7 +91,10 @@ dialog form{display:grid;gap:13px}dialog label{font-weight:700;font-size:15px;di
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9;background:var(--nav);color:#fff;border:2px solid var(--gold);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);font-weight:600;box-shadow:0 8px 24px #0005}
 #toast button{color:var(--gold);font-weight:800;padding:0 10px}
 .boss{--k:light-dark(#a3195b,#ff8dc1)}.skill{--k:light-dark(#0a6b62,#62d8c8)}
-.pin span.b{background:#a3195b}.pin span.s{background:#0a6b62}
+.pin span.mki{display:flex;gap:4px;align-items:center;min-width:0;height:auto;margin-top:16px;border:0;border-radius:0;transform:none;background:none;box-shadow:none;filter:none}.pin span.mki::before,.pin span.mki::after{content:none}
+.pin .mki i{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 0 #0003;transform:none}
+.pin .mki .tk{background:#2f8f5a;color:#fff}.pin .mki .tk.late{background:#d33b2c}.pin .mki .tk .i{width:16px;height:16px;stroke-width:3}
+.pin .mki .bf{width:34px;height:34px;background:#fff;overflow:hidden}.pin .mki .bf svg{width:31px;height:31px}
 a.alt{text-decoration:none;color:inherit}
 .bc{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:start;padding:12px 12px 12px 10px;margin-top:10px;border-radius:16px;background:var(--sur);color:var(--ink);border-left:4px solid var(--k)}
 .bc small{color:var(--soft)}.bc strong{display:block;font:var(--fw) 20px/1.15 var(--ft)}.bc small{font-size:14px;display:block;margin:3px 0 7px}.bc .bar{background:var(--line)}.bc .bar i{background:var(--k)}.arena .bar{background:#0005}.arena.boss .bar i{background:#ff5d8f}
@@ -193,9 +196,6 @@ input[type=range]{border:0!important;padding:0!important;accent-color:var(--side
 @scope ([data-b=plain]) to (:scope [data-b]){.go,.new{box-shadow:none!important}.go,.alt{border-radius:10px}.go:active{transform:none;opacity:.8}}
 @scope ([data-b=pill]) to (:scope [data-b]){.go,.alt{border-radius:99px;padding-inline:20px}nav .new{border-radius:50%;height:70px}}
 @scope ([data-b=comic]) to (:scope [data-b]){.go,nav .new{border:2.5px solid light-dark(var(--ink),#000);box-shadow:3px 4px 0 light-dark(var(--ink),#000)!important;border-radius:9px}.go:active{transform:translate(3px,4px);box-shadow:none!important}.alt{background:var(--sur);border:2.5px solid var(--ink);border-radius:9px}}
-@scope ([data-p=token]) to (:scope [data-p]){.pin span{border-radius:50%;transform:none}.pin span i{transform:none}}
-@scope ([data-p=sign]) to (:scope [data-p]){.pin span{border-radius:9px;transform:none;position:relative}.pin span i{transform:none}.pin span::after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}}
-@scope ([data-p=flag]) to (:scope [data-p]){.pin span{border:0;border-radius:0 5px 5px 0;transform:translateX(16px);min-width:42px;height:30px;position:relative;box-shadow:none;filter:drop-shadow(0 2px 0 #0004)}.pin span i{transform:none}.pin span::before{content:"";position:absolute;left:-5px;top:-3px;width:5px;height:54px;border-radius:3px;background:#fff}}
 @scope ([data-i=bold]) to (:scope [data-i]){svg.i{stroke-width:3.1}}
 @scope ([data-i=duotone]) to (:scope [data-i]){svg.i{fill:currentColor;fill-opacity:.24}}
 .dsg .pv{height:33%;background:none}.dsg .fv{position:absolute;inset:0;padding:0}.dsg .fv>svg{width:100%;height:100%}.dsg .pv h2{position:static;max-width:none}
@@ -323,3 +323,17 @@ button.li{cursor:pointer}.li strong{font-size:15px;line-height:1.2}.li small{fon
 .stt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0}.stt div{background:var(--sur);box-shadow:0 0 0 1px var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;color:var(--soft);font-weight:600}.stt b{display:block;font:var(--fw) 22px/1.1 var(--ft);color:var(--ink)}
 .ntc .cd p{font-size:14px;margin:0}.fine{font-size:13px;color:var(--soft)}
 .mpic{width:96px;height:96px;margin:0 auto 4px;border-radius:22px;background:var(--sky);display:grid;place-items:center;overflow:hidden}.mpic svg{width:100%;height:100%}.mpic .md{width:56px;height:56px;font-size:26px}
+.phint{margin:2px 4px 8px;font-size:13px;color:var(--soft)}
+.fsel{display:flex;gap:8px;margin:12px 0 4px}.fsel .alt{flex:none;gap:6px}
+.msr{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--sur);border:2px solid var(--line);border-radius:14px;padding:0 12px;color:var(--soft)}
+.msr input:not([type=checkbox]){border:0;background:none;padding:0;min-height:44px;color:var(--ink);outline:none}.msr:focus-within{border-color:var(--ink)}
+.cho.qfc{justify-content:flex-start}.cho.qfc button{min-height:38px}
+.tmr{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px 58px}.tmr .alt{min-height:34px;padding:0 12px;font-size:13.5px;border-radius:12px;background:light-dark(#fff3e8,#4a2c25);color:light-dark(#b5481f,#ffb59a);border:0;box-shadow:none}
+.dth{display:flex;align-items:center;justify-content:space-between;gap:10px}.dth #tpb{flex:none;min-height:36px;padding:0 12px;font-size:14px}
+.tpl{display:grid;gap:8px;margin:8px 0 12px}.tpr{display:flex;gap:8px}.tpr .alt:first-child{flex:1;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 12px;gap:2px}.tpr small{color:var(--soft);font-weight:600}
+.wcs{display:inline-flex;gap:1px;margin-left:5px;vertical-align:-3px}.wcs svg{width:15px;height:15px;fill:none;stroke:var(--soft);stroke-opacity:.55;stroke-width:2.2;stroke-linejoin:round}.wcs svg.on{fill:#2f8fd0;stroke:#2f8fd0;stroke-opacity:1}
+.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.chips .wcs{margin:4px 0 3px;gap:2px}.chips .wcs svg{width:19px;height:19px}
+.nbk{--pp:light-dark(#fffdf5,#2a2742);--pl:light-dark(#d9e4f2,#3d3a5c);background:var(--pp) repeating-linear-gradient(var(--pp) 0 25px,var(--pl) 25px 26px);border-radius:8px;padding:0 12px 6px 30px;position:relative;font:15px/26px Georgia,'Times New Roman',serif;color:var(--ink);max-height:260px;overflow:auto;box-shadow:0 1px 0 #0001}
+.nbk:before{content:"";position:absolute;left:20px;top:0;bottom:0;width:1.5px;background:#f0a4a4}.nbk p{margin:0}.nbk i{font:600 12px/26px var(--ft);color:var(--soft);font-style:normal}.nbk .nbe{color:var(--soft);font-style:italic}
+#ntx{margin:8px 0 4px;min-height:120px}
+.qn{margin:-4px 12px 12px 58px;font:14px/1.4 Georgia,serif;color:var(--soft);font-style:italic}

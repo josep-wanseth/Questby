@@ -17,11 +17,12 @@ const nbs=t=>{const c=t%CN,r=t/CN|0;return[tile(c+1,r),tile(c-1,r),tile(c,r+1),t
 const old2new=s=>(2+(s/4|0))*C+1+s%4;
 
 // --- Pieces the user can paint. Ground ones join with their neighbours ---
-const PC=[['w',_t('Water'),'ground'],['s',_t('Sand'),'ground'],['n',_t('Snow'),'ground'],['r',_t('Path'),'ground'],
- ['t',_t('Tree'),'nature'],['T',_t('Forest'),'nature'],['m',_t('Mountain'),'nature'],['f',_t('Flowers'),'nature'],['g',_t('Vegetable patch'),'nature'],
+// Ground pieces shape the land and the streets; the rest are decorations that never move a street
+const PC=[['w',_t('Water'),'ground'],['s',_t('Sand'),'ground'],['n',_t('Snow'),'ground'],['r',_t('Path'),'ground'],['m',_t('Mountain'),'ground'],['T',_t('Forest'),'ground'],
+ ['t',_t('Tree'),'nature'],['f',_t('Flowers'),'nature'],['g',_t('Vegetable patch'),'nature'],
  ['h',_t('Little house'),'town'],['q',_t('Park'),'town'],['v',_t('Fence'),'town'],['l',_t('Street lamp'),'town'],['b',_t('Bench'),'town'],
  ['P',_t('Penguin'),'animals'],['Q',_t('Emperor penguin'),'animals'],['R',_t('Baby penguin'),'animals'],['d',_t('Duck'),'animals'],['u',_t('Bunny'),'animals'],['o',_t('Fox'),'animals']];
-const GR={ground:_t('Ground'),nature:_t('Nature'),town:_t('Town'),animals:_t('Animals')};
+const GR={ground:_t('Terrain'),nature:_t('Nature'),town:_t('Town'),animals:_t('Animals')};
 const isW=k=>k=='w'||k=='d',isS=k=>k=='s',isN=k=>'nPQR'.includes(k),SOFT='.tTfg';
 const buildable=(M,s)=>siteT(s).every(t=>SOFT.includes(M[t]));
 // Buildings sit on bare ground: soft things under them go away
@@ -39,13 +40,15 @@ function fresh(){const a=Array(N).fill('.'),set=(c,r,k)=>{const t=tile(c,r);if(t
 const fit=M=>M.length>N?M.slice(0,N):M+fresh().slice(M.length);
 
 // --- Streets: painted paths, plus the cheapest way to join every building's door to the rest ---
-const COST={r:1,'.':3,f:4,s:3,g:6,n:5,w:40,d:40};
+// Ground pieces (water, sand, snow, path, mountain, forest) change where streets go.
+// Decorations cost the same as the grass under them, so painting one never moves a street
+const COST={r:1,'.':3,s:3,n:5,w:40,d:40,h:3,q:3,v:3,l:3,b:3,t:3,f:3,g:3,u:3,o:3,P:5,Q:5,R:5};
 // Ties go to the lower tile number, so painting one tile doesn't reshuffle streets far away
 const lt=(a,b)=>a[0]<b[0]||a[0]==b[0]&&a[1]<b[1];
 const hp=(h,x)=>{h.push(x);let i=h.length-1;while(i){const p=(i-1)>>1;if(!lt(h[i],h[p]))break;[h[p],h[i]]=[h[i],h[p]];i=p}},
  hpop=h=>{const t=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<h.length&&lt(h[a],h[m]))m=a;if(b<h.length&&lt(h[b],h[m]))m=b;if(m==i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return t};
 function roads(M,occ,root){LM=M;const R=new Set;for(let t=0;t<N;t++)if(M[t]=='r')R.add(t);if(!occ.length)return R;
- const tree=new Set([door(occ.includes(root)?root:occ[0])]),ok=t=>cor(t)||M[t]=='r';let left=[...new Set(occ.map(door))].filter(d=>!tree.has(d));
+ const tree=new Set([door(occ.includes(root)?root:occ[0])]),ok=t=>cor(t)||M[t]=='r';let left=[...new Set(occ.map(s=>door(s)))].filter(d=>!tree.has(d));
  while(left.length){const dist=new Map,prev=new Map,h=[],want=new Set(left);for(const t of tree){dist.set(t,0);hp(h,[0,t])}let hit=null;
   while(h.length){const[d,t]=hpop(h);if(d>dist.get(t))continue;if(want.has(t)){hit=t;break}
    for(const n of nbs(t))if(ok(n)){const nd=d+(COST[M[n]]??60);if(nd<(dist.get(n)??1e9)){dist.set(n,nd);prev.set(n,t);hp(h,[nd,n])}}}
@@ -113,12 +116,17 @@ function draw(o,M,Rd){const{f}=norm(o);M??=fresh();Rd??=new Set;const id='fq'+ +
  if(sn)g+=D(sn,v('snow'),`stroke="${ink?v('ink'):v('ice')}" stroke-width="${ink?3.5:6}" paint-order="stroke"`);
  // Streets: a line between each pair of neighbouring street tiles; bridges where they cross water
  let rd='';for(const t of Rd){const[x,y]=cxy(t),c=t%CN;let one=true;for(const u of[c<CN-1?t+1:-1,t+CN])if(u>=0&&u<N&&Rd.has(u)){const[a,b]=cxy(u);rd+=`M${x} ${y}L${a} ${b}`;one=false}if(one&&!Rd.has(t-1)&&!Rd.has(t-CN))rd+=`M${x} ${y}h.1`}
- if(rd)g+=f=='treasure'?ln(rd,v('road'),26)+ln(rd,v('route'),6,'stroke-dasharray="18 16"'):f=='valley'?ln(rd,v('edge'),36)+ln(rd,v('road'),28):`<g transform="translate(0 5)">${ln(rd,v('edge'),36)}</g>`+ln(rd,v('road'),32)+(f=='miniature'?ln(rd,v('edge'),3,'stroke-dasharray="10 14" opacity=".75"'):'');
+ if(rd)g+=f=='treasure'?ln(rd,v('road'),26):f=='valley'?ln(rd,v('edge'),36)+ln(rd,v('road'),28):`<g transform="translate(0 5)">${ln(rd,v('edge'),36)}</g>`+ln(rd,v('road'),32)+(f=='miniature'?ln(rd,v('edge'),3,'stroke-dasharray="10 14" opacity=".75"'):'');
  for(const t of Rd)if(isW(M[t])){const[x,y]=cxy(t),hz=Rd.has(t-1)||Rd.has(t+1);g+=G(x,y,1,`<g transform="rotate(${hz?90:0})">${[-24,-12,0,12,24].map(d=>R(-21,d-5,42,10,v('wood'),2)).join('')+R(-24,-34,5,68,v('wood2'),2)+R(19,-34,5,68,v('wood2'),2)}</g>`)}
  if(f=='treasure')g+=ln(`M24 28Q330 12 660 26T1306 22Q1320 700 1304 1400T1308 2146Q900 2160 600 2146T22 2150Q10 1500 24 900T24 28z`,v('ink'),4,'opacity=".5"');
  return g}
 // The objects, each with the y it stands on, to be mixed and sorted with the buildings
-function things(o,M,night,be){const{f}=norm(o);M??=fresh();const l=[];for(let t=0;t<N;t++){const k=M[t];if('.wsnr'.includes(k))continue;const[x,y]=cxy(t);l.push([y+20,thing(k,x,y,t,f,M,t,night,be)])}return l}
+// A decoration where a street passes steps aside: smaller, on the free edge of its tile
+const ASIDE=new Set('hqvlbtfguoPQR'),aside=(Rd,t)=>{const c=t%CN,h=c>0&&Rd.has(t-1)||c<CN-1&&Rd.has(t+1),v=Rd.has(t-CN)||Rd.has(t+CN);
+ const sx=c<CN-1&&Rd.has(t+1)&&!(c>0&&Rd.has(t-1))?-1:1,sy=Rd.has(t-CN)&&!Rd.has(t+CN)?1:-1;return[h&&!v?0:26*sx,v&&!h?0:26*sy]};
+function things(o,M,night,be,Rd){const{f}=norm(o);M??=fresh();const l=[];for(let t=0;t<N;t++){const k=M[t];if('.wsnr'.includes(k))continue;const[x,y]=cxy(t);
+ if(Rd?.has(t)&&ASIDE.has(k)){const[dx,dy]=aside(Rd,t);l.push([y+20+dy,`<g transform="translate(${x+dx} ${y+dy})scale(.55)translate(${-x} ${-y})">${thing(k,x,y,t,f,M,t,night,be)}</g>`]);continue}
+ l.push([y+20,thing(k,x,y,t,f,M,t,night,be)])}return l}
 // A piece by itself, for the palette
 function icon(o,k){const{f}=norm(o),gk=isW(k)?'water':isS(k)?'sand':isN(k)?'snow':k=='r'?'road':'grass';
  return`<svg viewBox="-42 -64 84 88" aria-hidden="true"><rect x="-36" y="-30" width="72" height="52" rx="12" fill="${v(gk)}" stroke="${gk=='road'?v('edge'):'none'}" stroke-width="4"/>${'wsnr'.includes(k)?'':thing(k,0,-16,k=='h'?0:7,f,k,-1,false)}</svg>`}
@@ -133,7 +141,7 @@ const BASE={road:'#fbf3dd',edge:'#d9c9a0',water:'#4bb4ea',water2:'#93d8f8',shado
 const MOD={miniature:{road:'#f3efe4',edge:'#c5bda6'},valley:{road:'#f1dfb2',edge:'#d2b77e'},islands:{water:'#35bcd9',water2:'#8fe2ea',road:'#f6e6bd',edge:'#d9b977'},
  treasure:{water:'#a9cfc6',road:'#fdf6e0',sand:'#f3dfb4',grass:'#f3e4bd'}};
 const INK={spring:{leaf:'#cbd7a2',leafb:'#ecc3bd'},summer:{leaf:'#b5c48a',leafb:'#c6cf9c'},autumn:{leaf:'#dfaa66',leafb:'#cc8253'},winter:{leaf:'#c3cfc4',leafb:'#d5dcd2',paper:'#f3efe2',paper2:'#cfcdbf',water:'#bcd6dc',sand:'#e8e2d0',road:'#fffdf6'}};
-const MUN={miniature:[_t('Miniature'),_t('Diamond meadow, kerbed streets and block trees. Made for the Miniature buildings.')],valley:[_t('Valley'),_t('Gentle hills, round trees and dirt paths.')],islands:[_t('Islands'),_t('Turquoise sea, sandy shores and palm trees.')],treasure:[_t('Treasure map'),_t('Parchment and ink, with routes marked in red.')]};
+const MUN={miniature:[_t('Miniature'),_t('Diamond meadow, kerbed streets and block trees. Made for the Miniature buildings.')],valley:[_t('Valley'),_t('Gentle hills, round trees and dirt paths.')],islands:[_t('Islands'),_t('Turquoise sea, sandy shores and palm trees.')],treasure:[_t('Treasure map'),_t('Parchment and ink. Your way is marked in red.')]};
 const EST={spring:_t('Spring'),summer:_t('Summer'),autumn:_t('Autumn'),winter:_t('Winter')},LUZ={auto:_t('Automatic'),clock:_t('By the clock'),day:_t('Day'),dusk:_t('Sunset'),night:_t('Night')};
 const ok=(t,k,d)=>Object.hasOwn(t,k)?k:d,norm=o=>({f:ok(MUN,o?.f,'miniature'),e:ok(EST,o?.e,'summer'),l:ok(LUZ,o?.l,'auto')});
 // auto follows light or dark mode; clock checks the time
@@ -152,5 +160,5 @@ const SAMPLE=(()=>{const a=[...fresh()],site=(s,l)=>{const c=3*(s%C)+1,r=3*(s/C|
  site(12,['T','t','f','T']);site(15,['n','P','Q','R']);site(19,['t','f','T','t']);site(25,['T','u','t','f']);site(26,['m','T','t','m']);site(27,['f','t','g','f']);site(28,['h','t','f','h']);return a.join('')})();
 function svg(o,dark,box='260 450 800 533',extra=''){const l=light(o,dark),n=l=='night',M=SAMPLE,occ=SHOW.map(s=>s[1]);
  const b=SHOW.map(([m,s,c])=>[SL[s][1],`<g transform="translate(${SL[s][0]} ${SL[s][1]-19})scale(.8)">${Buildings.draw({m,e:o.house||'iso',c,w:0,x:'none'},n)}</g>`]);
- return`<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" style="${vars(o,dark)}" aria-hidden="true">${draw(o,clear(M,occ),roads(M,occ,20))}${[...things(o,clear(M,occ),n,o.house),...b].sort((a,c)=>a[0]-c[0]).map(x=>x[1]).join('')}${extra}${tint(l)}</svg>`}
+ return`<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" style="${vars(o,dark)}" aria-hidden="true">${draw(o,clear(M,occ),roads(M,occ,20))}${[...things(o,clear(M,occ),n,o.house,roads(M,occ,20)),...b].sort((a,c)=>a[0]-c[0]).map(x=>x[1]).join('')}${extra}${tint(l)}</svg>`}
 return{T,C,SR,SZ,fit,CN,RN,W,H,N,SL,door,siteT,siteOf,cor,at,cxy,old2new,PC,GR,fresh,buildable,clear,put,roads,way,draw,things,icon,vars,light,tint,norm,svg,MUN,EST,LUZ}})();

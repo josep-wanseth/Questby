@@ -22,7 +22,7 @@
 <nav id="nav"></nav>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="f">
-<h2 id="dt">New quest</h2>
+<div class="dth"><h2 id="dt">New quest</h2><button type="button" class="alt" id="tpb" data-a="tpl">Use a template</button></div>
 <label>What do you have to do?<input id="ft" required autocomplete="off" placeholder="Buy tomorrow at 6pm: milk, bread"></label>
 <p class="muted" id="hint">Write it your way: the place, date and list fill themselves in.</p>
 <label>Place or person<select id="fp"></select></label>
@@ -42,6 +42,7 @@
 <fieldset class="pl0" id="fab"><legend>Attributes it raises</legend><div class="bars" id="fat"></div></fieldset>
 <label class="lrc"><input type="checkbox" id="flr"><span><b>It’s something I’m learning</b><small>When you finish it, it goes to What I have learned, in Character.</small></span></label>
 <button type="button" class="alt" id="big" data-a="big" style="justify-content:center">It’s something big: make it a final boss</button>
+<button type="button" class="alt" id="tps" data-a="tps" style="justify-content:center">Save as a template</button>
 <div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button type="button" class="alt" id="del" data-a="del">Delete</button><button class="go">Save</button></div>
 </form></dialog>
 <dialog id="gd" aria-labelledby="gt"><form id="gf">
