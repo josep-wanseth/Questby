@@ -5,7 +5,7 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const plus=(n,b=new Date())=>iso(new Date(b.getFullYear(),b.getMonth(),b.getDate()+n));
 const toD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const norm=s=>s.normalize('NFC').toLowerCase().replace(/[\u00e0-\u00ff]/g,c=>c.normalize('NFD')[0]);
-const ic={next:'<path d="M9 6l6 6-6 6"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',minus:'<path d="M5 12h14"/>',map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',list:'<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',hero:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/>',plus:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 13l5 5 9-11"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const ic={next:'<path d="M9 6l6 6-6 6"/>',prev:'<path d="M15 6l-6 6 6 6"/>',sets:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',minus:'<path d="M5 12h14"/>',map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',list:'<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',hero:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/>',plus:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 13l5 5 9-11"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ic[n]}</svg>`;
 
 // --- World: 20 plots joined by streets. Buildings (S.b) take up plots ---
@@ -57,7 +57,15 @@ const TPL=[
 const CAT={body:_t('Body'),mind:_t('Mind'),social:_t('Social'),art:_t('Creativity'),life:_t('Practical life')};
 const KW=ES?{office:/reunion|informe|jefe|oficina|trabajo|cliente/,shop:/imprim|fotocopi|copister|escanear|encuadern|sobre/,post:/paquete|correos|carta|enviar|devol|certificad/,library:/libro|bibliotec|estudi|examen/,bank:/banco|transferencia|pagar|factura|recibo|alquiler|cajero/,school:/cole|clase|profe|escuela|tutor/,square:/cafe|cena|queda|plaza|cumple|regalo/,clinic:/farmacia|receta medica|medic|pastilla|crema|dentista/,park:/parque|correr|perro|pase(ar|o)|entren|gim|gym/}:
 {office:/meeting|report|boss|office|work|client/,shop:/print|photocop|copy shop|scan|envelope/,post:/parcel|package|post office|letter|send|mail|certified/,library:/book|librar|stud(y|ies)|exam/,bank:/bank|transfer|pay\b|bill|invoice|rent\b|atm/,school:/school|class|teacher|tutor/,square:/coffee|dinner|meet |square|birthday|gift/,clinic:/pharmac|prescription|doctor|pill|sunscreen|dentist/,park:/park|run\b|running|dog|walk|train|gym/};
-const PCAT={park:'body',library:'mind',office:'mind',square:'social'};
+// Attribute bars: the five starting ones can be renamed or deleted, and the player can add their own (up to 12)
+const BAR0=[['body','#e8613c'],['mind','#3f8fd8'],['social','#e2476f'],['art','#8a5cd6'],['life','#3fae7e']],BMAX=12;
+// Colours for attributes, the most different ones first
+const BCOL=['#e8613c','#3f8fd8','#e2476f','#8a5cd6','#3fae7e','#e89a1c','#2fb3b0','#b07a58','#5d5a73','#f08a5d','#d8452b','#9a6be8'];
+const barOf=id=>S.bars.find(b=>b.id==id),barN=b=>b.n||CAT[b.id]||_t('Attribute'),atsOf=o=>(o?.ats||[]).filter(barOf);
+// Splits x XP between the bars: in equal parts, or by the percentages the player chose (sp)
+const share=(x,a,sp)=>{if(!a.length)return{};let w=a.map(id=>sp&&typeof sp=='object'?Math.max(0,+sp[id]||0):1);if(!w.some(v=>v))w=a.map(()=>1);
+ const t=w.reduce((m,v)=>m+v,0),o={};let left=x;a.forEach((id,i)=>{const v=i==a.length-1?Math.max(0,left):Math.round(x*w[i]/t);o[id]=v;left-=v});return o};
+const give=(wa,k=1)=>{for(const[id,v]of Object.entries(wa||{}))S.st[id]=Math.max(0,(S.st[id]||0)+k*v)};
 
 // --- State ---
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -79,24 +87,26 @@ const bOf=m=>S.b[m]?m:ids.find(i=>P[i].m==m)||'house';
 const toSteps=a=>{const id=a.map(()=>uid());return a.map((x,i)=>({id:id[i],t:x[0],how:x[1],p:bOf(x[2]),who:'',x:x[4]||(i==a.length-1?50:30),after:x[3].map(j=>id[j])}))};
 const fromT=d=>({...d,s:toSteps(d.s)}),stepQ=(x,g)=>({...Q(x.t,x.p,x.day?'main':'side',x.day,x.day&&x.time),id:x.id,g,how:x.how||'',who:x.who||'',x:x.x,after:x.after});
 // A challenge is a set of normal quests joined by q.g (challenge id) and q.after (previous quests)
-function addGoal(d,type,doneN=0){const g={id:uid(),type,t:d.t,cat:d.cat,w:d.w||'',x:d.x??(type=='boss'?200:150),done:'',won:0},qs=d.s.map(x=>stepQ(x,g.id));
+function addGoal(d,doneN=0){const g={id:uid(),type:'boss',t:d.t,ats:d.ats||(d.cat?[d.cat]:[]),sp:d.sp||'eq',learn:d.learn?1:0,w:d.w||'',x:d.x??200,done:'',won:0},qs=d.s.map(x=>stepQ(x,g.id));
  qs.forEach((q,i)=>{q.fin=i==qs.length-1;if(i<doneN){q.done=plus(-1);q.won=30}});S.g.push(g);S.q.push(...qs);return g}
 // Fills in whatever a new or imported save is missing
-const fix=()=>{S.st??={};S.ach??=[];
+const fix=()=>{S.st??={};S.ach??=[];S.bars??=BAR0.map(([id,c])=>({id,n:'',c}));
+ // Older challenges: skills become bosses marked as learning, and the one attribute becomes a list
+ (S.g||[]).forEach(g=>{if(g.type=='skill'){g.type='boss';g.learn=1}if(g.cat){g.ats??=[g.cat];if(g.won&&!g.wa)g.wa={[g.cat]:g.won};delete g.cat}});
  if(!S.b){S.b=BASE();S.pp=[];if(S.ex){S.b.bank=mk(_t('Bank'),'bank','#2f8f9d',3);S.b.cbro=mk(_t('My brother’s house'),'cabin','#6b5bd2',11);S.pp.push({id:'bro',n:_t('My brother'),r:_t('Brother'),o:{b:'balanced',e:'shiny',h:'short',hc:1,s:1,w:'tshirt',c:1,a:'beard',g:'adult'},b:'cbro'});S.q.push(Q(_t('Pay the rent by transfer'),'bank','main',plus(1)),{...Q(_t('Wish my brother a happy birthday'),'cbro','main',plus(4)),who:'bro'})}}
  if(typeof S.map!='string'||S.map.length%Worlds.CN){if(S.map==null)Object.values(S.b).forEach(b=>b.s=Worlds.old2new(b.s));S.map=Worlds.fresh()}else if(S.map.length!=Worlds.N)S.map=Worlds.fit(S.map);
  // After making the map smaller, buildings that were at the bottom move to the nearest free plot
  const used=new Set(Object.values(S.b).map(b=>b.s)),gap=(a,b)=>Math.abs(a%C-b%C)+Math.abs((a/C|0)-(b/C|0));
  for(const b of Object.values(S.b))if(b.s>=SL.length){const sp=SL.map((_,i)=>i).filter(i=>!used.has(i)).sort((x,y)=>gap(x,b.s)-gap(y,b.s)),i=sp.find(i=>Worlds.buildable(S.map,i))??sp[0];if(i!=null){used.add(i);b.s=i}}
  S.av=Avatar.norm(S.av);S.ui={...Worlds.norm(S.ui),...Theme.norm(S.ui)};
- sync();if(!S.g){S.g=[];if(S.ex){S.st={life:120,body:90,mind:60,social:40};addGoal(fromT(TPL[0]),'boss');addGoal(fromT(TPL[1]),'skill',1);addGoal(fromT(TPL[3]),'skill')}S.ach=ACH.filter(a=>a.f()>=a.m).map(a=>a.n)}};
+ sync();if(!S.g){S.g=[];if(S.ex){S.st={life:120,body:90,mind:60,social:40};addGoal(fromT(TPL[0]));addGoal({...fromT(TPL[1]),learn:1},1);addGoal({...fromT(TPL[3]),learn:1})}S.ach=ACH.filter(a=>a.f()>=a.m).map(a=>a.n)}};
 // Changes the language. Default names and sample texts are translated; whatever the user wrote stays
 function setLang(l){if(l==I18n.lang)return;const m=I18n.map(l),f=x=>Object.hasOwn(m,x)?m[x]:x,long=x=>x&&(S.ex||x.includes(' '))?f(x):x;
  Object.values(S.b).forEach(b=>b.n=f(b.n));S.pp.forEach(p=>{p.n=f(p.n);p.r=f(p.r)});S.g.forEach(g=>{g.t=long(g.t);g.w=long(g.w)});
  S.q.forEach(q=>{q.t=long(q.t);q.how=long(q.how);q.items.forEach(i=>i.t=long(i.t))});if(TU)S.tu=0;save();I18n.set(l);location.reload()}
 const langs=()=>`<h3>${_t('Language')}</h3><div class="cho">${[['en','English'],['es','Español']].map(([k,n])=>`<button type="button" data-a="lang" data-v="${k}" lang="${k}" aria-pressed="${k==I18n.lang}">${n}</button>`).join('')}</div>`;
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch{} if(!S?.q)S=seed();
-let placing=null,shown=false,openPl=null,plans=false,openG=null,openP=null,moving=null,D=null,tab='map',sel=null,day=plus(0),walking=false,prev=null,edit=null,auto=false,tt;
+let hset=false,placing=null,shown=false,openPl=null,plans=false,openG=null,openP=null,moving=null,D=null,tab='map',sel=null,day=plus(0),walking=false,prev=null,edit=null,auto=false,tt;
 let onSave=()=>{};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}onSave()};
 // A repeating quest stays done for n days, or, on chosen days of the week, until the next of those days
 const wkly=q=>q.k=='daily'&&q.rp=='w'&&q.wd?.length,lastOcc=q=>{for(let i=0;i<7;i++){const d=plus(-i);if(q.wd.includes(toD(d).getDay()))return d}return plus(-6)};
@@ -117,23 +127,26 @@ const ord=(a,b)=>((a.day||'9')+(a.time||'99')).localeCompare((b.day||'9')+(b.tim
 const goal=q=>q?.g&&S.g.find(g=>g.id==q.g), steps=g=>S.q.filter(q=>q.g==g.id);
 const locked=q=>(q.after||[]).some(i=>{const a=S.q.find(x=>x.id==i);return a&&!isDone(a)});
 const at=p=>S.q.filter(q=>q.p==p&&!isDone(q)&&!locked(q)).sort(ord);
-const whoOf=q=>q.who&&S.pp.find(p=>p.id==q.who),catOf=q=>goal(q)?.cat||(whoOf(q)?'social':PCAT[P[q.p]?.m])||'life';
+const whoOf=q=>q.who&&S.pp.find(p=>p.id==q.who),barSrc=q=>goal(q)||q,awardOf=(q,x)=>{const o=barSrc(q);return share(x,atsOf(o),o.sp)};
 const xpOf=q=>q.x??({main:50,side:30,daily:20})[q.k]+q.items.length*5;
 const level=x=>Math.floor(x/200)+1;
 const streak=()=>{let n=0,i=S.log.includes(plus(0))?0:-1;while(S.log.includes(plus(i))){n++;i--}return n};
 const every=n=>n>1?`${_t('Every')} ${n} ${_t('days')}`:_t('Every day'),NUM={dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,two:2,three:3,four:4,five:5,six:6,seven:7};
 const days=n=>n+(n==1?(' '+_t('day')):(' '+_t('days'))), mis=n=>n+(n==1?(' '+_t('quest')):(' '+_t('quests')));
-const total=()=>Object.values(S.cnt).reduce((a,b)=>a+b,0),beat=t=>S.g.filter(g=>g.type==t&&g.done).length;
+const total=()=>Object.values(S.cnt).reduce((a,b)=>a+b,0),beat=()=>S.g.filter(g=>g.done).length;
+// What the player has learned: finished challenges and quests marked as learning, newest first
+const learned=()=>[...S.g.filter(g=>g.learn&&g.done).map(g=>({g,t:g.t,d:g.done})),...S.q.filter(q=>q.learn&&!q.g&&q.k!='daily'&&isDone(q)).map(q=>({q,t:q.t,d:q.done}))].sort((a,b)=>a.d<b.d?1:-1);
 const ACH=[{n:_t('First step'),d:_t('Complete a quest'),m:1,f:total},{n:_t('On the move'),d:_t('Complete 10 quests'),m:10,f:total},{n:_t('Local legend'),d:_t('Complete 50 quests'),m:50,f:total},
-{n:_t('Consistency'),d:_t('3-day streak'),m:3,f:()=>streak()},{n:_t('Perfect week'),d:_t('7-day streak'),m:7,f:()=>streak()},{n:_t('Boss hunter'),d:_t('Defeat a final boss'),m:1,f:()=>beat('boss')},{n:_t('Unrivalled'),d:_t('Defeat 5 final bosses'),m:5,f:()=>beat('boss')},
-{n:_t('Apprentice'),d:_t('Master a skill'),m:1,f:()=>beat('skill')},{n:_t('Full exploration'),d:_t('Complete something in 9 places'),m:9,f:()=>ids.filter(i=>S.cnt[i]>0).length},{n:_t('Balance'),d:_t('Raise all 5 attributes to level 2'),m:5,f:()=>Object.keys(CAT).filter(c=>S.st[c]>=100).length},{n:_t('Architecture'),d:_t('Build 3 buildings'),m:3,f:()=>ids.filter(i=>i[0]=='u').length},{n:_t('Community'),d:_t('Have 5 people in your town'),m:5,f:()=>S.pp.length},{n:_t('Royalty'),d:_t('Reach level 5'),m:5,f:()=>level(S.xp)}];
+{n:_t('Consistency'),d:_t('3-day streak'),m:3,f:()=>streak()},{n:_t('Perfect week'),d:_t('7-day streak'),m:7,f:()=>streak()},{n:_t('Boss hunter'),d:_t('Defeat a final boss'),m:1,f:beat},{n:_t('Unrivalled'),d:_t('Defeat 5 final bosses'),m:5,f:beat},
+{n:_t('Apprentice'),d:_t('Learn something'),m:1,f:()=>learned().length},{n:_t('Full exploration'),d:_t('Complete something in 9 places'),m:9,f:()=>ids.filter(i=>S.cnt[i]>0).length},{n:_t('Balance'),d:_t('Raise 5 attributes to level 2'),m:5,f:()=>S.bars.filter(b=>S.st[b.id]>=100).length},{n:_t('Architecture'),d:_t('Build 3 buildings'),m:3,f:()=>ids.filter(i=>i[0]=='u').length},{n:_t('Community'),d:_t('Have 5 people in your town'),m:5,f:()=>S.pp.length},{n:_t('Royalty'),d:_t('Reach level 5'),m:5,f:()=>level(S.xp)}];
 function dayName(s){const d=Math.round((toD(s)-toD(plus(0)))/864e5);return d==0?_t('Today'):d==1?_t('Tomorrow'):d==-1?_t('Yesterday'):toD(s).toLocaleDateString(I18n.lang,{weekday:'short',day:'numeric',month:'short'})}
 function toast(m,undo){clearTimeout(tt);const t=$('toast');t.innerHTML=`<span>${esc(m)}</span>`+(undo?('<button data-a="undo">'+_t('Undo')+'</button>'):'<span></span>');t.hidden=false;tt=setTimeout(()=>t.hidden=true,undo?6000:3500)}
 function act(fn,msg){prev=JSON.stringify(S);fn();fix();const nw=ACH.filter(a=>!S.ach.includes(a.n)&&a.f()>=a.m).map(a=>a.n);S.ach.push(...nw);save();draw();if(msg)toast(msg+(nw.length?(_t('. Achievement:')+' ')+nw.join(', '):''),true)}
 // Closes a challenge when no steps are left
 function settle(g){if(!g||g.done)return;const l=steps(g);if(!l.length){S.g=S.g.filter(x=>x!=g);openG=null;return}
- if(l.every(isDone)){g.done=plus(0);g.won=g.x??(g.type=='boss'?200:150);S.xp+=g.won;S.st[g.cat]=(S.st[g.cat]||0)+g.won;
- $('wb').innerHTML=(g.type=='boss'?svgB(g,true):svgH(level(S.xp),{p:'cheer',m:'happy'}))+`<h2>${g.type=='boss'?_t('Boss defeated!'):_t('Skill mastered!')}</h2><p>${esc(g.t)}<br>+${g.won} ${_t('bonus XP in')} ${CAT[g.cat]}</p>`;$('win').showModal()}}
+ if(l.every(isDone)){g.done=plus(0);g.won=g.x??200;g.wa=share(g.won,atsOf(g),g.sp);S.xp+=g.won;give(g.wa);
+ $('wb').innerHTML=svgB(g,true)+`<h2>${_t('Boss defeated!')}</h2><p>${esc(g.t)}<br>+${g.won} ${_t('bonus XP')}${waTxt(g.wa)}</p>${g.learn?`<p class="wl">${_t('Added to what you have learned, in Character.')}</p>`:''}`;$('win').showModal()}}
+const waTxt=wa=>{const t=Object.entries(wa||{}).filter(([id,v])=>v&&barOf(id)).map(([id,v])=>`${esc(barN(barOf(id)))} +${v}`).join(', ');return t?': '+t:''},barsT=o=>atsOf(o).map(id=>esc(barN(barOf(id)))).join(', ');
 
 // --- Views ---
 const card=(q,open,where=true)=>{const d=isDone(q),n=q.items.filter(i=>i.d).length;
@@ -146,7 +159,7 @@ const sect=(h,l,open)=>l.length?`<h3>${h}</h3>`+l.map(q=>card(q,open)).join(''):
 const hp=(n,of)=>`<span class="hp" aria-hidden="true">${[...Array(of)].map((_,i)=>`<i${i<n?'':' class="off"'}></i>`).join('')}</span>`;
 // The boss stands on a grass tile under the sky
 const tileS='<svg class="tile" viewBox="-100 -40 200 124" aria-hidden="true"><path class="s" d="M-100 0L0 58L100 0V14L0 72L-100 14z"/><path class="t" d="M-100 0L0-58L100 0L0 58z"/><path d="M-60 6l8 4.6M30-20l8 4.6M50 18l8 4.6M-20 30l8 4.6" stroke="#fff5" stroke-width="3" stroke-linecap="round"/></svg>';
-const arena=(g,l,n)=>{const nx=l.find(q=>!isDone(q)&&!locked(q));return`<div class="arena boss"><i class="cl"></i><i class="cl"></i><div class="stage">${tileS}${svgB(g,g.done)}</div><span class="chip">${CAT[g.cat]} · ${l.length} ${l.length==1?_t('step'):_t('steps')}</span><h2>${esc(g.t)}</h2>${hp(l.length-n,l.length)}<p class="hpt"><span>${g.done?_t('Defeated'):`${_t('Health:')} ${l.length-n} ${_t('of')} ${l.length}`}</span>${nx&&!g.done?`<span>${_t('Now:')} ${esc(nx.t)}</span>`:''}</p></div>`};
+const arena=(g,l,n)=>{const nx=l.find(q=>!isDone(q)&&!locked(q));return`<div class="arena boss"><i class="cl"></i><i class="cl"></i><div class="stage">${tileS}${svgB(g,g.done)}</div><span class="chip">${barsT(g)?barsT(g)+' · ':''}${l.length} ${l.length==1?_t('step'):_t('steps')}</span><h2>${esc(g.t)}</h2>${hp(l.length-n,l.length)}<p class="hpt"><span>${g.done?_t('Defeated'):`${_t('Health:')} ${l.length-n} ${_t('of')} ${l.length}`}</span>${nx&&!g.done?`<span>${_t('Now:')} ${esc(nx.t)}</span>`:''}</p></div>`};
 const gc=g=>{const l=steps(g),n=l.filter(isDone).length,nx=l.find(q=>!isDone(q)&&!locked(q)),b=g.type=='boss';
  return`<button class="bc ${g.type}" data-a="goal" data-v="${g.id}">${b?`<span class="pic">${svgB(g,g.done,1)}</span>`:svgH(level(S.xp))}<span><strong>${esc(g.t)}</strong><small>${g.done?(b?_t('Defeated'):_t('Mastered')):(_t('Now:')+' ')+esc(nx?nx.t:'')}</small>${g.dl&&!g.done?`<small class="${atT(g.dl,g.dlt,'23:59')<Date.now()?'lt':''}">${dlTxt(g)}</small>`:''}${b?hp(l.length-n,l.length):`<span class="bar"><i style="width:${n/(l.length||1)*100}%"></i></span>`}<small style="margin:5px 0 0">${b?`${_t('Health')} ${l.length-n} ${_t('of')} ${l.length}`:`${n} ${_t('of')} ${l.length} ${_t('done')}`}</small></span></button>`};
 // The tree places each step by how many previous steps it needs
@@ -157,7 +170,7 @@ function goalTree(g){const l=steps(g),dep=q=>{const a=(q.after||[]).map(i=>l.fin
 const way=p=>P[p].a?`<a class="alt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(P[p].a)}">${_t('Real-world directions')}</a>`:'';
 const V={
 goal(){const g=S.g.find(g=>g.id==openG),l=steps(g),n=l.filter(isDone).length,b=g.type=='boss';
- return`<div class="top"><button class="alt" data-a="back">${_t('Back|return')}</button><div class="row" style="margin:0"><button class="alt" data-a="gedit" data-v="${g.id}">${_t('Edit steps')}</button><button class="alt" data-a="delgoal" data-v="${g.id}">${_t('Delete')}</button></div></div>${b?arena(g,l,n):`<div class="arena skill">${svgH(level(S.xp))}<h2>${esc(g.t)}</h2><p>${CAT[g.cat]}. ${g.done?_t('Mastered'):`${n} ${_t('of')} ${l.length} ${_t('done')}`}</p><div class="bar"><i style="width:${n/(l.length||1)*100}%"></i></div></div>`}${g.w?`<p class="warn">${esc(g.w)}</p>`:''}${goalTree(g)}`},
+ return`<div class="top"><button class="alt" data-a="back">${_t('Back|return')}</button><div class="row" style="margin:0"><button class="alt" data-a="gedit" data-v="${g.id}">${_t('Edit steps')}</button><button class="alt" data-a="delgoal" data-v="${g.id}">${_t('Delete')}</button></div></div>${b?arena(g,l,n):`<div class="arena skill">${svgH(level(S.xp))}<h2>${esc(g.t)}</h2><p>${CAT[g.cat]}. ${g.done?_t('Mastered'):`${n} ${_t('of')} ${l.length} ${_t('done')}`}</p><div class="bar"><i style="width:${n/(l.length||1)*100}%"></i></div></div>`}${g.w?`<p class="warn">${esc(g.w)}</p>`:''}${goalTree(g)}${g.learn?`<h3>${_t('Memories')}</h3><p class="muted">${_t('No photos or videos yet. Add some to see your progress.')}</p><div class="row"><button class="alt" data-a="addmem">${_t('Add a photo or video')}</button></div>`:''}`},
 map(){const here=S.at,p=sel||here,go=p!=here,l=at(p),r=go?route(P[here].s,P[p].s):[],mid=via(r).flatMap(at),fk=S.pp.filter(x=>x.b==p);
  return`<button class="shut" data-a="hide" aria-label="${_t('Close')}">${I('x')}</button><div class="top"><div><h2>${esc(P[p].n)}</h2><p class="muted">${l.length?mis(l.length)+(go?(' '+_t('there')):(' '+_t('here'))):_t('Nothing pending')}${mid.length?(' '+_t('and')+' ')+mid.length+(' '+_t('on the way')):''}</p></div>${go?`<button class="go" data-a="walk" ${walking?'disabled':''}>${walking?_t('On the way'):_t('Go there')}</button>`:''}</div>`
  +(p=='house'?`<button class="me" data-a="tab" data-v="hero">${svgA()}<span><strong>${esc(selfN())}</strong>${_t('Level')} ${level(S.xp)}${_t(', skills and achievements')}</span></button>`:'')
@@ -188,16 +201,20 @@ cal(){const b=toD(day),mon=-((b.getDay()+6)%7),w=[...Array(7)].map((_,i)=>plus(m
  <div class="week">${w.map(d=>`<button data-a="day" data-v="${d}" aria-pressed="${d==day}" aria-label="${dayName(d)}, ${mis(on(d).length)}">${(ES?'LMXJVSD':'MTWTFSS')[(toD(d).getDay()+6)%7]}<b>${toD(d).getDate()}</b>${on(d).slice(0,3).map(()=>'<i></i>').join('')}</button>`).join('')}</div>
  <h3>${dayName(day)}</h3>${l.length?l.map(q=>card(q,true)).join(''):('<p class="muted">'+_t('Nothing scheduled this day. A good time for a side quest.')+'</p>')}${day==plus(0)?sect(_t('Overdue'),S.q.filter(q=>late(q)&&!l.includes(q)).sort(ord)):''}
  <div class="row"><label class="alt" for="ics">${I('cal')}${_t('Import calendar (.ics)')}</label><input type="file" id="ics" accept=".ics,text/calendar" hidden></div><p class="muted" style="margin-top:8px">${_t('Google Calendar, Apple and Outlook export this format.')}</p>`},
-hero(){const L=level(S.xp),K=S.g.filter(g=>g.type=='skill').sort((a,b)=>!!a.done-!!b.done);
- return`<div class="me"><button class="avb" data-a="av" aria-label="${_t('Change avatar')}">${svgA()}</button><div><h2>${esc(selfN())}</h2><p>${_t('Level')} ${L}</p><div class="bar"><i style="width:${S.xp%200/2}%"></i></div><p style="margin:6px 0 0">${200-S.xp%200} ${_t('XP to level up')}</p></div><div class="row wide"><button class="alt" data-a="av">${_t('Change avatar')}</button><button class="alt" data-a="self">${_t('Change character')}</button></div></div>
- <div class="stats"><div><b>${S.xp}</b>${_t('total XP')}</div><div><b>${beat('boss')}</b>${beat('boss')==1?_t('boss defeated'):_t('bosses defeated')}</div><div><b>${total()}</b>${_t('completed')}</div></div>
- <h3>${_t('Attributes')}</h3>${Object.keys(CAT).map(c=>{const x=S.st[c]||0;return`<div class="pl"><span>${CAT[c]}</span><div class="bar"><i style="width:${x%100}%"></i></div><b>${_t('Lv')} ${(x/100|0)+1}</b></div>`}).join('')}
- <h3>${_t('Skill tree')}</h3>${K.length?K.map(gc).join(''):('<p class="muted">'+_t('Choose something you want to learn and unlock it step by step.')+'</p>')}<div class="row"><button class="alt" data-a="newgoal" data-v="skill">${_t('New skill')}</button></div>
- <h3>${_t('Achievements:')} ${S.ach.length} ${_t('of')} ${ACH.length}</h3><div class="ach">${ACH.map(a=>{const got=S.ach.includes(a.n);return`<div class="${got?'got':''}"><b>${a.n}</b>${a.d}${got?'':` (${Math.min(a.f(),a.m)} ${_t('of')} ${a.m})`}</div>`}).join('')}</div>
- <h3>${_t('Place mastery')}</h3><p class="muted" style="margin-bottom:8px">${_t('Every 5 quests in a place earn you a star.')}</p>${ids.map(i=>{const c=S.cnt[i]||0;return`<div class="pl"><span>${esc(P[i].n)}</span><div class="bar"><i style="width:${c%5*20}%"></i></div><b>${c/5|0} ★</b></div>`}).join('')}
+hero(){if(hset)return`<div class="sth"><button class="alt" data-a="setb" aria-label="${_t('Back|return')}">${I('prev')}</button><h2>${_t('Settings')}</h2></div>
  <h3>${_t('Design')}</h3><p class="muted">${_t('Change the map world, font, colours and buttons.')}</p><div class="row"><button class="alt" data-a="ui">${_t('Change the design')}</button><button class="alt" data-a="tu">${_t('Replay the tutorial')}</button></div>
  <h3>${_t('Map size')}</h3><p class="muted">${_t('A smaller map runs better on slow phones.')}</p><div class="cho">${Worlds.SZ.map((r,i)=>`<button type="button" data-a="msz" data-v="${r}" aria-pressed="${r==Worlds.SR}">${[_t('Small'),_t('Medium size'),_t('Large')][i]} <small>${r*C} ${_t('plots')}</small></button>`).join('')}</div>
- ${langs()}${acct()}${ntfBox()}<h3>${_t('Data')}</h3>${S.ex?`<p class="muted">${_t('You are seeing sample quests and progress.')}</p>`:''}<div class="row"><button class="alt" data-a="zero">${_t('Start from scratch')}</button><button class="alt" data-a="demo">${_t('Load sample')}</button></div>`}};
+ ${langs()}${acct()}${photoBox()}${ntfBox()}<h3>${_t('Data')}</h3>${S.ex?`<p class="muted">${_t('You are seeing sample quests and progress.')}</p>`:''}<div class="row"><button class="alt" data-a="zero">${_t('Start from scratch')}</button><button class="alt" data-a="demo">${_t('Load sample')}</button></div>`;
+ const L=level(S.xp),K=S.g.filter(g=>g.learn&&!g.done),W=learned(),dt=d=>toD(d).toLocaleDateString(I18n.lang,{day:'numeric',month:'short',year:'numeric'});
+ return`<div class="mA"><div class="stg"><i class="gr"></i>${svgH(L,{p:'wave',m:'happy'})}<button class="av" data-a="av" aria-label="${_t('Change avatar')}">${svgA()}</button><button class="alt tag" data-a="sett">${I('sets')}${_t('Settings')}</button></div>
+ <div class="info"><h2>${esc(selfN())}</h2><p>${_t('Level')} ${L} · ${200-S.xp%200} ${_t('XP to level up')}</p><div class="bar"><i style="width:${S.xp%200/2}%"></i></div></div>
+ <div class="chips"><div><b>${S.xp}</b>${_t('total XP')}</div><div><b>${beat()}</b>${beat()==1?_t('boss defeated'):_t('bosses defeated')}</div><div><b>${total()}</b>${_t('completed')}</div></div>
+ <div class="rw"><button class="alt" data-a="av">${_t('Change avatar')}</button><button class="alt" data-a="self">${_t('Change character')}</button></div></div>
+ <div class="hh"><h3>${_t('Attributes')}</h3><button class="alt" data-a="bars">${I('pen')}${_t('Edit')}</button></div>${S.bars.map(b=>{const x=S.st[b.id]||0;return`<div class="pl" style="--bc:${b.c}"><span>${esc(barN(b))}</span><div class="bar"><i style="width:${x%100}%"></i></div><b>${_t('Lv')} ${(x/100|0)+1}</b></div>`}).join('')||`<p class="muted">${_t('You have no attributes. Add one with Edit.')}</p>`}
+ <h3>${_t('Learning now')}</h3>${K.length?K.map(gc).join(''):`<p class="muted">${_t('Choose something you want to learn and unlock it step by step.')}</p>`}<div class="row"><button class="alt" data-a="newlearn">${_t('Learn something new')}</button></div>
+ <h3>${_t('What I have learned')}</h3>${W.length?`<div class="lrn">${W.map(w=>{const tg=`button type="button" data-a="mem" data-v="${w.g?'g:'+w.g.id:'q:'+w.q.id}"`,c=barOf(atsOf(w.q)[0])?.c;return`<${tg} class="li"><span class="lp">${w.g?svgB(w.g,true,1):`<i class="md"${c?` style="background:${c}"`:''}>${esc(([...w.t.trim()][0]||'★').toUpperCase())}</i>`}</span><strong>${esc(w.t)}</strong><small>${dt(w.d)}</small></button>`}).join('')}</div>`:`<p class="muted">${_t('When you finish a challenge or quest marked “It’s something I’m learning”, it appears here.')}</p>`}
+ <h3>${_t('Achievements:')} ${S.ach.length} ${_t('of')} ${ACH.length}</h3><div class="ach">${ACH.map(a=>{const got=S.ach.includes(a.n),v=Math.min(a.f(),a.m);return`<div class="${got?'got':''}"><i class="md">${got?'★':''}</i><span><b>${a.n}</b><small>${a.d}</small>${got?'':`<span class="bar"><i style="width:${v/a.m*100}%"></i></span><small>${v} ${_t('of')} ${a.m}</small>`}</span></div>`}).join('')}</div>
+ <h3>${_t('Place mastery')}</h3><p class="muted" style="margin-bottom:8px">${_t('Every 5 quests in a place earn you a star.')}</p>${ids.map(i=>{const c=S.cnt[i]||0;return`<div class="pl"><span>${esc(P[i].n)}</span><div class="bar"><i style="width:${c%5*20}%"></i></div><b>${c/5|0} ★</b></div>`}).join('')}`}};
 const isZone=()=>ZN.includes(sel);
 function draw(){
  if(sel&&!isZone()&&!P[sel])sel=null;if(!S.pp.some(p=>p.id==openP))openP=null;
@@ -298,22 +315,57 @@ const when=()=>{const k=kind(),w=rpv()=='w';$('when').hidden=k!='main';$('fd').r
 function fill(o){$('fp').innerHTML=opts(o.v);$({side:'ks',main:'km',daily:'kd'}[o.k]).checked=true;$('fd').value=o.k=='main'?o.day:'';$('fh').value=o.k=='main'?o.time:'';$(o.rp=='w'?'rpw':'rpn').checked=true;$('wds').innerHTML=wdUI(o.wd||[]);$('frt').value=o.k=='daily'?o.time||'':'';$('fdl').value=o.dl||'';$('fdlt').value=o.dlt||'';$('frms').innerHTML=remUI(o.rem||[]);$('fn').value=o.n||1;$('fi').value=o.items.map(i=>i.t||i).join('\n');when();fxA()}
 function open(q){edit=q||null;auto=!q;$('dt').textContent=q?_t('Edit quest'):_t('New quest');$('hint').hidden=!!q;$('del').hidden=!q;$('big').hidden=!!q;$('ft').value=q?q.t:'';
  fxT=!!q;if(q)$('fx').value=xpOf(q);
- fill(q?{...q,v:val(q)}:{v:openP?'p:'+openP:'b:'+(sel&&!isZone()?sel:S.at),k:'side',day:'',time:'',items:[]});$('dlg').showModal();$('ft').focus()}
+ fill(q?{...q,v:val(q)}:{v:openP?'p:'+openP:'b:'+(sel&&!isZone()?sel:S.at),k:'side',day:'',time:'',items:[]});
+ BS.fat=bsOf(q);barUI('fat');$('fab').hidden=!!q?.g;$('flr').checked=!!q?.learn;lrnV();$('dlg').showModal();$('ft').focus()}
+// A quest that is a step of a challenge takes its attributes from the challenge; repeating quests cannot be learned
+const lrnV=()=>{$('flr').closest('label').hidden=!!edit?.g||kind()=='daily'};
 $('fx').oninput=()=>fxT=true;$('fn').oninput=when;
 $('ft').oninput=e=>{if(auto&&e.target.value.trim())fill(parse(e.target.value))};
-$('f').onchange=e=>{if(e.target.id=='fx')return;if(e.target.id!='ft'){if(auto)$('ft').value=parse($('ft').value||' ').t;auto=false}when();fxA();if(kind()=='main'&&!$('fd').value)$('fd').value=plus(0)};
+$('f').onchange=e=>{if(e.target.id=='fx'||e.target.closest('.bars'))return;lrnV();if(e.target.id!='ft'){if(auto)$('ft').value=parse($('ft').value||' ').t;auto=false}when();fxA();if(kind()=='main'&&!$('fd').value)$('fd').value=plus(0)};
 $('f').onsubmit=e=>{e.preventDefault();const raw=$('ft').value.trim();if(!raw)return;const k=kind(),old=edit?.items||[];
  const rp=k=='daily'?rpv():'n',wd=[...$('wds').querySelectorAll('[aria-pressed=true]')].map(b=>+b.dataset.v),dl=k!='daily'?$('fdl').value:'';
- const o={t:auto?parse(raw).t:raw,...unval($('fp').value),x:num($('fx').value,5,500,30),k,n:k=='daily'?num($('fn').value,1,30,1):1,rp,wd:rp=='w'?(wd.length?wd:[new Date().getDay()]):[],day:k=='main'?$('fd').value:'',time:k=='main'?$('fh').value:k=='daily'?$('frt').value:'',dl,dlt:dl?$('fdlt').value:'',rem:remOf($('frm')),items:lines().map(t=>({t,d:!!old.find(i=>i.t==t)?.d}))};
+ if(!edit?.g&&!spOk(BS.fat))return spBad('fat');
+ const o={t:auto?parse(raw).t:raw,...(edit?.g?{}:{ats:BS.fat.ats,sp:spOut(BS.fat),learn:k!='daily'&&$('flr').checked?1:0}),...unval($('fp').value),x:num($('fx').value,5,500,30),k,n:k=='daily'?num($('fn').value,1,30,1):1,rp,wd:rp=='w'?(wd.length?wd:[new Date().getDay()]):[],day:k=='main'?$('fd').value:'',time:k=='main'?$('fh').value:k=='daily'?$('frt').value:'',dl,dlt:dl?$('fdlt').value:'',rem:remOf($('frm')),items:lines().map(t=>({t,d:!!old.find(i=>i.t==t)?.d}))};
  const id=edit?.id;$('dlg').close();act(()=>{id?Object.assign(S.q.find(q=>q.id==id),o):S.q.push({id:uid(),done:'',...o})},id?_t('Quest updated'):(_t('New quest at')+' ')+P[o.p].n)};
 
 // --- Challenges: templates and editing ---
-const gk=()=>document.querySelector('[name=gk]:checked').value;
+// --- Attribute picker for quests and challenges: up to 3, with the XP in equal parts or in chosen percentages ---
+const BS={},bsOf=o=>({ats:[...atsOf(o)],sp:o?.sp&&typeof o.sp=='object'?{...o.sp}:'eq'});
+const even=a=>Object.fromEntries(a.map((id,i)=>[id,(100/a.length|0)+(i<100%a.length?1:0)]));
+const spSum=B=>B.ats.reduce((m,a)=>m+(+B.sp[a]||0),0),spOk=B=>B.ats.length<2||B.sp=='eq'||spSum(B)==100;
+const spOut=B=>B.ats.length>1&&B.sp!='eq'?Object.fromEntries(B.ats.map(a=>[a,+B.sp[a]||0])):'eq';
+const spTxt=B=>`${_t('Total:')} ${spSum(B)} %`+(spSum(B)!=100?` · ${_t('it has to be 100 %')}`:'');
+function spBad(id){const i=$(id).querySelector('[data-bp]');i.setCustomValidity(_t('The percentages must add up to 100.'));i.reportValidity();i.addEventListener('input',()=>i.setCustomValidity(''),{once:true})}
+function barUI(id){const B=BS[id],on=B.ats=B.ats.filter(barOf),full=on.length>=3;
+ $(id).innerHTML=`<div class="bch">${S.bars.map(b=>{const p=on.includes(b.id);return`<button type="button" class="bk" data-a="bk" data-v="${b.id}" aria-pressed="${p}" ${full&&!p?'disabled':''} style="--bc:${b.c}"><i></i>${esc(barN(b))}</button>`}).join('')}${S.bars.length<BMAX?(B.nw?`<span class="bnw"><input data-bn maxlength="24" aria-label="${_t('Name of the new attribute')}" placeholder="${_t('Guitar')}"><button type="button" class="alt" data-a="bnadd">${_t('Add')}</button></span>`:`<button type="button" class="bk bnx" data-a="bnew">+ ${_t('New attribute')}</button>`):''}</div>
+ <p class="muted bhint">${on.length?(full?_t('You have chosen the maximum: 3.'):`${on.length} ${_t('of')} 3`):_t('Choose up to 3. If you choose none, it only adds to your total XP.')}</p>`+
+ (on.length>1?`<div class="seg sm2"><label><input type="radio" name="${id}-sp" value="eq" ${B.sp=='eq'?'checked':''}>${_t('Equal parts')}</label><label><input type="radio" name="${id}-sp" value="my" ${B.sp!='eq'?'checked':''}>${_t('My way')}</label></div>`+
+ (B.sp!='eq'?`<div class="bsp">${on.map(a=>{const b=barOf(a);return`<label><span><i style="background:${b.c}"></i>${esc(barN(b))}</span><span class="pct"><input type="number" min="0" max="100" inputmode="numeric" data-bp="${a}" value="${B.sp[a]??0}"><b>%</b></span></label>`}).join('')}<p class="muted" data-bsum role="status">${spTxt(B)}</p></div>`:''):'')}
+const bsId=b=>b.closest('.bars').id;
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.bp){const B=BS[bsId(t)];B.sp[t.dataset.bp]=num(t.value,0,100,0);t.closest('.bars').querySelector('[data-bsum]').textContent=spTxt(B)}
+ if(t.dataset.bi)BD[+t.dataset.bi].nm=t.value});
+document.addEventListener('change',e=>{const t=e.target;if(t.name?.endsWith('-sp')&&t.closest('.bars')){const id=bsId(t),B=BS[id];B.sp=t.value=='eq'?'eq':even(B.ats);barUI(id);$(id).querySelector(`[name="${id}-sp"]:checked`).focus()}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset?.bn!=null){e.preventDefault();e.target.nextElementSibling.click()}});
+const bk=(v,b)=>{const id=bsId(b),B=BS[id];B.ats=B.ats.includes(v)?B.ats.filter(x=>x!=v):B.ats.length<3?[...B.ats,v]:B.ats;if(B.sp!='eq')B.sp=even(B.ats);barUI(id);$(id).querySelector(`[data-v="${v}"]`)?.focus()};
+const bnew=(v,b)=>{const id=bsId(b);BS[id].nw=1;barUI(id);$(id).querySelector('[data-bn]').focus()};
+const freeC=()=>{const C=BCOL,u=(BD||S.bars).map(b=>b.c);return C.find(c=>!u.includes(c))||C[(BD||S.bars).length%C.length]};
+const bnadd=(v,b)=>{const id=bsId(b),i=$(id).querySelector('[data-bn]'),n=i.value.trim();if(!n)return i.focus();const nb={id:'a'+uid(),n,c:freeC()},B=BS[id];
+ S.bars.push(nb);save();B.nw=0;if(B.ats.length<3)B.ats.push(nb.id);if(B.sp!='eq')B.sp=even(B.ats);barUI(id);$(id).querySelector(`[data-v="${nb.id}"]`)?.focus()};
+// --- Editing the attributes: rename, change colour, delete or add ---
+let BD=null;
+function barsOpen(){BD=S.bars.map(b=>({...b,nm:barN(b)}));BD.gone=[];barsDraw();$('bard').showModal()}
+function barsDraw(){$('barl').innerHTML=BD.map((b,i)=>`<div class="brw"><button type="button" class="bcol" data-a="bcol" data-v="${i}" style="background:${b.c}" aria-label="${_t('Change the colour of')} ${esc(b.nm||_t('Attribute'))}"></button><input data-bi="${i}" value="${esc(b.nm)}" maxlength="24" aria-label="${_t('Name')}" placeholder="${_t('Name')}"><small>${S.st[b.id]||0} XP</small><button type="button" class="alt" data-a="bdel" data-v="${i}" aria-label="${_t('Delete')} ${esc(b.nm||_t('Attribute'))}">${I('x')}</button></div>`).join('')||`<p class="muted">${_t('No attributes. Add one below.')}</p>`;
+ $('badd').hidden=BD.length>=BMAX;const g=BD.gone.filter(b=>S.st[b.id]);$('bgone').hidden=!g.length;$('bgone').textContent=`${_t('When you save, these lose their points:')} ${g.map(b=>`${b.nm||_t('Attribute')} (${S.st[b.id]} XP)`).join(', ')}. ${_t('You can undo it right after.')}`}
+const bcol=v=>{const C=BCOL,b=BD[+v],u=BD.filter(x=>x!=b).map(x=>x.c),k=C.indexOf(b.c);b.c=[...C.slice(k+1),...C.slice(0,k+1)].find(c=>!u.includes(c))||b.c;barsDraw();$('barl').querySelector(`[data-a=bcol][data-v="${v}"]`).focus()};
+const bdel=v=>{BD.gone.push(...BD.splice(+v,1));barsDraw();($('barl').querySelector('[data-a=bdel]')||$('badd')).focus()};
+const badd=()=>{BD.push({id:'a'+uid(),n:'',nm:'',c:freeC()});barsDraw();[...$('barl').querySelectorAll('[data-bi]')].at(-1).focus()};
+$('barf').onsubmit=e=>{e.preventDefault();const nb=BD.map((b,i)=>{const nm=b.nm.trim()||CAT[b.id]||`${_t('Attribute')} ${i+1}`;return{id:b.id,n:nm==CAT[b.id]?'':nm,c:b.c}});$('bard').close();
+ act(()=>{S.bars=nb;for(const b of BD.gone)delete S.st[b.id]},_t('Attributes saved'))};
 // D is the editor draft:{t,cat,w,s:[steps],id?,old?}
-function openGoal(type,t='',g){D={id:g?.id,w:g?.w||'',s:g?steps(g).map(q=>({id:q.id,t:q.t,how:q.how,p:q.p,who:q.who,x:xpOf(q),day:q.day||'',time:q.time||'',after:q.after||[],ok:isDone(q)})):[]};
- D.bo=g?{...boOf(g),man:1}:{s:'drop',th:Bosses.theme(t),c:'',man:0};$('gbo').hidden=type!='boss';boDraw();
- $(type=='boss'?'gb':'gs').checked=true;$('gt').textContent=g?_t('Edit challenge'):_t('New challenge');$('gok').textContent=g?_t('Save'):_t('Create challenge');$('gen').hidden=!!g;$('gn').value=g?g.t:t;$('gx').value=g?.x??(type=='boss'?200:150);
- $('gdl').value=g?.dl||'';$('gdlt').value=g?.dlt||'';$('grms').innerHTML=remUI(g?.rem||[]);$('gc').innerHTML=Object.keys(CAT).map(c=>`<option value="${c}">${CAT[c]}</option>`).join('');$('gc').value=g?.cat||'life';say('');if(!g){slots();ideas()}rows();page(1);$('gd').showModal();$('gd').scrollTop=0;if(!g)$('gn').focus()}
+function openGoal(t='',g){D={id:g?.id,w:g?.w||'',s:g?steps(g).map(q=>({id:q.id,t:q.t,how:q.how,p:q.p,who:q.who,x:xpOf(q),day:q.day||'',time:q.time||'',after:q.after||[],ok:isDone(q)})):[]};
+ D.bo=g?{...boOf(g),man:1}:{s:'drop',th:Bosses.theme(t),c:'',man:0};boDraw();BS.gat=bsOf(g);barUI('gat');$('glr').checked=!!g?.learn;
+ $('gt').textContent=g?_t('Edit challenge'):_t('New challenge');$('gok').textContent=g?_t('Save'):_t('Create challenge');$('gen').hidden=!!g;$('gn').value=g?g.t:t;$('gx').value=g?.x??200;
+ $('gdl').value=g?.dl||'';$('gdlt').value=g?.dlt||'';$('grms').innerHTML=remUI(g?.rem||[]);say('');if(!g){slots();ideas()}rows();page(1);$('gd').showModal();$('gd').scrollTop=0;if(!g)$('gn').focus()}
 // The challenge is made in two pages: first the steps, then the experience each one gives
 function page(n){$('g1').hidden=n==2;$('g2').hidden=n!=2;$('gpg').textContent=n==2?_t('2 of 2: experience, place and day'):_t('1 of 2: steps');if(n==2)xpRows();$('gd').scrollTop=0}
 const when2=x=>`${about(x)}, ${x.day?dayName(x.day)+(x.time?' '+x.time:''):_t('No date').toLowerCase()}`;
@@ -356,7 +408,7 @@ function tidy(s){const z=s.length-1,pos=new Map(s.map((x,i)=>[x.id,i]));
  s.forEach((x,i)=>{const had=x.after.length;x.after=x.after.filter(j=>pos.get(j)<i);if(i&&!x.after.length&&(had||x.nu))x.after=[s[i-1].id];
   const n=s[i+1];if(x.nu&&n&&!n.nu&&(i?n.after.length==1&&n.after[0]==s[i-1].id:!n.after.length))n.after=[x.id]});
  const used=new Set(s.flatMap(x=>x.after));s.forEach((x,i)=>{if(i<z&&!used.has(x.id))s[z].after.push(x.id)});return s}
-function put2(d,m){if(D.s.some(x=>x.t))D.old={w:D.w,s:D.s};D.w=d.w||'';D.s=d.s;$('gc').value=d.cat;if(d.t)$('gn').value=d.t;autoTh();say(m);rows()}
+function put2(d,m){if(D.s.some(x=>x.t))D.old={w:D.w,s:D.s};D.w=d.w||'';D.s=d.s;if(d.t)$('gn').value=d.t;autoTh();say(m);rows()}
 // --- Boss look: shape, theme and colour, with a preview. The size follows the number of steps ---
 const bN=()=>D.s.filter(x=>x.t.trim()).length;
 function bview(){if(!D.bo)return;const n=bN(),t=Bosses.tierOf(n);$('gbv').innerHTML=tileS+Bosses.svg({...D.bo,tier:t})+`<span class="sz">${[_t('Small|boss'),_t('Medium|boss'),_t('Big|boss')][t]}${n?` · ${n} ${n==1?_t('step'):_t('steps')}`:''}</span>`}
@@ -373,16 +425,16 @@ function idea(i){D.idea=i;load(TPL[i]);ideas();$('gm').scrollIntoView({block:'ne
 const load=(tp,t)=>{const d=fromT(tp);put2({...d,t:t||d.t,s:tidy(d.s)},_t('Template loaded: change anything you like.'))};
 function template(){const t=$('gn').value.trim();if(!t){say(_t('First write what you want to achieve.'));$('gn').focus();return}
  const tp=TPL.find(x=>x.re.test(norm(t)));if(!tp)return say(_t('No template for this one yet. Write your own steps below.'));D.idea=TPL.indexOf(tp);const own=t.replace(/^(quiero|i want to|i’d like to) /i,'');load(tp,own[0].toUpperCase()+own.slice(1));ideas()} // keeps the user's own title
-document.querySelectorAll('[name=gk]').forEach(r=>r.onchange=()=>{$('gbo').hidden=gk()!='boss';if(!D.id)$('gx').value=gk()=='boss'?200:150});
 // Takes back the reward of a challenge that is no longer complete
-function reopen(g){S.xp=Math.max(0,S.xp-g.won);S.st[g.cat]=Math.max(0,(S.st[g.cat]||0)-g.won);g.done='';g.won=0}
+function reopen(g){S.xp=Math.max(0,S.xp-g.won);give(g.wa,-1);g.done='';g.won=0;g.wa=null}
 $('gf').onsubmit=e=>{e.preventDefault();const t=$('gn').value.trim(),s=D.s.map(x=>({...x,t:x.t.trim()})).filter(x=>x.t);if(!t||!s.length){say(_t('Write the name and at least one step.'));page(1);$('gm').scrollIntoView({block:'center'});return}
+ if(!spOk(BS.gat)){page(1);return spBad('gat')}
  if($('g2').hidden){D.s=D.s.filter(x=>x.t.trim());return page(2)}
- tidy(s);const type=gk(),d={t,cat:$('gc').value,w:D.w,x:num($('gx').value,0,1000,150),s},id=D.id,dd={dl:$('gdl').value,dlt:$('gdl').value?$('gdlt').value:'',rem:remOf($('grm')),...(type=='boss'?{bo:{s:D.bo.s,th:D.bo.th,c:D.bo.c}}:{})};$('gd').close();
- act(()=>{if(!id){const ng=Object.assign(addGoal(d,type),dd);openG=ng.id;tab=type=='boss'?'list':'hero';return}
-  const g=S.g.find(g=>g.id==id),old=steps(g);if(g.done&&(g.cat!=d.cat||s.some(x=>!x.ok)))reopen(g);Object.assign(g,{t,type,cat:d.cat,x:d.x,...dd});
+ tidy(s);const d={t,ats:BS.gat.ats,sp:spOut(BS.gat),learn:$('glr').checked?1:0,w:D.w,x:num($('gx').value,0,1000,200),s},id=D.id,dd={dl:$('gdl').value,dlt:$('gdl').value?$('gdlt').value:'',rem:remOf($('grm')),bo:{s:D.bo.s,th:D.bo.th,c:D.bo.c}};$('gd').close();
+ act(()=>{if(!id){const ng=Object.assign(addGoal(d),dd);openG=ng.id;tab='list';return}
+  const g=S.g.find(g=>g.id==id),old=steps(g);if(g.done&&(JSON.stringify([atsOf(g),g.sp||'eq'])!=JSON.stringify([d.ats,d.sp])||s.some(x=>!x.ok)))reopen(g);Object.assign(g,{t,ats:d.ats,sp:d.sp,learn:d.learn,x:d.x,...dd});
   const l=s.map((x,i)=>{const q=old.find(q=>q.id==x.id)||stepQ(x,id);return Object.assign(q,{t:x.t,p:x.p,who:x.who||'',x:x.x,after:x.after,fin:i==s.length-1,k:x.day?'main':'side',day:x.day||'',time:x.day&&x.time||''})});
-  S.q=S.q.filter(q=>q.g!=id).concat(l);settle(g)},id?_t('Challenge updated'):type=='boss'?_t('A final boss appears'):_t('New skill in your tree'));$('panel').scrollTop=0};
+  S.q=S.q.filter(q=>q.g!=id).concat(l);settle(g)},id?_t('Challenge updated'):_t('A final boss appears'));$('panel').scrollTop=0};
 
 // --- Mini quests: an easier step right before another one ---
 function halve(t){const m=t.match(/\d+/);if(!m||+m[0]<2)return(_t('Spend 5 minutes on:')+' ')+t[0].toLowerCase()+t.slice(1);const n=Math.ceil(m[0]/2),s=t.replace(m[0],n);return n>1?s:s.replace(/(\b1 )(.*)$/,(x,a,b)=>a+(ES?b.replace(/([aeo])s\b/g,'$1'):b.replace(/^(\S+?)s\b/,'$1')))}
@@ -546,13 +598,13 @@ menu(){const m=$('menu'),o=m.hidden;m.hidden=!o;$('mk').setAttribute('aria-expan
 plot(v){if(walking)return;if(placing!=null)return setPlace(+v);moving?moveTo(+v):openB(null,+v)},move(){const id=eb;$('bd').close();tab='map';openP=null;draw();setMove(id)},nomove(){if(placing!=null)setPlace(null);setMove(null)},
 bdel(){const id=eb;$('bd').close();act(()=>{S.q.forEach(q=>{if(q.p==id)q.p='house'});S.pp.forEach(p=>{if(p.b==id)p.b='house'});if(S.at==id)S.at='house';delete S.b[id];sel=null},_t('Demolished. Its quests and people move to your house'))},
 pdel(){const id=ep;$('pd').close();act(()=>{S.pp=S.pp.filter(p=>p.id!=id);S.q.forEach(q=>{if(q.who==id)q.who=''});openP=null},_t('Person deleted'))},
-who(v){openP=v;draw();$('panel').scrollTop=0},dif(v){$('fx').value=v;fxT=true},gedit(v){const g=S.g.find(g=>g.id==v);openGoal(g.type,g.t,g)},mprop,
+who(v){openP=v;draw();$('panel').scrollTop=0},dif(v){$('fx').value=v;fxT=true},gedit(v){const g=S.g.find(g=>g.id==v);openGoal(g.t,g)},mprop,
 sup(v){shift(v,-1)},sdown(v){shift(v,1)},gall(v){$('ga').value=v;allXp(+v)},gprev(){page(1);rows()},sdel(v){D.s=D.s.filter(x=>x.id!=v);rows()},sadd(){addS();rows();$('st-'+D.s.at(-1).id).focus()},gback(){const o=D.old;D.old=null;D.s=o.s;D.w=o.w;say('');rows()},
-goal(v){openG=v;draw();$('panel').scrollTop=0},back(){openG=null;draw()},newgoal(v){openGoal(v)},lang(v){setLang(v)},idea,template,node,
-big(){const t=$('ft').value.trim();$('dlg').close();openGoal('boss',t)},
+goal(v){openG=v;draw();$('panel').scrollTop=0},back(){openG=null;draw()},newgoal(){openGoal()},newlearn(){openGoal();$('glr').checked=true},bars:barsOpen,bk,bnew,bnadd,bcol,bdel,badd,sett(){hset=true;draw();$('panel').scrollTop=0},setb(){hset=false;draw();$('panel').scrollTop=0},lang(v){setLang(v)},idea,template,node,
+big(){const t=$('ft').value.trim();$('dlg').close();openGoal(t)},
 ndone(v){$('nd').close();A.done(v)},nmap(v){$('nd').close();openG=null;v==S.at?A.tab('map'):A.pick(v)},nedit(v){$('nd').close();A.edit(v)},
 delgoal(v){act(()=>{S.g=S.g.filter(g=>g.id!=v);S.q=S.q.filter(q=>q.g!=v);openG=null},_t('Challenge deleted'))},
-tab(v){if(deco)setDeco(false);openG=openP=openPl=null;plans=false;if(moving)setMove(null);if(placing!=null)setPlace(null);if(v=='map'){shown=false;if(!walking)sel=null}tab=v;draw();$('panel').scrollTop=0;if(v=='map')look(P[S.at].x,P[S.at].y)},
+tab(v){hset=false;if(deco)setDeco(false);openG=openP=openPl=null;plans=false;if(moving)setMove(null);if(placing!=null)setPlace(null);if(v=='map'){shown=false;if(!walking)sel=null}tab=v;draw();$('panel').scrollTop=0;if(v=='map')look(P[S.at].x,P[S.at].y)},
 pick(v){if(walking||placing!=null)return;if(moving)return moveTo(P[v].s);openG=openP=openPl=null;plans=false;tab='map';shown=true;sel=v==S.at?null:v;draw();$('panel').scrollTop=0;look(P[v].x,P[v].y,true)},
 zin(){zoom(kNow()*1.35)},zout(){zoom(kNow()/1.35)},deco(){if(walking)return;if(moving)setMove(null);if(placing!=null)setPlace(null);tab='map';setDeco(!deco)},ddone(){setDeco(false)},dundo(){if(!undo.length)return;S.map=undo.pop();save();repaint();palDraw()},pgrp(v){pg=v;palDraw()},brush(v){brush=v;palDraw()},
 plans(){if(walking)return;sel=null;openP=null;openPl=null;plans=!plans||!!openPl;tab='map';shown=plans;draw();$('panel').scrollTop=0},plan(v){openPl=v;plans=true;shown=true;draw();$('panel').scrollTop=0},plback(){openPl=null;draw()},
@@ -572,16 +624,16 @@ hide(){shown=false;openP=null;openPl=null;plans=false;if(!walking)sel=null;draw(
 edit(v){open(S.q.find(q=>q.id==v))},day(v){day=v;draw()},
 del(){const id=edit.id;$('dlg').close();act(()=>{const g=goal(S.q.find(q=>q.id==id));S.q=S.q.filter(q=>q.id!=id);settle(g)},_t('Quest deleted'))},
 undo(){if(prev){S=JSON.parse(prev);prev=null;fix();if(!P[S.at])S.at='house';save();draw()}$('toast').hidden=true},
-done(v){const q=S.q.find(q=>q.id==v),d=isDone(q),x=xpOf(q),c=catOf(q),l0=level(S.xp),l1=level(S.xp+x);
- if(d)act(()=>{q.done='';const g=goal(q);if(g?.done)reopen(g);const m=q.won||x;S.xp=Math.max(0,S.xp-m);S.st[c]=Math.max(0,(S.st[c]||0)-m);S.cnt[q.p]=Math.max(0,(S.cnt[q.p]||0)-1)},_t('Quest reopened'));
- else act(()=>{q.done=plus(0);q.won=x;S.xp+=x;S.st[c]=(S.st[c]||0)+x;S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));if(q.k=='daily')q.items.forEach(i=>i.d=false);settle(goal(q))},l1>l0?`${_t('You reached level')} ${l1}! +${x} XP`:`${_t('Quest complete, +')}${x} XP`)},
+done(v){const q=S.q.find(q=>q.id==v),d=isDone(q),x=xpOf(q),l0=level(S.xp),l1=level(S.xp+x);
+ if(d)act(()=>{q.done='';const g=goal(q);if(g?.done)reopen(g);const m=q.won||x;S.xp=Math.max(0,S.xp-m);give(q.wa,-1);q.wa=null;S.cnt[q.p]=Math.max(0,(S.cnt[q.p]||0)-1)},_t('Quest reopened'));
+ else act(()=>{q.done=plus(0);q.won=x;q.wa=awardOf(q,x);S.xp+=x;give(q.wa);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));if(q.k=='daily')q.items.forEach(i=>i.d=false);settle(goal(q))},l1>l0?`${_t('You reached level')} ${l1}! +${x} XP`:`${_t('Quest complete, +')}${x} XP`)},
 zero(){act(()=>{S={at:'house',xp:0,log:[],cnt:{},q:[],g:[],tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av,em:S.em};openG=null},_t('New game'));sel=null;draw()},demo(){act(()=>{S={...seed(),tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av};openG=null},_t('Sample loaded'));sel=null;draw()}};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('menu').hidden){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false);$('mk').focus()}});document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?.id!='mk'&&!(e.target.closest('#menu .sh')&&!e.target.closest('button'))){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false)}if(b)A[b.dataset.a](b.dataset.v,b)});
 $('panel').addEventListener('change',e=>{const c=e.target;if(c.id=='ics'&&c.files[0])ics(c.files[0]);else if(c.dataset.c){const q=S.q.find(q=>q.id==c.dataset.c);q.items[c.dataset.j].d=c.checked;save();const s=c.closest('.q').querySelector('small');s.lastChild.textContent=s.lastChild.textContent.replace(/\d+ de/,q.items.filter(i=>i.d).length+(' '+_t('of')))}});
 $('panel').addEventListener('submit',e=>{if(!e.target.dataset.add)return;e.preventDefault();const id=e.target.dataset.add,v=$('add-'+id).value.trim();if(!v)return;S.q.find(q=>q.id==id).items.push({t:v,d:false});save();draw();$('add-'+id)?.focus()});
 {const m=S.map;fix();if(S.map.length!=m?.length)save()}$('mk').innerHTML=I('plus')+_t('Create');$('dcb').innerHTML=I('pen')+_t('Decorate');$('zin').innerHTML=I('plus');$('zout').innerHTML=I('minus');$('zin').setAttribute('aria-label',_t('Zoom in'));$('zout').setAttribute('aria-label',_t('Zoom out'));$('dundo').innerHTML=I('undo')+_t('Undo');const mi=(a,p,t,d)=>`<button data-a="${a}"><span class="ic">${p}</span><span class="tx"><b>${_t(t)}</b><small>${_t(d)}</small></span>${I('next')}</button>`;$('menu').innerHTML=`<div class="sh" role="group" aria-labelledby="mkh"><i class="hd"></i><h2 id="mkh">${_t('What do you want to create?')}</h2>${mi('newb',svgM({m:'house',c:COL[0],e:S.be||'iso'}),'Create building','A new place for your quests')}${mi('newp',svgP({o:People.PRE[6].o}),'Create person','Someone to do quests with')}${mi('ui',Worlds.svg({...S.ui,house:S.be},isDark(),"420 640 200 190"),'Change design','Colours, fonts and the look of your town')}<button type="button" class="alt">${_t('Cancel')}</button></div>`;
 // --- Accounts: the game always lives in this browser, and also in the cloud once you sign in ---
-const AK='sidequest-account',SK='sidequest-sync',DK='sidequest-dirty',getL=k=>{try{return localStorage.getItem(k)}catch{}},setL=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+const AK='sidequest-account',SK='sidequest-sync',DK='sidequest-dirty',IK='sidequest-intro',DRK='sidequest-drive',getL=k=>{try{return localStorage.getItem(k)}catch{}},setL=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 const me1=()=>Cloud.ready?Cloud.user:null,linked=()=>me1()&&getL(AK)==me1().uid;
 async function push(){if(!linked())return;const t=Date.now();try{await Cloud.put({save:getL(KEY),lang:I18n.lang,t,al:alarms(t,t+14*864e5).slice(0,300).map(({k,at,t,b})=>({k,at,t,b}))});setL(SK,t);setL(DK,null)}catch{}}
 function apply(d){setL(KEY,d.save);if(d.lang)setL('sidequest-lang',d.lang);setL(SK,d.t);setL(DK,null);location.reload()}
@@ -602,21 +654,68 @@ const authErr=e=>({off:_t('Accounts are not set up yet.'),'auth/invalid-email':_
 // The sign-in page: Google, email and password, or play without an account
 let lg={m:'in',free:false,email:''};
 const G_ICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.5 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
+const svI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,
+ LIC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/>',folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/>',ok:'<path d="M5 12l5 5 9-10"/>',no:'<path d="M6 6l12 12M18 6L6 18"/>',dot:'<circle cx="12" cy="12" r="3" fill="currentColor"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',vid:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',wifi:'<path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>'};
+const beta=()=>`<div class="beta"><i>${svI(LIC.flask)}</i><span><b>${_t('SideQuest is being tested')}</b>${_t('We recommend signing in with a new Google account, only for SideQuest. That way your photos and videos use that account’s space and not yours, and your usual email and Drive stay apart.')}</span></div>`;
+// Notices about photos and videos, and what is not built yet
+const drv=()=>!!me1()?.google&&getL(DRK)=='yes',chk=(c,i,t)=>`<li class="${c}"><i>${svI(LIC[i])}</i><span>${t}</span></li>`;
+function xOpen(h){const X=$('xd');X.innerHTML=h;if(!X.open)X.showModal();X.scrollTop=0}
+const SOON={
+ login:[_t('Accounts|soon'),[_t('Set up Firebase: create the project and paste its settings (you do this).'),_t('Turn on Google and email sign-in in Firebase.'),_t('Publish the app on a web address with HTTPS.')]],
+ photo:[_t('Photos and videos|soon'),[_t('Take or choose a photo or video from your phone.'),_t('Make photos smaller (about 200 KB) and keep videos to 30 seconds.'),_t('Save them on this phone, or in your Drive if you signed in with Google.'),_t('See them in each skill, by date, to follow your progress.'),_t('Use a photo as the skill’s icon.')]],
+ drive:[_t('Google Drive|soon'),[_t('Accounts working (Firebase).'),_t('Ask Google for permission to save in your Drive.'),_t('Create the «SideQuest» folder and upload the photos and videos there.'),_t('Upload them later if you have no connection.')]],
+ export:[_t('Export memories|soon'),[_t('Photos and videos working.'),_t('Save a copy of all of them in a file on your phone.')]],
+ folder:[_t('Open the folder in Drive|soon'),[_t('Google Drive connected.')]],
+ unlink:[_t('Disconnect Drive|soon'),[_t('Google Drive connected.'),_t('From then on, save new photos only on this phone.')]]};
+function soon(k){const[t,l]=SOON[k];xOpen(`<span class="soon">${_t('Coming soon')}</span><h2 class="mkh">${t}</h2><p class="muted">${_t('This is not built yet. What is missing:')}</p><ul class="chk tdo">${l.map(x=>chk('','dot',x)).join('')}</ul><div class="xb"><button type="button" class="go" data-a="xclose">${_t('Got it')}</button></div>`)}
+// Screen 3: just before Google's own permission window
+const gperm=()=>xOpen(`<div class="hic">${G_ICON}</div><h2 class="mkh">${_t('Google will ask you for a permission')}</h2><p class="muted mkp">${_t('To save your photos and videos in your Drive, Google will ask if you let SideQuest save files there.')}</p>
+ <ul class="chk">${chk('y','ok',_t('It creates a «SideQuest» folder in your Drive.'))}${chk('y','ok',_t('It can only see and change what it saves itself in that folder.'))}${chk('n','no',_t('It can’t see the rest of your Drive, your Google Photos or your email.'))}${chk('','dot',_t('It uses your Google space: 15 GB free, shared with Gmail and Google Photos.'))}</ul>
+ <p class="warn">${_t('If you say no, your photos and videos will be saved only on this phone. You can give the permission later in Settings.')}</p>${beta()}
+ <div class="xb"><button type="button" class="go" data-a="gpok" data-v="yes">${_t('Continue')}</button><button type="button" class="alt" data-a="gpok" data-v="no">${_t('Not now')}</button></div>`);
+// Screens 4 and 5: the first time you add a photo
+const memNote=()=>drv()?xOpen(`<div class="hic">${svI(LIC.folder)}</div><h2 class="mkh">${_t('Your memories go to your Drive')}</h2>
+ <ul class="chk">${chk('','cam',_t('Photos are saved smaller so they take little space: about 200 KB each.'))}${chk('','vid',_t('Videos, up to 30 seconds.'))}${chk('','wifi',_t('Without internet they stay on the phone and upload by themselves when you are back online.'))}${chk('','folder',_t('If your Drive is full, we tell you and they stay on the phone until you free some space.'))}</ul>
+ <p class="warn">${_t('If you delete something from the «SideQuest» folder in your Drive, it also disappears from the app.')}</p><div class="xb"><button type="button" class="go" data-a="soon" data-v="photo">${_t('Got it, add a photo')}</button></div>`)
+ :xOpen(`<div class="hic">${svI(LIC.phone)}</div><h2 class="mkh">${_t('These photos stay only on this phone')}</h2>
+ <p class="warn"><b>${_t('They will be lost')}</b> ${_t('if you clear the browser’s data, uninstall the app or change phone. Your email account doesn’t keep them.')}</p>
+ <ul class="chk">${chk('','phone',_t('On iPhone, add SideQuest to the home screen so Safari doesn’t delete them if you don’t open it for a few days.'))}${chk('','folder',_t('Make copies whenever you want with «Export memories», in Settings.'))}${chk('','vid',_t('Videos, up to 30 seconds.'))}</ul>
+ <div class="xb"><button type="button" class="go" data-a="soon" data-v="photo">${_t('Got it, add a photo')}</button><button type="button" class="alt" data-a="soon" data-v="drive">${_t('Save in Google Drive')}</button></div>`);
+// Screen 6: photos and videos in Settings
+const photoBox=()=>{const d=drv();return`<h3>${_t('Photos and videos')} <span class="soon">${_t('Coming soon')}</span></h3><div class="ntc"><div class="cd"><b class="t"><i>${svI(LIC[d?'folder':'phone'])}</i>${d?_t('In your Google Drive'):_t('Only on this phone')}</b><p class="muted">${d?_t('«SideQuest» folder. They use your Google space, not SideQuest’s.'):_t('They will be lost if you clear the browser’s data, uninstall the app or change phone.')+(me1()?.google?'':' '+_t('To keep them in your Drive, sign in with Google.'))}</p></div></div>
+ <div class="stt"><div><b>0</b>${_t('photos')}</div><div><b>0</b>${_t('videos')}</div><div><b>0 MB</b>${_t('in total')}</div></div>
+ <div class="row">${d?`<button class="alt" data-a="soon" data-v="folder">${_t('Open the folder in Drive')}</button>`:me1()?.google?`<button class="alt" data-a="soon" data-v="drive">${_t('Save in Google Drive')}</button>`:''}<button class="alt" data-a="soon" data-v="export">${_t('Export memories')}</button>${d?`<button class="alt" data-a="soon" data-v="unlink">${_t('Disconnect Drive')}</button>`:''}</div>
+ ${d?`<p class="fine">${_t('If you disconnect Drive, what is already there stays in your Drive and new things are saved only on this phone.')}</p>`:''}`};
+// What you learned: one sheet per skill, with its memories
+const memOf=v=>{const[k,id]=v.split(':');return k=='g'?{g:S.g.find(x=>x.id==id)}:{q:S.q.find(x=>x.id==id)}};
+function memOpen(v){const{g,q}=memOf(v),o=g||q;if(!o)return;const c=barOf(atsOf(o)[0])?.c;
+ xOpen(`<div class="mpic">${g?svgB(g,!!g.done,1):`<i class="md"${c?` style="background:${c}"`:''}>${esc(([...o.t.trim()][0]||'★').toUpperCase())}</i>`}</div><h2 class="mkh">${esc(o.t)}</h2><p class="muted mkp">${o.done?_t('Learned on')+' '+toD(o.done).toLocaleDateString(I18n.lang,{day:'numeric',month:'long',year:'numeric'}):_t('Learning now')}</p>
+ <h3>${_t('Memories')}</h3><p class="muted">${_t('No photos or videos yet. Add some to see your progress.')}</p>
+ <div class="xb"><button type="button" class="go" data-a="addmem">${_t('Add a photo or video')}</button>${g?`<button type="button" class="alt" data-a="xgoal" data-v="${g.id}">${_t('See the boss')}</button>`:''}<button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
+// Before you start: what is saved and where, with Google, with email and without an account
+const intro=()=>{const row=(k,v,c='')=>`<dt>${k}</dt><dd${c?` class="${c}"`:''}>${v}</dd>`,card=(i,t,r)=>`<div class="cd"><b class="t"><i>${i}</i>${t}</b><dl>${r}</dl></div>`;
+ return`<div class="lgw"><h1>SideQuest</h1><h2 class="lgi">${_t('Before you start: what is saved and where')}</h2>
+ ${beta()}
+ <div class="ntc">${card(G_ICON,_t('With Google'),row(_t('Game'),_t('In your account. You can open it on any phone or computer.'))+row(_t('Photos and videos'),_t('In your Google Drive, in the «SideQuest» folder. They use your Google space.'))+row(_t('If you clear data'),_t('You lose nothing.'),'good'))}
+ ${card(svI(LIC.mail),_t('With email'),row(_t('Game'),_t('In your account.'))+row(_t('Photos and videos'),_t('Only on this phone.'))+row(_t('If you clear data'),_t('You lose the photos and videos.'),'bad'))}
+ ${card(svI(LIC.phone),_t('Without an account'),row(_t('Everything'),_t('Only on this phone.'))+row(_t('If you clear data'),_t('You lose everything.'),'bad'))}</div>
+ <p class="fine">${_t('«Clearing data» means clearing the browser’s data, uninstalling the app or changing phone. We never see the rest of your Drive or share your data, and you can delete your account whenever you want.')}</p>
+ <button type="button" class="go wide" data-a="lintro">${_t('Got it')}</button></div>`};
 function lgDraw(msg='',ok=false){const L=$('ld'),em=esc(lg.email);
- L.innerHTML=lg.m=='guest'?`<div class="lgw"><h2>${_t('Play without an account?')}</h2><p class="warn">${_t('Your game will be saved only in this browser. If you clear the browser’s data, use private browsing or change phone, you will lose it.')}</p><p class="muted">${_t('You can create an account later in Character, and your game will go with you.')}</p>
+ L.innerHTML=lg.m=='info'?intro():lg.m=='guest'?`<div class="lgw"><h2>${_t('Play without an account?')}</h2><p class="warn">${_t('Your game will be saved only in this browser. If you clear the browser’s data, use private browsing or change phone, you will lose it.')}</p><p class="muted">${_t('You can create an account later in Character, and your game will go with you.')}</p>
   <div class="row"><button type="button" class="alt" data-a="lback">${_t('Back')}</button><button type="button" class="go" data-a="lguestok">${_t('Play without an account')}</button></div></div>`
  :`<form id="lf" class="lgw" novalidate>${lg.free?`<button type="button" class="shut" data-a="lclose" aria-label="${_t('Close')}">${I('x')}</button>`:''}<h1>SideQuest</h1><p class="muted">${lg.m=='up'?_t('Create your account to keep your game safe and play it on your phone and computer.'):_t('Sign in to keep your game safe and play it on your phone and computer.')}</p>
-  <button type="button" class="gg" data-a="lgoogle">${G_ICON}${_t('Continue with Google')}</button><p class="or"><span>${_t('or with your email')}</span></p>
+  <button type="button" class="gg" data-a="gperm">${G_ICON}${_t('Continue with Google')}</button><p class="gl">${svI(LIC.folder)}${_t('Your photos and videos will go to your Google Drive')}</p><p class="or"><span>${_t('or with your email')}</span></p>
   <label>${_t('Email')}<input id="lem" type="email" autocomplete="email" inputmode="email" value="${em}" required></label>
   <label>${_t('Password')}<input id="lpw" type="password" autocomplete="${lg.m=='up'?'new-password':'current-password'}" minlength="6" required>${lg.m=='up'?`<small class="muted">${_t('At least 6 characters.')}</small>`:''}</label>
-  ${msg?`<p class="${ok?'okm':'err'}" role="alert">${esc(msg)}</p>`:''}<button class="go wide">${lg.m=='up'?_t('Create account'):_t('Sign in')}</button>
-  <div class="lgl">${lg.m=='up'?`<button type="button" data-a="lmode">${_t('I already have an account')}</button>`:`<button type="button" data-a="lmode">${_t('Create an account')}</button><button type="button" data-a="lforgot">${_t('Forgot your password?')}</button>`}</div>
+  ${msg?`<p class="${ok?'okm':'err'}" role="alert">${esc(msg)}</p>`:''}<button class="go wide">${lg.m=='up'?_t('Create account'):_t('Sign in')}</button><p class="fine lgn">${_t('With email, your photos and videos are saved only on this phone.')}</p>
+  <div class="lgl">${lg.m=='up'?`<button type="button" data-a="lmode">${_t('I already have an account')}</button>`:`<button type="button" data-a="lmode">${_t('Create an account')}</button><button type="button" data-a="lforgot">${_t('Forgot your password?')}</button>`}<button type="button" data-a="linfo">${_t('What is saved and where')}</button></div>
   ${lg.free?'':`<p class="or"><span></span></p><button type="button" class="alt wide" data-a="lguest">${_t('Play without an account')}</button>${langs()}`}</form>`;
  $('lf')?.addEventListener('submit',lgMail)}
-function lgOpen(free=false){lg={m:'in',free,email:lg.email};lgDraw();if(!$('ld').open)$('ld').showModal()}
+function lgOpen(free=false){lg={m:getL(IK)?'in':'info',free,email:lg.email};lgDraw();if(!$('ld').open)$('ld').showModal();$('ld').scrollTop=0}
 const lgVals=()=>{lg.email=$('lem').value.trim();return[lg.email,$('lpw').value]};
 async function lgDone(){const u=me1();if(!u)return;$('ld').close();await linkCloud();pushSetup();draw();toast(_t('Signed in as')+' '+u.email);if(!lg.free)start2()}
-async function lgMail(e){e.preventDefault();const[em,pw]=lgVals(),b=e.target.querySelector('.go');b.disabled=true;try{await(lg.m=='up'?Cloud.signUp(em,pw):Cloud.signIn(em,pw));await lgDone()}catch(x){lgDraw(authErr(x))}}
+async function lgMail(e){e.preventDefault();if(!Cloud.ready){lgVals();return soon('login')}const[em,pw]=lgVals(),b=e.target.querySelector('.go');b.disabled=true;try{await(lg.m=='up'?Cloud.signUp(em,pw):Cloud.signIn(em,pw));await lgDone()}catch(x){lgDraw(authErr(x))}}
 $('ld').addEventListener('cancel',e=>{if(!lg.free)e.preventDefault()});
 // The account box in Character and its two dialogs: log out and delete the account
 function acDraw(h,close=true){$('ad').innerHTML=(close?`<button type="button" class="shut" data-a="acx" aria-label="${_t('Close')}">${I('x')}</button>`:'')+h;if(!$('ad').open)$('ad').showModal()}
@@ -629,15 +728,17 @@ async function start(){let u=null,up=true;if(Cloud.ready)try{u=await Cloud.init(
  if(a=='guest'||a&&!up)return start2();lgOpen()}
 const start2=()=>{ring();if(!S.tu||!S.self?.n)A.tu()};
 Object.assign(A,{
- lgoogle:async()=>{try{if(await Cloud.google())await lgDone()}catch(x){const m=authErr(x);if(m)lgDraw(m)}},
+ gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(){memNote()},xgoal(v){$('xd').close();A.goal(v)},
+ lgoogle:async()=>{if(!Cloud.ready)return soon('login');try{if(await Cloud.google())await lgDone()}catch(x){const m=authErr(x);if(m)lgDraw(m)}},
  lmode(){lgVals();lg.m=lg.m=='up'?'in':'up';lgDraw()},
  async lforgot(){const[em]=lgVals();if(!em)return lgDraw(_t('Write your email first and tap here again.'));try{await Cloud.reset(em);lgDraw(_t('We sent you an email to choose a new password.'),true)}catch(x){lgDraw(authErr(x))}},
  lguest(){lgVals();lg.m='guest';lgDraw()},lback(){lg.m='in';lgDraw()},
+ linfo(){lgVals();lg.m='info';lgDraw();$('ld').scrollTop=0},lintro(){setL(IK,'1');lg.m='in';lgDraw();$('ld').scrollTop=0},
  lguestok(){setL(AK,'guest');$('ld').close();start2()},lclose(){$('ld').close()},login(){lgOpen(true)},
  kcloud(){apply(cloudD)},async klocal(){cloudD=null;$('ad').close();await push();toast(_t('Saved in your account'))},acx(){if(!cloudD)$('ad').close()},
  lout(){acDraw(`<h2>${_t('Log out?')}</h2><p>${_t('Your game stays safe in your account. This device will forget it until you sign in again.')}</p><div class="row"><button type="button" class="alt" data-a="acx">${_t('Cancel')}</button><button type="button" class="go" data-a="loutok">${_t('Log out')}</button></div>`)},
  async loutok(){if(getL(DK))await push();const t=getL(PK);try{if(t)await Cloud.untoken(t);await Cloud.out()}catch{}wipe()},
- ldel(){const g=me1()?.google;acDraw(`<h2>${_t('Delete your account?')}</h2><p>${_t('Your account and the game saved in it will be deleted for ever. This cannot be undone.')}</p>${g?`<p class="muted">${_t('Google will ask you to confirm it’s you.')}</p>`:`<label>${_t('Write your password to confirm')}<input id="dpw" type="password" autocomplete="current-password"></label>`}<p id="derr" class="err" role="alert" hidden></p>
+ ldel(){const g=me1()?.google;acDraw(`<h2>${_t('Delete your account?')}</h2><p class="warn">${_t('Your SideQuest game is deleted: quests, bosses, town, characters and achievements.')} <b>${_t('This cannot be undone.')}</b></p><ul class="chk">${drv()?chk('y','folder','<b>'+_t('Your photos and videos are not deleted.')+'</b> '+_t('They stay in your Google Drive, in the «SideQuest» folder. If you want to remove them, delete them from Drive.'))+chk('','phone',_t('The copies on this phone are deleted.')):chk('','phone',_t('Your photos and videos on this phone are deleted too.'))}</ul>${g?`<p class="muted">${_t('Google will ask you to confirm it’s you.')}</p>`:`<label>${_t('Write your password to confirm')}<input id="dpw" type="password" autocomplete="current-password"></label>`}<p id="derr" class="err" role="alert" hidden></p>
   <div class="row"><button type="button" class="alt" data-a="acx">${_t('Cancel')}</button><button type="button" class="go danger" data-a="ldelok">${_t('Delete for ever')}</button></div>`)},
  async ldelok(){const p=$('dpw')?.value,e=$('derr');try{await Cloud.remove(p);wipe()}catch(x){const m=authErr(x);if(m){e.textContent=m;e.hidden=false}}}});
 // --- Reminders: worked out from the dates, shown while the app is open and sent by push when it is closed ---

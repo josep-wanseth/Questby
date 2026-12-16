@@ -18,12 +18,14 @@ Turn your to-dos and calendar into side quests in an illustrated town you build 
 - **Plans:** named lists, with an optional day, of the quests you will do in order; the map draws the route and walks you to the next stop.
 - **A clean map:** only the town until you tap a building.
 - **A town of tiles:** zoom with the buttons or two fingers, and decorate any free tile with water, sand, snow, paths, trees, mountains, little houses, parks, fences, lamps, benches, penguins, ducks, bunnies and foxes. Streets join every building on their own.
-- **Skill trees:** things to learn, unlocked step by step.
+- **What you learn:** mark a boss or a quest as something you are learning. While you work on it, it shows under «Learning now»; when you finish, it goes to «What I have learned» in Character, with its date and the boss you beat.
 - **Free-text input:** "Buy tomorrow at 6pm: milk, bread" fills in the date, place and list.
 - **Calendar:** weekly view and `.ics` import.
 - **Two languages:** English and Spanish, switchable at any time.
-- **Progress:** levels, attributes, streaks, achievements and place mastery.
-- **Accounts:** sign in with Google or with email and password to keep your game in the cloud and open it on any device, or play without an account in this browser only. Log out and delete the account from Character.
+- **Attributes:** start with five bars (body, mind, social, creativity, practical life) and rename, recolour, delete or add your own. Each quest or boss raises up to three, with its XP split equally or by the percentages you choose.
+- **Progress:** levels, streaks, achievements and place mastery, on a Character screen with your character on stage. Settings have their own page.
+- **Accounts:** sign in with Google or with email and password to keep your game in the cloud and open it on any device, or play without an account in this browser only. Log out and delete the account from Settings.
+- **Clear notices:** before signing in, a screen explains what is saved where with Google, with email and without an account, and that the app is in testing. Parts that are not built yet show «Coming soon» with what is missing.
 
 ## Make it yours
 

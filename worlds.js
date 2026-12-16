@@ -40,11 +40,13 @@ const fit=M=>M.length>N?M.slice(0,N):M+fresh().slice(M.length);
 
 // --- Streets: painted paths, plus the cheapest way to join every building's door to the rest ---
 const COST={r:1,'.':3,f:4,s:3,g:6,n:5,w:40,d:40};
-const hp=(h,x)=>{h.push(x);let i=h.length-1;while(i){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}},
- hpop=h=>{const t=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<h.length&&h[a][0]<h[m][0])m=a;if(b<h.length&&h[b][0]<h[m][0])m=b;if(m==i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return t};
+// Ties go to the lower tile number, so painting one tile doesn't reshuffle streets far away
+const lt=(a,b)=>a[0]<b[0]||a[0]==b[0]&&a[1]<b[1];
+const hp=(h,x)=>{h.push(x);let i=h.length-1;while(i){const p=(i-1)>>1;if(!lt(h[i],h[p]))break;[h[p],h[i]]=[h[i],h[p]];i=p}},
+ hpop=h=>{const t=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<h.length&&lt(h[a],h[m]))m=a;if(b<h.length&&lt(h[b],h[m]))m=b;if(m==i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return t};
 function roads(M,occ,root){LM=M;const R=new Set;for(let t=0;t<N;t++)if(M[t]=='r')R.add(t);if(!occ.length)return R;
  const tree=new Set([door(occ.includes(root)?root:occ[0])]),ok=t=>cor(t)||M[t]=='r';let left=[...new Set(occ.map(door))].filter(d=>!tree.has(d));
- while(left.length){const dist=new Map,prev=new Map,h=[],want=new Set(left);for(const t of tree){dist.set(t,0);h.push([0,t])}let hit=null;
+ while(left.length){const dist=new Map,prev=new Map,h=[],want=new Set(left);for(const t of tree){dist.set(t,0);hp(h,[0,t])}let hit=null;
   while(h.length){const[d,t]=hpop(h);if(d>dist.get(t))continue;if(want.has(t)){hit=t;break}
    for(const n of nbs(t))if(ok(n)){const nd=d+(COST[M[n]]??60);if(nd<(dist.get(n)??1e9)){dist.set(n,nd);prev.set(n,t);hp(h,[nd,n])}}}
   if(hit==null)break;for(let t=hit;!tree.has(t);t=prev.get(t))tree.add(t);left=left.filter(d=>!tree.has(d))}
