@@ -22,7 +22,7 @@ const PC=[['w',_t('Water'),'ground'],['s',_t('Sand'),'ground'],['n',_t('Snow'),'
  ['t',_t('Tree'),'nature'],['f',_t('Flowers'),'nature'],['g',_t('Vegetable patch'),'nature'],
  ['h',_t('Little house'),'town'],['q',_t('Park'),'town'],['v',_t('Fence'),'town'],['l',_t('Street lamp'),'town'],['b',_t('Bench'),'town'],
  ['P',_t('Penguin'),'animals'],['Q',_t('Emperor penguin'),'animals'],['R',_t('Baby penguin'),'animals'],['d',_t('Duck'),'animals'],['u',_t('Bunny'),'animals'],['o',_t('Fox'),'animals']];
-const GR={ground:_t('Terrain'),nature:_t('Nature'),town:_t('Town'),animals:_t('Animals')};
+const GR={ground:_t('Terrain'),bridges:_t('Bridges'),nature:_t('Nature'),town:_t('Town'),animals:_t('Animals')};
 const isW=k=>k=='w'||k=='d',isS=k=>k=='s',isN=k=>'nPQR'.includes(k),SOFT='.tTfg';
 const buildable=(M,s)=>siteT(s).every(t=>SOFT.includes(M[t]));
 // Buildings sit on bare ground: soft things under them go away
@@ -105,7 +105,7 @@ function tileP(t,same,q=24){const c=t%CN,r=t/CN|0,x=c*T,y=r*T,n=(a,b)=>{const u=
 const shape=(M,f)=>{let d='';for(let t=0;t<N;t++)if(f(M[t]))d+=tileP(t,u=>f(M[u]));return d};
 let uid=0;
 // --- The ground of a town: grass, sand, water, snow and streets ---
-function draw(o,M,Rd){const{f}=norm(o);M??=fresh();Rd??=new Set;const id='fq'+ ++uid;let g='';
+function draw(o,M,Rd,brg){const{f}=norm(o);M??=fresh();Rd??=new Set;const id='fq'+ ++uid;let g='';
  if(f=='treasure')g+=`<defs><radialGradient id="${id}" r=".78"><stop offset=".5" stop-color="${v('paper')}"/><stop offset="1" stop-color="${v('paper2')}"/></radialGradient></defs>`+R(0,0,W,H,`url(#${id})`)+[[200,330,90],[1010,420,110],[640,1010,120],[300,1530,80],[1090,1720,100],[500,2000,90]].map(([x,y,r])=>O(x,y,r,v('paper2'),r*.7,'opacity=".45"')).join('');
  else if(f=='miniature')g+=`<defs><pattern id="${id}" width="140" height="81" patternUnits="userSpaceOnUse">${D('M70 0L140 40.5 70 81 0 40.5z',v('grass2'))}</pattern></defs>`+R(0,0,W,H,v('grass'))+`<rect width="${W}" height="${H}" fill="url(#${id})" opacity=".42"/>`;
  else g+=R(0,0,W,H,v('grass'))+[[240,300],[930,330],[600,700],[250,1050],[960,1000],[600,1420],[250,1780],[980,1750],[620,2080]].map(([x,y],i)=>O(x,y,110+i%3*20,v('grass2'),60,'opacity=".6"')).join('');
@@ -117,9 +117,27 @@ function draw(o,M,Rd){const{f}=norm(o);M??=fresh();Rd??=new Set;const id='fq'+ +
  // Streets: a line between each pair of neighbouring street tiles; bridges where they cross water
  let rd='';for(const t of Rd){const[x,y]=cxy(t),c=t%CN;let one=true;for(const u of[c<CN-1?t+1:-1,t+CN])if(u>=0&&u<N&&Rd.has(u)){const[a,b]=cxy(u);rd+=`M${x} ${y}L${a} ${b}`;one=false}if(one&&!Rd.has(t-1)&&!Rd.has(t-CN))rd+=`M${x} ${y}h.1`}
  if(rd)g+=f=='treasure'?ln(rd,v('road'),26):f=='valley'?ln(rd,v('edge'),36)+ln(rd,v('road'),28):`<g transform="translate(0 5)">${ln(rd,v('edge'),36)}</g>`+ln(rd,v('road'),32)+(f=='miniature'?ln(rd,v('edge'),3,'stroke-dasharray="10 14" opacity=".75"'):'');
- for(const t of Rd)if(isW(M[t])){const[x,y]=cxy(t),hz=Rd.has(t-1)||Rd.has(t+1);g+=G(x,y,1,`<g transform="rotate(${hz?90:0})">${[-24,-12,0,12,24].map(d=>R(-21,d-5,42,10,v('wood'),2)).join('')+R(-24,-34,5,68,v('wood2'),2)+R(19,-34,5,68,v('wood2'),2)}</g>`)}
+ g+=bridges(M,Rd,brg);
  if(f=='treasure')g+=ln(`M24 28Q330 12 660 26T1306 22Q1320 700 1304 1400T1308 2146Q900 2160 600 2146T22 2150Q10 1500 24 900T24 28z`,v('ink'),4,'opacity=".5"');
  return g}
+// Bridges: wherever a street crosses water. Each crossing (its water tiles in a row) has one kind, picked in Decorate; wood if none.
+// Each water tile draws its piece; the pieces join, and the ends rest on the banks
+const BRG={wood:_t('Wood'),stone:_t('Stone'),slabs:_t('Stone slabs'),lamps:_t('Stone with lamps')};
+function span(M,Rd,t){if(!Rd.has(t)||!isW(M[t]))return[];const hz=Rd.has(t-1)||Rd.has(t+1),d=hz?1:CN,l=[t];for(const s of[-d,d])for(let u=t+s;Rd.has(u)&&isW(M[u]);u+=s)l.push(u);return l}
+function piece(br,t,y,ea,eb){const y0=ea?-47:-36,y1=eb?47:36;let p='';
+  if(br=='slabs'){for(let yy=y0+2,i=0;yy<y1-6;yy+=20,i++){const w=(t+i)%3,s1=16+w*3,s2=40-s1;p+=R(-21,yy+2,s1,17,v('stone3'),7)+R(-21,yy,s1,17,v('stone'),7)+R(-17,yy+2,s1-8,4,v('road'),2)+R(-19+s1,yy+2,s2,17,v('stone3'),7)+R(-19+s1,yy,s2,17,v('stone'),7)}
+   p+=[[-29,-14],[28,10]].map(([u,w])=>O(u,w+(t%2)*8,5,v('stone2'),4)).join('')}
+  else if(br=='wood'){for(let yy=y0;yy<y1-2;yy+=11)p+=R(-22,yy,44,9.5,Math.round((yy+y)/11)%2?v('wood'):v('wood3'),2);
+   p+=R(-27,y0-4,6,y1-y0+8,v('wood2'),3)+R(21,y0-4,6,y1-y0+8,v('wood2'),3)+[ea?y0-5:null,eb?y1-5:null,-5].filter(u=>u!=null).map(u=>R(-29,u,10,10,v('trunk'),2)+R(19,u,10,10,v('trunk'),2)).join('')}
+  else{p+=R(-23,y0,46,y1-y0,v('road'),ea&&eb?4:0);for(let yy=y0,i=0;yy<y1;yy+=12,i++)for(let xx=-23+((yy+y)/12&1?-8:0);xx<23;xx+=16){const l=Math.max(xx,-23),rr=Math.min(xx+16,23),h=Math.min(10,y1-yy-1);if(h>2)p+=R(l+1,yy+1,rr-l-2,h,(i+xx)%3?v('pave'):v('pave2'),2)}
+   for(const u of[-31,23]){p+=R(u,y0-4,8,y1-y0+8,v('wall'),3);for(let yy=y0-4;yy<y1+2;yy+=13)p+=R(u+.5,yy+.5,7,Math.min(12,y1+4-yy-1),(yy/13|0)%2?v('wall2'):v('wall'),2)}
+   if(br=='lamps')p+=[ea?y0-2:null,eb?y1+2:null].filter(u=>u!=null).flatMap(u=>[-27,27].map(xx=>O(xx,u,20,v('halo'),20)+O(xx,u,7,'#3b3550',7)+O(xx,u-2,4.5,v('glow'),4.5))).join('')}
+  return p}
+function bridges(M,Rd,brg={}){let g='';const done=new Set;for(const t of Rd){if(!isW(M[t])||done.has(t))continue;const l=span(M,Rd,t),br=ok(BRG,brg[l.find(u=>brg[u])],'wood');
+  for(const u of l){done.add(u);const[x,y]=cxy(u),hz=Rd.has(u-1)||Rd.has(u+1),a=hz?u-1:u-CN,b=hz?u+1:u+CN;
+   g+=G(x,y,1,`<g transform="rotate(${hz?90:0})">${piece(br,u,y,!isW(M[a]||'.'),!isW(M[b]||'.'))}</g>`)}}return g}
+// A bridge on its own water tile, for the Decorate palette
+const brIcon=br=>`<svg viewBox="-38 -50 76 76" aria-hidden="true"><rect x="-34" y="-30" width="68" height="52" rx="12" fill="var(--water)"/><g transform="translate(0 -4)scale(.62)">${piece(br,0,0,1,1)}</g></svg>`;
 // The objects, each with the y it stands on, to be mixed and sorted with the buildings
 // A decoration where a street passes steps aside: smaller, on the free edge of its tile
 const ASIDE=new Set('hqvlbtfguoPQR'),aside=(Rd,t)=>{const c=t%CN,h=c>0&&Rd.has(t-1)||c<CN-1&&Rd.has(t+1),v=Rd.has(t-CN)||Rd.has(t+CN);
@@ -137,7 +155,7 @@ const LAND={
  summer:{grass:'#8ed08b',grass2:'#76bf78',grassb:'#9bd896',leaf:'#3f9a5a',leaf2:'#2f7f4b',leafb:'#52a862',leaf2b:'#378a4f',fl0:'#ffffff',fl1:'#ffe07a',flc:'#f0a52c'},
  autumn:{grass:'#d8c582',grass2:'#c6ae67',grassb:'#e0d094',leaf:'#d98a35',leaf2:'#b3651f',leafb:'#b9502f',leaf2b:'#90381f',fl0:'#c9702f',fl1:'#e2ab45',flc:'#8f4a1f'},
  winter:{grass:'#e6eff6',grass2:'#d0dfea',grassb:'#f3f8fb',leaf:'#4f9080',leaf2:'#38705f',leafb:'#5b9a8a',leaf2b:'#427b6b',fl0:'#ffffff',fl1:'#b9d0e0',flc:'#e3edf4',cap:'#ffffff',water:'#86c3e2',water2:'#d4edf8',edge:'#b9cbd8',road:'#f5f1e8',sand:'#eef0ec',sand2:'#c3ccd0',shadow:'#a9c0cf',bank:'#a5bccb',snow:'#ffffff',ice:'#bcd3e2'}};
-const BASE={road:'#fbf3dd',edge:'#d9c9a0',water:'#4bb4ea',water2:'#93d8f8',shadow:'#4f9c5e',trunk:'#8a5a3b',wood:'#b87a48',wood2:'#8a5730',stone:'#d9dbe2',stone2:'#b4b8c4',stone3:'#8f94a5',bank:'#b98f5e',sand:'#ffe3a1',sand2:'#d9a95f',route:'#c8432c',paper:'#f8ebca',paper2:'#e2c48d',ink:'#6b4a34',soil:'#b9704e',soil2:'#98533f',snow:'#f4f8fb',ice:'#c9e3f0',grass:'#8ed08b',cap:''};
+const BASE={road:'#fbf3dd',edge:'#d9c9a0',water:'#4bb4ea',water2:'#93d8f8',shadow:'#4f9c5e',trunk:'#8a5a3b',wood:'#b87a48',wood2:'#8a5730',stone:'#d9dbe2',stone2:'#b4b8c4',stone3:'#8f94a5',bank:'#b98f5e',sand:'#ffe3a1',sand2:'#d9a95f',route:'#c8432c',paper:'#f8ebca',paper2:'#e2c48d',ink:'#6b4a34',soil:'#b9704e',soil2:'#98533f',snow:'#f4f8fb',ice:'#c9e3f0',grass:'#8ed08b',cap:'',wood3:'#c0834f',pave:'#e2dccb',pave2:'#d3cbb5',wall:'#b8b3a5',wall2:'#c4bfb2',glow:'#fff4c4',halo:''};
 const MOD={miniature:{road:'#f3efe4',edge:'#c5bda6'},valley:{road:'#f1dfb2',edge:'#d2b77e'},islands:{water:'#35bcd9',water2:'#8fe2ea',road:'#f6e6bd',edge:'#d9b977'},
  treasure:{water:'#a9cfc6',road:'#fdf6e0',sand:'#f3dfb4',grass:'#f3e4bd'}};
 const INK={spring:{leaf:'#cbd7a2',leafb:'#ecc3bd'},summer:{leaf:'#b5c48a',leafb:'#c6cf9c'},autumn:{leaf:'#dfaa66',leafb:'#cc8253'},winter:{leaf:'#c3cfc4',leafb:'#d5dcd2',paper:'#f3efe2',paper2:'#cfcdbf',water:'#bcd6dc',sand:'#e8e2d0',road:'#fffdf6'}};
@@ -149,7 +167,7 @@ const light=(o,dark)=>{const l=norm(o).l;if(l=='auto')return dark?'night':'day';
 function vars(o,dark){const{f,e}=norm(o),l=light(o,dark),c={...BASE,...MOD[f],...LAND[e],...(f=='treasure'?INK[e]:{})};
  if(f=='treasure')c.grass=MOD.treasure.grass;if(f=='islands'&&e!='winter')c.shadow='#4f9c5e';if(f=='islands'&&e=='winter')c.water='#6db9d4';if(e=='autumn')c.shadow='#a88f4c';
  c.top=mx(c.leaf,'#ffffff',.22);c.topb=mx(c.leafb,'#ffffff',.22);if(e=='winter')c.top=c.topb='#ffffff';
- const t=k=>{if(!c[k])return'transparent';let x=c[k];if(l=='dusk')return/water/.test(k)?mx(x,'#f48fb0',.34):mx(mx(x,'#ff9a4a',.15),'#8a3f7a',.06);
+ const t=k=>{if(k=='glow')return l=='night'?'#ffe07a':l=='dusk'?'#ffeaa6':'#fff4c4';if(k=='halo')return l=='night'?'#ffe07a40':l=='dusk'?'#ffe07a1c':'transparent';if(!c[k])return'transparent';let x=c[k];if(l=='dusk')return/water/.test(k)?mx(x,'#f48fb0',.34):mx(mx(x,'#ff9a4a',.15),'#8a3f7a',.06);
   if(l=='night'){if(k=='route')return'#e0674f';if(k=='ink')return'#1c1a36';if(/paper|sand|grass/.test(k)&&f=='treasure')return mx(x,'#2b2348',.6);return mx(x,/water/.test(k)?'#101f5c':e=='winter'?'#16275e':'#0f1c40',/leaf|top/.test(k)?(e=='winter'?.4:.5):k=='road'||k=='edge'?.54:e=='winter'?.56:.66)}return x};
  return Object.keys(c).map(k=>`--${k}:${t(k)}`).join(';')}
 const tint=l=>l=='dusk'?`<rect width="${W}" height="${H}" fill="#ff7a3c" opacity=".1" pointer-events="none"/>`:'';
@@ -160,5 +178,6 @@ const SAMPLE=(()=>{const a=[...fresh()],site=(s,l)=>{const c=3*(s%C)+1,r=3*(s/C|
  site(12,['T','t','f','T']);site(15,['n','P','Q','R']);site(19,['t','f','T','t']);site(25,['T','u','t','f']);site(26,['m','T','t','m']);site(27,['f','t','g','f']);site(28,['h','t','f','h']);return a.join('')})();
 function svg(o,dark,box='260 450 800 533',extra=''){const l=light(o,dark),n=l=='night',M=SAMPLE,occ=SHOW.map(s=>s[1]);
  const b=SHOW.map(([m,s,c])=>[SL[s][1],`<g transform="translate(${SL[s][0]} ${SL[s][1]-19})scale(.8)">${Buildings.draw({m,e:o.house||'iso',c,w:0,x:'none'},n)}</g>`]);
- return`<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" style="${vars(o,dark)}" aria-hidden="true">${draw(o,clear(M,occ),roads(M,occ,20))}${[...things(o,clear(M,occ),n,o.house,roads(M,occ,20)),...b].sort((a,c)=>a[0]-c[0]).map(x=>x[1]).join('')}${extra}${tint(l)}</svg>`}
-return{T,C,SR,SZ,fit,CN,RN,W,H,N,SL,door,siteT,siteOf,cor,at,cxy,old2new,PC,GR,fresh,buildable,clear,put,roads,way,draw,things,icon,vars,light,tint,norm,svg,MUN,EST,LUZ}})();
+  const Rd=roads(M,occ,20);
+ return`<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" style="${vars(o,dark)}" aria-hidden="true">${draw(o,clear(M,occ),Rd)}${[...things(o,clear(M,occ),n,o.house,Rd),...b].sort((a,c)=>a[0]-c[0]).map(x=>x[1]).join('')}${extra}${tint(l)}</svg>`}
+return{BRG,span,brIcon,T,C,SR,SZ,fit,CN,RN,W,H,N,SL,door,siteT,siteOf,cor,at,cxy,old2new,PC,GR,fresh,buildable,clear,put,roads,way,draw,things,icon,vars,light,tint,norm,svg,MUN,EST,LUZ}})();

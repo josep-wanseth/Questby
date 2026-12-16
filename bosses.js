@@ -3,7 +3,8 @@
 // Every drawing stands on the ground at y=0 and fits the viewBox "-92 -190 184 206".
 window.Bosses=(()=>{
 const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mx=(a,b,t)=>{const x=hx(a),y=hx(b);return'#'+x.map((n,i)=>Math.round(n+(y[i]-n)*t).toString(16).padStart(2,'0')).join('')},dk=(c,t=.2)=>mx(c,'#1a1040',t),lt=(c,t=.4)=>mx(c,'#ffffff',t);
-const PUP='#2c1f3d',LINE='#c9c3dc',VB='-92 -190 184 206';
+// PL: plain faces for the Ink style, with no shine in the eyes and no cheeks
+let PL=0;const PUP='#2c1f3d',LINE='#c9c3dc',VB='-92 -190 184 206';
 const THEMES=['std','sport','music','clean','shop','study','work','paper','home','cook','health','garden','travel','money','pet'];
 const COL={std:'#3f8fd8',sport:'#e2476f',music:'#8a5cd6',clean:'#4fb8e0',shop:'#c99a5a',study:'#2f6fd0',work:'#5b7fa6',paper:'#e89a1c',home:'#efd9b4',cook:'#f08a5d',health:'#e9edf5',garden:'#c9653a',travel:'#2fb3b0',money:'#3fae7e',pet:'#b07a58'};
 const SHAPES=['drop','chibi','soft','cube','tower'];
@@ -11,8 +12,8 @@ const PALETTE=['#e2476f','#d8452b','#f08a5d','#e89a1c','#3fae7e','#2fb3b0','#3f8
 const tierOf=n=>n<=3?0:n<=7?1:2;
 
 // face parts, in the style of the town people
-const eye=(x,y,s=1,dead)=>dead?`<path d="M${x-5*s} ${y-5*s}l${10*s} ${10*s}M${x+5*s} ${y-5*s}l${-10*s} ${10*s}" stroke="${PUP}" stroke-width="${3.4*s}" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="${y}" rx="${7*s}" ry="${8.2*s}" fill="#fff"/><ellipse cx="${x+1.3*s}" cy="${y+1.2*s}" rx="${3.7*s}" ry="${4.7*s}" fill="${PUP}"/><circle cx="${x+2.4*s}" cy="${y-s}" r="${1.4*s}" fill="#fff"/>`;
-const blush=(x,y,s=1)=>`<ellipse cx="${x}" cy="${y}" rx="${4.6*s}" ry="${2.7*s}" fill="#ff5f78" opacity=".45"/>`;
+const eye=(x,y,s=1,dead)=>dead?`<path d="M${x-5*s} ${y-5*s}l${10*s} ${10*s}M${x+5*s} ${y-5*s}l${-10*s} ${10*s}" stroke="${PUP}" stroke-width="${3.4*s}" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="${y}" rx="${7*s}" ry="${8.2*s}" fill="#fff"/><ellipse cx="${x+1.3*s}" cy="${y+1.2*s}" rx="${3.7*s}" ry="${4.7*s}" fill="${PUP}"/>${PL?'':`<circle cx="${x+2.4*s}" cy="${y-s}" r="${1.4*s}" fill="#fff"/>`}`;
+const blush=(x,y,s=1)=>PL?'':`<ellipse cx="${x}" cy="${y}" rx="${4.6*s}" ry="${2.7*s}" fill="#ff5f78" opacity=".45"/>`;
 const brows=(x1,x2,y,s=1)=>`<path d="M${x1-7*s} ${y-3*s}l${10*s} ${4*s}M${x2+7*s} ${y-3*s}l${-10*s} ${4*s}" stroke="${PUP}" stroke-width="${3.6*s}" stroke-linecap="round"/>`;
 const mouth=(x,y,s,dead)=>dead?`<path d="M${x-10*s} ${y}q${5*s} ${-4*s} ${10*s} 0t${10*s} 0" fill="none" stroke="${PUP}" stroke-width="${3.2*s}" stroke-linecap="round"/><path d="M${x+2*s} ${y+1}q${2*s} ${8*s} ${7*s} 0z" fill="#ff7a8a"/>`:`<path d="M${x-10*s} ${y+2*s}q${10*s} ${-8*s} ${20*s} 0" fill="none" stroke="${PUP}" stroke-width="${3.4*s}" stroke-linecap="round"/><path d="M${x+2*s} ${y-1.6*s}l${3*s} ${5.5*s} ${3.5*s} ${-6.5*s}z" fill="#fff"/>`;
 // eyes, cheeks, brows and mouth. Small bosses look scared, big ones get two fangs.
@@ -115,14 +116,16 @@ function iso(th,c,tier,dead,round,stack){const W0=38,B0=-8;let s=`<ellipse cx="-
  s+=`<g transform="translate(0 ${y}) skewY(30)">${pl}${face(-W/2,fy,W*.21,1,tier,dead,th)}</g><g transform="translate(0 ${y}) skewY(-30)">${pr}</g>`+isoTop(th,W,dy,ty,c,dead);
  return{k,s,W}}
 
-// The boss without its <svg>, for the map. o:{s,th,c,tier,dead}
-function g(o){const th=THEMES.includes(o.th)?o.th:'std',shape=SHAPES.includes(o.s)?o.s:'drop',c=o.c||COL[th],tier=o.tier??1,dead=!!o.dead,round=shape=='drop'||shape=='chibi';
+// The boss without its <svg>, for the map. o:{s,th,c,tier,dead,f,map}; f is a style of People.FI
+function g(o){const f=Object.hasOwn(People.FI,o.f)?o.f:'flat';PL=f=='hand'?1:0;try{return gs(o,f)}finally{PL=0}}
+function gs(o,f){const th=THEMES.includes(o.th)?o.th:'std',shape=SHAPES.includes(o.s)?o.s:'drop',c=o.c||COL[th],tier=o.tier??1,dead=!!o.dead,round=shape=='drop'||shape=='chibi';
  let k,s,sx;
  if(round){const r=(shape=='drop'?drop:chibi)(th,c,tier,dead);k=r.k;s=r.s+headTop(th,{top:r.top,hw:r.hw,c,dead});sx=r.hw+14}
  else{const r=iso(th,c,tier,dead,shape!='cube',shape=='tower');k=r.k;s=r.s;sx=r.W+14}
  // on a block, the shop bag and the suitcase are the block itself
  if(side[th]&&(round||!['shop','travel'].includes(th)))s+=side[th](SIDE[th]*sx);
- return`<ellipse cx="0" cy="1" rx="44" ry="7.5" fill="#1d1a3826"/><g transform="scale(${k})${dead?' rotate(-10)':''}">${s}</g>`}
+ const sh=`<ellipse cx="0" cy="1" rx="44" ry="7.5" fill="#1d1a3826"/>`,body=`<g transform="scale(${k})${dead?' rotate(-10)':''}">${s}</g>`,box=VB.split(' ').map(Number);
+ return sh+People.finish(body,f,box,o.map)}
 // fit:true crops the empty sky over small bosses, for small pictures
 const FIT=['-66 -122 132 138','-78 -154 156 170',VB];
 const svg=o=>`<svg viewBox="${o.fit?FIT[o.tier??1]:VB}" aria-hidden="true">${g(o)}</svg>`;

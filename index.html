@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#211c44">
+<!-- Dark unless the player picked light or "like the phone"; set before the page paints so it never flashes light -->
+<script>{let a='dark';try{a=JSON.parse(localStorage.getItem('sidequest'))?.ap||a}catch{}if(a!='auto')document.documentElement.dataset.theme=a}</script>
 </head>
 <body data-tab="map">
 <header><button id="avh" data-a="tab" data-v="hero" aria-label="My character"></button><h1>SideQuest</h1><div class="lv"><div><span id="lvt"></span><span id="lvx"></span></div><div class="bar"><i id="lvb"></i></div></div></header>
@@ -52,6 +54,7 @@
 <label class="lrc"><input type="checkbox" id="glr"><span><b>It’s something I’m learning</b><small>When you finish it, it goes to What I have learned, in Character.</small></span></label>
 <div id="gbo"><h3>Your boss</h3><div class="bpv" id="gbv"></div>
 <fieldset class="pl0"><legend>Shape</legend><div class="bop" id="gbs"></div></fieldset>
+<fieldset class="pl0"><legend>Style</legend><div class="bop" id="gbf"></div></fieldset>
 <fieldset class="pl0"><legend>Theme</legend><div class="bop" id="gbt"></div></fieldset>
 <fieldset class="pl0"><legend>Colour</legend><div class="xc" id="gbc"></div></fieldset></div>
 <div id="gen"><h3>Ideas to get you started</h3><p class="muted">Tap one to load its steps. You can change everything.</p><div id="gi" class="gi"></div>
@@ -108,6 +111,7 @@
 <script src="buildings.js"></script>
 <script src="worlds.js"></script>
 <script src="theme.js"></script>
+<script src="pets.js"></script>
 <script src="people.js"></script>
 <script src="avatar.js"></script>
 <script src="bosses.js"></script>

@@ -1,7 +1,7 @@
 // SideQuest people: draws people and pets from pieces that can be combined.
 // A saved look is{b,e,h,hc,s,w,c,a,g} or {pet,s,c}; colours are indices or a #hex.
 window.People=(()=>{
-const INK='#2c1f3d',DEFS=`<filter id="peg" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feOffset in="d" dx="2" dy="3" result="s"/><feFlood flood-color="#1d1a38" flood-opacity=".28"/><feComposite in2="s" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="pla" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="b"/><feOffset in="b" dx="-2.6" dy="-3.4" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="e1"/><feFlood flood-color="#2a1250" flood-opacity=".42"/><feComposite in2="e1" operator="in" result="dk"/><feOffset in="b" dx="2" dy="2.600" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="e2"/><feFlood flood-color="#fff" flood-opacity=".42"/><feComposite in2="e2" operator="in" result="lt"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="dk"/><feMergeNode in="lt"/></feMerge></filter><filter id="tin" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.9" result="d"/><feFlood flood-color="#2c1f3d"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+const INK='#2c1f3d',DEFS=`<filter id="peg" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feOffset in="d" dx="2" dy="3" result="s"/><feFlood flood-color="#1d1a38" flood-opacity=".28"/><feComposite in2="s" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="pla" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="b"/><feOffset in="b" dx="-2.6" dy="-3.4" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="e1"/><feFlood flood-color="#2a1250" flood-opacity=".42"/><feComposite in2="e1" operator="in" result="dk"/><feOffset in="b" dx="2" dy="2.600" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="e2"/><feFlood flood-color="#fff" flood-opacity=".42"/><feComposite in2="e2" operator="in" result="lt"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="dk"/><feMergeNode in="lt"/></feMerge></filter><filter id="hnw" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="3" result="n1"/><feDisplacementMap in="SourceGraphic" in2="n1" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="n2"/><feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.62" result="sp"/><feComposite in="sp" in2="d" operator="in" result="sp2"/><feFlood flood-color="#2a1e1a" flood-opacity=".22"/><feComposite in2="sp2" operator="in" result="dt"/><feMerge><feMergeNode in="d"/><feMergeNode in="dt"/></feMerge></filter><filter id="thn" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.7" result="d"/><feFlood flood-color="#3b2a22"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="tin" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.9" result="d"/><feFlood flood-color="#2c1f3d"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
 document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${DEFS}</defs></svg>`);
 const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mx=(a,b,t)=>{const x=hx(a),y=hx(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const dk=(c,t=.2)=>mx(c,'#1a1040',t),lt=(c,t=.4)=>mx(c,'#ffffff',t);
@@ -16,7 +16,7 @@ const BD={
  balanced:{n:_t('Balanced'),d:_t('Classic cartoon proportions. Allows more poses; the face is a bit small.'),r:17,y:18,k:.56,s:15,b:33,l:27},
  lanky:{n:_t('Lanky'),d:_t('Long legs and a small head. Elegant, though expressions get lost on the map.'),r:13.5,y:15,k:.56,s:11.5,b:37,l:40},
  bean:{n:_t('Jelly'),d:_t('Head and body in one piece. The simplest to animate and the least human.'),r:23,y:23,k:.6,s:23,b:34,l:9,one:1}};
-const FI={flat:[_t('Plain'),_t('Flat colours with no outline. Clean and modern, like Duolingo.')],ink:[_t('Outlined'),_t('A dark line around it. Stands out on any background and looks like a comic.')],clay:[_t('Clay'),_t('Soft light and shade, with volume. The showiest; a bit heavier on phones.')],sticker:[_t('Sticker'),_t('White border and shadow. Stands apart from the map very well.')]};
+const FI={flat:[_t('Plain'),_t('Flat colours with no outline. Clean and modern, like Duolingo.')],ink:[_t('Outlined'),_t('A dark line around it. Stands out on any background and looks like a comic.')],clay:[_t('Clay'),_t('Soft light and shade, with volume. The showiest; a bit heavier on phones.')],sticker:[_t('Sticker'),_t('White border and shadow. Stands apart from the map very well.')],hand:[_t('Ink|drawing'),_t('Drawn by hand: the ink line wobbles and the colour is grainy, like a storybook.')]};
 const EY={shiny:[_t('Shiny oval'),_t('Simple and lively. Works at any size.')],dot:[_t('Dot'),_t('The bare minimum. Calm and sweet.')],white:[_t('Bulging'),_t('With white around them: you can see where they look.')],sparkle:[_t('Sparkling'),_t('Big and colourful. Very expressive, anime style.')],smile:[_t('Smiling'),_t('Always happy. Leaves less room to look sad or angry.')]};
 const HS={short:_t('Short'),long:_t('Long'),curls:_t('Curls'),bun:_t('Bun'),fringe:_t('Fringe'),pigtails:_t('Pigtails'),braids:_t('Braids'),mohawk:_t('Mohawk'),headscarf:_t('Headscarf'),bald:_t('Bald')};
 const WE={tshirt:[_t('T-shirt'),_t('Everyday wear. The basis for everyone.')],hoodie:[_t('Hoodie'),_t('Hood, strings and pocket.')],dress:[_t('Dress'),_t('Flared skirt and belt.')],coat:[_t('Coat'),_t('Long, with buttons and a scarf.')],adventure:[_t('Adventure'),_t('Tunic, belt and cape. Fits the quests.')]};
@@ -29,7 +29,7 @@ const front=(h,c,e)=>({short:()=>D('M-1.080.02Q-1.280-1.250-.05-1.250Q1.250-1.30
 function person(o){
  const q=BD[o.b];let{r,y:ry,k,s:sw,b:bh,l:leg,one}=q,hair=o.hc;const kid=o.g=='child',old=o.g=='elder';
  if(kid){bh*=.68;leg*=.6;sw*=.82;r*=.9;ry*=.9}if(old)hair='#dfdce8';
- const ink=o.f=='ink',cl=x=>o.f=='clay'&&x?`<g filter="url(#pla)">${x}</g>`:x;
+ const ink=o.f=='ink'||o.f=='hand',pl=o.f=='hand',cl=x=>o.f=='clay'&&x?`<g filter="url(#pla)">${x}</g>`:x;
  const e=ink?`stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`:'',eu=ink?`stroke="${INK}" stroke-width="${(2.4/r).toFixed(3)}" stroke-linejoin="round"`:'';
  const limb=(d,w,c)=>(ink?D(d,'none',`stroke="${INK}" stroke-width="${w+4.6}" stroke-linecap="round" stroke-linejoin="round"`):'')+D(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
  const W=o.w,c=o.c,sk=o.s,hip=-leg,sh=-(leg+bh),cy=one?sh-ry*.1:sh-ry*.84,u=x=>x?`<g transform="translate(0 ${cy})scale(${r} ${ry})">${x}</g>`:'';
@@ -63,17 +63,17 @@ function person(o){
  // face
  const z=r/20,X=r*.4,Y=cy+ry*.1,mo=o.m||'normal',arc=(x,up)=>line(`M${x-4.500*z} ${Y+(up?1.5:-1)*z}Q${x} ${Y+(up?-5.5:5)*z} ${x+4.500*z} ${Y+(up?1.5:-1)*z}`,INK,2.500*z),big=mo=='surprised'?1.180:1;
  g+=[-1,1].map(i=>{const x=X*i;if(mo=='happy'||(o.e=='smile'&&!['asleep','surprised'].includes(mo)))return arc(x,1);if(mo=='asleep')return arc(x,0);
-  return({dot:()=>O(x,Y,2.500*z*big,INK,3*z*big),smile:()=>O(x,Y,2.500*z*big,INK,3*z*big),shiny:()=>O(x,Y,3.800*z*big,INK,5.600*z*big)+O(x+1.300*z,Y-2.200*z,1.300*z,'#fff',1.600*z),white:()=>O(x,Y-z,6.600*z*big,'#fff',7.600*z*big,ink?e:'')+O(x+1.200*z,Y,3.200*z,INK,4*z)+O(x+2.200*z,Y-1.500*z,1.100*z,'#fff'),sparkle:()=>O(x,Y,5.400*z*big,INK,7.600*z*big)+O(x,Y+2.800*z,3.800*z,mx(c,'#4ab8ff',.45),3.900*z)+O(x+1.800*z,Y-3*z,1.900*z,'#fff',2.300*z)+O(x-2*z,Y+3*z,1*z,'#fff')+line(`M${x-5.500*z} ${Y-5*z}Q${x} ${Y-10*z} ${x+5.500*z} ${Y-5*z}`,INK,1.600*z)}[o.e])()}).join('');
+  return({dot:()=>O(x,Y,2.500*z*big,INK,3*z*big),smile:()=>O(x,Y,2.500*z*big,INK,3*z*big),shiny:()=>pl?O(x,Y,2.800*z*big,INK,3.800*z*big):O(x,Y,3.800*z*big,INK,5.600*z*big)+O(x+1.300*z,Y-2.200*z,1.300*z,'#fff',1.600*z),white:()=>O(x,Y-z,6.600*z*big,'#fff',7.600*z*big,ink?e:'')+O(x+1.200*z,Y,3.200*z,INK,4*z)+(pl?'':O(x+2.200*z,Y-1.500*z,1.100*z,'#fff')),sparkle:()=>O(x,Y,5.400*z*big,INK,7.600*z*big)+O(x,Y+2.800*z,3.800*z,mx(c,'#4ab8ff',.45),3.900*z)+(o.f=='hand'?'':O(x+1.800*z,Y-3*z,1.900*z,'#fff',2.300*z))+(pl?'':O(x-2*z,Y+3*z,1*z,'#fff'))+line(`M${x-5.500*z} ${Y-5*z}Q${x} ${Y-10*z} ${x+5.500*z} ${Y-5*z}`,INK,1.600*z)}[o.e])()}).join('');
  if(mo=='sad'||mo=='angry'){const t=mo=='sad'?-1:1;g+=[-1,1].map(i=>line(`M${i*(X-4.500*z)} ${Y-(10.500-3*t)*z}L${i*(X+4.500*z)} ${Y-(10.500+1.500*t)*z}`,INK,2.300*z)).join('')}
  const MY=cy+ry*.56,wc=o.a=='beard'?'#fff':'#7d2f45';
- g+=O(0,cy+ry*.32,2.200*z,dk(sk,.2),1.700*z)+(o.a=='beard'?'':[-1,1].map(i=>O(i*r*.66,cy+ry*.42,3.600*z,'#ff5f78',2.300*z,'opacity=".42"')).join(''));
+ g+=O(0,cy+ry*.32,2.200*z,dk(sk,.2),1.700*z)+(o.a=='beard'||pl?'':[-1,1].map(i=>O(i*r*.66,cy+ry*.42,3.600*z,'#ff5f78',2.300*z,'opacity=".42"')).join(''));
  g+=mo=='happy'?D(`M${-5.500*z} ${MY-2*z}Q0 ${MY-.5*z} ${5.500*z} ${MY-2*z}Q${5*z} ${MY+6*z} 0 ${MY+6*z}T${-5.500*z} ${MY-2*z}z`,'#7d2f45')+O(0,MY+3.800*z,2.800*z,'#ff8a97',1.700*z):mo=='surprised'?O(0,MY+1.500*z,2.600*z,wc,3.500*z):mo=='asleep'?O(0,MY+z,1.700*z,wc,1.500*z):line(mo=='sad'?`M${-4*z} ${MY+3*z}Q0 ${MY-2*z} ${4*z} ${MY+3*z}`:mo=='angry'?`M${-3.500*z} ${MY+z}H${3.500*z}`:`M${-4*z} ${MY-z}Q0 ${MY+4*z} ${4*z} ${MY-z}`,wc,2*z);
  g+=cl(u(front(o.h,hair,eu)));
  if(o.a=='glasses'||old)g+=`<g fill="#ffffff40" stroke="${INK}" stroke-width="${1.900*z}"><circle cx="${-X*1.040}" cy="${Y}" r="${7.300*z}"/><circle cx="${X*1.040}" cy="${Y}" r="${7.300*z}"/><path d="M${-X*1.040+7.300*z} ${Y-z}H${X*1.040-7.300*z}"/></g>`;
  if(o.a=='headphones')g+=cl(line(`M${-r*1.080} ${cy}C${-r*1.100} ${cy-ry*1.680} ${r*1.100} ${cy-ry*1.680} ${r*1.080} ${cy}`,INK,3.200*z)+[-1,1].map(i=>O(i*r*1.080,cy+ry*.1,4.500*z,'#ff5f78',6.500*z,e)).join(''));
  if(old)g+=line(`M${sw+7} ${hip-5}V0M${sw+3} ${hip-5}q5-5 8 1`,'#8a4f2c',3);
  if(mo=='asleep')g+=`<text x="${r*.92}" y="${cy-ry*.95}" font-family="Figtree,sans-serif" font-weight="800" font-size="13" fill="${INK}">z</text>`;
- return(o.f=='sticker'?'':O(0,1,sw+9,'#1d1a3826',4))+(o.f=='sticker'?`<g filter="url(#peg)">${g}</g>`:g)}
+ return(o.f=='sticker'?'':O(0,1,sw+9,'#1d1a3826',4))+(o.f=='sticker'?`<g filter="url(#peg)">${g}</g>`:o.f=='hand'?`<g filter="url(#hnw)">${g.replaceAll(INK,HINK)}</g>`:g)}
 
 
 const AG={child:_t('Child'),adult:_t('Adult'),elder:_t('Elderly')},FUR=['#f6d2b3','#e0a878','#a86b42','#6b4028','#8d8a99','#f7f3ea',...SK.slice(5)];
@@ -82,23 +82,28 @@ const PRE=[['bighead','shiny','short',1,1,'adventure',0,'none'],['compact','whit
 ['bighead','sparkle','long',2,0,'adventure',4,'none'],['balanced','shiny','headscarf',6,2,'coat',5,'none'],['compact','white','braids',0,3,'dress',1,'none'],['bean','shiny','bun',3,1,'tshirt',2,'glasses']].map(x=>({o:{b:x[0],e:x[1],h:x[2],hc:x[3],s:x[4],w:x[5],c:x[6],a:x[7],g:'adult'}}));
 const pick=(t,k,d)=>Object.hasOwn(t,k)?k:d,col=(l,v)=>/^#[0-9a-f]{6}$/i.test(v)?v:l[v]||l[0];
 // Saved look -> data ready to draw
-const ready=(l,f,x={})=>l.pet?{pet:l.pet=='cat'?'cat':'dog',s:col(FUR,l.s),c:col(CC,l.c),f,...x}:{b:pick(BD,l.b,'compact'),e:pick(EY,l.e,'shiny'),h:pick(HS,l.h,'short'),w:pick(WE,l.w,'tshirt'),a:pick(AC,l.a,'none'),g:pick(AG,l.g,'adult'),hc:col(HC,l.hc),s:col(SK,l.s),c:col(CC,l.c),f,...x};
-function petG({pet,s,c,f}){const d=pet=='dog',k=dk(s,.28),g=`<path d="M14-12q16-4 12-20" fill="none" stroke="${s}" stroke-width="6" stroke-linecap="round"/>`+D('M-12 2V-14q0-10 14-10t14 12V2H8V-6H-4V2z',s)+D('M-14-16h14v6h-14z',c)+O(-8,-28,13,s)+(d?D('M-20-36q-9 4-5 18 7-2 7-14zM3-38q9 4 5 18-7-2-7-14z',k):D('M-20-32l0-17 10 8zM4-32l0-17-10 8z',s)+D('M-18-36v-8l5 5zM2-36v-8l-5 5z','#ff9aa8'))+O(-13,-29,2.200,INK,2.800)+O(-3.500,-29,2.200,INK,2.800)+O(-12.300,-30,.8,'#fff')+O(-2.800,-30,.8,'#fff')+O(-8.300,-23.500,2.800,INK,2);
- const z=`<g transform="scale(1.25)">${g}</g>`,q={ink:'tin',sticker:'peg',clay:'pla'}[f];return(f=='sticker'?'':O(2,1,20,'#1d1a3826',4))+(q?`<g filter="url(#${q})">${z}</g>`:z)}
+const own=(t,v)=>v==null||v<0?'':col(t,v);
+const ready=(l,f,x={})=>l.pet?{pet:Pets.ok(l.pet),s:own(FUR,l.s),c:own(CC,l.c),f,...x}:{b:pick(BD,l.b,'compact'),e:pick(EY,l.e,'shiny'),h:pick(HS,l.h,'short'),w:pick(WE,l.w,'tshirt'),a:pick(AC,l.a,'none'),g:pick(AG,l.g,'adult'),hc:col(HC,l.hc),s:col(SK,l.s),c:col(CC,l.c),f,...x};
+// The finish of any drawing: outline, clay, sticker or ink (hand-drawn, in brown ink).
+const HINK='#3b2a22',fin=(g,f)=>{if(f=='hand')return`<g filter="url(#hnw)"><g filter="url(#thn)">${g.replaceAll(INK,HINK)}</g></g>`;const q={ink:'tin',sticker:'peg',clay:'pla'}[f];return q?`<g filter="url(#${q})">${g}</g>`:g};
+function petG({pet,s,c,f}){return(f=='sticker'?'':O(2,1,20,'#1d1a3826',4))+fin(`<g transform="scale(1.25)">${Pets.draw(pet,s,c,f)}</g>`,f)}
 const raw=o=>o.pet?petG(o):person(o);
-const tall=o=>{if(o.pet)return 66;const q=BD[o.b];return Math.round(q.l+q.b+q.y*(q.one?1.9:2.6)+(q.one?2:6))};
-// Pixel, and on the map also the filtered finishes, are rendered once to an image: walking then costs no battery
+const tall=o=>{if(o.pet)return 88;const q=BD[o.b];return Math.round(q.l+q.b+q.y*(q.one?1.9:2.6)+(q.one?2:6))};
+// On the map the filtered finishes are rendered once to an image: walking then costs no battery
 const memo=new Map;let n=0;
-function ras(o){const k=JSON.stringify(o);let m=memo.get(k);const t=tall(o)+4,W=112,H=t+12,box=[-56,-t,W,H];
- if(!m){if(memo.size>300)memo.clear();m={i:'px'+n++,u:''};memo.set(k,m);const z=4,w=Math.round(W*z),h=Math.round(H*z),src=raw(o),im=new Image;
-  im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0,w,h);const out=cv;
-   m.u=out.toDataURL();document.querySelectorAll('.'+m.i).forEach(e=>e.innerHTML=tag(m.u))}catch{}};
+// src: the drawing; box: [x,y,w,h] around it; fb: what to show until the image is ready
+function ras(src,box,fb){const k=src;let m=memo.get(k);const[X,Y,W,H]=box,tag=u=>`<image href="${u}" x="${X}" y="${Y}" width="${W}" height="${H}"/>`;
+ if(!m){if(memo.size>300)memo.clear();m={i:'px'+n++,u:''};memo.set(k,m);const w=Math.round(W*4),h=Math.round(H*4),im=new Image;
+  im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);m.u=tag(cv.toDataURL());document.querySelectorAll('.'+m.i).forEach(e=>e.innerHTML=m.u)}catch{}};
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*4}" height="${h*4}" viewBox="${box.join(' ')}"><defs>${DEFS}</defs>${src}</svg>`)}
- const tag=u=>`<image href="${u}" x="-56" y="${-t}" width="${W}" height="${H}"/>`;
- return`<g class="${m.i}">${m.u?tag(m.u):raw({...o,f:'flat'})}</g>`}
-const g=(o,map)=>map&&(o.f=='clay'||o.f=='sticker'||o.pet&&o.f=='ink')?ras(o):raw(o);
-const svg=(o,wide)=>{const t=tall(o)+(wide&&o.pet?30:0),w=wide?106:o.pet?80:92;return`<svg viewBox="${-w/2} ${-t} ${w} ${t+9}" aria-hidden="true">${g(o)}</svg>`};
+ return`<g class="${m.i}">${m.u||fb}</g>`}
+
+const boxOf=o=>{const t=tall(o)+4;return[-56,-t,112,t+12]};
+const g=(o,map)=>map&&(['clay','sticker','hand'].includes(o.f)||o.pet&&o.f=='ink')?ras(raw(o),boxOf(o),raw({...o,f:'flat'})):raw(o);
+// The same finishes for other drawings (bosses): f is a key of FI
+const finish=(src,f,box,map)=>map&&['clay','sticker','hand'].includes(f)?ras(fin(src,f),box,src):fin(src,f);
+const svg=(o,wide)=>{if(o.pet){const[x,y,w,h]=wide?[-58,-112,120,121]:[-50,-91,110,100];return`<svg viewBox="${x} ${y} ${w} ${h}" aria-hidden="true">${g(o)}</svg>`}const t=tall(o),w=wide?106:92;return`<svg viewBox="${-w/2} ${-t} ${w} ${t+9}" aria-hidden="true">${g(o)}</svg>`};
 const random=()=>{const r=t=>{const k=Object.keys(t);return k[Math.random()*k.length|0]};return{b:r(BD),e:r(EY),h:r(HS),hc:+r(HC),s:Math.random()<.7?Math.random()*5|0:+r(SK),w:r(WE),c:+r(CC),a:r(AC),g:'adult'}};
 // Centre and radius of the head, to crop the face in avatars
-const head=o=>{if(o.pet)return{x:-10,y:-36,r:17};const q=BD[o.b],t=-(q.l+q.b);return{x:0,y:t-q.y*(q.one?.1:.84),r:q.r}};
-return{BD,FI,EY,HS,WE,AC,AG,SK,SN,HC,CC,FUR,PRE,ready,g,svg,random,head,tall}})();
+const head=o=>{if(o.pet)return{x:-9,y:-41,r:19};const q=BD[o.b],t=-(q.l+q.b);return{x:0,y:t-q.y*(q.one?.1:.84),r:q.r}};
+return{finish,BD,FI,EY,HS,WE,AC,AG,SK,SN,HC,CC,FUR,PRE,ready,g,svg,random,head,tall}})();

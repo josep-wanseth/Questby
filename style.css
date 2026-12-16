@@ -114,6 +114,8 @@ a.alt{text-decoration:none;color:inherit}
 .bpv .sz{position:absolute;right:10px;top:10px;font-size:13px;font-weight:800;background:var(--sur);padding:3px 10px;border-radius:20px}
 .bop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.bop button{display:grid;justify-items:center;align-content:start;padding:2px 0 6px;border-radius:12px;background:var(--tint);font-size:12px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
 .bop svg{width:100%;height:58px}.bop [aria-pressed=true]{background:var(--sur);box-shadow:inset 0 0 0 3px var(--acc)}
+/* the six boss styles: one row of six, or two rows of three on a phone */
+
 .arena{margin:14px -16px 0;padding:14px 16px 18px;background:#5c1240;color:#fff;text-align:center}.arena.skill{background:#0a4f4a}
 .arena svg{height:150px;width:190px;display:block;margin:0 auto}.arena p{margin:4px 0 8px;font-weight:600}
 .tree{position:relative;margin-top:18px}.tree>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -184,7 +186,7 @@ input[type=range]{border:0!important;padding:0!important;accent-color:var(--side
 .xc{display:flex;flex-wrap:wrap;gap:6px}.xc button{width:44px;height:44px;border-radius:50%;padding:5px}.xc i{display:block;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}.xc [aria-pressed=true]{box-shadow:0 0 0 3px var(--side)}
 .xe{display:flex!important;align-items:center;gap:10px!important;margin-top:18px;min-height:44px}.xe input{width:22px;height:22px;flex:none}
 .ed .top{padding:12px 16px;border-top:1px solid var(--line);flex:none}
-@media(max-width:599px){.five{grid-template-columns:repeat(6,minmax(0,1fr))}.five>*{grid-column:span 2}.five>:nth-child(n+4){grid-column:span 3}}
+@media(max-width:599px){.six{grid-template-columns:repeat(3,minmax(0,1fr))}.five{grid-template-columns:repeat(6,minmax(0,1fr))}.five>*{grid-column:span 2}.five>:nth-child(n+4){grid-column:span 3}}
 @media(min-width:600px){.xg{grid-template-columns:repeat(5,minmax(0,1fr))}.xo svg{height:100px}.tb button{font-size:16px}}
 #toast span{flex:1}#toast button{flex:none}
 .ed .nm{padding:10px 16px 0;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
@@ -210,7 +212,8 @@ input[type=range]{border:0!important;padding:0!important;accent-color:var(--side
 @media(min-width:600px){.wd{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* Avatar */
-#avh{width:44px;height:44px;padding:0;flex:none;margin:-4px 0 -4px -6px}#avh svg{width:44px;height:44px;display:block}header{gap:10px}
+#avh{position:relative;width:44px;height:44px;padding:0;flex:none;margin:-4px 0 -4px -6px}#avh .hpet{position:absolute;right:-12px;bottom:-6px;width:26px;height:26px;pointer-events:none}#avh .hpet svg{width:26px;height:26px}
+.mA .spet{position:absolute;left:calc(50% - 128px);bottom:16px;width:86px;height:86px}.mA .spet svg{width:100%;height:100%}#avh svg{width:44px;height:44px;display:block}header{gap:10px}
 .me .ava,button.me .ava{width:100%;height:auto;aspect-ratio:1;display:block}.avb{padding:0}.me .row.wide{grid-column:1/-1;margin:0}.me .wide .alt{flex:1 1 auto;justify-content:center;background:#ffffff1f;color:#fff;border-color:#fff}
 .avs{height:27%}.avs .fv{display:flex;align-items:flex-end;gap:10px;padding:12px 0;margin-left:34px;touch-action:none}.avs .mini2{height:44px;width:44px}
 #vd .xo{padding:8px 6px}#vd .xo svg{height:auto;aspect-ratio:1;max-width:96px}#vd .av3{grid-template-columns:repeat(3,minmax(0,1fr))}
