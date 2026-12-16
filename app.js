@@ -24,19 +24,19 @@ const lookOf=p=>p.o;
 const fin=()=>Object.hasOwn(People.FI,S.fi)?S.fi:'flat';
 const svgP=p=>People.svg(People.ready(lookOf(p),fin())),houseOf=b=>({m:b.m,e:b.e||S.be||'iso',c:b.c,w:b.w||0,x:b.d||'none'}),svgM=b=>Buildings.svg(b);
 // At night buildings have dim walls and lit windows
-const dark=matchMedia('(prefers-color-scheme:dark)'),setAp=()=>{const r=document.documentElement;if(S.ap=='auto')delete r.dataset.theme;else r.dataset.theme=S.ap},isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':dark.matches},night=()=>Worlds.light(S.ui,isDark())=='night';
+const dark=matchMedia('(prefers-color-scheme:dark)'),setAp=()=>{const r=document.documentElement;if(S.ap=='auto')delete r.dataset.theme;else r.dataset.theme=S.ap},isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':dark.matches},night=()=>Worlds.light(wxLook(),isDark())=='night';
 // Draws buildings, people and plots. Only when the town changes
 function sync(){P={};ids=Object.keys(S.b);for(const i of ids){const b=S.b[i],r=b.s/C|0;P[i]={...b,x:SL[b.s][0],y:SL[b.s][1],z:ZN[r<3?0:r<6?1:2]}}
  const occ=ids.map(i=>P[i].s),cl=Worlds.clear(S.map,occ);if(cl!=S.map)S.map=cl;RD=Worlds.roads(S.map,occ,S.b.house?.s);
- const k=JSON.stringify([S.b,S.pp,S.fi,S.be,S.ui,S.map,S.brg,Worlds.light(S.ui,isDark()),placing]);if(k==drawn)return;drawn=k;paint();const by=[...ids].sort((a,b)=>P[a].y-P[b].y);
- $('blds').innerHTML=[...Worlds.things(S.ui,S.map,night(),S.be,RD),...by.map(i=>[P[i].y,`<g transform="translate(${P[i].x} ${P[i].y-19})scale(.8)">${Buildings.draw(houseOf(P[i]),night())}</g>`]),...(placing!=null?[[SL[placing][1],ghost(SL[placing])]]:[])].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
+ const k=JSON.stringify([S.b,S.pp,S.fi,S.be,wxLook(),S.map,S.brg,Worlds.light(wxLook(),isDark()),placing]);if(k==drawn)return;drawn=k;paint();const by=[...ids].sort((a,b)=>P[a].y-P[b].y);
+ $('blds').innerHTML=[...Worlds.things(wxLook(),S.map,night(),S.be,RD),...by.map(i=>[P[i].y,`<g transform="translate(${P[i].x} ${P[i].y-19})scale(.8)">${Buildings.draw(houseOf(P[i]),night())}</g>`]),...(placing!=null?[[SL[placing][1],ghost(SL[placing])]]:[])].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
  $('folk').innerHTML=by.map(i=>S.pp.filter(p=>p.b==i).slice(0,4).map((p,n)=>`<g transform="translate(${P[i].x+[-50,50,-78,78][n]} ${P[i].y+8})scale(.56)">${People.g(People.ready(lookOf(p),fin()),true)}</g>`).join('')).join('');
  const pos=([x,y],dy)=>`left:${x/W*100}%;top:${(y+dy)/H*100}%`;
  $('pins').innerHTML=by.map(i=>`<button class="pin" id="pin-${i}" data-a="pick" data-v="${i}" style="${pos(SL[P[i].s],28)}"></button>`).join('')+free().filter(s=>s!=placing).map(s=>`<button class="plot" data-a="plot" data-v="${s}" aria-label="${_t('Free plot')}" style="${pos(SL[s],-32)}"><i>${I('plus')}</i></button>`).join('')}
 $('world').innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><g id="bg"></g><g id="grid"></g><path id="way" fill="none" stroke="var(--way)" stroke-width="8" stroke-dasharray="18 14"/><g id="blds"></g><g id="folk"></g><g id="me"></g><g id="tint"></g></svg><div id="pins"></div>`;$('world').style.aspectRatio=W+'/'+H;
 // Applies the chosen design (S.ui): map world, font, colour, buttons, markers and icons
 let world='';
-function paint(){const u=S.ui,d=document.body.dataset;Theme.put(document.documentElement,u);d.b=u.b;d.i=u.i;for(const x of Worlds.vars(u,isDark()).split(';')){const[k,v]=x.split(':');$('map').style.setProperty(k,v)}
+function paint(){const u=wxLook(),d=document.body.dataset;Theme.put(document.documentElement,u);d.b=u.b;d.i=u.i;for(const x of Worlds.vars(u,isDark()).split(';')){const[k,v]=x.split(':');$('map').style.setProperty(k,v)}
  $('map').style.setProperty('--way',u.f=='treasure'?'var(--route)':'var(--acc)');$('map').style.background=u.f=='islands'?'var(--water)':u.f=='treasure'?'var(--paper)':'';$('tint').innerHTML=Worlds.tint(Worlds.light(u,isDark()));const wk=u.f+S.map+[...RD]+JSON.stringify(S.brg);if(world!=wk){world=wk;$('bg').innerHTML=Worlds.draw(u,S.map,RD,S.brg)}if(deco)palDraw()}
 
 // Your pet: it walks behind you on the map, stands beside you in Character and peeks out in the header
@@ -141,6 +141,51 @@ const onDay=d=>S.log.includes(d)||S.fz?.includes(d),streak=()=>{let n=0,i=onDay(
 const WCMAX=3,cover=()=>{S.fz??=[];S.wc??=0;if(!S.wc)return 0;let i=-1;const g=[];while(i>-40&&!onDay(plus(i))){g.push(plus(i));i--}
  if(!g.length||i<=-40||g.length>S.wc)return 0;S.fz.push(...g);S.wc-=g.length;return g.length},
  earn=()=>{const k=streak();if(k<(S.wcN||0))S.wcN=0;if(k&&k%7==0&&k>(S.wcN||0)){S.wcN=k;if(S.wc<WCMAX)S.wc++}};
+
+// --- Streak calendar: a month with the days you did something, the days a freeze saved, and birthdays ---
+let cm=0;
+const MON=i=>new Date(2000,i,1).toLocaleDateString(I18n.lang,{month:'long'}),WDN=()=>[...Array(7)].map((_,i)=>new Date(2024,0,1+i).toLocaleDateString(I18n.lang,{weekday:'narrow'}));
+const bdOk=b=>b&&b.d>=1&&b.d<=31&&b.m>=1&&b.m<=12,bdays=()=>[...(bdOk(S.bd)?[{n:_t('You'),bd:S.bd,me:1}]:[]),...S.pp.filter(p=>bdOk(p.bd)).map(p=>({n:p.n,bd:p.bd}))];
+const bdOn=(B,y,m,d)=>B.filter(x=>x.bd.m==m&&(x.bd.d==d||x.bd.d==29&&m==2&&d==28&&new Date(y,1,29).getMonth()!=1)),ageIn=(x,y)=>x.bd.y>1800&&y>x.bd.y?y-x.bd.y:0;
+const bdTxt=(x,y)=>(x.me?_t('Your birthday'):_t('Birthday of')+' '+x.n)+(ageIn(x,y)?` (${ageIn(x,y)})`:'');
+const best=()=>{const s=[...new Set([...S.log,...(S.fz||[])])].sort();let b=0,n=0,p='';for(const d of s){n=p&&plus(1,toD(p))==d?n+1:1;b=Math.max(b,n);p=d}return b};
+function calBox(){const t=toD(plus(0)),f=new Date(t.getFullYear(),t.getMonth()+cm,1),Y=f.getFullYear(),M=f.getMonth(),n=new Date(Y,M+1,0).getDate(),B=bdays(),now=plus(0);let h='',bl=[];
+ for(let i=0;i<(f.getDay()+6)%7;i++)h+='<span></span>';
+ for(let d=1;d<=n;d++){const k=iso(new Date(Y,M,d)),c=S.log.includes(k)?'on':S.fz?.includes(k)?'fz':'',b=bdOn(B,Y,M+1,d);b.forEach(x=>bl.push([d,x]));
+  const lb=toD(k).toLocaleDateString(I18n.lang,{day:'numeric',month:'long'})+(c=='on'?', '+_t('something done'):c=='fz'?', '+_t('saved by a streak freeze'):'')+b.map(x=>', '+bdTxt(x,Y)).join('');
+  h+=`<button type="button" class="cd${c?' '+c:''}${k==now?' td':''}${k>now?' fu':''}" data-a="cday" data-v="${k}" aria-label="${esc(lb)}">${d}${b.length?'<i class="ck" aria-hidden="true">🎂</i>':''}</button>`}
+ const st=streak();
+ return`<div class="calb"><div class="calh"><button type="button" class="alt ic" data-a="calm" data-v="-1" aria-label="${_t('Previous month')}">‹</button><b>${MON(M)} ${Y}</b><button type="button" class="alt ic" data-a="calm" data-v="1" aria-label="${_t('Next month')}">›</button></div>
+ <div class="calg">${WDN().map(w=>`<small aria-hidden="true">${w}</small>`).join('')}${h}</div>
+ <div class="cleg"><span><u class="on"></u>${_t('Done|calendar')}</span><span><u class="fz"></u>${_t('Streak freeze')}</span><span>🎂 ${_t('Birthday')}</span><span><u class="td"></u>${_t('Today')}</span></div>
+ ${bl.map(([d,x])=>`<p class="cln">🎂 ${esc(bdTxt(x,Y))} · ${d} ${MON(M)}</p>`).join('')}<p class="cln">🔥 ${_t('Streak:')} ${days(st)} · ${_t('best:')} ${days(best())}</p>
+ <p class="muted cfr">${_t('Your friends’ birthdays will show here too.')} <button type="button" class="soon" data-a="soon" data-v="friends">${_t('Coming soon')}</button></p></div>`}
+// What you did on one day: the log kept from now on, or the quests finished that day
+function cdayOpen(k){const d=toD(k),B=bdOn(bdays(),d.getFullYear(),d.getMonth()+1,d.getDate()),l=S.dh?.[k]||S.q.filter(q=>q.k!='daily'&&q.done==k).map(q=>({t:q.t,x:q.won||0}));
+ xOpen(`<h2 class="mkh">${esc(d.toLocaleDateString(I18n.lang,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>${B.map(x=>`<p class="cln">🎂 ${esc(bdTxt(x,d.getFullYear()))}</p>`).join('')}
+ ${S.fz?.includes(k)?`<p class="cln">❄️ ${_t('A streak freeze saved this day.')}</p>`:''}${l.length?`<ul class="cdl">${l.map(x=>`<li><span>${esc(x.t)}</span>${x.x?`<b>+${x.x} XP</b>`:''}</li>`).join('')}</ul>`:S.log.includes(k)?`<p class="muted">${_t('You did something this day.')}</p>`:S.fz?.includes(k)||B.length?'':`<p class="muted">${_t('Nothing done this day.')}</p>`}
+ <div class="xb"><button type="button" class="go" data-a="xclose">${_t('Got it')}</button></div>`)}
+
+// --- Real weather (Settings): season by date, light by the clock, rain, snow or fog over the map and the temperature ---
+// Each part can be turned off, and all of it at once. Off: the season and light chosen in Design
+const wxOn=k=>S.wx?.on!==0&&S.wx?.p?.[k]!==0,wxC=()=>S.wx?.on===0?null:S.wx?.city;
+const wxLook=()=>({...S.ui,...(wxOn('season')?{e:Weather.season(new Date(),S.wx?.city?.lat??40)}:{}),...(wxOn('clock')?{l:'clock'}:{})});
+let WX=null,wxRes=[];
+async function wxGet(){const c=wxC();if(!c||!(wxOn('fx')||wxOn('temp'))){WX=null;return wxPaint()}try{WX=await Weather.now(c.lat,c.lon)}catch{WX=Weather.last()}wxPaint()}
+function wxPaint(){const c=wxC(),w=WX,b=$('wxb');$('wxl').innerHTML=w&&c&&wxOn('fx')?Weather.layer(w):'';b.hidden=!(w&&c&&wxOn('temp'));
+ if(!b.hidden){b.innerHTML=`<span aria-hidden="true">${Weather.icon(w)}</span><b>${w.c}°</b>`;b.setAttribute('aria-label',`${_t('Weather')}: ${Weather.NAME[w.k]}, ${w.c}°, ${c.n}`)}}
+setInterval(()=>{wxGet();draw()},10*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden){wxGet();draw()}});
+const WXP=()=>[['season',_t('Season by date'),_t('Spring, summer, autumn or winter by the day of the year, in your hemisphere.')],['fx',_t('Rain, snow and fog'),_t('Over the map, as it is outside now.')],['temp',_t('Temperature'),_t('A bubble over the zoom buttons. Tap it to see the weather.')],['clock',_t('Day and night by the clock'),_t('Sunrise, day, sunset and night by your time. Street lamps light up at night.')]];
+const wxBox=()=>{const w=S.wx||{},c=w.city,on=w.on!==0;return`<h3>${_t('Real weather')}</h3><p class="muted">${_t('The town follows the weather and the time of your city. To know it, the city name is sent to Open-Meteo, a free weather service. Nothing else.')}</p>
+<label class="lrc"><input type="checkbox" id="wxon" ${on?'checked':''}><span><b>${_t('Real weather in the town')}</b><small>${_t('Turn it off to choose the season and light by hand in Design.')}</small></span></label>
+${on?`${c?`<p class="cln">📍 <b>${esc(c.n)}</b> <small class="muted">${esc(c.a)}</small></p>`:`<p class="muted">${_t('Write your city to see its weather. Season and light work without it.')}</p>`}<div class="wxs"><input id="wxq" type="search" enterkeyhint="search" placeholder="${c?_t('Change city'):_t('Your city')}" aria-label="${_t('Your city')}"><button type="button" class="alt" data-a="wxfind">${_t('Search')}</button></div><div id="wxr" aria-live="polite"></div>
+${WXP().map(([k,n,d])=>`<label class="lrc"><input type="checkbox" data-wx="${k}" ${wxOn(k)?'checked':''}><span><b>${n}</b><small>${d}</small></span></label>`).join('')}<p class="muted wxa">${_t('Weather data:')} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>`:''}`};
+addEventListener('change',e=>{const t=e.target;if(t.id=='wxon')S.wx={...S.wx,on:t.checked?1:0};else if(t.dataset.wx)S.wx={...S.wx,p:{...S.wx?.p,[t.dataset.wx]:t.checked?1:0}};else return;save();draw();wxGet()});
+addEventListener('keydown',e=>{if(e.target.id=='wxq'&&e.key=='Enter'){e.preventDefault();A.wxfind()}});
+// Birthday: day and month, the year is optional (then the age shows)
+const bdIn=(p,b)=>`<div class="bdf" role="group" aria-label="${_t('Birthday')}"><select id="${p}bd" aria-label="${_t('Day')}"><option value="">${_t('Day')}</option>${[...Array(31)].map((_,i)=>`<option${b?.d==i+1?' selected':''}>${i+1}</option>`).join('')}</select><select id="${p}bm" aria-label="${_t('Month')}"><option value="">${_t('Month')}</option>${[...Array(12)].map((_,i)=>`<option value="${i+1}"${b?.m==i+1?' selected':''}>${MON(i)}</option>`).join('')}</select><input id="${p}by" type="number" inputmode="numeric" min="1900" max="2100" placeholder="${_t('Year (optional)')}" aria-label="${_t('Year (optional)')}" value="${b?.y||''}"></div>`;
+const bdOut=p=>{const d=+$(p+'bd').value,m=+$(p+'bm').value,y=+$(p+'by').value;return d&&m?{d,m,...(y>1800&&y<2200?{y}:{})}:null};
+addEventListener('change',e=>{if(/^sb[dmy]$/.test(e.target.id)){const b=bdOut('s');if(b)S.bd=b;else delete S.bd;save();draw()}});
 const every=n=>n>1?`${_t('Every')} ${n} ${_t('days')}`:_t('Every day'),NUM={dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,two:2,three:3,four:4,five:5,six:6,seven:7};
 const days=n=>n+(n==1?(' '+_t('day')):(' '+_t('days'))), mis=n=>n+(n==1?(' '+_t('quest')):(' '+_t('quests')));
 const total=()=>Object.values(S.cnt).reduce((a,b)=>a+b,0),beat=()=>S.g.filter(g=>g.done).length;
@@ -225,7 +270,7 @@ plan(){const p=plan(),l=pq(p),nx=l.find(q=>!isDone(q)),B=S.g.filter(g=>!g.done);
  <form id="plf" class="plf"><label>${_t('Or write a new one')}<input id="plt" maxlength="90" autocomplete="off" placeholder="${_t('Buy flowers at the market')}"></label><label>${_t('Part of a challenge')}<select id="plg"><option value="">${_t('No, a loose quest')}</option>${B.map(g=>`<option value="${g.id}">${esc((g.type=='boss'?_t('Boss:'):_t('Skill:'))+' '+g.t)}</option>`).join('')}</select></label><button class="alt">${_t('Add to the plan')}</button></form>
  <div class="row"><button class="alt" data-a="pldel">${_t('Delete plan')}</button></div>`},
 who(){const x=S.pp.find(p=>p.id==openP),l=S.q.filter(q=>q.who==x.id&&!isDone(q)&&!locked(q)).sort(ord);
- return`<div class="top"><button class="alt" data-a="cancel">${_t('Back|return')}</button><button class="alt" data-a="editp" data-v="${x.id}">${_t('Edit person')}</button></div><div class="who">${svgP(x)}<div><h2>${esc(x.n)}</h2><p class="muted">${x.r?esc(x.r)+'. ':''}${_t('Lives in')} ${esc(P[x.b].n)}.</p></div></div>${l.length?l.map(q=>card(q,true,false)).join(''):`<p class="muted" style="margin-top:14px">${_t('You have nothing pending with')} ${esc(x.n)}.</p>`}<div class="row"><button class="go" data-a="new">${_t('New quest with')} ${esc(x.n)}</button></div>`},
+ return`<div class="top"><button class="alt" data-a="cancel">${_t('Back|return')}</button><button class="alt" data-a="editp" data-v="${x.id}">${_t('Edit person')}</button></div><div class="who">${svgP(x)}<div><h2>${esc(x.n)}</h2><p class="muted">${x.r?esc(x.r)+'. ':''}${_t('Lives in')} ${esc(P[x.b].n)}.${bdOk(x.bd)?`<br>🎂 ${new Date(2000,x.bd.m-1,x.bd.d).toLocaleDateString(I18n.lang,{day:'numeric',month:'long'})}${ageIn(x,new Date().getFullYear())?' · '+ageIn(x,new Date().getFullYear())+' '+_t('years old this year'):''}`:''}</p></div></div>${l.length?l.map(q=>card(q,true,false)).join(''):`<p class="muted" style="margin-top:14px">${_t('You have nothing pending with')} ${esc(x.n)}.</p>`}<div class="row"><button class="go" data-a="new">${_t('New quest with')} ${esc(x.n)}</button></div>`},
 zone(){const z=sel,l=ids.filter(i=>P[i].z==z);return`<div class="top"><div><h2>${_t('Going to:')} ${z}</h2><p class="muted">${mis(l.flatMap(at).length)} ${_t('in this area. Choose the first stop.')}</p></div><button class="alt" data-a="cancel">${_t('Back|return')}</button></div>`+l.filter(i=>at(i).length).map(i=>`<div class="top"><h3>${esc(P[i].n)}</h3><button class="alt" data-a="pick" data-v="${i}">${_t('See route')}</button></div>${at(i).map(q=>card(q,false,false)).join('')}`).join('')},
 list(){const o=S.q.filter(q=>!isDone(q)&&!locked(q));
  return`<h2>${_t('Quests')}</h2><p class="muted">${o.length?mis(o.length)+(' '+_t('to do')):_t('All done. Create another with the + button.')}</p><div class="fsel"><label class="msr">${I('search')}<input id="qs" type="search" autocomplete="off" placeholder="${_t('Search…')}" aria-label="${_t('Search quests')}" value="${esc(FQ.s)}"></label><button class="alt" data-a="qf" aria-haspopup="dialog">${I('filter')}${fOn()?_t('Filters')+' · '+fOn():_t('All|filter')}</button></div><div id="qres">${qres()}</div>`},
@@ -237,12 +282,13 @@ cal(){const b=toD(day),mon=-((b.getDay()+6)%7),w=[...Array(7)].map((_,i)=>plus(m
 hero(){if(hset)return`<div class="sth"><button class="alt" data-a="setb" aria-label="${_t('Back|return')}">${I('prev')}</button><h2>${_t('Settings')}</h2></div>
  <h3>${_t('Design')}</h3><p class="muted">${_t('Change the map world, font, colours and buttons.')}</p><div class="row"><button class="alt" data-a="ui">${_t('Change the design')}</button><button class="alt" data-a="tu">${_t('Replay the tutorial')}</button></div>
  <h3>${_t('Map size')}</h3><p class="muted">${_t('A smaller map runs better on slow phones.')}</p><div class="cho">${Worlds.SZ.map((r,i)=>`<button type="button" data-a="msz" data-v="${r}" aria-pressed="${r==Worlds.SR}">${[_t('Small'),_t('Medium size'),_t('Large')][i]} <small>${r*C} ${_t('plots')}</small></button>`).join('')}</div>
- ${apSet()}${langs()}${acct()}${photoBox()}${ntfBox()}<h3>${_t('Data')}</h3><p class="muted">${_t('Save a copy of your game in a file, to keep it safe or take it to another phone.')}</p><div class="row"><button class="alt" data-a="bkup">${_t('Save a copy')}</button><label class="alt" for="bkf">${_t('Load a copy')}</label><input type="file" id="bkf" accept=".json,application/json" hidden></div>${S.ex?`<p class="muted" style="margin-top:12px">${_t('You are seeing sample quests and progress.')}</p>`:''}<div class="row"><button class="alt" data-a="zero">${_t('Start from scratch')}</button><button class="alt" data-a="demo">${_t('Load sample')}</button></div>`;
+ ${apSet()}${wxBox()}${langs()}${acct()}${photoBox()}${ntfBox()}<h3>${_t('Your birthday')}</h3><p class="muted">${_t('It shows in your streak calendar.')}</p>${bdIn('s',S.bd)}<h3>${_t('Data')}</h3><p class="muted">${_t('Save a copy of your game in a file, to keep it safe or take it to another phone.')}</p><div class="row"><button class="alt" data-a="bkup">${_t('Save a copy')}</button><label class="alt" for="bkf">${_t('Load a copy')}</label><input type="file" id="bkf" accept=".json,application/json" hidden></div>${S.ex?`<p class="muted" style="margin-top:12px">${_t('You are seeing sample quests and progress.')}</p>`:''}<div class="row"><button class="alt" data-a="zero">${_t('Start from scratch')}</button><button class="alt" data-a="demo">${_t('Load sample')}</button></div>`;
  const L=level(S.xp),K=S.g.filter(g=>g.learn&&!g.done),W=learned(),dt=d=>toD(d).toLocaleDateString(I18n.lang,{day:'numeric',month:'short',year:'numeric'});
  return`<div class="mA"><div class="stg"><i class="gr"></i>${svgH(L,{p:'wave',m:'happy'})}${S.pet?`<span class="spet">${People.svg(petO())}</span>`:''}<button class="av" data-a="av" aria-label="${_t('Change avatar')}">${svgA()}</button><button class="alt tag" data-a="sett">${I('sets')}${_t('Settings')}</button></div>
  <div class="info"><h2>${esc(selfN())}</h2><p>${_t('Level')} ${L} · ${200-S.xp%200} ${_t('XP to level up')}</p><div class="bar"><i style="width:${S.xp%200/2}%"></i></div></div>
  <div class="chips"><div><b>${S.xp}</b>${_t('total XP')}</div><div><b>${beat()}</b>${beat()==1?_t('boss defeated'):_t('bosses defeated')}</div><div><b>${total()}</b>${_t('completed')}</div><div><b>${wcs()}</b>${_t('Streak freezes')}</div></div>
  <div class="rw"><button class="alt" data-a="av">${_t('Change avatar')}</button><button class="alt" data-a="self">${_t('Change character')}</button><button class="alt" data-a="pet">${S.pet?_t('Change pet'):_t('Choose a pet')}</button></div></div>
+ <h3>${_t('Streak calendar')}</h3>${calBox()}
  <div class="hh"><h3>${_t('Attributes')}</h3><button class="alt" data-a="bars">${I('pen')}${_t('Edit')}</button></div>${S.bars.map(b=>{const x=S.st[b.id]||0;return`<div class="pl" style="--bc:${b.c}"><span>${esc(barN(b))}</span><div class="bar"><i style="width:${x%100}%"></i></div><b>${_t('Lv')} ${(x/100|0)+1}</b></div>`}).join('')||`<p class="muted">${_t('You have no attributes. Add one with Edit.')}</p>`}
  <h3>${_t('Learning now')}</h3>${K.length?K.map(gc).join(''):`<p class="muted">${_t('Choose something you want to learn and unlock it step by step.')}</p>`}<div class="row"><button class="alt" data-a="newlearn">${_t('Learn something new')}</button></div>
  <h3>${_t('What I have learned')}</h3>${W.length?`<div class="lrn">${W.map(w=>{const tg=`button type="button" data-a="mem" data-v="${w.g?'g:'+w.g.id:'q:'+w.q.id}"`,c=barOf(atsOf(w.q)[0])?.c;return`<${tg} class="li"><span class="lp">${w.g?svgB(w.g,true,1):`<i class="md"${c?` style="background:${c}"`:''}>${esc(([...w.t.trim()][0]||'★').toUpperCase())}</i>`}</span><strong>${esc(w.t)}</strong><small>${dt(w.d)}</small></button>`}).join('')}</div>`:`<p class="muted">${_t('When you finish a challenge or quest marked “It’s something I’m learning”, it appears here.')}</p>`}
@@ -279,7 +325,7 @@ $('map').addEventListener('touchend',e=>{if(e.touches.length<2)pz=null});
 $('map').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const r=$('map').getBoundingClientRect();zoom(kNow()*Math.exp(-e.deltaY/250),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 // --- Decorate: pick a piece and paint tiles. Tapping a tile that already has it takes it away ---
 let deco=false,brush='t',pg='nature',stroke=false,mode='.',lastT=-1,undo=[];
-function palDraw(){const st=`style="${Worlds.vars(S.ui,isDark())}" `,pb=(k,svg,n)=>`<button type="button" data-a="brush" data-v="${k}" aria-pressed="${brush==k}">${svg.replace('<svg ','<svg '+st)}<span>${n}</span></button>`;
+function palDraw(){const st=`style="${Worlds.vars(wxLook(),isDark())}" `,pb=(k,svg,n)=>`<button type="button" data-a="brush" data-v="${k}" aria-pressed="${brush==k}">${svg.replace('<svg ','<svg '+st)}<span>${n}</span></button>`;
  $('pal').innerHTML=`<div class="ptabs">${Object.entries(Worlds.GR).map(([g,n])=>`<button type="button" data-a="pgrp" data-v="${g}" aria-pressed="${g==pg}">${n}</button>`).join('')}</div><p class="phint">${pg=='ground'?_t('Terrain changes where the streets go.'):pg=='bridges'?_t('Pick one and tap a bridge on the map. Streets get a bridge wherever they cross water.'):_t('Decorations never move the streets.')}</p><div class="pgrid">${pg=='bridges'?Object.entries(Worlds.BRG).map(([k,n])=>pb('B'+k,Worlds.brIcon(k),n)).join(''):Worlds.PC.filter(p=>p[2]==pg).map(([k,n])=>pb(k,Worlds.icon(S.ui,k),n)).join('')+`<button type="button" data-a="brush" data-v="x" aria-pressed="${brush=='x'}"><svg viewBox="-38 -50 76 76" aria-hidden="true"><rect x="-34" y="-30" width="68" height="52" rx="12" fill="var(--grass)"/><g transform="translate(0 -4)rotate(-30)"><rect x="-20" y="-11" width="40" height="22" rx="5" fill="#f48fb0"/><rect x="-20" y="-11" width="15" height="22" rx="5" fill="#6aa6e8"/></g></svg><span>${_t('Erase')}</span></button>`}</div>`;$('dundo').disabled=!undo.length}
 function setDeco(v){deco=v;document.body.classList.toggle('deco',v);$('dbar').hidden=$('pal').hidden=!v;if(v){sel=null;shown=false;openP=openG=openPl=null;plans=false;$('grid').innerHTML=`<path d="${Array.from({length:Worlds.CN+1},(_,i)=>`M${i*Worlds.T} 0V${H}`).join('')+Array.from({length:Worlds.RN+1},(_,i)=>`M0 ${i*Worlds.T}H${W}`).join('')}" stroke="#ffffff" stroke-opacity=".35" stroke-width="2" fill="none"/>`;palDraw()}else $('grid').innerHTML='';draw()}
 // Where the finger is, in map units. A fast drag skips tiles, so the stroke is filled in between
@@ -539,7 +585,7 @@ $('bd').addEventListener('input',e=>{if(e.target.id=='ba')Z.a=e.target.value;if(
 $('bf').onsubmit=e=>{e.preventDefault();const n=$('bn').value.trim();if(!n)return askName($('bn'));const{x,...k}=Z.o,o={n,...k,d:x,a:Z.a.trim()},id=eb||'u'+uid(),all=Z.all;$('bd').close();
  act(()=>{S.b[id]={...(S.b[id]||{s:slot}),...o};if(all){S.be=o.e;for(const i in S.b)S.b[i].e=o.e}},all?_t('The whole town changes style'):eb?_t('Building updated'):n+(' '+_t('is now in your town')));if(!eb)A.pick(id)};
 let pLook=null;const pShow=()=>$('pm').innerHTML=svgP({o:pLook});
-function openPd(id,b){ep=id||null;const x=id?S.pp.find(p=>p.id==id):{n:'',r:'',o:People.PRE[Math.random()*8|0].o,b:b||(free().length?'new':'house')};pLook={...lookOf(x)};$('pt').textContent=id?_t('Edit person'):_t('Create person');$('pok').textContent=id?_t('Save'):_t('Create');$('pdel').hidden=!id;$('pn').value=x.n;$('pr').value=x.r||'';pShow();
+function openPd(id,b){ep=id||null;const x=id?S.pp.find(p=>p.id==id):{n:'',r:'',o:People.PRE[Math.random()*8|0].o,b:b||(free().length?'new':'house')};pLook={...lookOf(x)};$('pt').textContent=id?_t('Edit person'):_t('Create person');$('pok').textContent=id?_t('Save'):_t('Create');$('pdel').hidden=!id;$('pn').value=x.n;$('pr').value=x.r||'';$('pbdw').innerHTML=bdIn('p',x.bd);pShow();
  $('pb').innerHTML=(free().length?('<option value="new">'+_t('Build them a new house')+'</option>'):'')+ids.map(i=>`<option value="${i}">${esc(P[i].n)}</option>`).join('');$('pb').value=x.b;$('pd').showModal();$('pd').scrollTop=0;if(!id)$('pn').focus()}
 // --- Character editor: your own (me) or a townsperson ---
 let X=null;
@@ -568,7 +614,7 @@ const openSelf=()=>openLook(true,S.self||People.PRE[0].o,(o,f,n)=>act(()=>{S.sel
 $('ch').addEventListener('close',()=>{if(X?.me&&!S.self){S.self={...People.PRE[0].o};save()}X=null});
 $('ch').addEventListener('input',e=>{if(e.target.id=='xn')X.n=e.target.value});
 $('cf').onsubmit=e=>{e.preventDefault();xSave()};
-$('pf').onsubmit=e=>{e.preventDefault();const n=$('pn').value.trim();if(!n)return askName($('pn'));const id=ep||uid(),nw=!ep,hs=$('pb').value,o={n,r:$('pr').value.trim(),o:pLook};$('pd').close();
+$('pf').onsubmit=e=>{e.preventDefault();const n=$('pn').value.trim();if(!n)return askName($('pn'));const id=ep||uid(),nw=!ep,hs=$('pb').value,o={n,r:$('pr').value.trim(),o:pLook,bd:bdOut('p')};if(!o.bd)delete o.bd;$('pd').close();
  act(()=>{let b=hs;if(b=='new'){b='u'+uid();S.b[b]=mk(((_t('Home of')+' ')+n).slice(0,30),'house',COL[Math.random()*COL.length|0],near())}const x=S.pp.find(p=>p.id==id);if(x)Object.assign(x,o,{b});else S.pp.push({id,...o,b});S.q.forEach(q=>{if(q.who==id)q.p=b})},nw?n+(' '+_t('now lives in your town')):_t('Person updated'));
  const b=S.pp.find(p=>p.id==id).b;A.pick(b);if(!nw)A.who(id)};
 const ghost=([x,y])=>`<g class="ghost" transform="translate(${x} ${y-26})scale(.95)"><ellipse cy="22" rx="74" ry="22" fill="#211c4422"/><g fill="#ffffff66" stroke="#fff" stroke-width="4" stroke-dasharray="10 7" stroke-linejoin="round"><path d="M-62-10L0 24 62-10V-62L0-96-62-62z"/><path d="M-62-62L0-28 62-62M0-28V24"/><path d="M-70-58L-6-118 70-62"/></g><g transform="translate(0 -40)"><circle r="24" fill="#ffc629" stroke="#fff" stroke-width="4"/><path d="M-11 0h22M0-11v22" stroke="#211c44" stroke-width="6" stroke-linecap="round"/></g></g>`;
@@ -601,7 +647,7 @@ function uDraw(){const{o,t}=U,F=Worlds,K=Theme,dk=isDark(),on=(k,v)=>`type="butt
  $('uv').style.cssText=K.css(o);for(const k of'bi')$('uv').dataset[k]=o[k];
  $('uv').innerHTML=`<div class="fv">${F.svg({...o,...house},dk,'280 470 560 420')}</div><div class="bar2"><h2 id="ut">${_t('Your design')}</h2><button type="button" class="alt" data-a="ur">${_t('Random')}</button></div><div class="pin" style="left:50%;top:82%;height:136px"><span class="mki"><i class="tk">${I('ok')}</i></span><b>${_t('Supermarket')}</b></div><span class="go demo">${_t('Go there')}</span>`;
  $('un').innerHTML=Object.entries(UT).map(([k,n])=>`<button type="button" data-a="ut" data-v="${k}" aria-pressed="${k==t}">${n}</button>`).join('');
- $('ub').innerHTML=t=='f'?`<div class="wd">${Object.entries(F.MUN).map(([k,n])=>`<button class="xo" ${on('f',k)}>${F.svg({...o,...house,f:k},dk)}<span>${n[0]}</span></button>`).join('')}</div>`+cho('e',_t('Season'),F.EST)+cho('l',_t('Map light'),F.LUZ)
+ $('ub').innerHTML=t=='f'?`<div class="wd">${Object.entries(F.MUN).map(([k,n])=>`<button class="xo" ${on('f',k)}>${F.svg({...o,...house,f:k},dk)}<span>${n[0]}</span></button>`).join('')}</div>`+cho('e',_t('Season'),F.EST)+cho('l',_t('Map light'),F.LUZ)+(wxOn('season')||wxOn('clock')?`<p class="muted">${_t('Real weather is on: the map follows the date and the clock. You can change it in Settings.')}</p>`:'')
  :t=='t'?`<div class="wd">${Object.entries(K.FU).map(([k,n])=>wrap('t',k,`<strong>${n[0]}</strong><small>${_t('Buy bread, 18:30')}</small>`)).join('')}</div>`
  :t=='c'?`<div class="wd">${Object.entries(K.CO).map(([k,n])=>wrap('c',k,`<span class="dots"><i style="background:${n[1]}"></i><i style="background:${n[2]}"></i></span><small>${n[0]}</small>`)).join('')}</div>`
  :t=='b'?`<div class="wd">${Object.entries(K.BO).map(([k,n])=>wrap('b',k,`<span class="sm"><span class="go">${_t('Save')}</span></span><small>${n[0]}</small>`)).join('')}</div>`
@@ -634,6 +680,13 @@ $('vd').addEventListener('input',e=>{const k=e.target.dataset.z;if(k){AV.z[k]=+e
  for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>{if(p){p=null;vDraw()}})}
 $('vfm').onsubmit=e=>{e.preventDefault();const o=AV.o;$('vd').close();act(()=>{S.av=o},_t('Avatar saved'))};
 const A={
+async wxfind(){const q=$('wxq')?.value.trim(),r=$('wxr');if(!q)return $('wxq').focus();r.innerHTML=`<p class="muted">${_t('Searching…')}</p>`;
+ try{wxRes=await Weather.find(q,I18n.lang);r.innerHTML=wxRes.length?`<div class="wxl">${wxRes.map((x,i)=>`<button type="button" class="alt" data-a="wxpick" data-v="${i}"><b>${esc(x.n)}</b><small>${esc(x.a)}</small></button>`).join('')}</div>`:`<p class="muted">${_t('No city with that name.')}</p>`}catch{r.innerHTML=`<p class="muted">${_t('Could not search. Check your connection.')}</p>`}},
+wxpick(v){const c=wxRes[+v];if(!c)return;S.wx={...S.wx,city:c};save();draw();wxGet();toast(_t('Weather of')+' '+c.n)},
+wx(){const c=wxC(),w=WX;if(!c||!w)return;xOpen(`<h2 class="mkh">${Weather.icon(w)} ${esc(c.n)}</h2><p class="wxt"><b>${w.c}°</b> ${Weather.NAME[w.k]}</p><p class="muted">${_t('Updated at')} ${new Date(w.t||Date.now()).toLocaleTimeString(I18n.lang,{hour:'2-digit',minute:'2-digit'})} · ${_t('Weather data:')} Open-Meteo</p><div class="xb"><button type="button" class="alt" data-a="wxset">${_t('Weather settings')}</button><button type="button" class="go" data-a="xclose">${_t('Got it')}</button></div>`)},
+wxset(){$('xd').close();A.tab('hero');A.sett()},
+calm(v){cm=Math.max(-120,Math.min(24,cm+ +v));draw()},
+cday(v){cdayOpen(v)},
 bkup,
 tpl(){tplDraw()},
 tps(){const q=edit;if(!q)return;const o={id:uid(),items:q.items.map(i=>i.t)};for(const k of TPF)if(q[k]!=null)o[k]=q[k];o.x=xpOf(q);act(()=>{S.tp=[...(S.tp||[]).filter(x=>x.t!=o.t),o]},_t('Saved as a template'))},
@@ -691,7 +744,7 @@ del(){const id=edit.id;$('dlg').close();act(()=>{const g=goal(S.q.find(q=>q.id==
 undo(){if(prev){S=JSON.parse(prev);prev=null;fix();if(!P[S.at])S.at='house';save();draw()}$('toast').hidden=true},
 done(v){const q=S.q.find(q=>q.id==v),d=isDone(q),x=xpOf(q),l0=level(S.xp),l1=level(S.xp+x);
  if(d)act(()=>{q.done='';const g=goal(q);if(g?.done)reopen(g);const m=q.won||x;S.xp=Math.max(0,S.xp-m);give(q.wa,-1);q.wa=null;S.cnt[q.p]=Math.max(0,(S.cnt[q.p]||0)-1)},_t('Quest reopened'));
- else noteQ=q.id,act(()=>{q.done=plus(0);q.won=x;q.wa=awardOf(q,x);S.xp+=x;give(q.wa);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));if(q.k=='daily')q.items.forEach(i=>i.d=false);settle(goal(q))},l1>l0?`${_t('You reached level')} ${l1}! +${x} XP`:`${_t('Quest complete, +')}${x} XP`)},
+ else noteQ=q.id,act(()=>{q.done=plus(0);q.won=x;q.wa=awardOf(q,x);S.xp+=x;give(q.wa);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));(S.dh??={})[plus(0)]=[...(S.dh[plus(0)]||[]),{t:q.t,x}];if(q.k=='daily')q.items.forEach(i=>i.d=false);settle(goal(q))},l1>l0?`${_t('You reached level')} ${l1}! +${x} XP`:`${_t('Quest complete, +')}${x} XP`)},
 zero(){act(()=>{S={at:'house',xp:0,log:[],cnt:{},q:[],g:[],tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av,em:S.em};openG=null},_t('New game'));sel=null;draw()},demo(){act(()=>{S={...seed(),tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av};openG=null},_t('Sample loaded'));sel=null;draw()}};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('menu').hidden){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false);$('mk').focus()}});document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?.id!='mk'&&!(e.target.closest('#menu .sh')&&!e.target.closest('button'))){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false)}if(b)A[b.dataset.a](b.dataset.v,b)});
 $('panel').addEventListener('change',e=>{const c=e.target;if(c.id=='ics'&&c.files[0])ics(c.files[0]);else if(c.id=='bkf'&&c.files[0]){restore(c.files[0]);c.value=''}else if(c.dataset.c){const q=S.q.find(q=>q.id==c.dataset.c);q.items[c.dataset.j].d=c.checked;save();const s=c.closest('.q').querySelector('small');s.lastChild.textContent=s.lastChild.textContent.replace(/\d+ de/,q.items.filter(i=>i.d).length+(' '+_t('of')))}});
@@ -731,6 +784,7 @@ const SOON={
  drive:[_t('Google Drive|soon'),[_t('Accounts working (Firebase).'),_t('Ask Google for permission to save in your Drive.'),_t('Create the «SideQuest» folder and upload the photos and videos there.'),_t('Upload them later if you have no connection.')]],
  export:[_t('Export memories|soon'),[_t('Photos and videos working.'),_t('Save a copy of all of them in a file on your phone.')]],
  folder:[_t('Open the folder in Drive|soon'),[_t('Google Drive connected.')]],
+ friends:[_t('Friends’ birthdays|soon'),[_t('Accounts working (Firebase).'),_t('Add friends with their code.'),_t('Each friend chooses whether to show their birthday.')]],
  unlink:[_t('Disconnect Drive|soon'),[_t('Google Drive connected.'),_t('From then on, save new photos only on this phone.')]]};
 function soon(k){const[t,l]=SOON[k];xOpen(`<span class="soon">${_t('Coming soon')}</span><h2 class="mkh">${t}</h2><p class="muted">${_t('This is not built yet. What is missing:')}</p><ul class="chk tdo">${l.map(x=>chk('','dot',x)).join('')}</ul><div class="xb"><button type="button" class="go" data-a="xclose">${_t('Got it')}</button></div>`)}
 // Screen 3: just before Google's own permission window
@@ -829,6 +883,8 @@ function alarms(a,b){const out=[],far=b+7*864e5;
    else{let d=isDone(q)?plus(q.n||1,toD(q.done)):plus(0);for(let i=0;i<60&&atT(d,q.time)<=far;i++,d=plus(q.n||1,toD(d)))add(q.id,q.t,atT(d,q.time),false,q.rem)}continue}
   if(isDone(q))continue;if(q.k=='main'&&q.day)add(q.id,q.t,atT(q.day,q.time),false,q.rem);if(q.dl)add(q.id+'d',q.t,atT(q.dl,q.dlt),true,q.rem)}
  for(const g of S.g)if(!g.done&&g.dl)add(g.id,g.t,atT(g.dl,g.dlt),true,g.rem);
+ // birthdays: at 9 in the morning of the day
+ {const B=bdays();for(const k of days(a-864e5,b)){const d=toD(k),at=atT(k,'09:00');if(at<=a||at>b)continue;for(const x of bdOn(B,d.getFullYear(),d.getMonth()+1,d.getDate()))out.push({k:'bd-'+(x.me?'me':x.n)+'-'+k,at,t:'🎂 '+bdTxt(x,d.getFullYear()),b:x.me?_t('Happy birthday!'):_t('Today is their birthday')})}}
  for(const p of S.pl||[]){const l=pq(p);if(l.length&&l.every(isDone))continue;const n=p.n||_t('Plan');if(p.d)add(p.id,n,atT(p.d,''),false,p.rem);if(p.dl)add(p.id+'d',n,atT(p.dl,p.dlt),true,p.rem)}
  return out.sort((x,y)=>x.at-y.at)}
 // Notifications need the browser's permission. Asked for the first time a reminder is chosen

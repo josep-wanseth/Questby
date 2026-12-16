@@ -16,7 +16,7 @@
 <header><button id="avh" data-a="tab" data-v="hero" aria-label="My character"></button><h1>SideQuest</h1><div class="lv"><div><span id="lvt"></span><span id="lvx"></span></div><div class="bar"><i id="lvb"></i></div></div></header>
 <main>
 <div id="mw"><div id="map" aria-label="Town map"><div id="world"></div></div>
-<div id="tbar"><button id="plb" data-a="plans"></button><button id="dcb" data-a="deco"></button><button data-a="menu" id="mk" aria-expanded="false" aria-controls="menu"></button></div><div id="zm"><button data-a="zin" id="zin"></button><button data-a="zout" id="zout"></button></div>
+<div id="tbar"><button id="plb" data-a="plans"></button><button id="dcb" data-a="deco"></button><button data-a="menu" id="mk" aria-expanded="false" aria-controls="menu"></button></div><div id="wxl" aria-hidden="true"></div><button id="wxb" data-a="wx" hidden></button><div id="zm"><button data-a="zin" id="zin"></button><button data-a="zout" id="zout"></button></div>
 <div id="dbar" hidden><strong>Decorate your town</strong><span class="mvb"><button id="dundo" data-a="dundo">Undo</button><button class="go" data-a="ddone">Done</button></span></div><div id="pal" hidden></div><div id="menu" hidden></div>
 <div id="mv" role="status" hidden><span id="mvt"></span><span class="mvb"><button data-a="nomove">Cancel</button><button id="mvok" class="go" data-a="mvok" hidden>Build here</button></span></div></div>
 <section id="panel" aria-live="polite"></section>
@@ -79,6 +79,7 @@
 <dialog id="pd" aria-labelledby="pt"><form id="pf"><h2 id="pt"></h2>
 <div class="two"><label>Name<input id="pn" required maxlength="30" autocomplete="off" placeholder="Their name"></label><label>Who they are<input id="pr" maxlength="30" autocomplete="off" placeholder="Brother, boss..."></label></div>
 <div class="look"><div id="pm"></div><button type="button" class="alt" data-a="plook">Change look</button></div>
+<div class="lbl">Birthday</div><div id="pbdw"></div>
 <label>Where they live<select id="pb"></select></label>
 <div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button type="button" class="alt" id="pdel" data-a="pdel">Delete</button><button class="go" id="pok"></button></div></form></dialog>
 <dialog id="nd" aria-labelledby="nt"><h2 id="nt"></h2><div id="nb"></div></dialog>
@@ -115,6 +116,7 @@
 <script src="people.js"></script>
 <script src="avatar.js"></script>
 <script src="bosses.js"></script>
+<script src="weather.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

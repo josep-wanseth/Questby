@@ -340,3 +340,33 @@ button.li{cursor:pointer}.li strong{font-size:15px;line-height:1.2}.li small{fon
 .nbk:before{content:"";position:absolute;left:20px;top:0;bottom:0;width:1.5px;background:#f0a4a4}.nbk p{margin:0}.nbk i{font:600 12px/26px var(--ft);color:var(--soft);font-style:normal}.nbk .nbe{color:var(--soft);font-style:italic}
 #ntx{margin:8px 0 4px;min-height:120px}
 .qn{margin:-4px 12px 12px 58px;font:14px/1.4 Georgia,serif;color:var(--soft);font-style:italic}
+/* Streak calendar */
+.calb{background:var(--sur);box-shadow:0 0 0 1px var(--line);border-radius:16px;padding:12px;margin:8px 0 4px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.calh b{font-size:16px;text-transform:capitalize}.calh .ic{min-width:44px;min-height:44px;padding:0;font-size:22px;display:grid;place-items:center;line-height:1}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.calg small{font-size:11px;font-weight:700;color:var(--soft);text-transform:uppercase}
+.cd{position:relative;aspect-ratio:1;min-height:36px;border:0;border-radius:10px;background:var(--bg);color:var(--soft);font:700 13px var(--fb,inherit);padding:0;cursor:pointer}
+.cd.on{background:var(--acc);color:light-dark(#fff,#2a1410)}.cd.fz{background:var(--side);color:light-dark(#fff,#0f2140)}.cd.td{box-shadow:0 0 0 2px var(--ink)}.cd.fu{opacity:.5}
+.cd .ck{position:absolute;top:-6px;right:-4px;font-size:13px;font-style:normal}
+.cleg{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0 4px;font-size:12px;color:var(--soft);font-weight:600}.cleg span{display:flex;align-items:center;gap:5px}
+.cleg u{width:12px;height:12px;border-radius:4px;display:inline-block;background:var(--acc)}.cleg u.fz{background:var(--side)}.cleg u.td{background:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.cln{background:var(--bg);border-radius:10px;padding:8px 10px;margin:6px 0 0;font-size:14px}.cfr{margin:8px 0 0;font-size:13px}.cfr .soon{cursor:pointer;display:inline-block;min-height:0;margin:0;padding:2px 10px;font-size:12px}
+.cdl{list-style:none;padding:0;margin:8px 0}.cdl li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.cdl b{color:var(--acc);white-space:nowrap}
+.lbl{font-weight:700;font-size:15px;margin-top:4px}.bdf{display:grid;grid-template-columns:1fr 1.6fr 1.5fr;gap:6px}.bdf select,.bdf input{min-width:0}
+/* Real weather: layer over the map and temperature bubble */
+#wxl{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}.wx{position:absolute;inset:0}
+.wd{position:absolute;width:1.6px;height:16px;border-radius:2px;background:#d6e7ff;opacity:.6;transform:rotate(18deg);animation:wdrop linear infinite}
+@keyframes wdrop{from{translate:0 -30vh}to{translate:-9vh 75vh}}
+.wx-storm .wdim{position:absolute;inset:0;background:#1d1a38;opacity:.35}.wx-storm .wd{opacity:.7}
+.wfl{position:absolute;inset:0;background:#fff8c8;opacity:0;animation:wflash 9s infinite}
+@keyframes wflash{0%,90%,94%,100%{opacity:0}91%,93%{opacity:.35}92%{opacity:.05}}
+.ws{position:absolute;aspect-ratio:1;border-radius:50%;background:#fff;opacity:.85;animation:wsnow linear infinite}
+@keyframes wsnow{0%{translate:0 -40vh}50%{translate:14px 10vh}100%{translate:-6px 60vh}}
+.wx-fog{background:linear-gradient(#dfe3f300,#dfe3f340 45%,#dfe3f370)}.wf{position:absolute;left:-30%;width:160%;height:14%;border-radius:50%;background:#eef0fa;opacity:.28;filter:blur(10px);animation:wdrift 30s ease-in-out infinite alternate}
+@keyframes wdrift{to{translate:18% 0}}
+.wx-cloud{background:#7d84a826}.wc{position:absolute;left:-40%;width:70%;height:26%;border-radius:50%;background:#1d1a38;opacity:.14;filter:blur(14px);animation:wcloud 44s linear infinite}
+@keyframes wcloud{to{translate:220% 0}}
+@media (prefers-reduced-motion:reduce){.wd,.ws,.wf,.wc,.wfl{animation:none}.wfl{opacity:0}}
+#wxb{position:absolute;right:14px;bottom:128px;z-index:3;min-width:46px;min-height:52px;display:grid;place-items:center;gap:0;padding:4px 6px;border-radius:14px;background:var(--sur);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 4px 14px light-dark(#1d1a3826,#0007);font:700 14px/1.1 var(--fb,inherit)}
+#wxb span{font-size:18px}body.deco #wxb{display:none}
+.wxs{display:flex;gap:8px;margin:8px 0}.wxs input{flex:1;min-width:0}.wxl{display:grid;gap:6px;margin-bottom:8px}.wxl button{display:grid;justify-items:start;text-align:left;padding:8px 12px}.wxl small{color:var(--soft);font-weight:600}
+.wxt{font-size:18px;margin:4px 0}.wxt b{font-size:32px;margin-right:6px}.wxa{margin-top:6px;font-size:12px}

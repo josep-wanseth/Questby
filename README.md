@@ -28,6 +28,8 @@ Turn your to-dos and calendar into side quests in an illustrated town you build 
 - **Two languages:** English and Spanish, switchable at any time.
 - **Attributes:** start with five bars (body, mind, social, creativity, practical life) and rename, recolour, delete or add your own. Each quest or boss raises up to three, with its XP split equally or by the percentages you choose.
 - **Progress:** levels, streaks with streak freezes (one for every 7 days in a row, up to 3, that save a missed day), achievements and place mastery, on a Character screen with your character on stage. Settings have their own page.
+- **Streak calendar:** a month in Character with the days you did something, the days a streak freeze saved, and birthdays. Tap a day to see what you did. Townspeople and you can have a birthday (the year is optional, then the age shows), with a notice that morning.
+- **Real weather:** write your city in Settings and the town follows it: season by date (in your hemisphere), rain, snow, fog, cloud or storm over the map, the temperature next to the zoom buttons, and day and night by the clock. Each part can be turned off, or all of it. Weather data from [Open-Meteo](https://open-meteo.com/).
 - **Backup file:** save your whole game in a file and load it again, on this phone or another.
 - **Accounts:** sign in with Google or with email and password to keep your game in the cloud and open it on any device, or play without an account in this browser only. Log out and delete the account from Settings.
 - **Clear notices:** before signing in, a screen explains what is saved where with Google, with email and without an account, and that the app is in testing. Parts that are not built yet show «Coming soon» with what is missing.
@@ -88,6 +90,7 @@ Every 10 minutes, `.github/workflows/reminders.yml` runs `tools/send-reminders.m
 | `buildings.js` | Buildings |
 | `worlds.js` | The tile map, streets, decoration pieces, worlds, seasons and light |
 | `theme.js` | Fonts, colours, buttons and icons |
+| `weather.js` | Real weather for the town, from Open-Meteo |
 | `i18n.js` | Interface language and the Spanish texts |
 | `cloud.js`, `firebase-config.js`, `firestore.rules` | Accounts and cloud saves |
 | `sw.js` | Copy of the app for offline use, and reminders that arrive with the app closed |
