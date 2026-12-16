@@ -74,7 +74,8 @@ Every 10 minutes, `.github/workflows/reminders.yml` runs `tools/send-reminders.m
 | --- | --- |
 | `index.html`, `style.css`, `app.js` | The app |
 | `people.js` | Characters and pets |
-| `avatar.js` | Profile avatars and boss monsters |
+| `avatar.js` | Profile avatars |
+| `bosses.js` | Boss monsters: five shapes, 15 themes, colours and sizes |
 | `buildings.js` | Buildings |
 | `worlds.js` | The tile map, streets, decoration pieces, worlds, seasons and light |
 | `theme.js` | Fonts, colours, buttons, markers and icons |

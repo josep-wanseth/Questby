@@ -22,9 +22,13 @@ const PI={drop:[_t('Drop'),_t('The one used on maps.')],token:[_t('Token'),_t('A
 const IC={line:[_t('Line'),_t('Thin and light.')],bold:[_t('Bold'),_t('More presence.')],duotone:[_t('Two-tone'),_t('With a tinted inside.')]};
 const ok=(t,k,d)=>Object.hasOwn(t,k)?k:d,norm=o=>({t:ok(FU,o?.t,'round'),c:ok(CO,o?.c,'tomato'),b:ok(BO,o?.b,'block'),p:ok(PI,o?.p,'drop'),i:ok(IC,o?.i,'line')});
 const m=(a,p,b)=>`color-mix(in srgb,${a} ${p}%,${b})`,ld=(a,b)=>`light-dark(${a},${b})`;
-function vars(o){const{t,c}=norm(o),[,ft,fw,fb]=FU[t],[,n,b,d,bt,al,ad]=CO[c],dk=c=='charcoal';
- return{'--ft':ft+',system-ui,sans-serif','--fw':fw,'--fb':fb+',system-ui,sans-serif','--nav':n,'--nav2':m(n,80,'#fff'),'--ink':ld(n,'#f5f4fb'),'--soft':ld(m(n,70,'#fff'),m(n,30,'#fff')),'--bg':ld('#fff',m(n,78,'#000')),'--tint':ld(m(n,6,'#fff'),m(n,90,'#fff')),'--line':ld(m(n,14,'#fff'),m(n,78,'#fff')),
- '--btn':dk?ld(b,'#f1f2f5'):b,'--btnd':dk?ld('#000','#a9adb8'):d,'--btnt':dk?ld('#fff',b):bt,'--acc':ld(al,ad)}}
+// Day: a pale wash of the theme colour. Night: the theme colour, darkened. Cards sit on top in --sur.
+const OK=typeof CSS!='undefined'&&CSS.supports('color','oklch(from red l c h)'),wash=(n,l,ch,p)=>OK?`oklch(from ${n} ${l} min(c,${ch}) h)`:m(n,p,'#fff');
+function vars(o){const{t,c}=norm(o),[,ft,fw,fb]=FU[t],[,n,b,d,bt,al,ad]=CO[c],sur=ld('#fff',m(n,92,'#fff'));
+ return{'--ft':ft+',system-ui,sans-serif','--fw':fw,'--fb':fb+',system-ui,sans-serif','--nav':n,'--nav2':m(n,80,'#fff'),'--ink':ld(n,'#f5f4fb'),'--soft':ld(m(n,70,'#fff'),m(n,30,'#fff')),
+ '--bg':ld(wash(n,.955,.02,7),m(n,62,'#000')),'--bar':ld('#fff',m(n,52,'#000')),'--sur':sur,'--tint':sur,'--line':ld(wash(n,.905,.035,13),m(n,78,'#fff')),
+ '--btn':ld(b,ad),'--btnd':ld(d,m(ad,55,'#000')),'--btnt':ld(bt,m(n,90,'#000')),'--acc':ld(al,ad),
+ '--daily':c=='honey'?ld('#0a7a5c','#62d8b0'):ld('#7a5600','#ffd34d')}}
 const css=o=>Object.entries(vars(o)).map(([k,v])=>k+':'+v).join(';'),attrs=o=>{const n=norm(o);return`data-b="${n.b}" data-p="${n.p}" data-i="${n.i}"`};
 const put=(el,o)=>{for(const[k,v]of Object.entries(vars(o)))el.style.setProperty(k,v)};
 return{FU,CO,BO,PI,IC,norm,vars,css,attrs,put}})();

@@ -14,8 +14,8 @@
 <header><button id="avh" data-a="tab" data-v="hero" aria-label="My character"></button><h1>SideQuest</h1><div class="lv"><div><span id="lvt"></span><span id="lvx"></span></div><div class="bar"><i id="lvb"></i></div></div></header>
 <main>
 <div id="mw"><div id="map" aria-label="Town map"><div id="world"></div></div>
-<button id="plb" data-a="plans"></button><button id="dcb" data-a="deco"></button><div id="zm"><button data-a="zin" id="zin"></button><button data-a="zout" id="zout"></button></div>
-<div id="dbar" hidden><strong>Decorate your town</strong><span class="mvb"><button id="dundo" data-a="dundo">Undo</button><button class="go" data-a="ddone">Done</button></span></div><div id="pal" hidden></div><div id="make"><button data-a="menu" id="mk" aria-expanded="false" aria-controls="menu"></button><div id="menu" hidden></div></div>
+<div id="tbar"><button id="plb" data-a="plans"></button><button id="dcb" data-a="deco"></button><button data-a="menu" id="mk" aria-expanded="false" aria-controls="menu"></button></div><div id="zm"><button data-a="zin" id="zin"></button><button data-a="zout" id="zout"></button></div>
+<div id="dbar" hidden><strong>Decorate your town</strong><span class="mvb"><button id="dundo" data-a="dundo">Undo</button><button class="go" data-a="ddone">Done</button></span></div><div id="pal" hidden></div><div id="menu" hidden></div>
 <div id="mv" role="status" hidden><span id="mvt"></span><span class="mvb"><button data-a="nomove">Cancel</button><button id="mvok" class="go" data-a="mvok" hidden>Build here</button></span></div></div>
 <section id="panel" aria-live="polite"></section>
 </main>
@@ -47,6 +47,10 @@
 <div id="g1">
 <label>What do you want to achieve?<input id="gn" required maxlength="120" autocomplete="off" placeholder="I want to do a backflip"></label>
 <fieldset class="seg" style="grid-template-columns:1fr 1fr"><legend>Type</legend><label><input type="radio" name="gk" id="gb" value="boss" checked>Final boss</label><label><input type="radio" name="gk" id="gs" value="skill">Skill</label></fieldset>
+<div id="gbo"><h3>Your boss</h3><div class="bpv" id="gbv"></div>
+<fieldset class="pl0"><legend>Shape</legend><div class="bop" id="gbs"></div></fieldset>
+<fieldset class="pl0"><legend>Theme</legend><div class="bop" id="gbt"></div></fieldset>
+<fieldset class="pl0"><legend>Colour</legend><div class="xc" id="gbc"></div></fieldset></div>
 <div id="gen"><h3>Ideas to get you started</h3><p class="muted">Tap one to load its steps. You can change everything.</p><div id="gi" class="gi"></div>
 <p class="muted">Or write your own goal. If there is a template for it, this button fills in the steps.</p><button type="button" class="alt" data-a="template" style="justify-content:center">Use a template</button></div>
 <p class="muted" id="gm" role="status" hidden></p><button type="button" class="alt" id="gback" data-a="gback" hidden>Bring back the previous steps</button>
@@ -99,6 +103,7 @@
 <script src="theme.js"></script>
 <script src="people.js"></script>
 <script src="avatar.js"></script>
+<script src="bosses.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Keeps a copy of the app so it opens without internet, shows the reminders that arrive by push,
 // and opens the app when one is tapped.
-const V='sidequest-1',APP=['./','index.html','style.css','i18n.js','firebase-config.js','cloud.js','buildings.js','worlds.js','theme.js','people.js','avatar.js','app.js','manifest.json'];
+const V='sidequest-2',APP=['./','index.html','style.css','i18n.js','firebase-config.js','cloud.js','buildings.js','worlds.js','theme.js','people.js','avatar.js','bosses.js','app.js','manifest.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(APP)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!=V)await caches.delete(k);await self.clients.claim()})()));
 // The app's own files come from the internet when there is a connection, so changes arrive at once, and from the copy when there is not.
