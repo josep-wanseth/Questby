@@ -395,3 +395,9 @@ button.li{cursor:pointer}.li strong{font-size:15px;line-height:1.2}.li small{fon
 .lv span{white-space:nowrap}@media(max-width:430px){header .brand{font-size:0;gap:0}header{gap:8px;padding:9px 10px}.coh{padding:3px 8px;font-size:12px}.lv{font-size:12px}}
 .tl .nm{width:100%;padding:0 5px;overflow-wrap:anywhere}
 header .brand{display:flex;align-items:center;gap:7px}header .brand img{width:28px;height:28px;border-radius:8px}
+
+/* Collection */
+#xd.coll{width:min(560px,calc(100vw - 16px))}.tl.miss{filter:saturate(.35) brightness(.7)}.tl.miss.se{filter:none}.tl.on{box-shadow:0 0 0 3px #62d8c8,inset 0 -3px 0 #0003}
+.cnt2{margin:8px 0 4px;font-size:14px;color:var(--soft)}.cnt2 b{color:var(--ink)}.cnt2 .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:5px}.cnt2 .bar i{display:block;height:100%;background:#62d8c8}
+.xo.lk{opacity:.55}.xo.lk span{font-weight:700}
+.tiov svg{width:150px;height:120px;display:block;margin:0 auto}

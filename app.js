@@ -295,7 +295,7 @@ hero(){if(hset)return`<div class="sth"><button class="alt" data-a="setb" aria-la
  return`<div class="mA"><div class="stg"><i class="gr"></i>${svgH(L,{p:'wave',m:'happy'})}${S.pet?`<span class="spet">${People.svg(petO())}</span>`:''}<button class="av" data-a="av" aria-label="${_t('Change avatar')}">${svgA()}</button><button class="alt tag" data-a="sett">${I('sets')}${_t('Settings')}</button></div>
  <div class="info"><h2>${esc(selfN())}</h2><p>${_t('Level')} ${L} · ${200-S.xp%200} ${_t('XP to level up')}</p><div class="bar"><i style="width:${S.xp%200/2}%"></i></div></div>
  <div class="chips"><div><b>${S.xp}</b>${_t('total XP')}</div><div><b>${beat()}</b>${beat()==1?_t('boss defeated'):_t('bosses defeated')}</div><div><b>${total()}</b>${_t('completed')}</div><div><b>${wcs()}</b>${_t('Streak freezes')}</div></div>
- <div class="rw"><button class="alt" data-a="av">${_t('Change avatar')}</button><button class="alt" data-a="self">${_t('Change character')}</button><button class="alt" data-a="pet">${S.pet?_t('Change pet'):_t('Choose a pet')}</button></div></div>
+ <div class="rw"><button class="alt" data-a="av">${_t('Change avatar')}</button><button class="alt" data-a="self">${_t('Change character')}</button><button class="alt" data-a="pet">${S.pet?_t('Change pet'):_t('Choose a pet')}</button><button class="alt" data-a="collo">🎒 ${_t('Collection')} · ${ITEMS.filter(x=>has(x.id)).length}/${ITEMS.length}</button></div></div>
  <h3>${_t('Streak calendar')}</h3>${calBox()}
  <div class="hh"><h3>${_t('Attributes')}</h3><button class="alt" data-a="bars">${I('pen')}${_t('Edit')}</button></div>${S.bars.map(b=>{const x=S.st[b.id]||0;return`<div class="pl" style="--bc:${b.c}"><span>${esc(barN(b))}</span><div class="bar"><i style="width:${x%100}%"></i></div><b>${_t('Lv')} ${(x/100|0)+1}</b></div>`}).join('')||`<p class="muted">${_t('You have no attributes. Add one with Edit.')}</p>`}
  <h3>${_t('Learning now')}</h3>${K.length?K.map(gc).join(''):`<p class="muted">${_t('Choose something you want to learn and unlock it step by step.')}</p>`}<div class="row"><button class="alt" data-a="newlearn">${_t('Learn something new')}</button></div>
@@ -599,11 +599,13 @@ function openPd(id,b){ep=id||null;const x=id?S.pp.find(p=>p.id==id):{n:'',r:'',o
 let X=null;
 const XT={per:_t('Ready-made'),b:_t('Body'),e:_t('Face'),h:_t('Hair'),w:_t('Clothes'),f:_t('Paint')};
 function openLook(me,o,ok){X={me,o:{...o},n:S.self?.n||'',f:fin(),t:'per',ok};$('ct').textContent=me?(S.self?_t('Your character'):_t('Choose your character')):_t('Look');$('cc').textContent=me&&!S.self?_t('Decide later'):_t('Cancel');xDraw();$('ch').showModal()}
-function xDraw(){const{o,t,me}=X,G=People,R=(l,x)=>G.ready(l,X.f,x),pet=!!o.pet,T=X.mine?{pk:_t('Animal|pet'),f:_t('Style')}:pet?{per:XT.per,w:_t('Colour'),f:XT.f}:XT;
+function xDraw(){const{o,t,me}=X,G=People,R=(l,x)=>G.ready(l,X.f,x),pet=!!o.pet,T=X.mine?{pk:_t('Animal|pet'),pa:_t('Accessory'),f:_t('Style')}:pet?{per:XT.per,w:_t('Colour'),f:XT.f}:XT;
  const card=(k,v,n,l,on,f,al)=>`<button type="button" class="xo" ${al?`aria-label="${al}"`:''} data-a="xs" data-v="${k}:${v}" aria-pressed="${on}">${G.svg(G.ready(l,f||X.f))}${n?`<span>${n}</span>`:''}</button>`;
- const pets=(l=x=>({pet:x}))=>`<div class="xg">${Object.entries(Pets.PETS).map(([v,p])=>card('pet',v,p.n,l(v),o.pet==v)).join('')}</div>`;
+ const lk=(id,l,n,f)=>`<button type="button" class="xo lk" data-a="buy" data-v="${id}">${G.svg(G.ready(l,f||X.f))}<span>🔒 ${n}</span></button>`;
+ const pets=(l=x=>({pet:x}))=>`<div class="xg">${Object.entries(Pets.PETS).map(([v,p])=>X.mine&&!has('p:'+v)?lk('p:'+v,l(v),p.n):card('pet',v,p.n,l(v),o.pet==v)).join('')}</div>`;
  if(X.mine){$('cv').innerHTML=pet?G.svg(R(o),true):'';$('cn').innerHTML=Object.entries(T).map(([k,n])=>`<button type="button" data-a="xt" data-v="${k}" aria-pressed="${k==t}">${n}</button>`).join('');
-  $('cb').innerHTML=t=='f'?(pet?`<p class="muted" style="margin-bottom:10px">${_t('Only for your pet.')}</p><div class="xg six">${Object.entries(G.FI).map(([v,n])=>card('f',v,n[0],o,X.f==v,v)).join('')}</div>`:`<p class="muted">${_t('Choose an animal first.')}</p>`)
+  $('cb').innerHTML=t=='f'?(pet?`<p class="muted" style="margin-bottom:10px">${_t('Only for your pet.')}</p><div class="xg six">${Object.entries(G.FI).map(([v,n])=>hasSt(o.pet,v)?card('f',v,n[0],o,X.f==v,v):lk(`p:${o.pet}|${v}`,o,n[0],v)).join('')}</div>`:`<p class="muted">${_t('Choose an animal first.')}</p>`)
+   :t=='pa'?(pet?`<div class="xg">${Object.entries(Pets.ACC).map(([v,n])=>v=='none'||has('pa:'+v)?card('pa',v,n,{...o,pa:v},(o.pa||'none')==v):lk('pa:'+v,{...o,pa:v},n)).join('')}</div>`:`<p class="muted">${_t('Choose an animal first.')}</p>`)
    :`<div class="row"><button type="button" class="alt" data-a="xs" data-v="pet:none" aria-pressed="${!pet}">${_t('No pet')}</button></div>${pets()}<p class="muted">${_t('It follows you on the map and keeps you company in Character.')}</p>`;return}
  const grid=(k,T)=>`<div class="xg${Object.keys(T).length==5?' five':''}">${Object.entries(T).map(([v,n])=>card(k,v,n.n||(Array.isArray(n)?n[0]:n),{...o,[k]:v},o[k]==v)).join('')}</div>`;
  const nat=(k,n)=>`<h3>${n}</h3><div class="row" style="margin:0 0 6px"><button type="button" class="alt xh" data-a="xs" data-v="${k}:-1" aria-pressed="${o[k]==null||o[k]<0}">${_t('Its own colour')}</button></div>`;
@@ -614,10 +616,10 @@ function xDraw(){const{o,t,me}=X,G=People,R=(l,x)=>G.ready(l,X.f,x),pet=!!o.pet,
  $('cn').innerHTML=Object.entries(T).map(([k,n])=>`<button type="button" data-a="xt" data-v="${k}" aria-pressed="${k==t}">${n}</button>`).join('');
  $('cb').innerHTML=t=='per'?`${me?`<label>${_t('Your name')}<input id="xn" maxlength="30" autocomplete="off" placeholder="${_t('Your name or nickname')}" value="${esc(X.n)}"></label>${chip('pr',_t('How should we refer to you?'),{m:_t('He'),f:_t('She'),n:_t('Neutral')})}`:''}<div class="row"><button type="button" class="alt" data-a="xr">🎲 ${_t('Random character')}</button></div>${ps()}${me?'':`<h3>${_t('Pets')}</h3>${pets(v=>({pet:v,c:pet?o.c:undefined}))}`}<p class="muted">${_t('Pick one and change anything in the other tabs.')}</p>`
  :t=='b'?grid('b',G.BD)+chip('g',_t('Age'),G.AG):t=='e'?grid('e',G.EY)+sw('s',_t('Skin'),G.SK)+chip('a',_t('Accessory'),G.AC):t=='h'?grid('h',G.HS)+sw('hc',_t('Hair colour'),G.HC)
- :t=='w'?(pet?nat('s',_t('Fur'))+sw('s','',G.FUR)+nat('c',_t('Collar'))+sw('c','',G.CC):grid('w',G.WE)+sw('c',_t('Clothes colour'),G.CC))
+ :t=='w'?(pet?nat('s',_t('Fur'))+sw('s','',G.FUR)+nat('c',_t('Collar'))+sw('c','',G.CC):`<div class="xg">${Object.entries(G.WE).map(([v,n])=>IT['w:'+v]&&!has('w:'+v)?lk('w:'+v,{...o,w:v},n[0]):card('w',v,n[0],{...o,w:v},o.w==v)).join('')}</div>`+sw('c',_t('Clothes colour'),G.CC)+`<h3>${_t('Hat')}</h3><div class="xg">${Object.entries(G.HT).map(([v,n])=>v=='none'||has('h:'+v)?card('t',v,n,{...o,t:v},(o.t||'none')==v):lk('h:'+v,{...o,t:v},n)).join('')}</div>`)
  :`<p class="muted" style="margin-bottom:10px">${_t('Changes everyone in your town, so they match.')}</p><div class="xg six">${Object.entries(G.FI).map(([v,n])=>card('f',v,n[0],o,X.f==v,v)).join('')}</div>`}
 const xSave=()=>{const{o,f,ok,n,me}=X;if(me&&!n.trim()){X.t='per';xDraw();return askName($('xn'))}X=null;$('ch').close();ok(o,f,n.trim())};
-const openPet=()=>{X={mine:1,me:0,o:{pet:S.pet?.k||''},n:'',f:S.pet?.f||fin(),t:'pk',ok:(o,f)=>act(()=>{S.pet=o.pet?{k:o.pet,f}:null},o.pet?_t('Pet saved'):_t('No pet'))};$('ct').textContent=_t('Your pet');$('cc').textContent=_t('Cancel');xDraw();$('ch').showModal()};
+const openPet=()=>{X={mine:1,me:0,o:{pet:S.pet?.k||'',pa:S.pet?.pa||''},n:'',f:S.pet?.f||fin(),t:'pk',ok:(o,f)=>act(()=>{if(o.pet&&!hasSt(o.pet,f))f='flat';S.pet=o.pet?{k:o.pet,f,pa:o.pa&&o.pa!='none'?o.pa:''}:null},o.pet?_t('Pet saved'):_t('No pet'))};$('ct').textContent=_t('Your pet');$('cc').textContent=_t('Cancel');xDraw();$('ch').showModal()};
 const openSelf=()=>openLook(true,S.self||People.PRE[0].o,(o,f,n)=>act(()=>{S.self={...o,n};S.fi=f},n?(_t('Character saved,')+' ')+n:_t('Character saved')));
 $('ch').addEventListener('close',()=>{if(X?.me&&!S.self){S.self={...People.PRE[0].o};save()}X=null});
 $('ch').addEventListener('input',e=>{if(e.target.id=='xn')X.n=e.target.value});
@@ -713,7 +715,7 @@ zt(v){Z.t=v;zDraw();$('zb').scrollTop=0;$('zn').querySelector(`[data-v=${v}]`).f
 zr(){const p=t=>{const k=Object.keys(t);return k[Math.random()*k.length|0]};Z.o={...Z.o,e:p(Buildings.ES),c:COL[p(COL)],w:+p(Buildings.PAR),x:p(Buildings.AD)};zDraw()},
 bo(v){const i=v.indexOf(':'),k=v.slice(0,i);D.bo[k]=v.slice(i+1);if(k=='th')D.bo.man=1;boDraw();if(k=='s'&&!$('gen').hidden)ideas();$('gbo').querySelector(`[data-v="${v}"]`)?.focus({preventScroll:true})},
 self:openSelf,pet:openPet,xt(v){X.t=v;xDraw();$('cb').scrollTop=0;$('cn').querySelector('[data-v='+v+']').focus()},
-xs(v){const[k,x]=v.split(':'),o=X.o;if(k=='pre')X.o={...People.PRE[x].o,g:o.g||'adult',...(o.pr?{pr:o.pr}:{})};else if(k=='pet')X.o=x=='none'?{pet:''}:{pet:x,...(o.pet&&o.c>=0?{c:o.c}:{})};else if(k=='f')X.f=x;else o[k]=['s','hc','c'].includes(k)?+x:x;xDraw();$('cb').querySelector(`[data-v="${v}"]`)?.focus({preventScroll:true})},
+xs(v){const[k,x]=v.split(':'),o=X.o;if(k=='pre')X.o={...People.PRE[x].o,g:o.g||'adult',...(o.pr?{pr:o.pr}:{})};else if(k=='pet')X.o=x=='none'?{pet:''}:{pet:x,...(o.pet&&o.c>=0?{c:o.c}:{}),...(X.mine?{pa:o.pa}:{})};else if(k=='pa')o.pa=x;else if(k=='f')X.f=x;else o[k]=['s','hc','c'].includes(k)?+x:x;xDraw();$('cb').querySelector(`[data-v="${v}"]`)?.focus({preventScroll:true})},
 xr(){if(X.mine){const k=Object.keys(Pets.PETS);X.o={pet:k[Math.random()*k.length|0]};X.t='pk';xDraw();return}X.o={...People.random(),g:X.o.g||'adult',...(X.o.pr?{pr:X.o.pr}:{})};if(X.t=='per')X.t='b';xDraw()},xc(){$('ch').close()},
 plook(){openLook(false,pLook,(o,f)=>{pLook=o;if(f!=fin()){S.fi=f;save();sync();draw()}pShow()})},
 menu(){const m=$('menu'),o=m.hidden;m.hidden=!o;$('mk').setAttribute('aria-expanded',o);if(o)m.querySelector('button').focus()},newb(){if(deco)setDeco(false);$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false);const s=near();if(s==null)return toast(_t('No free plots left. Move or demolish a building.'));if(moving)setMove(null);tab='map';sel=null;openP=openG=openPl=null;plans=shown=false;setPlace(s)},mvok(){const s=placing;setPlace(null);openB(null,s)},newp(v){openPd(null,v)},editb(v){openB(v)},editp(v){openPd(v)},
@@ -1002,6 +1004,29 @@ function bunOk(v){const[ids,off]=v.split('|'),l=ids.split(',').map(i=>IT[i]).fil
 let chestSec=null;
 Object.assign(A,{shop(){shopOpen()},shopx(){$('shp').close();draw()},shopg(v){shopPg=+v;const pg=$('shp').querySelector('.pgs');pg.scrollTo({left:shopPg*pg.clientWidth,behavior:'smooth'})},
  buy(v){const[id,f]=v.split('|');buyOpen(id,f)},buyok(v){buyOk(v)},bun(v){if(confirm(_t('Buy the whole bundle?')))bunOk(v)}});
+// --- Collection: everything you own and what is missing, with counts. Tap what you own to put it on (no trying on what you don't have) ---
+const TIOC=['#ffc629','#d8343a','#1765c4','#23744a','#ffffff','#211c44','#f39b1d','#e2476f'];
+const wornId=()=>S.ws?.sk?`sk:${S.ws.sk}:${S.ws.v|0}`:S.pet?.sk?`sk:${S.pet.sk}:${S.pet.v|0}`:'';
+const isOn=x=>x.k=='skin'?(S.ws?.sk==x.sk&&(S.ws.v|0)==x.v)||(S.pet?.sk==x.sk&&(S.pet.v|0)==x.v):x.k=='hat'?S.self?.t==x.h:x.k=='wear'?S.self?.w==x.w:x.k=='pa'?S.pet?.pa==x.pa&&!S.pet?.sk:x.k=='pet'?S.pet?.k==x.pet&&!S.pet?.sk:false;
+function cTile(x){const hv=has(x.id),sp=SURP.has(x.id)&&!hv,on=hv&&isOn(x),e=EARN[x.id];
+ return`<button type="button" class="tl ${sp?'se sil':x.t}${hv?'':' miss'}${on?' on':''}" data-a="${hv?'coll':'buy'}" data-v="${x.id}"><span class="rk">${RAR[x.t]}</span>${on?`<span class="ok">✓</span>`:''}${sp?'<span class="q">?</span>':''}${artOf(x)}<span class="nm">${sp?'???':esc(nameOf(x))}<i>${on?_t('Wearing'):hv?(x.k=='deco'?_t('In Decorate'):_t('Tap to wear')):e?'🔒 '+(sp?_t('Surprise'):esc(e)):'🪙 '+price(x)}</i></span></button>`}
+function collOpen(keep){const st=$('xd').scrollTop,G=[[_t('Character skins'),x=>x.k=='skin'&&Skins.SK[x.sk].k=='char'],[_t('Pet skins'),x=>x.k=='skin'&&Skins.SK[x.sk].k=='pet'],[_t('Hats and clothes'),x=>x.k=='hat'||x.k=='wear'],[_t('Pets'),x=>x.k=='pet'],[_t('For your pet'),x=>x.k=='pa'],[_t('Town'),x=>x.k=='deco']];
+ const n=ITEMS.filter(x=>has(x.id)).length,tio=S.pet?.sk=='tio'?S.pet.so||{}:null;
+ xOpen(`<h2 class="mkh">${_t('Collection')}</h2><div class="cnt2"><b>${n} ${_t('of')} ${ITEMS.length}</b> ${_t('collected')}<div class="bar"><i style="width:${Math.round(n/ITEMS.length*100)}%"></i></div></div>
+  ${S.ws?.sk||S.pet?.sk?`<div class="row"><button class="alt" data-a="coff">${_t('Take off the skin')}</button></div>`:''}
+  ${tio?`<h3>${_t('Your Tió’s blanket')}</h3><div class="tiov">${People.svg(petO(),true)}</div><div class="row" style="margin:0 0 6px">${Object.entries(Skins.SK.tio.PAT).map(([k,t])=>`<button type="button" class="alt xh" data-a="tiop" data-v="p:${k}" aria-pressed="${(tio.p||'stripes')==k}">${t}</button>`).join('')}</div>${['a','b'].map((c,i)=>`<div class="xc">${TIOC.map(col=>`<button type="button" data-a="tiop" data-v="${c}:${col}" aria-label="${i?_t('Second colour'):_t('First colour')}" aria-pressed="${(tio[c]||['#ffc629','#d8343a'][i])==col}"><i style="background:${col}"></i></button>`).join('')}</div>`).join('')}`:''}
+  ${G.map(([t,f])=>{const l=byP(ITEMS.filter(f));return`<div class="sh"><b>${t}</b>${cnt(l)}</div><div class="g3">${l.map(cTile).join('')}</div>`}).join('')}
+  <div class="row"><button class="alt" data-a="shop">${_t('Go to the shop')}</button><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);$('xd').classList.add('coll');if(keep)$('xd').scrollTop=st}
+$('xd').addEventListener('close',()=>$('xd').classList.remove('coll'));
+function collUse(id){const x=IT[id];if(!x||!has(id))return;const on=isOn(x);
+ act(()=>{if(x.k=='skin'){const pet=Skins.SK[x.sk].k=='pet';if(pet){if(on)delete S.pet.sk;else S.pet={...(S.pet||{k:'',f:fin()}),sk:x.sk,v:x.v,so:S.pet?.so||{}};if(S.pet&&!S.pet.k&&!S.pet.sk)S.pet=null}else S.ws=on?null:{sk:x.sk,v:x.v}}
+  else if(x.k=='hat')S.self={...(S.self||People.PRE[0].o),t:on?'none':x.h};
+  else if(x.k=='wear')S.self={...(S.self||People.PRE[0].o),w:on?'tshirt':x.w};
+  else if(x.k=='pa'){if(!S.pet?.k)return;S.pet={...S.pet,pa:on?'':x.pa};delete S.pet.sk}
+  else if(x.k=='pet'){if(on)return;S.pet={k:x.pet,f:own().p[x.pet]?.at(-1)||'flat',pa:S.pet?.pa||''}}},
+  x.k=='deco'?_t('Place it in Decorate'):on?_t('Taken off'):_t('Now wearing:')+' '+nameOf(x));collOpen(1)}
+Object.assign(A,{coll(v){collUse(v)},collo(){collOpen()},coff(){act(()=>{S.ws=null;if(S.pet?.sk){delete S.pet.sk;if(!S.pet.k)S.pet=null}},_t('Skin taken off'));collOpen(1)},
+ tiop(v){const[k,c]=v.split(/:(.*)/);act(()=>{S.pet.so={...(S.pet.so||{}),[k]:c}});collOpen(1)}});
 draw();look(P[S.at].x,P[S.at].y);start();
 const repaint=()=>{sync();draw()};setInterval(sync,300000);dark.addEventListener('change',repaint);new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }
