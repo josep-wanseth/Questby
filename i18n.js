@@ -1,6 +1,9 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Waiting for":"Esperando a",
+"Link with a friend":"Enlazar con amigo",
+"You need an account to link with friends.":"Necesitas una cuenta para enlazar con amigos.",
 "They want you in their town":"Te quieren en su pueblo",
 "as":"como",
 "task done together":"tarea hecha juntos",

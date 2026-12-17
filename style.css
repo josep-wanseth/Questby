@@ -573,3 +573,5 @@ body.spl header,body.spl #nav,body.spl #panel,body.spl #mw>:not(#map){opacity:0;
 @keyframes splSn{to{transform:translateY(105vh)}}@media (prefers-reduced-motion:reduce){#spl .sn{display:none}}
 
 .lkb{margin:6px 0}.lkb p{margin:4px 0}.pkl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+
+.lkC{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800;background:color-mix(in srgb,var(--side) 22%,transparent);color:var(--side);box-shadow:0 0 0 1px var(--side)}.lkC svg{width:16px;height:16px}.pkl .fav svg{width:28px;height:28px;vertical-align:middle}
