@@ -47,4 +47,14 @@ async function url(m){if(urls[m.id])return urls[m.id];let x=await get(m.id);
  return x?urls[m.id]=URL.createObjectURL(x.b):null}
 async function size(){let n=0,p=0,v=0;for(const k of await keys()){const x=await get(k);if(!x)continue;n+=x.b.size;x.t?.startsWith('video')?v++:p++}return{n,p,v}}
 async function remove(m){await del(m.id).catch(()=>{});const t=await token(false);if(t&&m.did)await fetch(`${API}/files/${m.did}`,{method:'DELETE',headers:hd(t)}).catch(()=>{})}
-return{add,url,on,connect,disconnect,upload,token,size,remove,get,folderUrl:()=>localStorage.getItem(FK)?'https://drive.google.com/drive/folders/'+localStorage.getItem(FK):''}})();
+// A plain .zip (stored, no compression: photos and videos are already compressed)
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return~c>>>0};
+async function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)),dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
+ for(const[name,blob]of files){const n=enc.encode(name),b=new Uint8Array(await blob.arrayBuffer()),c=crc(b),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,1);h.setUint16(4,20,1);h.setUint16(6,0x800,1);h.setUint16(8,0,1);h.setUint16(10,dt,1);h.setUint16(12,dd,1);h.setUint32(14,c,1);h.setUint32(18,b.length,1);h.setUint32(22,b.length,1);h.setUint16(26,n.length,1);h.setUint16(28,0,1);
+  parts.push(h.buffer,n,b);const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,1);e.setUint16(4,20,1);e.setUint16(6,20,1);e.setUint16(8,0x800,1);e.setUint16(10,0,1);e.setUint16(12,dt,1);e.setUint16(14,dd,1);e.setUint32(16,c,1);e.setUint32(20,b.length,1);e.setUint32(24,b.length,1);e.setUint16(28,n.length,1);e.setUint32(42,off,1);
+  cen.push(e.buffer,n);off+=30+n.length+b.length}
+ const cs=cen.reduce((a,x)=>a+(x.byteLength??x.length),0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,1);end.setUint16(8,files.length,1);end.setUint16(10,files.length,1);end.setUint32(12,cs,1);end.setUint32(16,off,1);
+ return new Blob([...parts,...cen,end.buffer],{type:'application/zip'})}
+return{zip,add,url,on,connect,disconnect,upload,token,size,remove,get,folderUrl:()=>localStorage.getItem(FK)?'https://drive.google.com/drive/folders/'+localStorage.getItem(FK):''}})();

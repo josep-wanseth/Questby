@@ -1,6 +1,14 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Your friends’ birthdays show here when they add theirs.":"Los cumpleaños de tus amigos salen aquí cuando ponen el suyo.",
+"Sign in and add friends to see their birthdays here.":"Inicia sesión y añade amigos para ver aquí sus cumpleaños.",
+"Your birthday (optional)":"Tu cumpleaños (opcional)",
+"Your friends will see the day and month, never the year.":"Tus amigos verán el día y el mes, nunca el año.",
+"There are no memories to export yet.":"Todavía no hay recuerdos que exportar.",
+"Preparing the file…":"Preparando el archivo…",
+"My Questby diary":"Mi diario de Questby",
+"Memories exported":"Recuerdos exportados",
 "With email, your photos stay on this phone unless you connect Google Drive in Settings.":"Con correo, tus fotos se quedan en este móvil, salvo que conectes Google Drive en Ajustes.",
 "The last 30 things I finished":"Las últimas 30 cosas que he terminado",
 "Recently finished":"Terminado hace poco",

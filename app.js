@@ -152,7 +152,7 @@ const cover=()=>0,earn=()=>{};
 // --- Calendar: a month with the days you did something, and birthdays ---
 let cm=0;
 const MON=i=>new Date(2000,i,1).toLocaleDateString(I18n.lang,{month:'long'}),WDN=()=>[...Array(7)].map((_,i)=>new Date(2024,0,1+i).toLocaleDateString(I18n.lang,{weekday:'narrow'}));
-const bdOk=b=>b&&b.d>=1&&b.d<=31&&b.m>=1&&b.m<=12,bdays=()=>[...(bdOk(S.bd)?[{n:_t('You'),bd:S.bd,me:1}]:[]),...S.pp.filter(p=>bdOk(p.bd)).map(p=>({n:p.n,bd:p.bd}))];
+const bdOk=b=>b&&b.d>=1&&b.d<=31&&b.m>=1&&b.m<=12,bdays=()=>[...(bdOk(S.bd)?[{n:_t('You'),bd:S.bd,me:1}]:[]),...S.pp.filter(p=>bdOk(p.bd)).map(p=>({n:p.n,bd:p.bd})),...(typeof FR!='undefined'?FR.f:[]).filter(f=>bdOk(f.bd)&&!S.pp.some(p=>p.lk==f.u)).map(f=>({n:nick(f.u)+' 👥',bd:{d:f.bd.d,m:f.bd.m}}))];
 const bdOn=(B,y,m,d)=>B.filter(x=>x.bd.m==m&&(x.bd.d==d||x.bd.d==29&&m==2&&d==28&&new Date(y,1,29).getMonth()!=1)),ageIn=(x,y)=>x.bd.y>1800&&y>x.bd.y?y-x.bd.y:0;
 const bdTxt=(x,y)=>(x.me?_t('Your birthday'):_t('Birthday of')+' '+x.n)+(ageIn(x,y)?` (${ageIn(x,y)})`:'');
 function calBox(){const t=toD(plus(0)),f=new Date(t.getFullYear(),t.getMonth()+cm,1),Y=f.getFullYear(),M=f.getMonth(),n=new Date(Y,M+1,0).getDate(),B=bdays(),now=plus(0);let h='',bl=[];
@@ -164,7 +164,7 @@ function calBox(){const t=toD(plus(0)),f=new Date(t.getFullYear(),t.getMonth()+c
  <div class="calg">${WDN().map(w=>`<small aria-hidden="true">${w}</small>`).join('')}${h}</div>
  <div class="cleg"><span><u class="on"></u>${_t('Done|calendar')}</span><span>🎂 ${_t('Birthday')}</span><span><u class="td"></u>${_t('Today')}</span></div>
  ${bl.map(([d,x])=>`<p class="cln">🎂 ${esc(bdTxt(x,Y))} · ${d} ${MON(M)}</p>`).join('')}<p class="cln">${_t('Days with something done:')} ${nDays()}</p>
- <p class="muted cfr">${_t('Your friends’ birthdays will show here too.')} <button type="button" class="soon" data-a="soon" data-v="friends">${_t('Coming soon')}</button></p></div>`}
+ <p class="muted cfr">${linked()?_t('Your friends’ birthdays show here when they add theirs.'):_t('Sign in and add friends to see their birthdays here.')}</p></div>`}
 // What you did on one day: the log kept from now on, or the quests finished that day
 function cdayOpen(k){const d=toD(k),B=bdOn(bdays(),d.getFullYear(),d.getMonth()+1,d.getDate()),l=S.dh?.[k]||S.q.filter(q=>q.k!='daily'&&q.done==k).map(q=>({t:q.t,x:q.won||0}));
  xOpen(`<h2 class="mkh">${esc(d.toLocaleDateString(I18n.lang,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>${B.map(x=>`<p class="cln">🎂 ${esc(bdTxt(x,d.getFullYear()))}</p>`).join('')}
@@ -190,7 +190,7 @@ addEventListener('keydown',e=>{if(e.target.id=='wxq'&&e.key=='Enter'){e.preventD
 // Birthday: day and month, the year is optional (then the age shows)
 const bdIn=(p,b)=>`<div class="bdf" role="group" aria-label="${_t('Birthday')}"><select id="${p}bd" aria-label="${_t('Day')}"><option value="">${_t('Day')}</option>${[...Array(31)].map((_,i)=>`<option${b?.d==i+1?' selected':''}>${i+1}</option>`).join('')}</select><select id="${p}bm" aria-label="${_t('Month')}"><option value="">${_t('Month')}</option>${[...Array(12)].map((_,i)=>`<option value="${i+1}"${b?.m==i+1?' selected':''}>${MON(i)}</option>`).join('')}</select><input id="${p}by" type="number" inputmode="numeric" min="1900" max="2100" placeholder="${_t('Year (optional)')}" aria-label="${_t('Year (optional)')}" value="${b?.y||''}"></div>`;
 const bdOut=p=>{const d=+$(p+'bd').value,m=+$(p+'bm').value,y=+$(p+'by').value;return d&&m?{d,m,...(y>1800&&y<2200?{y}:{})}:null};
-addEventListener('change',e=>{if(/^sb[dmy]$/.test(e.target.id)){const b=bdOut('s');if(b)S.bd=b;else delete S.bd;save();draw()}});
+addEventListener('change',e=>{if(/^sb[dmy]$/.test(e.target.id)){const b=bdOut('s');if(b)S.bd=b;else delete S.bd;save();if(!$('td')?.open)draw();frPubSoon()}});
 const every=n=>n>1?`${_t('Every')} ${n} ${_t('days')}`:_t('Every day'),NUM={dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,two:2,three:3,four:4,five:5,six:6,seven:7};
 const days=n=>n+(n==1?(' '+_t('day')):(' '+_t('days'))), mis=n=>n+(n==1?(' '+_t('task')):(' '+_t('tasks')));
 const total=()=>Object.values(S.cnt).reduce((a,b)=>a+b,0),beat=()=>S.g.filter(g=>g.done).length;
@@ -588,7 +588,7 @@ function tDraw(){const{i}=TU,G=People,K=Theme,F=Worlds,u=S.ui,o=S.self,a=S.av,dk
  $('tt').textContent=TT[i][1];$('tn').textContent=`${_t('Step')} ${i+1} ${_t('of')} ${TT.length}`;$('tp').style.width=(i+1)/TT.length*100+'%';
  const me=p=>`<g transform="translate(470 812)scale(${i==1||i==2?1.15:.95})">${G.g(selfO(1,{p,m:i==7?'happy':'normal'}))}</g>`,V={1:'290 700 420 165',2:'290 700 420 165',4:'280 470 560 420',6:'500 610 540 290'};
  $('tv').innerHTML=i==3?`<div class="tav">${svgA()}<span>${svgA()}</span></div>`:F.svg({...u,...house},dk,V[i]||'300 665 440 230',i==4||i==6?'':me(i==7?'cheer':'wave'))+(i==6?(`<div class="pin" style="left:50%;top:82%;height:136px"><span class="mki"><i class="tk">${I('ok')}</i></span><b>${_t('Supermarket')}</b></div>`):'');
- $('tb').innerHTML=[()=>`<p>${_t('Write down what you have to do and place it in a town you build. Each task gives experience, and big things become goals with steps.')}</p><label>${_t('What should we call you?')}<input id="tname" maxlength="30" autocomplete="off" placeholder="${_t('Your name or nickname')}" value="${esc(o.n||'')}"></label>${langs()}${cho('self.pr',_t('How should we refer to you?'),{m:_t('He'),f:_t('She'),n:_t('Neutral')},o.pr,'tpr')}<p class="muted">${_t('Now choose how everything looks. You can change it any time.')}</p>`,
+ $('tb').innerHTML=[()=>`<p>${_t('Write down what you have to do and place it in a town you build. Each task gives experience, and big things become goals with steps.')}</p><label>${_t('What should we call you?')}<input id="tname" maxlength="30" autocomplete="off" placeholder="${_t('Your name or nickname')}" value="${esc(o.n||'')}"></label><label>${_t('Your birthday (optional)')}</label>${bdIn('s',S.bd)}<p class="fine">${_t('Your friends will see the day and month, never the year.')}</p>${langs()}${cho('self.pr',_t('How should we refer to you?'),{m:_t('He'),f:_t('She'),n:_t('Neutral')},o.pr,'tpr')}<p class="muted">${_t('Now choose how everything looks. You can change it any time.')}</p>`,
  ()=>`${dice}<div class="xg">${G.PRE.map((p,j)=>b('pre',j,G.svg(G.ready({...p.o,g:o.g||'adult',s:'behwa'.split('').every(k=>p.o[k]==o[k])?o.s:p.o.s},f)),'behwa'.split('').every(k=>p.o[k]==o[k]),_t('Example')+' '+(j+1))).join('')}</div>${cho('self.g',_t('Age'),G.AG,o.g||'adult')+sw('self.s',_t('Skin'),G.SK,o.s,G.SN)}<h3>${_t('Drawing style')}</h3><div class="xg six">${Object.entries(G.FI).map(([v,n])=>b('fi',v,G.svg(G.ready(o,v))+`<span>${n[0]}</span>`,f==v)).join('')}</div><p class="muted">${_t('On the next page you choose the face, hair and clothes.')}</p>`,
  ()=>`${dice}<h3>${_t('Body')}</h3>${grid('b',G.BD)}<h3>${_t('Face')}</h3>${grid('e',G.EY)}${cho('self.a',_t('Accessory'),G.AC,o.a)}<h3>${_t('Hair')}</h3>${grid('h',G.HS)}${sw('self.hc',_t('Hair colour'),G.HC,o.hc)}<h3>${_t('Clothes')}</h3>${grid('w',G.WE)}${sw('self.c',_t('Clothes colour'),G.CC,o.c)}`,
  ()=>`<div class="row" style="margin:0 0 12px"><button type="button" class="alt" data-a="av">${a.ph?_t('Change my photo'):_t('Use my own photo')}</button></div><div class="xg">${[...(a.ph?[['photo',_t('My photo')]]:[]),...Object.entries(Avatar.IM)].map(([v,n])=>b('av.k',v,svgA({...a,k:v}),a.k==v,n)).join('')}</div>${a.k=='photo'?'':`<h3>${_t('Skin')}</h3><div class="xc">${Avatar.PL.map(([v,n])=>b('av.p',v,v<0?'<i class="own"></i>':`<i style="background:${G.SK[v]}"></i>`,a.p==v,n,'')).join('')}</div>`}<h3>${_t('Border')}</h3><div class="xg av3">${Object.entries(Avatar.BO).map(([v,n])=>b('av.b',v,svgA({...a,b:v})+`<span>${n}</span>`,a.b==v)).join('')}</div>${sw('av.bc',_t('Border colour'),Avatar.BC,a.bc)}${a.k=='photo'?'':`<h3>${_t('Background')}</h3><div class="xg av3">${Object.entries(Avatar.FN).map(([v,n])=>b('av.f',v,svgA({...a,f:v})+`<span>${n}</span>`,a.f==v)).join('')}</div>`+sw('av.fc',_t('Background colour'),Avatar.FC,a.fc)}`,
@@ -985,7 +985,7 @@ function diaView(){const l=(diaK=='g'?(S.g||[]):S.q).filter(o=>o.done&&(o.dy||ha
 const photoBox=()=>{const on=Media.on(),loc=recLocal(),n=[...S.q,...(S.g||[])].reduce((a,o)=>a+(o.md||[]).length,0);
  return`<h3>${_t('Photos and videos')}</h3><div class="ntc"><div class="cd"><b class="t"><i>${svI(LIC[on?'folder':'phone'])}</i>${on?_t('In your Google Drive'):_t('Only on this phone')}</b><p class="muted">${on?_t('«Questby» folder. They use your Google space, not Questby’s.'):_t('They will be lost if you clear the browser’s data, uninstall the app or change phone.')}</p></div></div>
  <div class="stt"><div><b>${n}</b>${_t('photos and videos')}</div><div><b>${loc}</b>${_t('only on this phone')}</div></div>
- <div class="row">${on?`<button class="alt" data-a="drvfold">${_t('Open the folder in Drive')}</button>${loc?`<button class="alt" data-a="drvup">${_t('Upload now')}</button>`:''}<button class="alt" data-a="drvoff">${_t('Disconnect Drive')}</button>`:`<button class="go" data-a="drvon">${_t('Save in Google Drive')}</button>`}</div>
+ <div class="row">${on?`<button class="alt" data-a="drvfold">${_t('Open the folder in Drive')}</button>${loc?`<button class="alt" data-a="drvup">${_t('Upload now')}</button>`:''}<button class="alt" data-a="drvoff">${_t('Disconnect Drive')}</button>`:`<button class="go" data-a="drvon">${_t('Save in Google Drive')}</button>`}<button class="alt" data-a="recexp">⬇️ ${_t('Export memories')}</button></div>
  <p class="fine">${on?_t('If you disconnect Drive, what is already there stays in your Drive and new things are saved only on this phone.'):_t('You can connect Drive even if you signed in with email. Questby only sees the files it saves itself.')}</p>`};
 Object.assign(A,{
  ptab(v){pTab=v=='m'?'m':'p';draw();setTimeout(thumbs,50)},
@@ -1003,6 +1003,16 @@ Object.assign(A,{
 setTimeout(()=>{if(Media.on())Media.token(false).then(t=>t&&upAll())},3000);
 // The profile shows only the last 30 tasks and goals finished (no notes or photos; private ones never)
 const doneLast=()=>[...S.q.filter(q=>q.done&&!q.pv&&q.k!='daily').map(q=>({t:q.t,d:q.done,k:'q'})),...(S.g||[]).filter(g=>g.done&&!g.pv).map(g=>({t:g.t,d:g.done,k:'g'}))].sort((a,b)=>a.d<b.d?1:-1).slice(0,30).map(x=>({...x,t:String(x.t).slice(0,80)}));
+// Export memories: one .zip with every photo and video, and diary.html to open them with their notes
+A.recexp=async()=>{const l=[...S.q,...(S.g||[])].filter(o=>o.done&&(hasRec(o)||o.dy)).sort((a,b)=>a.done<b.done?1:-1);if(!l.length)return toast(_t('There are no memories to export yet.'));
+ toast(_t('Preparing the file…'));const files=[],safe=t=>String(t).replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,40)||'memory';let html='';
+ for(const o of l){let imgs='';for(const[i,m]of (o.md||[]).entries()){const x=await Media.get(m.id).catch(()=>null)||(await Media.url(m)&&await Media.get(m.id));if(!x)continue;
+   const ext=(x.t||'').includes('video')?(x.t.includes('webm')?'webm':x.t.includes('quicktime')?'mov':'mp4'):'jpg',f=`media/${o.done.slice(0,10)} ${safe(o.t)} ${i+1}.${ext}`;files.push([f,x.b]);
+   imgs+=ext=='jpg'?`<img src="${esc(f)}" alt="">`:`<video src="${esc(f)}" controls></video>`}
+  html+=`<article><small>${esc(o.done.slice(0,10))}${whoOf(o)?' · '+esc(whoOf(o).n):''}</small><h2>${esc(o.t)}</h2>${o.note?`<p>${esc(o.note)}</p>`:''}<div>${imgs}</div></article>`}
+ const page=`<!DOCTYPE html><html lang="${I18n.lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${_t('My Questby diary')}</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:auto;padding:20px;background:#1b1830;color:#eee}article{background:#2a2545;border-radius:14px;padding:14px;margin:14px 0}small{color:#b9b3d9}h2{margin:4px 0}p{white-space:pre-wrap}div{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}img,video{width:100%;border-radius:10px}</style><h1>📖 ${_t('My Questby diary')}</h1>${html}</html>`;
+ files.unshift(['diary.html',new Blob([page],{type:'text/html'})]);
+ const z=await Media.zip(files),a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=`questby-memories-${plus(0)}.zip`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60e3);toast(_t('Memories exported'))};
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(v){$('xd').close();A.recedit(v)},
@@ -1394,7 +1404,7 @@ function pubOf(){const s=frS(),v=s.vis;v.don??=1;const o={mode:s.mode,allow:s.mo
 const myLook=()=>JSON.parse(JSON.stringify(S.ws||S.self||People.PRE[0].o));
 async function frPub(){const{F,db,uid}=await Cloud.fs(),s=frS();
  if(!s.code){for(let i=0;i<5&&!s.code;i++){const c=`QB-${rnd(4)}-${rnd(2)}`;try{await F.setDoc(F.doc(db,'codes',c),{u:uid});s.code=c;save()}catch{}}}
- await F.setDoc(F.doc(db,'card',uid),{n:selfN().slice(0,40),look:myLook()});await F.setDoc(F.doc(db,'pub',uid),pubOf())}
+ await F.setDoc(F.doc(db,'card',uid),{n:selfN().slice(0,40),look:myLook(),...(bdOk(S.bd)?{bd:{d:+S.bd.d,m:+S.bd.m}}:{})});await F.setDoc(F.doc(db,'pub',uid),pubOf())}
 let frT=0;const frPubSoon=()=>{if(!linked()||visit)return;clearTimeout(frT);frT=setTimeout(()=>frPub().catch(()=>{}),3000)};
 // Everything about friends, read again when the tab opens or the app comes back
 async function frLoad(quiet){if(!linked()||FR.busy||visit)return;FR.busy=1;FR.err='';if(!quiet)draw();
@@ -1490,7 +1500,7 @@ function frNews(){const l=FR.f.flatMap(f=>(FR.pub[f.u]?.ev||[]).map(e=>({...e,f:
 // A friend's profile (or yours, as they see it)
 function profOpen(u,p,c){const me=!u;p=p||{};const n=me?selfN():nick(u),lk=me?{look:myLook()}:c||{},sec=(t,b)=>b?`<div class="fsh"><b>${t}</b></div>${b}`:'';
  xOpen(`<div class="prof">${sv(People.svg(fLook(lk),true))}<div><h2>${esc(n)}</h2>${!me&&frS().nick[u]?`<small class="muted">${esc(c?.n||'')}</small>`:''}${p.lvl?`<p>${_t('Level')} ${p.lvl}</p>`:''}</div></div>
-  ${!me?lkBox(u,p):''}${!me&&!FR.pub[u]?`<p class="muted">${_t('They keep their profile hidden.')}</p>`:''}${me&&frS().mode=='none'?`<p class="warn">${_t('Your profile is hidden: friends only see your name and look.')}</p>`:''}
+  ${!me?lkBox(u,p):''}${!me&&!FR.pub[u]?`<p class="muted">${_t('They keep their profile hidden.')}</p>`:''}${me?`<div class="fsh"><b>🎂 ${_t('Your birthday')}</b></div>${bdIn('s',S.bd)}<p class="fine">${_t('Your friends will see the day and month, never the year.')}</p>`:''}${me&&frS().mode=='none'?`<p class="warn">${_t('Your profile is hidden: friends only see your name and look.')}</p>`:''}
   ${sec(_t('Attributes'),(p.att||[]).map(a=>`<div class="pat"><span>${esc(a.n)}</span><div class="bar"><i style="width:${Math.min(100,a.v/10)}%;background:${esc(a.c||'#62d8c8')}"></i></div><b>${+a.v||0}</b></div>`).join(''))}
   ${sec(_t('Goals'),(p.bos||[]).length?`<div class="pbos">${p.bos.map(b=>`<span class="${b.d?'ok':''}"><i>${Bosses.svg({...(b.o||{}),fit:1})}</i>${esc(b.t)}${b.d?' ✓':''}</span>`).join('')}</div>`:'')}
   ${sec(_t('Medals'),(p.med||[]).length?`<p>${p.med.map(m=>'🏅 '+esc(m)).join(' · ')}</p>`:'')}

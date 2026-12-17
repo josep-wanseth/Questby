@@ -32,7 +32,8 @@ service cloud.firestore {
     // Name and look: you and your friends
     match /card/{uid} {
       allow read: if me() == uid || friendOf(uid);
-      allow write: if me() == uid && only(['n', 'look']) && str(d().n, 40) && d().look is map && d().look.size() <= 40;
+      allow write: if me() == uid && only(['n', 'look', 'bd']) && str(d().n, 40) && d().look is map && d().look.size() <= 40
+        && (!('bd' in d()) || (d().bd is map && d().bd.keys().hasOnly(['d', 'm']) && d().bd.d is int && d().bd.m is int));
       allow delete: if me() == uid;
     }
 
