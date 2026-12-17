@@ -1,6 +1,11 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"My quests":"Mis misiones",
+"App missions":"De la app",
+"Hide completed":"Ocultar completadas",
+"Bosses defeated":"Jefes derrotados",
+"Each one gives ⭐ stars to climb the snow path.":"Cada una da ⭐ estrellas para subir el camino de nieve.",
 "Buy {n}?":"¿Comprar {n}?",
 "It costs":"Cuesta",
 "It opens straight away.":"Se abre al momento.",

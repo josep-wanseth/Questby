@@ -519,3 +519,5 @@ header .lv span:first-child{flex:none}
 .schc[data-t=br]{--t:#d39462;--t2:#5a3018}.schc[data-t=sl]{--t:#c9d2e3;--t2:#4b5670}.schc[data-t=go]{--t:#f5c63c;--t2:#8a5208}.schc[data-t=di]{--t:#8af0ff;--t2:#3a5ad0}
 .schi{position:relative;flex:none;width:88px;height:88px}.schi svg{width:136px;height:136px;margin:-24px;display:block}.schn{position:absolute;top:8px;right:0;background:#ff4d6a;color:#fff;border-radius:99px;min-width:24px;height:24px;padding:0 6px;font:900 14px/24px var(--ft);font-style:normal;text-align:center;box-shadow:0 2px 6px #0006}
 .scht{flex:1;min-width:0;color:#fff}.scht>b{font:var(--fw) 18px var(--ft);text-shadow:0 1px 2px #0008}.scht .odds{justify-content:flex-start;margin:6px 0}.scht small{display:block;color:#ffffffcc;font-size:12px}.scht .row{margin:8px 0 0}.scht .row button{min-height:38px}
+/* My quests / App missions */
+.qvs{margin:0 0 12px}.qvs button{flex:1}.smb{margin-top:12px}.smb .sml{margin:8px 0}
