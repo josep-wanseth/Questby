@@ -28,11 +28,11 @@ const dark=matchMedia('(prefers-color-scheme:dark)'),setAp=()=>{const r=document
 // Draws buildings, people and plots. Only when the town changes
 function sync(){P={};ids=Object.keys(S.b);for(const i of ids){const b=S.b[i],r=b.s/C|0;P[i]={...b,x:SL[b.s][0],y:SL[b.s][1],z:ZN[r<3?0:r<6?1:2]}}
  const occ=ids.map(i=>P[i].s),cl=Worlds.clear(S.map,occ);if(cl!=S.map)S.map=cl;RD=Worlds.roads(S.map,occ,S.b.house?.s);
- const hd=dmReady?hidAt():null,k=JSON.stringify([S.b,S.pp,S.fi,S.be,wxLook(),S.map,S.brg,Worlds.light(wxLook(),isDark()),placing,hd]);if(k==drawn)return;drawn=k;paint();const by=[...ids].sort((a,b)=>P[a].y-P[b].y);
+ const hd=dmReady?hidAt():null,k=JSON.stringify([S.b,S.pp,S.fi,S.be,wxLook(),S.map,S.brg,Worlds.light(wxLook(),isDark()),placing,hd,dmReady&&tioOn()]);if(k==drawn)return;drawn=k;paint();const by=[...ids].sort((a,b)=>P[a].y-P[b].y);
  $('blds').innerHTML=[...Worlds.things(wxLook(),S.map,night(),S.be,RD),...by.map(i=>[P[i].y,`<g transform="translate(${P[i].x} ${P[i].y-19})scale(.8)">${Buildings.draw(houseOf(P[i]),night())}</g>`]),...(placing!=null?[[SL[placing][1],ghost(SL[placing])]]:[])].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
  $('folk').innerHTML=by.map(i=>S.pp.filter(p=>p.b==i).slice(0,4).map((p,n)=>`<g transform="translate(${P[i].x+[-50,50,-78,78][n]} ${P[i].y+8})scale(.56)">${People.g(People.ready(lookOf(p),fin()),true)}</g>`).join('')).join('');
  const pos=([x,y],dy)=>`left:${x/W*100}%;top:${(y+dy)/H*100}%`;
- $('pins').innerHTML=by.map(i=>`<button class="pin" id="pin-${i}" data-a="pick" data-v="${i}" style="${pos(SL[P[i].s],28)}"></button>`).join('')+free().filter(s=>s!=placing).map(s=>`<button class="plot" data-a="plot" data-v="${s}" aria-label="${_t('Free plot')}" style="${pos(SL[s],-32)}"><i>${I('plus')}</i></button>`).join('')+(hd&&P[hd.b]?`<button class="hid" data-a="hid" aria-label="${_t('Something is hiding here')}" style="${pos([P[hd.b].x+62,P[hd.b].y],-2)}">${People.svg(People.ready({pet:hd.k},fin()))}</button>`:'')}
+ $('pins').innerHTML=by.map(i=>`<button class="pin" id="pin-${i}" data-a="pick" data-v="${i}" style="${pos(SL[P[i].s],28)}"></button>`).join('')+free().filter(s=>s!=placing).map(s=>`<button class="plot" data-a="plot" data-v="${s}" aria-label="${_t('Free plot')}" style="${pos(SL[s],-32)}"><i>${I('plus')}</i></button>`).join('')+(hd&&P[hd.b]?`${''}<button class="hid" data-a="hid" aria-label="${_t('Something is hiding here')}" style="${pos([P[hd.b].x+62,P[hd.b].y],-2)}">${People.svg(People.ready({pet:hd.k},fin()))}</button>`:'')+(dmReady&&tioOn()&&P[S.at]?`<button class="tio" data-a="tio" aria-label="${_t('The Tió de Nadal is here! Hit it with the stick')}" style="${pos([P[S.at].x-70,P[S.at].y],4)}"><svg viewBox="-40 -46 80 52">${Skins.draw('tio',0)}</svg><i>🪵</i></button>`:'')}
 $('world').innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><g id="bg"></g><g id="grid"></g><path id="way" fill="none" stroke="var(--way)" stroke-width="8" stroke-dasharray="18 14"/><g id="blds"></g><g id="folk"></g><g id="me"></g><g id="tint"></g></svg><div id="pins"></div>`;$('world').style.aspectRatio=W+'/'+H;
 // Applies the chosen design (S.ui): map world, font, colour, buttons, markers and icons
 let world='';
@@ -204,7 +204,7 @@ const ACH=[{n:_t('First step'),d:_t('Complete a quest'),m:1,f:total},{n:_t('On t
 function dayName(s){const d=Math.round((toD(s)-toD(plus(0)))/864e5);return d==0?_t('Today'):d==1?_t('Tomorrow'):d==-1?_t('Yesterday'):toD(s).toLocaleDateString(I18n.lang,{weekday:'short',day:'numeric',month:'short'})}
 let noteQ=null;
 function toast(m,undo){clearTimeout(tt);const t=$('toast'),n=noteQ;noteQ=null;t.innerHTML=`<span>${esc(m)}</span>`+(n?`<button data-a="note" data-v="q:${n}">${_t('Add a note')}</button>`:'')+(undo?('<button data-a="undo">'+_t('Undo')+'</button>'):'<span></span>');t.hidden=false;tt=setTimeout(()=>t.hidden=true,n?8000:undo?6000:3500)}
-function act(fn,msg){prev=JSON.stringify(S);const w0=S.wc||0;fn();fix();if(dmReady&&S.dm)dmCount();if(typeof msg=='function')msg=msg();if((S.wc||0)>w0&&msg)msg+=_t('. You earn a streak freeze');const nw=ACH.filter(a=>!S.ach.includes(a.n)&&a.f()>=a.m).map(a=>a.n);S.ach.push(...nw);if(nw.length)coin(nw.length*CO.medal);save();draw();if(msg)toast(msg+(nw.length?(_t('. Achievement:')+' ')+nw.join(', '):''),true)}
+function act(fn,msg){prev=JSON.stringify(S);const w0=S.wc||0;fn();fix();if(dmReady){if(S.dm)dmCount();seaCheck()}if(typeof msg=='function')msg=msg();if((S.wc||0)>w0&&msg)msg+=_t('. You earn a streak freeze');const nw=ACH.filter(a=>!S.ach.includes(a.n)&&a.f()>=a.m).map(a=>a.n);S.ach.push(...nw);if(nw.length)coin(nw.length*CO.medal);save();draw();if(msg)toast(msg+(nw.length?(_t('. Achievement:')+' ')+nw.join(', '):''),true)}
 // Closes a challenge when no steps are left
 function settle(g){if(!g||g.done)return;const l=steps(g);if(!l.length){S.g=S.g.filter(x=>x!=g);openG=null;return}
  if(l.every(isDone)){const l0=level(S.xp);g.done=plus(0);g.won=g.x??200;g.wa=share(g.won,atsOf(g),g.sp);S.xp+=g.won;give(g.wa);
@@ -309,7 +309,7 @@ function draw(){
  document.body.dataset.tab=tab;const zone=isZone(),pv=tab=='map'&&!sel&&!openP&&(openPl?'plan':plans?'plans':'');document.body.classList.toggle('clean',tab=='map'&&!shown&&!openP&&!pv&&!S.g.some(g=>g.id==openG));
  $('panel').innerHTML=V[S.g.some(g=>g.id==openG)?'goal':tab=='map'&&openP?'who':pv||(tab=='map'&&zone?'zone':tab)]();
  $('plb').innerHTML=I('list')+_t('Plans');$('plb').setAttribute('aria-pressed',!!pv);
- $('avh').innerHTML=svgA()+(S.pet?`<i class="hpet">${People.svg(petO())}</i>`:'');$('lvt').textContent=(_t('Level')+' ')+level(S.xp);$('lvx').innerHTML=esc((_t('Streak:')+' ')+days(streak()))+wcs();$('lvb').style.width=S.xp%200/2+'%';$('coh').innerHTML=`🪙 <b>${S.co||0}</b>`;$('coh').setAttribute('aria-label',_t('Coins: open the shop'));$('coh').classList.toggle('full',(S.co||0)>=CO.max);
+ $('avh').innerHTML=svgA()+(S.pet?`<i class="hpet">${People.svg(petO())}</i>`:'');$('lvt').textContent=(_t('Level')+' ')+level(S.xp);$('lvx').innerHTML=esc((_t('Streak:')+' ')+days(streak()))+wcs();$('lvb').style.width=S.xp%200/2+'%';$('coh').innerHTML=`🪙 <b>${S.co||0}</b>`;$('coh').setAttribute('aria-label',_t('Coins: open the shop'));if(dmReady)seaBtn();$('coh').classList.toggle('full',(S.co||0)>=CO.max);
  $('nav').innerHTML=[['map',_t('Map'),'map'],['list',_t('Quests'),'list'],0,['cal',_t('Calendar'),'cal'],['hero',_t('Character'),'hero']].map(n=>n?`<button data-a="tab" data-v="${n[0]}" ${n[0]==tab?'aria-current="page"':''}>${I(n[2])}${n[1]}</button>`:`<button class="new" data-a="new" aria-label="${_t('New quest')}">${I('plus')}${_t('Quest')}</button>`).join('');
  for(const i of ids){const l=at(i),b=$('pin-'+i);b.setAttribute('aria-pressed',zone?P[i].z==sel:i==(sel||S.at));b.setAttribute('aria-label',P[i].n+', '+mis(l.length));
   // Small marks over the building: your boss's face if a boss step is here, a tick for other missions (red when late)
@@ -321,7 +321,7 @@ function draw(){
  if(!walking){const r=sel&&!zone?route(P[S.at].s,P[sel].s):stops.length?[S.at,...stops].reduce((a,b,n,l)=>n?a.concat(route(P[l[n-1]].s,P[b].s).slice(1)):[P[b].s],[]):[];$('way').setAttribute('d',r.slice(1).map((n,i)=>seg(r[i],n)).join(''));put(P[S.at].x,P[S.at].y)}
  if(TU)tDraw()}
 // Tapping the map outside a building or plot leaves only the map
-$('map').addEventListener('click',e=>{if(!e.target.closest('[data-a],button')&&tab=='map'&&shown&&!walking&&!moving&&!deco)A.hide()});
+$('map').addEventListener('click',e=>{if(!e.target.closest('[data-a],button')&&!deco&&inSea()){const t=tAt(e);if([t,t+Worlds.CN].some(i=>(S.map||'')[i]=='X'))return A.season()}if(!e.target.closest('[data-a],button')&&tab=='map'&&shown&&!walking&&!moving&&!deco)A.hide()});
 // --- Zoom: + and − buttons, two fingers like a maps app, or Ctrl and the wheel ---
 const kNow=()=>$('world').clientWidth/W,kMin=()=>{const m=$('map');return Math.min(m.clientWidth/W,(m.clientHeight-80)/H)};
 function zoom(k,cx,cy){const m=$('map'),w=$('world'),o=kNow();cx??=m.clientWidth/2;cy??=m.clientHeight/2;k=Math.min(1.6,Math.max(kMin(),k));
@@ -1036,7 +1036,7 @@ const DMC={each:5,all:15};
 function dmDay(){const t=plus(0);if(S.dm?.d!=t){const l=Object.keys(DM).filter(k=>k!='pet'||S.pet);S.dm={d:t,ids:pickN(l,5,'dm'+t),done:{}}}return S.dm}
 function flash(t){let e=$('dmf');if(!e){e=document.createElement('div');e.id='dmf';e.className='dmf';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),2800)}
 function dmHit(id){const m=dmDay();if(!m.ids.includes(id)||m.done[id])return;m.done[id]=1;coin(DMC.each);let t='☀️ '+DM[id]+' · +'+DMC.each+' 🪙';
- if(m.ids.every(i=>m.done[i])){coin(DMC.all);if(inSea())S.ss=(S.ss||0)+1;t='☀️ '+_t('All daily missions done!')+' +'+DMC.all+' 🪙'+(inSea()?' · +1 ⭐':'')}
+ if(m.ids.every(i=>m.done[i])){coin(DMC.all);(S.dmA??=[]).push(m.d);if(inSea())S.ss=(S.ss||0)+1;t='☀️ '+_t('All daily missions done!')+' +'+DMC.all+' 🪙'+(inSea()?' · +1 ⭐':'')}
  save();flash(t);setTimeout(()=>{sync();draw()})}
 function dmCount(){const n=(S.dh?.[plus(0)]||[]).length;if(n>=1)dmHit('q1');if(n>=3)dmHit('q3')}
 // Where the hidden animal is today: next to one of your buildings, a different pet each day
@@ -1047,7 +1047,91 @@ function dmCard(){const m=dmDay(),n=m.ids.filter(i=>m.done[i]).length,all=n==m.i
  <p class="muted">${all?_t('All done! Come back tomorrow for new ones.'):`${_t('All five:')} +${DMC.all} 🪙${inSea()?' · +1 ⭐':''}`}</p></div>`}
 Object.assign(A,{gift(){const m=dmDay();if(m.done.gift)return;const g=3+hsh('g'+m.d)%8;coin(g);flash('🎁 +'+g+' 🪙');setTimeout(()=>dmHit('gift'),900)},
  pat(){flash('❤️ '+_t('Your pet is happy'));dmHit('pet')},hid(){const h=hidAt();if(!h)return;dmHit('animal');toast(_t('You found it!')+' '+Pets.PETS[h.k].n)}});
-{const pk=A.pick;A.pick=v=>{pk(v);dmHit('visit')};dmReady=true;sync();const so=shopOpen;shopOpen=p=>{so(p);dmHit('shop')};const co=A.collo;A.collo=()=>{co();dmHit('coll')};const dd=A.ddone;A.ddone=()=>{const u=undo.length;dd();if(u)dmHit('deco')}}
-draw();look(P[S.at].x,P[S.at].y);start();
+{const pk=A.pick;A.pick=v=>{pk(v);dmHit('visit')};const so=shopOpen;shopOpen=p=>{so(p);dmHit('shop')};const co=A.collo;A.collo=()=>{co();dmHit('coll')};const dd=A.ddone;A.ddone=()=>{const u=undo.length;dd();if(u)dmHit('deco')}}
+// --- Chests: the same chest grows and gets finer (wood, silver, gold). Odds are shown, there are no repeats (a thing you have
+// becomes its price in coins) and after 10 silver or gold chests without a mythic, the next one brings one ---
+const CH={w:{n:_t('Wooden chest'),p:80,c:'br',o:[['coins',60],['br',25],['sl',10],['go',5]]},s:{n:_t('Silver chest'),p:250,c:'sl',o:[['coins',30],['sl',35],['go',25],['di',8],['my',2]]},g:{n:_t('Gold chest'),p:600,c:'go',o:[['go',45],['di',40],['my',15]]}};
+function chestSvg(t){const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,K='stroke="#2a1a22" stroke-width="3" stroke-linejoin="round"';
+ const o={w:{z:.82,band:'#6b7690',bd:'#3d4256',lock:'#9aa3b8'},s:{z:.92,band:'#e6ecf6',bd:'#8d98ad',lock:'#e6ecf6',corner:1,gem:[[0,-36,'#4da3f0',6]]},g:{z:1.02,b:'#8a4a26',band:'#ffd34d',bd:'#a8680a',lock:'#ffd34d',corner:1,crown:1,glow:1,gem:[[0,-36,'#e2476f',7],[-30,-2,'#62d8c8',4],[30,-2,'#62d8c8',4]]}}[t],b=o.b||'#a7683d',d='#7a4524';
+ let s=`<g transform="scale(${o.z})"><ellipse cy="26" rx="50" ry="8" fill="#0005"/>`;
+ if(o.glow)s+=`<g opacity=".5">${[0,40,80,120,160,200,240,280,320].map(a=>{const r=x=>x*Math.PI/180;return`<path d="M0-10L${(Math.cos(r(a))*90).toFixed(0)} ${(Math.sin(r(a))*90-10).toFixed(0)}L${(Math.cos(r(a+14))*90).toFixed(0)} ${(Math.sin(r(a+14))*90-10).toFixed(0)}z" fill="#fff6c8"/>`}).join('')}</g>`;
+ s+=P('M-44-14H44V20Q44 26 38 26H-38Q-44 26-44 20z',b,K)+P('M-44-3H44M-44 9H44','none',`stroke="${d}" stroke-width="2.5"`)+P('M-46-14Q-46-50 0-50Q46-50 46-14z',b,K)+P('M-44-26H44M-40-38H40','none',`stroke="${d}" stroke-width="2.5"`)+P('M-46-14H46V-8H-46z',o.band,K);
+ for(const x of[-30,30]){s+=P(`M${x-6}-49V26H${x+6}V-49z`,o.band,K);for(const y of[-34,-20,2,16])s+=C(x,y,2,o.bd)}
+ if(o.corner)for(const sx of[-1,1])s+=P(`M${sx*44} 14V26H${sx*30}Q${sx*42} 24 ${sx*44} 14z`,o.band,K);
+ s+=P('M-10-20H10V2Q10 8 0 10Q-10 8-10 2z',o.lock,K)+C(0,-10,4,'#2a1a22')+P('M-1.5-10h3v8h-3z','#2a1a22');
+ (o.gem||[]).forEach(([x,y,c,r])=>s+=P(`M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}z`,c,'stroke="#2a1a22" stroke-width="2"'));
+ if(o.crown)s+=`<g transform="translate(0 -52)">${P('M-16 0L-18-18-8-8 0-22 8-8 18-18 16 0z','#ffd34d',K)}${C(0,-22,2.5,'#e2476f')}</g>`;
+ return`<svg viewBox="-80 -100 160 135" aria-hidden="true">${s}</g></svg>`}
+const chs=()=>S.ch??={w:0,s:0,g:0};
+const oddsTxt=t=>CH[t].o.map(([k,p])=>`<span class="od ${k=='coins'?'':k}">${k=='coins'?'🪙 '+_t('Coins'):RAR[k]} <b>${p}%</b></span>`).join('');
+function roll(t){const T=CH[t];let r=Math.random()*100,k=T.o.at(-1)[0];for(const[x,p]of T.o){if(r<p){k=x;break}r-=p}
+ if(t!='w'){S.pity=(S.pity||0)+1;if(S.pity>=10)k='my';if(k=='my')S.pity=0}
+ if(k=='coins'){const n=t=='w'?20+Math.floor(Math.random()*41):80+Math.floor(Math.random()*121);return{n:coin(n)}}
+ const pool=k=>ITEMS.filter(x=>(!x.s||inSea())&&buyable(x)&&!has(x.id)&&x.t==k);let tier=k,l=pool(k),bonus=0;
+ if(k=='my'&&!l.length){tier='di';l=pool('di');bonus=300}
+ if(!l.length)return{n:coin(PRI[tier][0]+bonus),tier,dup:1};
+ const x=l[Math.floor(Math.random()*l.length)];if(x.k=='pet')own().p[x.pet]=['flat'];else own().i[x.id]=plus(0);if(bonus)coin(bonus);return{x,tier:k,bonus}}
+function chestOpen(t){const n=chs()[t]||0,can=(S.co||0)>=CH[t].p;
+ xOpen(`<div class="chv ${CH[t].c}">${chestSvg(t)}</div><h2 class="mkh">${CH[t].n}</h2><p class="muted" style="text-align:center">${_t('No repeats: if you already have what comes out, you get its price in coins.')}</p><div class="odds">${oddsTxt(t)}</div>
+  ${t!='w'?`<p class="muted" style="text-align:center">${_t('Mythic guaranteed in')} ${10-(S.pity||0)} ${_t('silver or gold chests')}</p>`:''}
+  <div class="row">${n?`<button class="go" data-a="chop" data-v="${t}">${_t('Open')} · ${_t('you have')} ${n}</button>`:''}<button class="${n?'alt':'go'}" data-a="chbuy" data-v="${t}"${can?'':' disabled'}>${_t('Buy and open')} · 🪙 ${CH[t].p}</button></div>
+  <div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
+function chestGo(t,buy){if(buy){if((S.co||0)<CH[t].p)return;S.co-=CH[t].p}else{if(!(chs()[t]>0))return;S.ch[t]--}
+ const r=roll(t);S.chO=(S.chO||0)+1;save();
+ xOpen(`<div class="chv ${CH[t].c} shake">${chestSvg(t)}</div><h2 class="mkh">${_t('Opening…')}</h2>`);
+ setTimeout(()=>{const x=r.x,tier=r.tier||'br';xOpen(`<div class="buy ${x?x.t:tier}"><span class="rk">${x?RAR[x.t]:r.dup?_t('Repeated'):_t('Coins')}</span>${x?artOf(x):chestSvg(t)}</div>
+  <h2 class="mkh">${x?esc(nameOf(x)):'+'+r.n+' 🪙'}</h2>${!x&&!r.n?`<p class="muted" style="text-align:center">${_t('Your piggy bank is full.')}</p>`:''}<p class="muted" style="text-align:center">${x?(x.k=='skin'?_t('Put it on in Character › Collection.'):x.k=='deco'?_t('You will find it in Decorate.'):_t('It is yours.'))+(r.bonus?` +${r.bonus} 🪙`:''):r.dup?_t('You had everything of this rarity, so you get its price.'):''}</p>
+  <div class="row">${chs()[t]>0?`<button class="go" data-a="chop" data-v="${t}">${_t('Open another')}</button>`:''}<button class="alt" data-a="xclose">${_t('Close')}</button></div>`);seaCheck();draw()},1100)}
+chestSec=()=>`<div class="sh"><b>${_t('Chests')}</b><span class="tm">${_t('odds shown, no repeats')}</span></div><div class="g3">${['w','s','g'].map(t=>`<button type="button" class="tl ${CH[t].c}" data-a="chest" data-v="${t}">${chestSvg(t)}<span class="nm">${CH[t].n}<i>${chs()[t]?`${_t('You have')} ${chs()[t]}`:'🪙 '+CH[t].p}</i></span></button>`).join('')}</div>`;
+
+// --- Winter season, until 31 January: season missions give stars, stars climb the snow path (15 steps, 3 stars each).
+// Some skins are only earned here; the Tió comes on the night of 24 December ---
+const since=d=>d>=SEA.from;
+const SM=[['q10',_t('Complete 10 quests'),3,()=>Object.entries(S.dh||{}).filter(([d])=>since(d)).reduce((a,[,l])=>a+l.length,0),10],
+ ['q30',_t('Complete 30 quests'),5,()=>Object.entries(S.dh||{}).filter(([d])=>since(d)).reduce((a,[,l])=>a+l.length,0),30],
+ ['boss',_t('Defeat a final boss'),3,()=>S.g.filter(g=>g.done&&since(g.done)).length,1],
+ ['dm5',_t('Do all the daily missions on 5 days'),3,()=>(S.dmA||[]).filter(since).length,5],
+ ['str7',_t('Reach a 7-day streak'),3,()=>streak(),7],
+ ['lvl',_t('Go up a level'),3,()=>level(S.xp)-(S.sl||level(S.xp)),1],
+ ['chest',_t('Open a chest'),2,()=>S.chO||0,1],
+ ['buy',_t('Buy something Christmassy'),2,()=>ITEMS.filter(x=>x.s&&own().i[x.id]).length,1],
+ ['wear',_t('Wear something Christmassy'),2,()=>+!!(S.ws?.sk&&IT[`sk:${S.ws.sk}:${S.ws.v|0}`]?.s||S.pet?.sk||['santa','elf'].includes(S.self?.t)||S.self?.w=='jumper'),1],
+ ['tree',_t('Put something Christmassy in your town'),2,()=>+/[XYJZ]/.test(S.map||''),1]];
+const STEP=3,TRACK=[['c',20],['ch','w'],['c',30],['i','pa:scarf'],['i','sk:snowman:1'],['c',50],['ch','s'],['i','d:Y'],['c',60],['i','sk:rudolf:2'],['ch','w'],['i','h:elf'],['ch','s'],['c',100],['i','sk:elf:2','g']];
+const seaN=()=>(S.sc||[]).length,stars=()=>S.ss||0;
+function grant(id){const x=IT[id];if(!x)return'';if(has(id)){coin(price(x));return`+${price(x)} 🪙`}if(x.k=='pet')own().p[x.pet]=['flat'];else own().i[id]=plus(0);return nameOf(x)}
+function seaCheck(){if(!inSea())return;let msg=[];S.sl??=level(S.xp);S.sm??={};
+ for(const[k,n,st,f,goal]of SM)if(!S.sm[k]&&f()>=goal){S.sm[k]=1;S.ss=(S.ss||0)+st;msg.push(`⭐ ${n} · +${st}`)}
+ if(SM.every(m=>S.sm[m[0]])&&!has('sk:santa:2')){grant('sk:santa:2');msg.push('🎁 '+_t('Mother Christmas is yours!'))}
+ if(streak()>=30&&!has('sk:gnome:2')){grant('sk:gnome:2');msg.push('🎁 '+_t('Nordic gnome is yours!'))}
+ if(streak()>0&&streak()%7==0&&S.chk!=plus(0)){S.chk=plus(0);chs().w++;msg.push('🧰 '+_t('A wooden chest for your streak'))}
+ if(msg.length){save();flash(msg.at(-1))}}
+function stepGo(i){const[k,v,ex]=TRACK[i];let t='';if(k=='c')t=`+${coin(v)} 🪙`;else if(k=='ch'){chs()[v]++;t=CH[v].n}else t=grant(v);if(ex)chs()[ex]++;return t}
+const rw=([k,v,ex])=>k=='c'?`<b class="rc">🪙<br>${v}</b>`:k=='ch'?chestSvg(v):SURP.has(v)&&!has(v)?`<span class="sil">${artOf(IT[v])}</span>`:artOf(IT[v]);
+function seaOpen(keep){const sc=$('xd').querySelector('.trk')?.scrollLeft,top=$('xd').scrollTop;seaCheck();const s=stars(),got=S.sc||[],nx=got.length,left=Math.max(0,Math.ceil((toD(SEA.to)-toD(plus(0)))/864e5)+1);
+ const ern=ITEMS.filter(x=>EARN[x.id]);
+ xOpen(`<div class="seah"><b>❄️ ${SEA.n}</b><span>${left} ${_t('days left')} · ⭐ ${s}</span></div>
+  <div class="sh"><b>${_t('Snow path')}</b><span class="cnt">${nx} ${_t('of')} ${TRACK.length}</span></div>
+  <div class="trk">${TRACK.map((r,i)=>{const need=(i+1)*STEP,done=got.includes(i),can=!done&&s>=need&&i==nx;return`<div class="stp${done?' ok':can?' can':''}"><span class="n">${i+1}</span><div class="rw">${rw(r)}</div><span class="need">${done?'✓':'⭐ '+need}</span>${can?`<button class="go" data-a="step" data-v="${i}">${_t('Collect')}</button>`:''}</div>`}).join('')}</div>
+  <p class="muted">${_t('Stars come from the season missions and from doing all five daily missions.')}</p>
+  <div class="sh"><b>${_t('Season missions')}</b><span class="cnt">${SM.filter(m=>S.sm?.[m[0]]).length} ${_t('of')} ${SM.length}</span></div>
+  <ul class="sml">${SM.map(([k,n,st,f,g])=>{const v=Math.min(f(),g),d=S.sm?.[k];return`<li class="${d?'ok':''}"><i>${d?'✓':''}</i><span>${n}${g>1?` <small>${v}/${g}</small>`:''}</span><b>+${st} ⭐</b></li>`}).join('')}</ul>
+  <p class="muted">${_t('Complete all of them and Mother Christmas is yours.')}</p>
+  <div class="sh"><b>${_t('Only earned')}</b>${cnt(ern)}</div><div class="g3">${ern.map(x=>tile(x)).join('')}</div>
+  <div class="sh"><b>${_t('Your chests')}</b></div><div class="g3">${['w','s','g'].map(t=>`<button type="button" class="tl ${CH[t].c}" data-a="chest" data-v="${t}">${chestSvg(t)}<span class="nm">${CH[t].n}<i>${chs()[t]?`${_t('You have')} ${chs()[t]}`:'🪙 '+CH[t].p}</i></span></button>`).join('')}</div>
+  <div class="row"><button class="alt" data-a="shop" data-v="0">${_t('Christmas shop')}</button><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);
+ $('xd').classList.add('coll');if(keep){$('xd').scrollTop=top;$('xd').querySelector('.trk').scrollLeft=sc}else{const n=$('xd').querySelector('.stp.can,.stp:not(.ok)');n?.scrollIntoView({inline:'center',block:'nearest'});$('xd').scrollTop=0}}
+// Round season button on the map, with a ring that fills as you climb the path
+function seaBtn(){let b=$('seab');if(!inSea()){b?.remove();return}seaCheck();if(!b){b=document.createElement('button');b.id='seab';b.className='seab';b.dataset.a='season';$('mw').append(b)}
+ const p=seaN()/TRACK.length*100,can=stars()>=(seaN()+1)*STEP&&seaN()<TRACK.length;b.setAttribute('aria-label',SEA.n+', '+seaN()+' '+_t('of')+' '+TRACK.length);
+ b.style.setProperty('--p',p+'%');b.innerHTML=`<span>🎄</span>${can?'<i>!</i>':''}`}
+// The Tió: only on 24 December. Tap it with the stick until it leaves you presents
+const tioOn=()=>plus(0).slice(5)=='12-24'&&!has('sk:tio:0');
+Object.assign(A,{season(){seaOpen()},step(v){const i=+v;if(i!=seaN()||stars()<(i+1)*STEP)return;const t=stepGo(i);(S.sc??=[]).push(i);save();flash('❄️ '+_t('Step')+' '+(i+1)+': '+t);seaOpen(1);draw()},
+ chest(v){chestOpen(v)},chop(v){chestGo(v)},chbuy(v){chestGo(v,1)},
+ tio(){S.tioH=(S.tioH||0)+1;const b=document.querySelector('.tio');b?.classList.remove('hit');void b?.offsetWidth;b?.classList.add('hit');
+  if(S.tioH<5){flash('🪵 '+['Caga, tió!','Pam!','Pam, pam!','Una més!'][S.tioH-1]);return}
+  grant('sk:tio:0');coin(50);save();flash('🎁 '+_t('The Tió left you presents!'));setTimeout(()=>{sync();draw();collOpen()},900)}});
+dmReady=true;sync();draw();look(P[S.at].x,P[S.at].y);start();
 const repaint=()=>{sync();draw()};setInterval(sync,300000);dark.addEventListener('change',repaint);new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }
