@@ -547,7 +547,7 @@ const near=()=>{const a=SL[P[sel&&!isZone()?sel:S.at].s];return free().sort((x,y
 // --- Building editor: each with its model, style, colours and decoration ---
 // --- Start tutorial: everything is chosen step by step; each change shows and saves at once ---
 let TU=null;
-const TT=[[_t('Hi'),_t('This is SideQuest')],[_t('Character'),_t('Your character')],[_t('Look'),_t('Face, hair and clothes')],[_t('Avatar'),_t('Your avatar')],[_t('Buildings'),_t('Your buildings')],[_t('World'),_t('Your world')],[_t('Colours'),_t('Colours and buttons')],[_t('Start'),_t('All set')]];
+const TT=[[_t('Hi'),_t('This is Questby')],[_t('Character'),_t('Your character')],[_t('Look'),_t('Face, hair and clothes')],[_t('Avatar'),_t('Your avatar')],[_t('Buildings'),_t('Your buildings')],[_t('World'),_t('Your world')],[_t('Colours'),_t('Colours and buttons')],[_t('Start'),_t('All set')]];
 function tDraw(){const{i}=TU,G=People,K=Theme,F=Worlds,u=S.ui,o=S.self,a=S.av,dk=isDark(),f=fin(),house={house:S.be||'iso'},
  b=(k,v,x,on,al='',c='xo')=>`<button type="button" class="${c}" data-a="ts" data-v="${k}:${v}" aria-pressed="${!!on}" ${al?`aria-label="${al}"`:''}>${x}</button>`,
  sw=(k,n,l,v,N)=>`<h3>${n}</h3><div class="xc">${l.map((c,j)=>b(k,j,`<i style="background:${c}"></i>`,v==j,n+' '+(N?N[j].toLowerCase():j+1),'')).join('')}</div>`,
@@ -636,7 +636,7 @@ function node(id){const q=S.q.find(q=>q.id==id),d=isDone(q),lk=locked(q);$('nt')
 function bkup(){const b=new Blob([JSON.stringify({app:'sidequest',v:1,at:new Date().toISOString(),S})],{type:'application/json'}),a=document.createElement('a');
  a.href=URL.createObjectURL(b);a.download=`sidequest-${plus(0)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);toast(_t('Copy saved in your downloads'))}
 async function restore(f){let d=null;try{d=JSON.parse(await f.text())}catch{}const o=d?.app=='sidequest'&&d.S;
- if(!o||typeof o!='object'||!Array.isArray(o.q)||!Array.isArray(o.g)||typeof o.b!='object'){toast(_t('That file is not a SideQuest copy'));return}
+ if(!o||typeof o!='object'||!Array.isArray(o.q)||!Array.isArray(o.g)||typeof o.b!='object'){toast(_t('That file is not a Questby copy'));return}
  act(()=>{S=o},_t('Copy loaded'))}
 
 // --- Calendar import ---
@@ -782,34 +782,34 @@ let lg={m:'in',free:false,email:''};
 const G_ICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.5 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
 const svI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,
  LIC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/>',folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/>',ok:'<path d="M5 12l5 5 9-10"/>',no:'<path d="M6 6l12 12M18 6L6 18"/>',dot:'<circle cx="12" cy="12" r="3" fill="currentColor"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',vid:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',wifi:'<path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>'};
-const beta=()=>`<div class="beta"><i>${svI(LIC.flask)}</i><span><b>${_t('SideQuest is being tested')}</b>${_t('We recommend signing in with a new Google account, only for SideQuest. That way your photos and videos use that account’s space and not yours, and your usual email and Drive stay apart.')}</span></div>`;
+const beta=()=>`<div class="beta"><i>${svI(LIC.flask)}</i><span><b>${_t('Questby is being tested')}</b>${_t('We recommend signing in with a new Google account, only for Questby. That way your photos and videos use that account’s space and not yours, and your usual email and Drive stay apart.')}</span></div>`;
 // Notices about photos and videos, and what is not built yet
 const drv=()=>!!me1()?.google&&getL(DRK)=='yes',chk=(c,i,t)=>`<li class="${c}"><i>${svI(LIC[i])}</i><span>${t}</span></li>`;
 function xOpen(h){const X=$('xd');X.innerHTML=h;if(!X.open)X.showModal();X.scrollTop=0}
 const SOON={
  login:[_t('Accounts|soon'),[_t('Set up Firebase: create the project and paste its settings (you do this).'),_t('Turn on Google and email sign-in in Firebase.'),_t('Publish the app on a web address with HTTPS.')]],
  photo:[_t('Photos and videos|soon'),[_t('Take or choose a photo or video from your phone.'),_t('Make photos smaller (about 200 KB) and keep videos to 30 seconds.'),_t('Save them on this phone, or in your Drive if you signed in with Google.'),_t('See them in the diary notebook of each skill, next to your notes and by date.'),_t('Use a photo as the skill’s icon.')]],
- drive:[_t('Google Drive|soon'),[_t('Accounts working (Firebase).'),_t('Ask Google for permission to save in your Drive.'),_t('Create the «SideQuest» folder and upload the photos and videos there.'),_t('Upload them later if you have no connection.')]],
+ drive:[_t('Google Drive|soon'),[_t('Accounts working (Firebase).'),_t('Ask Google for permission to save in your Drive.'),_t('Create the «Questby» folder and upload the photos and videos there.'),_t('Upload them later if you have no connection.')]],
  export:[_t('Export memories|soon'),[_t('Photos and videos working.'),_t('Save a copy of all of them in a file on your phone.')]],
  folder:[_t('Open the folder in Drive|soon'),[_t('Google Drive connected.')]],
  friends:[_t('Friends’ birthdays|soon'),[_t('Accounts working (Firebase).'),_t('Add friends with their code.'),_t('Each friend chooses whether to show their birthday.')]],
  unlink:[_t('Disconnect Drive|soon'),[_t('Google Drive connected.'),_t('From then on, save new photos only on this phone.')]]};
 function soon(k){const[t,l]=SOON[k];xOpen(`<span class="soon">${_t('Coming soon')}</span><h2 class="mkh">${t}</h2><p class="muted">${_t('This is not built yet. What is missing:')}</p><ul class="chk tdo">${l.map(x=>chk('','dot',x)).join('')}</ul><div class="xb"><button type="button" class="go" data-a="xclose">${_t('Got it')}</button></div>`)}
 // Screen 3: just before Google's own permission window
-const gperm=()=>xOpen(`<div class="hic">${G_ICON}</div><h2 class="mkh">${_t('Google will ask you for a permission')}</h2><p class="muted mkp">${_t('To save your photos and videos in your Drive, Google will ask if you let SideQuest save files there.')}</p>
- <ul class="chk">${chk('y','ok',_t('It creates a «SideQuest» folder in your Drive.'))}${chk('y','ok',_t('It can only see and change what it saves itself in that folder.'))}${chk('n','no',_t('It can’t see the rest of your Drive, your Google Photos or your email.'))}${chk('','dot',_t('It uses your Google space: 15 GB free, shared with Gmail and Google Photos.'))}</ul>
+const gperm=()=>xOpen(`<div class="hic">${G_ICON}</div><h2 class="mkh">${_t('Google will ask you for a permission')}</h2><p class="muted mkp">${_t('To save your photos and videos in your Drive, Google will ask if you let Questby save files there.')}</p>
+ <ul class="chk">${chk('y','ok',_t('It creates a «Questby» folder in your Drive.'))}${chk('y','ok',_t('It can only see and change what it saves itself in that folder.'))}${chk('n','no',_t('It can’t see the rest of your Drive, your Google Photos or your email.'))}${chk('','dot',_t('It uses your Google space: 15 GB free, shared with Gmail and Google Photos.'))}</ul>
  <p class="warn">${_t('If you say no, your photos and videos will be saved only on this phone. You can give the permission later in Settings.')}</p>${beta()}
  <div class="xb"><button type="button" class="go" data-a="gpok" data-v="yes">${_t('Continue')}</button><button type="button" class="alt" data-a="gpok" data-v="no">${_t('Not now')}</button></div>`);
 // Screens 4 and 5: the first time you add a photo
 const memNote=()=>drv()?xOpen(`<div class="hic">${svI(LIC.folder)}</div><h2 class="mkh">${_t('Your memories go to your Drive')}</h2>
  <ul class="chk">${chk('','cam',_t('Photos are saved smaller so they take little space: about 200 KB each.'))}${chk('','vid',_t('Videos, up to 30 seconds.'))}${chk('','wifi',_t('Without internet they stay on the phone and upload by themselves when you are back online.'))}${chk('','folder',_t('If your Drive is full, we tell you and they stay on the phone until you free some space.'))}</ul>
- <p class="warn">${_t('If you delete something from the «SideQuest» folder in your Drive, it also disappears from the app.')}</p><div class="xb"><button type="button" class="go" data-a="soon" data-v="photo">${_t('Got it, add a photo')}</button></div>`)
+ <p class="warn">${_t('If you delete something from the «Questby» folder in your Drive, it also disappears from the app.')}</p><div class="xb"><button type="button" class="go" data-a="soon" data-v="photo">${_t('Got it, add a photo')}</button></div>`)
  :xOpen(`<div class="hic">${svI(LIC.phone)}</div><h2 class="mkh">${_t('These photos stay only on this phone')}</h2>
  <p class="warn"><b>${_t('They will be lost')}</b> ${_t('if you clear the browser’s data, uninstall the app or change phone. Your email account doesn’t keep them.')}</p>
- <ul class="chk">${chk('','phone',_t('On iPhone, add SideQuest to the home screen so Safari doesn’t delete them if you don’t open it for a few days.'))}${chk('','folder',_t('Make copies whenever you want with «Export memories», in Settings.'))}${chk('','vid',_t('Videos, up to 30 seconds.'))}</ul>
+ <ul class="chk">${chk('','phone',_t('On iPhone, add Questby to the home screen so Safari doesn’t delete them if you don’t open it for a few days.'))}${chk('','folder',_t('Make copies whenever you want with «Export memories», in Settings.'))}${chk('','vid',_t('Videos, up to 30 seconds.'))}</ul>
  <div class="xb"><button type="button" class="go" data-a="soon" data-v="photo">${_t('Got it, add a photo')}</button><button type="button" class="alt" data-a="soon" data-v="drive">${_t('Save in Google Drive')}</button></div>`);
 // Screen 6: photos and videos in Settings
-const photoBox=()=>{const d=drv();return`<h3>${_t('Photos and videos')} <span class="soon">${_t('Coming soon')}</span></h3><div class="ntc"><div class="cd"><b class="t"><i>${svI(LIC[d?'folder':'phone'])}</i>${d?_t('In your Google Drive'):_t('Only on this phone')}</b><p class="muted">${d?_t('«SideQuest» folder. They use your Google space, not SideQuest’s.'):_t('They will be lost if you clear the browser’s data, uninstall the app or change phone.')+(me1()?.google?'':' '+_t('To keep them in your Drive, sign in with Google.'))}</p></div></div>
+const photoBox=()=>{const d=drv();return`<h3>${_t('Photos and videos')} <span class="soon">${_t('Coming soon')}</span></h3><div class="ntc"><div class="cd"><b class="t"><i>${svI(LIC[d?'folder':'phone'])}</i>${d?_t('In your Google Drive'):_t('Only on this phone')}</b><p class="muted">${d?_t('«Questby» folder. They use your Google space, not Questby’s.'):_t('They will be lost if you clear the browser’s data, uninstall the app or change phone.')+(me1()?.google?'':' '+_t('To keep them in your Drive, sign in with Google.'))}</p></div></div>
  <div class="stt"><div><b>0</b>${_t('photos')}</div><div><b>0</b>${_t('videos')}</div><div><b>0 MB</b>${_t('in total')}</div></div>
  <div class="row">${d?`<button class="alt" data-a="soon" data-v="folder">${_t('Open the folder in Drive')}</button>`:me1()?.google?`<button class="alt" data-a="soon" data-v="drive">${_t('Save in Google Drive')}</button>`:''}<button class="alt" data-a="soon" data-v="export">${_t('Export memories')}</button>${d?`<button class="alt" data-a="soon" data-v="unlink">${_t('Disconnect Drive')}</button>`:''}</div>
  ${d?`<p class="fine">${_t('If you disconnect Drive, what is already there stays in your Drive and new things are saved only on this phone.')}</p>`:''}`};
@@ -828,9 +828,9 @@ function memOpen(v){const{g,q}=memOf(v),o=g||q;if(!o)return;const c=barOf(atsOf(
  <div class="xb"><button type="button" class="go" data-a="note" data-v="m:${v}">${_t('Write in the diary')}</button><button type="button" class="alt" data-a="addmem">${_t('Add a photo or video')}</button>${g?`<button type="button" class="alt" data-a="xgoal" data-v="${g.id}">${_t('See the boss')}</button>`:''}<button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
 // Before you start: what is saved and where, with Google, with email and without an account
 const intro=()=>{const row=(k,v,c='')=>`<dt>${k}</dt><dd${c?` class="${c}"`:''}>${v}</dd>`,card=(i,t,r)=>`<div class="cd"><b class="t"><i>${i}</i>${t}</b><dl>${r}</dl></div>`;
- return`<div class="lgw"><h1>SideQuest</h1><h2 class="lgi">${_t('Before you start: what is saved and where')}</h2>
+ return`<div class="lgw"><h1>Questby</h1><h2 class="lgi">${_t('Before you start: what is saved and where')}</h2>
  ${beta()}
- <div class="ntc">${card(G_ICON,_t('With Google'),row(_t('Game'),_t('In your account. You can open it on any phone or computer.'))+row(_t('Photos and videos'),_t('In your Google Drive, in the «SideQuest» folder. They use your Google space.'))+row(_t('If you clear data'),_t('You lose nothing.'),'good'))}
+ <div class="ntc">${card(G_ICON,_t('With Google'),row(_t('Game'),_t('In your account. You can open it on any phone or computer.'))+row(_t('Photos and videos'),_t('In your Google Drive, in the «Questby» folder. They use your Google space.'))+row(_t('If you clear data'),_t('You lose nothing.'),'good'))}
  ${card(svI(LIC.mail),_t('With email'),row(_t('Game'),_t('In your account.'))+row(_t('Photos and videos'),_t('Only on this phone.'))+row(_t('If you clear data'),_t('You lose the photos and videos.'),'bad'))}
  ${card(svI(LIC.phone),_t('Without an account'),row(_t('Everything'),_t('Only on this phone.'))+row(_t('If you clear data'),_t('You lose everything.'),'bad'))}</div>
  <p class="fine">${_t('«Clearing data» means clearing the browser’s data, uninstalling the app or changing phone. We never see the rest of your Drive or share your data, and you can delete your account whenever you want.')}</p>
@@ -838,7 +838,7 @@ const intro=()=>{const row=(k,v,c='')=>`<dt>${k}</dt><dd${c?` class="${c}"`:''}>
 function lgDraw(msg='',ok=false){const L=$('ld'),em=esc(lg.email);
  L.innerHTML=lg.m=='info'?intro():lg.m=='guest'?`<div class="lgw"><h2>${_t('Play without an account?')}</h2><p class="warn">${_t('Your game will be saved only in this browser. If you clear the browser’s data, use private browsing or change phone, you will lose it.')}</p><p class="muted">${_t('You can create an account later in Character, and your game will go with you.')}</p>
   <div class="row"><button type="button" class="alt" data-a="lback">${_t('Back')}</button><button type="button" class="go" data-a="lguestok">${_t('Play without an account')}</button></div></div>`
- :`<form id="lf" class="lgw" novalidate>${lg.free?`<button type="button" class="shut" data-a="lclose" aria-label="${_t('Close')}">${I('x')}</button>`:''}<h1>SideQuest</h1><p class="muted">${lg.m=='up'?_t('Create your account to keep your game safe and play it on your phone and computer.'):_t('Sign in to keep your game safe and play it on your phone and computer.')}</p>
+ :`<form id="lf" class="lgw" novalidate>${lg.free?`<button type="button" class="shut" data-a="lclose" aria-label="${_t('Close')}">${I('x')}</button>`:''}<h1>Questby</h1><p class="muted">${lg.m=='up'?_t('Create your account to keep your game safe and play it on your phone and computer.'):_t('Sign in to keep your game safe and play it on your phone and computer.')}</p>
   <button type="button" class="gg" data-a="gperm">${G_ICON}${_t('Continue with Google')}</button><p class="gl">${svI(LIC.folder)}${_t('Your photos and videos will go to your Google Drive')}</p><p class="or"><span>${_t('or with your email')}</span></p>
   <label>${_t('Email')}<input id="lem" type="email" autocomplete="email" inputmode="email" value="${em}" required></label>
   <label>${_t('Password')}<input id="lpw" type="password" autocomplete="${lg.m=='up'?'new-password':'current-password'}" minlength="6" required>${lg.m=='up'?`<small class="muted">${_t('At least 6 characters.')}</small>`:''}</label>
@@ -875,7 +875,7 @@ nsave(v){const t=$('ntx').value.trim(),[k,...r]=v.split(':'),id=r.join(':');if(k
  kcloud(){apply(cloudD)},async klocal(){cloudD=null;$('ad').close();await push();toast(_t('Saved in your account'))},acx(){if(!cloudD)$('ad').close()},
  lout(){acDraw(`<h2>${_t('Log out?')}</h2><p>${_t('Your game stays safe in your account. This device will forget it until you sign in again.')}</p><div class="row"><button type="button" class="alt" data-a="acx">${_t('Cancel')}</button><button type="button" class="go" data-a="loutok">${_t('Log out')}</button></div>`)},
  async loutok(){if(getL(DK))await push();const t=getL(PK);try{if(t)await Cloud.untoken(t);await Cloud.out()}catch{}wipe()},
- ldel(){const g=me1()?.google;acDraw(`<h2>${_t('Delete your account?')}</h2><p class="warn">${_t('Your SideQuest game is deleted: quests, bosses, town, characters and achievements.')} <b>${_t('This cannot be undone.')}</b></p><ul class="chk">${drv()?chk('y','folder','<b>'+_t('Your photos and videos are not deleted.')+'</b> '+_t('They stay in your Google Drive, in the «SideQuest» folder. If you want to remove them, delete them from Drive.'))+chk('','phone',_t('The copies on this phone are deleted.')):chk('','phone',_t('Your photos and videos on this phone are deleted too.'))}</ul>${g?`<p class="muted">${_t('Google will ask you to confirm it’s you.')}</p>`:`<label>${_t('Write your password to confirm')}<input id="dpw" type="password" autocomplete="current-password"></label>`}<p id="derr" class="err" role="alert" hidden></p>
+ ldel(){const g=me1()?.google;acDraw(`<h2>${_t('Delete your account?')}</h2><p class="warn">${_t('Your Questby game is deleted: quests, bosses, town, characters and achievements.')} <b>${_t('This cannot be undone.')}</b></p><ul class="chk">${drv()?chk('y','folder','<b>'+_t('Your photos and videos are not deleted.')+'</b> '+_t('They stay in your Google Drive, in the «Questby» folder. If you want to remove them, delete them from Drive.'))+chk('','phone',_t('The copies on this phone are deleted.')):chk('','phone',_t('Your photos and videos on this phone are deleted too.'))}</ul>${g?`<p class="muted">${_t('Google will ask you to confirm it’s you.')}</p>`:`<label>${_t('Write your password to confirm')}<input id="dpw" type="password" autocomplete="current-password"></label>`}<p id="derr" class="err" role="alert" hidden></p>
   <div class="row"><button type="button" class="alt" data-a="acx">${_t('Cancel')}</button><button type="button" class="go danger" data-a="ldelok">${_t('Delete for ever')}</button></div>`)},
  async ldelok(){const p=$('dpw')?.value,e=$('derr');try{await Cloud.remove(p);wipe()}catch(x){const m=authErr(x);if(m){e.textContent=m;e.hidden=false}}}});
 // --- Reminders: worked out from the dates, shown while the app is open and sent by push when it is closed ---
@@ -917,13 +917,13 @@ const ntfBox=()=>{const p=canN()?Notification.permission:'no';return`<h3>${_t('R
 const RAR={br:_t('Bronze'),sl:_t('Silver'),go:_t('Gold'),di:_t('Diamond'),my:_t('Mythic')},RO=['my','di','go','sl','br'];
 // Price by rarity: [things, pets and skins]
 const PRI={br:[60,200],sl:[120,350],go:[250,600],di:[500,1000],my:[1500,1500]};
-const PTR={br:'dog cat bunny hamster duck frog turtle hedgehog',sl:'fox raccoon redpanda capybara penguin owl parrot axolotl',go:'unicorn ghost slime mushroom golem',di:'dragon phoenix kitsune'};
+const PTR={br:'dog cat bunny hamster duck frog turtle hedgehog',sl:'fox raccoon redpanda capybara penguin owl parrot axolotl otter moose',go:'unicorn ghost golem raven starcat',di:'dragon kitsune wisp'};
 const petT=k=>Object.keys(PTR).find(t=>PTR[t].split(' ').includes(k))||'br';
 // Drawing styles for a pet: plain comes with it, the rest are bought for each pet
 const STT={ink:'br',sticker:'sl',clay:'go',hand:'di'};
 const SEA={n:_t('Winter season'),from:'2026-12-01',to:'2027-01-31'},inSea=()=>plus(0)>=SEA.from&&plus(0)<=SEA.to;
 // Things that are only earned: how to get them. A surprise shows as a black shape until you have it
-const EARN={'sk:rudolf:2':_t('Step 10 of the snow path'),'sk:snowman:1':_t('Step 20 of the snow path'),'sk:elf:2':_t('At the end of the snow path…'),'sk:gnome:2':_t('A 30-day streak'),'sk:santa:2':_t('Complete every season mission'),'sk:tio:0':_t('Something happens on 24 December…')};
+const EARN={'sk:rudolf:2':_t('Step 10 of the snow path'),'sk:snowman:1':_t('Step 5 of the snow path'),'sk:elf:2':_t('At the end of the snow path…'),'sk:gnome:2':_t('A 30-day streak'),'sk:santa:2':_t('Complete every season mission'),'sk:tio:0':_t('Something happens on 24 December…')};
 const SURP=new Set(['sk:elf:2','sk:tio:0']);
 const ITEMS=[
  ...['elf','snowman','gnome','santa','rudolf'].flatMap(k=>[0,1,2].map(v=>({id:`sk:${k}:${v}`,k:'skin',sk:k,v,t:Skins.SK[k].t,s:1}))),
@@ -952,8 +952,10 @@ const buyable=x=>!EARN[x.id];
 function tile(x,o={}){const sp=SURP.has(x.id)&&!has(x.id),hv=has(x.id),e=EARN[x.id],p=price(x);
  return`<button type="button" class="tl ${sp?'se sil':x.t}${o.big?' big':''}" data-a="buy" data-v="${x.id}">${o.tag?`<span class="tag">${o.tag}</span>`:''}<span class="rk">${RAR[x.t]}</span>${hv?'<span class="ok">✓</span>':''}${sp?'<span class="q">?</span>':''}${artOf(x)}<span class="nm">${sp?'???':esc(nameOf(x))}<i>${hv?_t('Yours'):e?(sp?_t('Surprise'):'🔒 '+_t('Earned only')):p?'🪙 '+p:_t('Free')}</i></span></button>`}
 const cnt=l=>{const n=l.filter(x=>has(x.id)).length;return`<span class="cnt">${n} ${_t('of')} ${l.length}</span>`};
-const sec=(t,l,o={})=>l.length?`<div class="sh"><b>${t}</b>${o.r||cnt(l)}</div><div class="${o.two?'g2':'g3'}">${l.map(x=>tile(x,o)).join('')}</div>`:'';
-const byR=l=>RO.map(t=>sec(RAR[t],l.filter(x=>x.t==t))).join('');
+const sec=(t,l,o={})=>l.length?`<div class="sh"><b>${t}</b>${o.r||cnt(l)}</div><div class="${o.two?'g2':'g3'}">${byP(l).map(x=>tile(x,o)).join('')}</div>`:'';
+// Outside featured, cheapest first
+const byP=l=>[...l].sort((a,b)=>price(a)-price(b)||RO.indexOf(b.t)-RO.indexOf(a.t));
+const byR=l=>[...RO].reverse().map(t=>sec(RAR[t],l.filter(x=>x.t==t))).join('');
 function bundle(ids,off,name,bg){const l=ids.map(i=>IT[i]),left=l.filter(x=>!has(x.id));if(!left.length)return'';const full=left.reduce((a,x)=>a+price(x),0),p=Math.round(full*(1-off));
  return`<div class="bun"${bg?` style="background:${bg}"`:''}><span class="off">-${Math.round(off*100)}%</span><b>${name}</b><small>${l.map(x=>esc(nameOf(x))).join(' + ')}</small><div class="brow">${l.map(artOf).join('')}</div><button type="button" class="btn" data-a="bun" data-v="${ids.join(',')}|${off}"><s>${full}</s>🪙 ${p}</button></div>`}
 const left=d=>{const n=Math.ceil((toD(d)-toD(plus(0)))/864e5)+1;return n>1?`${n} ${_t('days')}`:_t('today')};
@@ -962,12 +964,12 @@ function shopPages(){const t=plus(0),wk=Math.floor((toD(t)-toD('2026-01-05'))/(7
  if(inSea()){const sb=sea.filter(buyable);
   P.push(['sea','🎄 '+_t('Christmas'),`<div class="season"><div class="sh"><b>${_t('Featured')}</b><span class="tm">⏱ ${_t('until')} ${toD(SEA.to).toLocaleDateString(I18n.lang,{day:'numeric',month:'short'})}</span></div><div class="g2">${['sk:santa:0','sk:rudolf:0'].map(i=>tile(IT[i],{big:1,tag:_t('NEW')})).join('')}</div>
    ${bundle(['sk:gnome:0','sk:rudolf:1','d:X'],.3,_t('Christmas bundle'),'#120e2688')}
-   <div class="sh"><b>${_t('Today')}</b><span class="tm">⏱ ${_t('changes tomorrow')}</span></div><div class="g3">${pickN(sb.filter(x=>!has(x.id)&&x.k!='skin'||x.k=='skin'&&!has(x.id)),3,t).map(x=>tile(x)).join('')}</div>
+   <div class="sh"><b>${_t('Today')}</b><span class="tm">⏱ ${_t('changes tomorrow')}</span></div><div class="g3">${pickN(sb.filter(x=>!has(x.id)&&x.k!='skin'||x.k=='skin'&&!has(x.id)),3,t).sort((a,b)=>price(a)-price(b)).map(x=>tile(x)).join('')}</div>
    ${sec(_t('Skins'),sea.filter(x=>x.k=='skin'))}${sec(_t('Clothes'),sea.filter(x=>x.k=='wear'||x.k=='hat'))}${sec(_t('For your pet'),sea.filter(x=>x.k=='pa'))}${sec(_t('Town'),sea.filter(x=>x.k=='deco'))}</div>`])}
  const ab=all.filter(x=>!has(x.id)),f3=Math.floor((toD(t)-toD('2026-01-01'))/(3*864e5));
  const feat=pickN(ab.filter(x=>['di','go'].includes(x.t)),2,'f'+f3),day=pickN(ab.filter(x=>!feat.includes(x)),3,'d'+t),bl=pickN(all.filter(x=>x.k!='pet'),3,'b'+wk).map(x=>x.id);
  P.push(['all','⭐ '+_t('Always'),`<div class="sh"><b>${_t('Featured')}</b><span class="tm">⏱ ${_t('changes every 3 days')}</span></div><div class="g2">${feat.map(x=>tile(x,{big:1})).join('')}</div>
-  ${bundle(bl,.25,_t('Bundle of the week'),'linear-gradient(120deg,#3a2f8a,#7a3fb0)')}<div class="sh"><b>${_t('Shop of the day')}</b><span class="tm">⏱ ${_t('changes tomorrow')}</span></div><div class="g3">${day.map(x=>tile(x)).join('')||`<p class="muted">${_t('You have everything!')}</p>`}</div>${chestSec?chestSec():''}`]);
+  ${bundle(bl,.25,_t('Bundle of the week'),'linear-gradient(120deg,#3a2f8a,#7a3fb0)')}<div class="sh"><b>${_t('Shop of the day')}</b><span class="tm">⏱ ${_t('changes tomorrow')}</span></div><div class="g3">${byP(day).map(x=>tile(x)).join('')||`<p class="muted">${_t('You have everything!')}</p>`}</div>${chestSec?chestSec():''}`]);
  P.push(['char','🧑 '+_t('Character'),`<p class="muted">${_t('Hairstyles, faces, colours and drawing styles are free in Character. Here: hats and clothes.')}</p>${byR(all.filter(x=>x.k=='hat'||x.k=='wear'))}`]);
  P.push(['pet','🐾 '+_t('Pets'),`<p class="muted">${firstPet()?_t('Your first bronze pet is free.'):_t('Each pet comes with a drawing style of your choice.')}</p>${byR(all.filter(x=>x.k=='pet'))}${sec(_t('For your pet'),all.filter(x=>x.k=='pa'))}`]);
  P.push(['town','🏠 '+_t('Town'),byR(all.filter(x=>x.k=='deco'))]);

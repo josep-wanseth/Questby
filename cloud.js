@@ -1,4 +1,4 @@
-// SideQuest accounts: sign in with Google or with email and password, and keep the game in the cloud (Firebase).
+// Questby accounts: sign in with Google or with email and password, and keep the game in the cloud (Firebase).
 // The Firebase code is only downloaded when it is needed. Without firebase-config.js, accounts are off.
 window.Cloud=(()=>{
 const V='10.12.2',U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`,ready=!!window.FIREBASE_CONFIG?.apiKey;

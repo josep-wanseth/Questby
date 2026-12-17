@@ -1,4 +1,4 @@
-// SideQuest real weather. The weather of the city you write in Settings, from Open-Meteo (free, no account).
+// Questby real weather. The weather of the city you write in Settings, from Open-Meteo (free, no account).
 // Only the city name (to find it) and its coordinates (for the weather) are sent, nothing else from your game.
 window.Weather=(()=>{
 const GEO='https://geocoding-api.open-meteo.com/v1/search',API='https://api.open-meteo.com/v1/forecast',CK='sidequest-wx',AGE=30*6e4;

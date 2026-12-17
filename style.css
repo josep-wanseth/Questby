@@ -392,5 +392,6 @@ button.li{cursor:pointer}.li strong{font-size:15px;line-height:1.2}.li small{fon
 .buy{position:relative;border-radius:18px;padding:22px 10px 8px;background:radial-gradient(circle at 50% 40%,var(--t),var(--t2) 88%);margin-bottom:12px;color:#fff}.buy svg{width:100%;height:190px;display:block}
 .earn{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--line);font-weight:600;font-size:14px;text-align:center}.sty{flex-wrap:wrap;gap:6px}.sty button:disabled{opacity:.6}
 #pal .lk{opacity:.6}
-.lv span{white-space:nowrap}@media(max-width:430px){header h1{display:none}header{gap:8px;padding:9px 10px}.coh{padding:3px 8px;font-size:12px}.lv{font-size:12px}}
+.lv span{white-space:nowrap}@media(max-width:430px){header .brand{font-size:0;gap:0}header{gap:8px;padding:9px 10px}.coh{padding:3px 8px;font-size:12px}.lv{font-size:12px}}
 .tl .nm{width:100%;padding:0 5px;overflow-wrap:anywhere}
+header .brand{display:flex;align-items:center;gap:7px}header .brand img{width:28px;height:28px;border-radius:8px}

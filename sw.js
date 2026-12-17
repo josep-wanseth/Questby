@@ -1,6 +1,6 @@
 // Keeps a copy of the app so it opens without internet, shows the reminders that arrive by push,
 // and opens the app when one is tapped.
-const V='sidequest-3',APP=['./','index.html','style.css','i18n.js','firebase-config.js','cloud.js','buildings.js','worlds.js','theme.js','pets.js','skins.js','people.js','avatar.js','bosses.js','weather.js','app.js','manifest.json'];
+const V='questby-1',APP=['./','index.html','style.css','i18n.js','firebase-config.js','cloud.js','buildings.js','worlds.js','theme.js','pets.js','skins.js','people.js','avatar.js','bosses.js','weather.js','app.js','manifest.json','icons/icon.svg','icons/icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(APP)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!=V)await caches.delete(k);await self.clients.claim()})()));
 // The app's own files come from the internet when there is a connection, so changes arrive at once, and from the copy when there is not.
@@ -13,6 +13,6 @@ async function fresh(r){const c=await caches.open(V);
  catch{return await c.match(r,{ignoreSearch:true})||(r.mode=='navigate'&&await c.match('./'))||Response.error()}}
 async function kept(r){const c=await caches.open(V),m=await c.match(r);if(m)return m;const n=await fetch(r);if(n.ok||n.type=='opaque')c.put(r,n.clone());return n}
 self.addEventListener('push',e=>{let d={};try{const j=e.data.json();d=j.data||j.notification||j}catch{}
- e.waitUntil(self.registration.showNotification(d.title||'SideQuest',{body:d.body||'',tag:d.tag||undefined}))});
+ e.waitUntil(self.registration.showNotification(d.title||'Questby',{body:d.body||'',tag:d.tag||undefined}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();
  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>l.length?l[0].focus():clients.openWindow('./')))});

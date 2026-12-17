@@ -1,4 +1,4 @@
-// SideQuest pets: 24 animals, real and magic. Each stands on y=0, about 50 units tall, and leans a little to the left.
+// Questby pets: 26 animals, real and magic. Each stands on y=0, about 50 units tall, and leans a little to the left.
 // draw(k,fur,colour,finish): fur and colour are optional (each pet has its own); the finish is one of People.FI
 window.Pets=(()=>{let PL=0,ST=0;
 const INK='#2c1f3d';
@@ -245,17 +245,12 @@ unicorn:{n:_t('Unicorn|pet'),k:'magic',f:(s='#fbf7ff',c='#b9a0ff')=>{const sh='#
  +eyes(-8,-32.4,11)+L('M-17.2-36.8l-2.2-1.6M-15.4-38.2l-1.4-2.2M1.2-36.8l2.2-1.6',INK,1.3)
  +cheeks(-8,-27.4,21)+smile(-10,-21.8,2,INK,1.3)
  +star(-22,-48,3.4,'#fff2a8')+star(17,-50,2.4,'#ffffff')}},
-phoenix:{n:_t('Phoenix|pet'),k:'magic',f:(s='#ff7a2e',c='#ffd54a')=>{const y='#ffd54a',r='#e8432c',be='#ffe7a0';return ''
- +D('M-21-22q-3-4 0-8q1 4 3 4q-1 3-3 4z','#ffd54a')+D('M21-36q-2-3 0-6q1 3 2 3q-1 2-2 3z','#ffb630')
- +D('M12-14q16-2 22-14q-2 10-8 15q8-2 12-8q-2 12-14 15q-8 2-14-2z',r)+D('M12-14q12-2 17-10q-1 8-6 11q5 0 8-3q-3 7-11 8q-5 1-8-2z',y)
- +L('M-4-1v-4M4-1v-4',c,2)+L('M-7-1h6M1-1h6',dk(c,.15),1.6)
- +O(0,-17,15.4,s,13.6)+O(-1,-12,9.4,be,7.8)
- +OR(12,-18,5.2,9.6,-20,dk(s,.12))+D('M14-12l7 5-1-7z',y)
- +O(-2,-33,13.2,s,12.4)
- +D('M-6-44q-4-9 1-16q1 6 5 8q1-6 6-8q-2 7 0 12q-6 3-12 4z',y)+D('M-4-45q-2-6 1-10q1 4 3 5q1-3 3-4q-1 4 0 7q-4 2-7 2z',r)
- +eyes(-2,-34,11)+cheeks(-2,-28,20)
- +D('M-5.4-30.4q3.4-2 6.8 0l-3.4 5.2z','#ffb630')
- +star(-20,-40,3,'#fff2a8')+star(18,-44,2.4,'#ffe07a')+star(-22,-12,2,'#ffe07a')}},
+wisp:{n:_t('Will-o’-the-wisp|pet'),k:'magic',f:(s='#7fe0ff',c='#ffffff')=>{const b=lt(s,.55);return ''
+ +O(0,-4,14,s,3,'opacity=".25"')
+ +D('M0-58q6 10 4 16q6-4 6-10q8 12 4 24q-2 14-14 14t-14-14q-2-10 4-18q0 6 4 8q-2-10 6-20z',s)
+ +D('M0-46q4 8 2 12q4-2 4-6q4 8 2 14q-2 8-8 8t-8-8q0-6 4-10q0 4 2 4q-1-6 2-14z',b)
+ +eyes(-1,-24,10,.9)+cheeks(-1,-19,18,.9)+smile(-1,-17,2,INK,1.2)
+ +star(-16,-46,2.6,c)+star(15,-50,2,c)+star(18,-14,1.8,b)}},
 ghost:{n:_t('Little ghost|pet'),k:'magic',f:(s='#f6f4ff',c='#b9a0ff')=>{const sh='#d9d3f2';return ''
  +(ST?'':O(0,1,11,'#0b0a1a',2.6,'opacity=".35"'))
   +D('M-16-12Q-19-47 0-49Q19-47 16-12Q13-6 9.6-11Q6.4-5 3.2-11Q0-5-3.2-11Q-6.4-5-9.6-11Q-13-6-16-12z',s)
@@ -265,25 +260,18 @@ ghost:{n:_t('Little ghost|pet'),k:'magic',f:(s='#f6f4ff',c='#b9a0ff')=>{const sh
  +eyes(-1,-32,12)+cheeks(-1,-26.4,22)
  +O(-1,-24.8,3.4,'#6b3a5a',3.2)+O(-1,-23,2,'#ff8aa5',1.4)
  +star(20,-46,2.8,'#ffffff')+star(-21,-40,2,'#dcd3ff')}},
-slime:{n:_t('Slime|pet'),k:'magic',f:(s='#57d4c0',c='#ffd34d')=>{const d2=dk(s,.2),l2=lt(s,.35);return ''
- +D('M0-44Q5-33 15-27Q25-20 22-9Q20 0 0 0Q-20 0-22-9Q-25-20-15-27Q-5-33 0-44z',s)
- +D('M-20-6Q-16 0 0 0Q16 0 20-6Q14-2 0-2Q-14-2-20-6z',d2)
- +D('M0-40Q4-31 12-26Q20-20 18-10Q10-22 0-40z',l2,'opacity=".55"')
- +O(10,-9,4.6,c,4.6)+O(10,-9,3,lt(c,.35),3)+L('M10-11v4',dk(c,.2),1)
- +O(-14,-12,2.2,l2)+O(15,-20,1.4,l2)+O(-6,-5,1.4,l2)
- +OR(-9,-27,3.4,6,30,'#fff','opacity=".8"')+O(-4,-35,1.6,'#fff',1.6,'opacity=".8"')
- +eyes(-2,-19,12)+cheeks(-2,-13.6,22)
- +smile(-5,-12.4,3,INK,1.6)}},
-mushroom:{n:_t('Little mushroom|pet'),k:'magic',f:(s='#e84a3c',c='#fff1d8')=>{const st='#fff1d8',un='#f3d7b0';return ''
- +O(-6,-1.4,5,dk(st,.25),2.4)+O(6,-1.4,5,dk(st,.25),2.4)
- +OR(-13,-15,3.4,6,30,st)+OR(13,-15,3.4,6,-30,st)
- +R(-11,-28,22,26,st,10)
- +D('M-24-30Q-24-55 0-55Q24-55 24-30Q12-25 0-25Q-12-25-24-30z',s)
- +D('M-22-30Q-11-26 0-26Q11-26 22-30Q11-28.6 0-28.6Q-11-28.6-22-30z',un)
- +O(-12,-44,4.6,'#fff',4.2)+O(4,-49,3.6,'#fff',3.2)+O(14,-38,3.2,'#fff',3)+O(-3,-37,2.6,'#fff',2.4)+O(-19,-35,2,'#fff',1.8)
- +eyes(0,-16,11)+cheeks(0,-10.4,20)
- +smile(-2.4,-9.6,2.4,INK,1.4)
- +O(-25,-16,1.8,'#fff6a0')+O(-28,-24,1.2,'#fff6a0')+O(25,-12,1.6,'#fff6a0')+O(28,-22,1.1,'#fff6a0')+star(-21,-48,2.4,'#fff6a0')}},
+starcat:{n:_t('Star cat|pet'),k:'magic',f:(s='#2e3a7a',c='#fff3a8')=>{return ''
+ +L('M21-17q9-3 10-11q.5-4-2.5-6',s,5)+quad(s,lt(s,.2),{paw:0})
+ +D('M-18-40l-3-12 10 6zM4-40l3-12-10 6z',s)+D('M-17-43l-1.6-6 5 3zM3-43l1.6-6-5 3z',lt(s,.3))
+ +O(-7,-32,14,s,12.6)
+ +L('M2-22l8-2 6 4 8-8',c,.8,'opacity=".7"')+[[2,-22],[10,-24],[16,-20],[24,-28],[-14,-46],[8,-46]].map(([x,y])=>star(x,y,2.2,c)).join('')
+ +eyes(-7,-33,11)+cheeks(-7,-27,21)+nose(-7,-28,'#ff9ec4',.8)+smile(-7,-25,2,lt(s,.6),1.2)}},
+raven:{n:_t('Odin’s raven|pet'),k:'magic',f:(s='#3a3550',c='#ffd34d')=>{const l=lt(s,.18);return ''
+ +L('M-4-1v-5M4-1v-5',c,2)+L('M-7-1h6M1-1h6',c,1.6)
+ +D('M10-16q14 0 18 6q-8 0-16 2z',l)+O(0,-18,14,s,13)+OR(10,-19,5,9,-20,l)+O(-2,-14,8,l,7)
+ +O(-2,-33,12.6,s,12)+puffs([[-2,-45,3],[2,-46,2.6]],[s])
+ +O(-7.5,-34,5,c,5)+O(3.5,-34,5,c,5)+eyes(-2,-34,11)+cheeks(-2,-28,20)
+ +D('M-8-30q6-3 12 0l-6 6z','#ffb52e')+star(-18,-44,3,c)}},
 golem:{n:_t('Golem|pet'),k:'magic',f:(s='#9aa1b3',c='#7cefff')=>{const d2=dk(s,.18),mo='#5fae5a',cr='#b58cff';return ''
  +R(-10,-11,8.4,11,d2,3)+R(2,-11,8.4,11,d2,3)
  +R(-13.6,-29,27.2,20,s,7)+R(-24,-29,9,17,d2,4.4)+R(15,-29,9,17,d2,4.4)
@@ -313,10 +301,28 @@ const ok=k=>Object.hasOwn(PETS,k)?k:'dog';
 // f: the finish. Ink gets plain faces (no shine, no blush); a sticker has no shadow of its own
 // Accessories from the shop: a hat on the head or something round the neck.
 // Where each pet's head top is (x, y, size) and its neck (x, y, half width)
+// Otter: stands up holding a pebble, like otters do
+PETS.otter={n:_t('Otter|pet'),k:'real',f:(s='#8a5a3a',c='#9aa3b8')=>{const cr='#efdcc0',d=dk(s,.18);return ''
+ +D('M12-6q12 1 19-7q1 8-6 12q-6 3-13 1z',s)
+ +leg(-7,-9,7.4,9,d)+leg(9,-9,7.4,9,d)+O(-7,-1.4,4.4,dk(s,.3),2)+O(9,-1.4,4.4,dk(s,.3),2)
+ +O(1,-18,13.4,s,14.4)+O(-1,-15.6,8.8,cr,11)
+ +O(-13.4,-45,3.4,s)+O(9.4,-45,3.4,s)+O(-13.4,-45,1.6,d)+O(9.4,-45,1.6,d)
+ +O(-2,-37,13,s,11.8)+O(-2,-31,8.2,cr,5.8)
+ +eyes(-2,-39,10.4)+cheeks(-2,-32.6,20)+nose(-2,-33.4)+smile(-2,-29.4,2,INK,1.2)
+ +L('M-8-32h-6M-8-30.4l-5.6 1.4M4-32h6M4-30.4l5.6 1.4',INK,.7)
+ +O(-1,-21,5.2,c,4.2)+O(-2.4,-22.4,1.6,lt(c,.5),1)
+ +OR(-7.6,-20,4.2,3,-20,s)+OR(5.6,-20,4.2,3,20,s)}};
+// Moose calf, for Sweden: soft antler buds and a big nose
+PETS.moose={n:_t('Moose calf|pet'),k:'real',f:(s='#8a5a36',c='#d8343a')=>{const cr='#d9b48a',an='#e8c98a';return ''
+ +leg(-8,-14,6.4,14,dk(s,.15))+leg(14,-14,6.4,14,dk(s,.15))+O(6,-20,16,s,10)+leg(-2,-13,6.8,13,s)+leg(19,-13,6.8,13,s)
+ +collar(-8,-24,9,c)
+ +D('M-20-46q-8-2-10-8q4 1 6 0q-4-3-4-8q4 3 7 3q0-4 2-6q1 5 4 8zM4-46q8-2 10-8q-4 1-6 0q4-3 4-8q-4 3-7 3q0-4-2-6q-1 5-4 8z',an)
+ +O(-8,-34,12,s,11.6)+OR(-10,-25,8,6,0,cr)+O(-12,-26,1.2,INK,1.6)+O(-7,-26,1.2,INK,1.6)
+ +eyes(-8,-37,10)+cheeks(-8,-31,21)}};
 const SPOT={dog:[-7,-43,1,-7,-19,10],cat:[-8,-41,1,-8,-18,10],bunny:[-8,-37,.85,-8,-16,9],hamster:[-2,-42,1,0,-15,13],fox:[-8,-40,1,-8,-17,10],raccoon:[-7,-42,1,-8,-18,10],
  redpanda:[-8,-40,1,-8,-15,10],capybara:[-8,-37,1,-8,-15,11],hedgehog:[-10,-27,.8,-11,-8,8],penguin:[0,-42,1,0,-17,14],duck:[-7,-40,.95,-7,-19,10],owl:[0,-40,1.1,0,-21,12],
  parrot:[-3,-45,.9,-3,-25,8],turtle:[-25,-25,.7,-24,-13,6],frog:[0,-39,1,0,-17,12],axolotl:[-8,-34,1,-8,-15,10],dragon:[-10,-38,1,-10,-17,10],unicorn:[-8,-36,.95,-6,-16,9],
- phoenix:[-7,-38,.95,-7,-20,9],ghost:[-2,-48,1,-2,-24,14],slime:[-2,-38,.9,-2,-14,16],mushroom:[-2,-55,1.1,-2,-15,10],golem:[-2,-45,1.1,-2,-27,14],kitsune:[-8,-38,1,-8,-16,10]};
+ wisp:[0,-55,.85,0,-11,10],starcat:[-7,-42,1,-7,-19,10],ghost:[-2,-48,1,-2,-24,14],raven:[-2,-43,.95,-2,-21,9],golem:[-2,-45,1.1,-2,-27,14],kitsune:[-8,-38,1,-8,-16,10],otter:[-2,-46,.95,-2,-26,9],moose:[-8,-45,.95,-8,-22,9]};
 const ACC={none:_t('Nothing|pet accessory'),santa:_t('Santa hat'),antlers:_t('Reindeer antlers'),scarf:_t('Christmas scarf'),crown:_t('Crown'),bow:_t('Bow'),bandana:_t('Bandana')},NECK=['scarf','bandana'];
 const HAT={santa:()=>D('M-13 0Q-11-16-1-19Q9-21 15-7Q10-10 7-7L4 0z','#d8343a')+O(15,-7,3.6,'#fff')+R(-15,-3,30,7,'#fff',3.5),
  antlers:()=>L('M-12 2q-3-4-1-6M-13-4q-5-6-3-13M-15-12l-5-3M-14-9l4-4M12 2q3-4 1-6M13-4q5-6 3-13M15-12l5-3M14-9l-4-4','#8a5a32',3)+D('M-14 3Q0-4 14 3','none','stroke="#d8343a" stroke-width="2.6" stroke-linecap="round"'),

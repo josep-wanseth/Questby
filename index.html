@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SideQuest</title>
+<title>Questby</title>
 <meta name="description" content="Turn your to-dos and calendar into side quests in an illustrated town you build yourself.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Caprasimo&family=Figtree:wght@400;600;800&family=Fredoka:wght@400;600;700&family=Grandstander:wght@400;600;800&family=Lexend:wght@400;600;800&family=Lilita+One&family=Nunito:wght@400;600;800;900&family=Pixelify+Sans:wght@700&family=Rubik:wght@400;600;800;900&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#211c44">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#1b2a5c">
 <!-- Dark unless the player picked light or "like the phone"; set before the page paints so it never flashes light -->
 <script>{let a='dark';try{a=JSON.parse(localStorage.getItem('sidequest'))?.ap||a}catch{}if(a!='auto')document.documentElement.dataset.theme=a}</script>
 </head>
 <body data-tab="map">
-<header><button id="avh" data-a="tab" data-v="hero" aria-label="My character"></button><h1>SideQuest</h1><div class="lv"><div><span id="lvt"></span><span id="lvx"></span></div><div class="bar"><i id="lvb"></i></div></div><button id="coh" class="coh" data-a="shop" aria-label="Coins: open the shop"></button></header>
+<header><button id="avh" data-a="tab" data-v="hero" aria-label="My character"></button><h1 class="brand"><img src="icons/icon.svg" alt="">Questby</h1><div class="lv"><div><span id="lvt"></span><span id="lvx"></span></div><div class="bar"><i id="lvb"></i></div></div><button id="coh" class="coh" data-a="shop" aria-label="Coins: open the shop"></button></header>
 <main>
 <div id="mw"><div id="map" aria-label="Town map"><div id="world"></div></div>
 <div id="tbar"><button id="plb" data-a="plans"></button><button id="dcb" data-a="deco"></button><button data-a="menu" id="mk" aria-expanded="false" aria-controls="menu"></button></div><div id="wxl" aria-hidden="true"></div><button id="wxb" data-a="wx" hidden></button><div id="zm"><button data-a="zin" id="zin"></button><button data-a="zout" id="zout"></button></div>

@@ -1,4 +1,4 @@
-// SideQuest worlds. The town is a grid of tiles: 36, 48 or 60 building plots of 2×2 tiles with one-tile streets between them.
+// Questby worlds. The town is a grid of tiles: 36, 48 or 60 building plots of 2×2 tiles with one-tile streets between them.
 // The user paints the rest (water, trees, animals...). A look is {f world, e season, l light}: it only changes how tiles are drawn.
 window.Worlds=(()=>{
 // --- Grid ---

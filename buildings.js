@@ -1,4 +1,4 @@
-// SideQuest buildings: 15 models in 4 styles. A saved look is{m model, e style, c colour, w wall, x decoration}.
+// Questby buildings: 15 models in 4 styles. A saved look is{m model, e style, c colour, w wall, x decoration}.
 window.Buildings=(()=>{
 const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const mx=(a,b,t)=>{const x=hx(a),y=hx(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};

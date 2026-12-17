@@ -1,4 +1,4 @@
-// SideQuest skins: closed characters and pets from the shop. They take no clothes; only the drawing style (People.FI) changes.
+// Questby skins: closed characters and pets from the shop. They take no clothes; only the drawing style (People.FI) changes.
 // Characters stand on y=0 and are about 100 units tall; pets about 50 and lean a little to the left, like Pets.
 // draw(k,v): k a skin key, v the model (0, 1 or 2) while the final one is being chosen
 window.Skins=(()=>{let tioN=0;

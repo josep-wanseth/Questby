@@ -1,4 +1,4 @@
-# SideQuest
+# Questby
 
 Turn your to-dos and calendar into side quests in an illustrated town you build yourself.
 
@@ -86,7 +86,7 @@ Every 10 minutes, `.github/workflows/reminders.yml` runs `tools/send-reminders.m
 | --- | --- |
 | `index.html`, `style.css`, `app.js` | The app |
 | `people.js` | Characters and their drawing styles |
-| `pets.js` | The 24 pets |
+| `pets.js` | The 26 pets |
 | `avatar.js` | Profile avatars |
 | `bosses.js` | Boss monsters: five shapes, 15 themes, colours and sizes |
 | `buildings.js` | Buildings |
