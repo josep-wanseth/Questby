@@ -6,6 +6,12 @@ const EMU=['127.0.0.1','localhost'].includes(location.hostname)&&localStorage.ge
  CFG=EMU?{apiKey:'demo-key',authDomain:'demo-questby.firebaseapp.com',projectId:'demo-questby',appId:'demo'}:window.FIREBASE_CONFIG;
 const V='10.12.2',U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`,ready=!!CFG?.apiKey;
 let A,F,fb,auth,db,user=null,started=null;
+// Google's own account picker: it works inside the installed app too, where the Firebase window cannot report back
+const GID=!EMU&&window.GOOGLE_CLIENT_ID,gsi=GID&&new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=no;document.head.append(s)});
+gsi?.catch(()=>{});
+const gToken=()=>new Promise((ok,no)=>google.accounts.oauth2.initTokenClient({client_id:GID,scope:'openid email profile',
+ callback:r=>r.error?no(Object.assign(new Error(r.error),{code:'auth/'+r.error})):ok(r.access_token),
+ error_callback:e=>no(Object.assign(new Error(e.type),{code:e.type=='popup_closed'?'auth/popup-closed-by-user':e.type=='popup_failed_to_open'?'auth/popup-blocked':'auth/'+e.type}))}).requestAccessToken());
 function init(){if(!ready)return Promise.reject(Object.assign(new Error('off'),{code:'off'}));
  return started??=(async()=>{const[app,a,f]=await Promise.all(['app','auth','firestore'].map(m=>import(U(m))));A=a;F=f;
   fb=app.initializeApp(CFG);auth=a.getAuth(fb);auth.languageCode=I18n.lang;db=f.getFirestore(fb);
@@ -18,7 +24,7 @@ const signed=r=>(user=r.user);
 return{ready,init,
  get user(){return user&&{uid:user.uid,email:user.email,google:isG(user)}},
  // Google opens a window; where windows are blocked, the whole page goes to Google and comes back
- google:()=>go(async()=>{const p=new A.GoogleAuthProvider();try{return signed(await A.signInWithPopup(auth,p))}catch(e){if(e.code=='auth/popup-blocked'){await A.signInWithRedirect(auth,p);return null}throw e}}),
+ google:()=>go(async()=>{const p=new A.GoogleAuthProvider();if(GID){await gsi;return signed(await A.signInWithCredential(auth,A.GoogleAuthProvider.credential(null,await gToken())))}try{return signed(await A.signInWithPopup(auth,p))}catch(e){if(e.code=='auth/popup-blocked'){await A.signInWithRedirect(auth,p);return null}throw e}}),
  signIn:(e,p)=>go(async()=>signed(await A.signInWithEmailAndPassword(auth,e,p))),
  signUp:(e,p)=>go(async()=>signed(await A.createUserWithEmailAndPassword(auth,e,p))),
  reset:e=>go(()=>A.sendPasswordResetEmail(auth,e)),
