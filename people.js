@@ -93,7 +93,9 @@ function person(o){
 const AG={child:_t('Child'),adult:_t('Adult'),elder:_t('Elderly')},FUR=['#f6d2b3','#e0a878','#a86b42','#6b4028','#8d8a99','#f7f3ea',...SK.slice(5)];
 // The 8 ready-made characters: body, eyes, hair, hair colour, skin, clothes, colour, accessory
 const PRE=[['bighead','shiny','short',1,1,'adventure',0,'none'],['compact','white','bald',0,4,'hoodie',1,'beard'],['balanced','shiny','mohawk',5,0,'coat',2,'glasses'],['lanky','shiny','short',0,3,'tshirt',3,'headphones'],
-['bighead','sparkle','long',2,0,'adventure',4,'none'],['balanced','shiny','headscarf',6,2,'coat',5,'none'],['compact','white','braids',0,3,'dress',1,'none'],['bean','shiny','bun',3,1,'tshirt',2,'glasses']].map(x=>({o:{b:x[0],e:x[1],h:x[2],hc:x[3],s:x[4],w:x[5],c:x[6],a:x[7],g:'adult'}}));
+['bighead','sparkle','long',2,0,'adventure',4,'none'],['balanced','shiny','headscarf',6,2,'coat',5,'none'],['compact','white','braids',0,3,'dress',1,'none'],['bean','shiny','bun',3,1,'tshirt',2,'glasses'],
+['bean','dot','curls',1,2,'hoodie',0,'none'],['lanky','sparkle','pigtails',3,1,'dress',4,'none'],['compact','shiny','fringe',4,3,'tshirt',5,'headphones'],['bighead','white','short',2,4,'coat',3,'beard'],
+['balanced','dot','long',5,0,'hoodie',2,'glasses'],['bean','sparkle','bald',0,2,'adventure',6,'none'],['lanky','shiny','bun',6,1,'coat',0,'none'],['bighead','dot','braids',1,3,'tshirt',1,'headphones']].map(x=>({o:{b:x[0],e:x[1],h:x[2],hc:x[3],s:x[4],w:x[5],c:x[6],a:x[7],g:'adult'}}));
 const pick=(t,k,d)=>Object.hasOwn(t,k)?k:d,col=(l,v)=>/^#[0-9a-f]{6}$/i.test(v)?v:l[v]||l[0];
 // Saved look -> data ready to draw
 const own=(t,v)=>v==null||v<0?'':col(t,v);

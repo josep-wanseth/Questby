@@ -1,6 +1,11 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Not sure? Skip it and change it later in Character.":"¿No te decides? Sáltatelo y cámbialo luego en Personaje.",
+"Press one. Then you can change anything you like.":"Pulsa uno. Luego puedes cambiarle lo que quieras.",
+"Modify":"Modificar",
+"This one!":"¡Este!",
+"Not sure? You can skip this with «Decide later» and change your character whenever you want in Character.":"¿No te decides? Puedes saltarte esto con «Decidir luego» y cambiar tu personaje cuando quieras en Personaje.",
 "Change the photo":"Cambiar la foto",
 "Use a photo as icon":"Usar una foto como icono",
 "Icon changed":"Icono cambiado",
