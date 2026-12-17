@@ -1,6 +1,14 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Moving around the town":"Moverse por el pueblo",
+"Walk":"Caminar",
+"Teleport":"Teletransporte",
+"Shopping list":"Lista de la compra",
+"Milk, eggs… and press Enter":"Leche, huevos… y pulsa Intro",
+"You often buy":"Sueles comprar",
+"The list is empty.":"La lista está vacía.",
+"Shopping done":"Compra hecha",
 "Not sure? Skip it and change it later in Character.":"¿No te decides? Sáltatelo y cámbialo luego en Personaje.",
 "Press one. Then you can change anything you like.":"Pulsa uno. Luego puedes cambiarle lo que quieras.",
 "Modify":"Modificar",
