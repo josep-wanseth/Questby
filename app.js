@@ -977,19 +977,19 @@ function shopPages(){const t=plus(0),wk=Math.floor((toD(t)-toD('2026-01-05'))/(7
  if(inSea()){const sb=sea.filter(buyable);
   P.push(['sea','🎄 '+_t('Christmas'),`<div class="season"><div class="sh"><b>${_t('Featured')}</b><span class="tm">⏱ ${_t('until')} ${toD(SEA.to).toLocaleDateString(I18n.lang,{day:'numeric',month:'short'})}</span></div><div class="g2">${['sk:santa:0','sk:rudolf:0'].map(i=>tile(IT[i],{big:1,tag:_t('NEW')})).join('')}</div>
    ${bundle(['sk:gnome:0','sk:rudolf:1','d:X'],.3,_t('Christmas bundle'),'#120e2688')}
-   <div class="sh"><b>${_t('Today')}</b><span class="tm">⏱ ${_t('changes tomorrow')}</span></div><div class="g3">${pickN(sb.filter(x=>!has(x.id)&&x.k!='skin'||x.k=='skin'&&!has(x.id)),3,t).sort((a,b)=>price(a)-price(b)).map(x=>tile(x)).join('')}</div>
-   ${sec(_t('Skins'),sea.filter(x=>x.k=='skin'))}${sec(_t('Clothes'),sea.filter(x=>x.k=='wear'||x.k=='hat'))}${sec(_t('For your pet'),sea.filter(x=>x.k=='pa'))}${sec(_t('Town'),sea.filter(x=>x.k=='deco'))}</div>`])}
+   ${sec(_t('Skins'),sea.filter(x=>x.k=='skin'))}${sec(_t('Clothes'),sea.filter(x=>x.k=='wear'||x.k=='hat'))}${sec(_t('Town'),sea.filter(x=>x.k=='deco'))}</div>`])}
  const ab=all.filter(x=>!has(x.id)),f3=Math.floor((toD(t)-toD('2026-01-01'))/(3*864e5));
- const feat=pickN(ab.filter(x=>['di','go'].includes(x.t)),2,'f'+f3),day=pickN(ab.filter(x=>!feat.includes(x)),3,'d'+t),bl=pickN(all.filter(x=>x.k!='pet'),3,'b'+wk).map(x=>x.id);
+ const feat=pickN(ab.filter(x=>['di','go'].includes(x.t)),2,'f'+f3),bl=pickN(all.filter(x=>x.k!='pet'),3,'b'+wk).map(x=>x.id);
  P.push(['all','⭐ '+_t('Always'),`<div class="sh"><b>${_t('Featured')}</b><span class="tm">⏱ ${_t('changes every 3 days')}</span></div><div class="g2">${feat.map(x=>tile(x,{big:1})).join('')}</div>
-  ${bundle(bl,.25,_t('Bundle of the week'),'linear-gradient(120deg,#3a2f8a,#7a3fb0)')}<div class="sh"><b>${_t('Shop of the day')}</b><span class="tm">⏱ ${_t('changes tomorrow')}</span></div><div class="g3">${byP(day).map(x=>tile(x)).join('')||`<p class="muted">${_t('You have everything!')}</p>`}</div>${chestSec?chestSec():''}`]);
+  ${bundle(bl,.25,_t('Bundle of the week'),'linear-gradient(120deg,#3a2f8a,#7a3fb0)')}`]);
+ P.push(['ch','🧰 '+_t('Chests'),chestSec?chestSec():'']);
  P.push(['char','🧑 '+_t('Character'),`<p class="muted">${_t('Hairstyles, faces, colours and drawing styles are free in Character. Here: hats and clothes.')}</p>${byR(all.filter(x=>x.k=='hat'||x.k=='wear'))}`]);
- P.push(['pet','🐾 '+_t('Pets'),`<p class="muted">${firstPet()?_t('Your first bronze pet is free.'):_t('Each pet comes with a drawing style of your choice.')}</p>${byR(all.filter(x=>x.k=='pet'))}${sec(_t('For your pet'),all.filter(x=>x.k=='pa'))}`]);
+ P.push(['pet','🐾 '+_t('Pets'),`<p class="muted">${firstPet()?_t('Your first bronze pet is free.'):_t('Each pet comes with a drawing style of your choice.')}</p>${byR(all.filter(x=>x.k=='pet'))}${sec(_t('For your pet'),ITEMS.filter(x=>x.k=='pa'))}`]);
  P.push(['town','🏠 '+_t('Town'),byR(all.filter(x=>x.k=='deco'))]);
  return P}
 let shopPg=0;
 function shopDraw(keep){const P=shopPages(),d=$('shp'),sc=d.querySelector('.pgs')?.scrollLeft||0,tops=[...d.querySelectorAll('.pg')].map(p=>p.scrollTop);shopPg=Math.min(shopPg,P.length-1);
- d.innerHTML=`<div class="shd"><b>${_t('Shop')}</b><span class="coh">🪙 <b>${S.co||0}</b><small> / ${CO.max}</small></span><button type="button" class="alt" data-a="shopx" aria-label="${_t('Close')}">✕</button></div>
+ d.innerHTML=`<div class="shd"><b>${_t('Shop')}</b><span class="coh">🪙 <b>${S.co||0}</b><small> / ${CO.max}</small></span><button type="button" class="alt" data-a="shopx" aria-label="${_t('Close')}">${I('x')}</button></div>
  <div class="stb" role="tablist">${P.map(([k,n],i)=>`<button type="button" role="tab" data-a="shopg" data-v="${i}" aria-selected="${i==shopPg}">${n}</button>`).join('')}</div>
  <div class="pgs">${P.map(([k,n,h])=>`<section class="pg" aria-label="${n}">${h}</section>`).join('')}</div>`;
  const pg=d.querySelector('.pgs');if(keep){pg.scrollLeft=sc;d.querySelectorAll('.pg').forEach((p,i)=>p.scrollTop=tops[i]||0)}else requestAnimationFrame(()=>pg.scrollLeft=shopPg*pg.clientWidth);
@@ -1110,7 +1110,11 @@ function chestGo(t,buy){if(buy){if((S.co||0)<CH[t].p)return;S.co-=CH[t].p}else{i
  L.forEach((k,i)=>setTimeout(()=>st(k,i==L.length-1),i*480));
  const end=L.length*480+420;setTimeout(()=>{const e=$('chst');if(e){e.parentNode.classList.add('op');$('chl').textContent=RAR[fin]}if(e)e.innerHTML=chestSvg(t,{open:1,ray:RCOL[fin],glow:RCOL[fin]})+(x?`<div class="chi">${artOf(x)}</div>`:'<div class="chi c">🪙</div>')},end);
  setTimeout(show,end+900)}
-chestSec=()=>`<div class="sh"><b>${_t('Chests')}</b><span class="tm">${_t('odds shown')}</span></div><div class="g2 chg">${CHS.map(t=>`<button type="button" class="tl ${CH[t].c}" data-a="chest" data-v="${t}">${chestSvg(t)}<span class="nm">${CH[t].n}<i>${chs()[t]?`${_t('You have')} ${chs()[t]}`:'🪙 '+CH[t].p}</i></span></button>`).join('')}</div>`;
+// The chests in the shop: each with what can come out of it, how many you have, and buy (asks first) or open
+chestSec=()=>`<p class="muted">${_t('If you already have what comes out, you get half its price in coins.')}</p><div class="schl">${CHS.map(t=>{const n=chs()[t]||0,can=(S.co||0)>=CH[t].p;return`<div class="schc" data-t="${CH[t].c}"><div class="schi">${chestSvg(t)}${n?`<i class="schn" aria-label="${_t('You have')} ${n}">${n}</i>`:''}</div>
+ <div class="scht"><b>${CH[t].n}</b><div class="odds">${oddsTxt(t)}</div>${t=='g'||t=='d'?`<small>${_t('Diamond guaranteed in')} ${PITY-Math.min(PITY-1,S.pity||0)} ${_t('gold or diamond chests')}</small>`:''}
+ <div class="row">${n?`<button class="go" data-a="chop" data-v="${t}">${_t('Open')}</button>`:''}<button class="${n?'alt':'go'}" data-a="chask" data-v="${t}"${can?'':' disabled'}>${_t('Buy')} · 🪙 ${CH[t].p}</button></div></div></div>`}).join('')}</div>`;
+A.chask=t=>{if(!CH[t])return;ask(_t('Buy {n}?').replace('{n}',CH[t].n),()=>chestGo(t,1),`<div class="chv ${CH[t].c}">${chestSvg(t)}</div><p style="text-align:center">${_t('It costs')} <b>🪙 ${CH[t].p}</b>. ${_t('It opens straight away.')}</p>`,1)};
 
 // --- Winter season, until 31 January: season missions give stars, stars climb the snow path (15 steps, 3 stars each).
 // Some skins are only earned here; the Tió comes on the night of 24 December ---
@@ -1395,7 +1399,7 @@ async function frWipe({F,db,uid}){const s=S.fr||{},del=r=>F.deleteDoc(r).catch((
   if(g.owner==uid)await del(d.ref);else await F.updateDoc(d.ref,k=='mem'?{mem:F.arrayRemove(uid)}:{inv:F.arrayRemove(uid)}).catch(()=>{})}
  await del(F.doc(db,'pub',uid));await del(F.doc(db,'card',uid))}
 const fq=async f=>{try{return await f(await Cloud.fs())}catch(e){toast(_t('Could not reach your friends. Check your connection.'));throw e}};
-const ask=(t,go,body='')=>xOpen(`<h2 class="mkh">${t}</h2>${body}<div class="row"><button class="alt" data-a="xclose">${_t('Cancel')}</button><button class="go danger" data-a="fok">${_t('Yes')}</button></div>`,okFn=go);let okFn=null;
+const ask=(t,go,body='',safe)=>xOpen(`<h2 class="mkh">${t}</h2>${body}<div class="row"><button class="alt" data-a="xclose">${_t('Cancel')}</button><button class="go${safe?'':' danger'}" data-a="fok">${_t('Yes')}</button></div>`,okFn=go);let okFn=null;
 Object.assign(A,{fok(){$('xd').close();okFn?.();okFn=null},ftab(v){frS().tab=v;save();draw();$('panel').scrollTop=0},
  fcopy(){navigator.clipboard?.writeText(frS().code).then(()=>toast(_t('Code copied')),()=>{})},
  async fnewc(){const s=frS(),old=s.code;await fq(async({F,db})=>{s.code='';await frPub();if(old)await F.deleteDoc(F.doc(db,'codes',old)).catch(()=>{})});save();toast(_t('New code. The old one no longer works.'));draw()},

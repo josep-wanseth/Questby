@@ -1,6 +1,9 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Buy {n}?":"¿Comprar {n}?",
+"It costs":"Cuesta",
+"It opens straight away.":"Se abre al momento.",
 "Event rewards":"Recompensas de evento",
 "Missions|season":"Misiones",
 "and the {n} steps before":"y los {n} pasos de antes",
