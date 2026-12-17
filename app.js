@@ -1227,7 +1227,7 @@ function dmClaim(id){const m=dmDay();if(!m.pend?.[id])return;delete m.pend[id];m
  save();flash(t);setTimeout(()=>{sync();draw()})}
 function dmCount(){const n=(S.dh?.[plus(0)]||[]).length;if(n>=1)dmHit('q1');if(n>=3)dmHit('q3')}
 // Where the hidden animal is today: next to one of your buildings, a different pet each day
-function hidAt(){const m=dmDay();if(!m.ids.includes('animal')||m.done.animal||!ids.length)return null;const h=hsh('h'+m.d),b=ids[h%ids.length],pk=Object.keys(Pets.PETS);return{b,k:pk[(h>>>4)%pk.length]}}
+function hidAt(){const m=dmDay();if(!m.ids.includes('animal')||m.done.animal||m.pend?.animal||!ids.length)return null;const h=hsh('h'+m.d),b=ids[h%ids.length],pk=Object.keys(Pets.PETS);return{b,k:pk[(h>>>4)%pk.length]}}
 function dmCard(){const m=dmDay(),n=m.ids.filter(i=>m.done[i]).length,all=n==m.ids.length,go={pet:['tab','hero'],shop:['shop',''],coll:['collo',''],deco:['deco','']};
  return`<div class="dmc"><div class="dmh"><b>☀️ ${_t('Daily challenges')}</b><span>${n}/${m.ids.length}</span></div><div class="bar"><i style="width:${n/m.ids.length*100}%"></i></div>
  <ul>${m.ids.map(i=>`<li class="${m.done[i]?'ok':''}"><i>${m.done[i]?'✓':''}</i><span>${DM[i]}</span>${m.pend?.[i]?`<button class="go clm" data-a="dmclaim" data-v="${i}">${_t('Collect')} +${DMC.each} 🪙</button>`:m.done[i]?`<small>+${DMC.each} 🪙</small>`:i=='gift'?`<button class="go" data-a="gift">🎁 ${_t('Open')}</button>`:go[i]?`<button class="alt" data-a="${go[i][0]}" data-v="${go[i][1]}">${_t('Go')}</button>`:`<small>+${DMC.each} 🪙</small>`}</li>`).join('')}</ul>
