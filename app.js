@@ -319,7 +319,7 @@ hero(){if(hset)return`<div class="sth"><button class="alt" data-a="setb" aria-la
  <h3>${_t('Calendar')}</h3>${calBox()}
  <div class="hh"><h3>${_t('Attributes')}</h3><button class="alt" data-a="bars">${I('pen')}${_t('Edit')}</button></div>${S.bars.map(b=>{const x=S.st[b.id]||0;return`<div class="pl" style="--bc:${b.c}"><span>${esc(barN(b))}</span><div class="bar"><i style="width:${x%100}%"></i></div><b>${_t('Lv')} ${(x/100|0)+1}</b></div>`}).join('')||`<p class="muted">${_t('You have no attributes. Add one with Edit.')}</p>`}
  <h3>${_t('Learning now')}</h3>${K.length?K.map(gc).join(''):`<p class="muted">${_t('Choose something you want to learn and unlock it step by step.')}</p>`}<div class="row"><button class="alt" data-a="newlearn">${_t('Learn something new')}</button></div>
- <h3>${_t('What I have learned')}</h3>${W.length?`<div class="lrn">${W.map(w=>{const tg=`button type="button" data-a="mem" data-v="${w.g?'g:'+w.g.id:'q:'+w.q.id}"`,c=barOf(atsOf(w.q)[0])?.c;return`<${tg} class="li"><span class="lp">${w.g?svgB(w.g,true,1):`<i class="md"${c?` style="background:${c}"`:''}>${esc(([...w.t.trim()][0]||'★').toUpperCase())}</i>`}</span><strong>${esc(w.t)}</strong><small>${dt(w.d)}</small></button>`}).join('')}</div>`:`<p class="muted">${_t('When you finish a challenge or task marked “It’s something I’m learning”, it appears here.')}</p>`}
+ <h3>${_t('What I have learned')}</h3>${W.length?`<div class="lrn">${W.map(w=>{const tg=`button type="button" data-a="mem" data-v="${w.g?'g:'+w.g.id:'q:'+w.q.id}"`,c=barOf(atsOf(w.q)[0])?.c;return`<${tg} class="li"><span class="lp">${skIc(w.g||w.q)||(w.g?svgB(w.g,true,1):`<i class="md"${c?` style="background:${c}"`:''}>${esc(([...w.t.trim()][0]||'★').toUpperCase())}</i>`)}</span><strong>${esc(w.t)}</strong><small>${dt(w.d)}</small></button>`}).join('')}</div>`:`<p class="muted">${_t('When you finish a challenge or task marked “It’s something I’m learning”, it appears here.')}</p>`}
  <h3>${_t('Medals')}</h3><div class="ach med">${MED.map(M=>{const[id,n,d,v,f]=M,t=medTier(M),x=f(),nx=v[t];return`<div class="${t?'got':''}"><i class="md" style="${t?`background:${TCOL[t-1]}`:''}">${t?'★':''}</i><span><b>${n}</b><small>${t?TIER[t-1]+' · ':''}${d}</small>${nx!=null?`<span class="bar"><i style="width:${Math.min(x,nx)/nx*100}%"></i></span><small>${Math.min(x,nx)} ${_t('of')} ${nx} · ${_t('next:')} ${TIER[t]}</small>`:`<small>${_t('Highest level!')}</small>`}</span></div>`}).join('')}</div>
  <h3>${_t('Place mastery')}</h3><p class="muted" style="margin-bottom:8px">${_t('Every 5 tasks in a place earn you a star.')}</p>${ids.map(i=>{const c=S.cnt[i]||0;return`<div class="pl"><span>${esc(P[i].n)}</span><div class="bar"><i style="width:${c%5*20}%"></i></div><b>${c/5|0} ★</b></div>`}).join('')}`}};
 const isZone=()=>ZN.includes(sel);
@@ -859,7 +859,7 @@ function noteOpen(v){const[k,...r]=v.split(':'),id=r.join(':'),q=k=='q'?S.q.find
 // What you learned: one sheet per skill, with its memories
 const memOf=v=>{const[k,id]=v.split(':');return k=='g'?{g:S.g.find(x=>x.id==id)}:{q:S.q.find(x=>x.id==id)}};
 function memOpen(v){const{g,q}=memOf(v),o=g||q;if(!o)return;const c=barOf(atsOf(o)[0])?.c;
- xOpen(`<div class="mpic">${g?svgB(g,!!g.done,1):`<i class="md"${c?` style="background:${c}"`:''}>${esc(([...o.t.trim()][0]||'★').toUpperCase())}</i>`}</div><h2 class="mkh">${esc(o.t)}</h2><p class="muted mkp">${o.done?_t('Learned on')+' '+toD(o.done).toLocaleDateString(I18n.lang,{day:'numeric',month:'long',year:'numeric'}):_t('Learning now')}</p>
+ xOpen(`<div class="mpic">${skIc(o)||(g?svgB(g,!!g.done,1):`<i class="md"${c?` style="background:${c}"`:''}>${esc(([...o.t.trim()][0]||'★').toUpperCase())}</i>`)}</div><div class="row" style="justify-content:center"><label class="alt sm">🖼️ ${o.ic?_t('Change the photo'):_t('Use a photo as icon')}<input type="file" accept="image/*" hidden data-skic="${v}"></label>${o.ic?`<button type="button" class="alt sm" data-a="skicoff" data-v="${v}">${_t('Remove photo')}</button>`:''}</div><h2 class="mkh">${esc(o.t)}</h2><p class="muted mkp">${o.done?_t('Learned on')+' '+toD(o.done).toLocaleDateString(I18n.lang,{day:'numeric',month:'long',year:'numeric'}):_t('Learning now')}</p>
  <h3>${_t('Diary')}</h3>${diary(g,q)}
  <div class="xb"><button type="button" class="go" data-a="note" data-v="m:${v}">${_t('Write in the diary')}</button><button type="button" class="alt" data-a="addmem" data-v="${v}">${_t('Add a photo or video')}</button>${g?`<button type="button" class="alt" data-a="xgoal" data-v="${g.id}">${_t('See the goal')}</button>`:''}<button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
 // Before you start: what is saved and where, with Google, with email and without an account
@@ -969,7 +969,7 @@ async function recAdd(inp){const f=[...inp.files];inp.value='';for(const x of f)
  $('rcm').innerHTML=recM.map(m=>mThumb(m)).join('');thumbs()}
 // Uploads what is only on the phone, when Drive is connected and there is internet
 let upBusy=0;async function upAll(){if(upBusy||!Media.on()||!navigator.onLine)return;upBusy=1;let n=0;
- try{if(!await Media.token(false))return;for(const o of [...S.q,...(S.g||[])])for(const m of o.md||[])if(!m.did){const d=await Media.upload(m.id,(o.t||'').slice(0,40)+' '+m.id+(m.v?'.mp4':'.jpg'));if(d){m.did=d;n++}}}
+ try{if(!await Media.token(false))return;for(const o of [...S.q,...(S.g||[])])for(const m of [...(o.md||[]),...(o.ic?[o.ic]:[])])if(!m.did){const d=await Media.upload(m.id,(o.t||'').slice(0,40)+' '+m.id+(m.v?'.mp4':'.jpg'));if(d){m.did=d;n++}}}
  catch(e){if(e.code=='full')toast(_t('Your Drive is full. The photos stay on this phone for now.'))}finally{upBusy=0;if(n)save()}}
 addEventListener('online',()=>upAll());let thT;new MutationObserver(()=>{clearTimeout(thT);thT=setTimeout(thumbs,60)}).observe(document.body,{childList:true,subtree:true});
 const recLocal=()=>[...S.q,...(S.g||[])].reduce((n,o)=>n+(o.md||[]).filter(m=>!m.did).length,0);
@@ -1015,6 +1015,11 @@ A.recexp=async()=>{const l=[...S.q,...(S.g||[])].filter(o=>o.done&&(hasRec(o)||o
  const z=await Media.zip(files),a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=`questby-memories-${plus(0)}.zip`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60e3);toast(_t('Memories exported'))};
 // Empty screens: the town resting at night, a short line and one button
 const emp=(e,t,d,a,b)=>`<div class="emp"><div class="embg">${e}</div><h3>${t}</h3><p class="muted">${d}</p>${a?`<button type="button" class="alt" data-a="${a}">${b}</button>`:''}</div>`;
+// A photo as the icon of a learned skill (kept like any memory: on the phone and in Drive)
+const skIc=o=>o?.ic?`<i class="md mdp" data-mid="${o.ic.id}" data-did="${o.ic.did||''}"></i>`:'';
+document.addEventListener('change',async e=>{const v=e.target.dataset?.skic;if(!v||!e.target.files[0])return;const{g,q}=memOf(v),o=g||q;if(!o)return;
+ try{const m=await Media.add(e.target.files[0]);if(m.v)return;act(()=>{o.ic=m},_t('Icon changed'));memOpen(v);if(Media.on())Media.upload(m.id,'icon '+o.t.slice(0,40)+'.jpg').then(d=>{if(d){o.ic.did=d;save()}}).catch(()=>{})}catch{toast(_t('That file could not be read.'))}});
+A.skicoff=v=>{const{g,q}=memOf(v),o=g||q;if(!o)return;act(()=>{delete o.ic},_t('Icon removed'));memOpen(v)};
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(v){$('xd').close();A.recedit(v)},

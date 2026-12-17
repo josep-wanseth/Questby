@@ -583,3 +583,4 @@ body.spl header,body.spl #nav,body.spl #panel,body.spl #mw>:not(#map){opacity:0;
 
 .emp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:28px 12px;margin-top:10px;border-radius:20px;background:linear-gradient(#1c2347,#2a2545);box-shadow:0 0 0 1px var(--line)}.emp .embg{font-size:56px;line-height:1.1}.emp h3{margin:4px 0 0}.emp p{margin:0 0 6px}
 .lglogo{display:block;width:84px;height:84px;margin:0 auto 6px;border-radius:22px}.lgw h1.lgt{font-size:28px}
+.md.mdp{background:var(--sur) center/cover;box-shadow:0 0 0 2px var(--main)}.mpic .md.mdp{width:96px;height:96px}

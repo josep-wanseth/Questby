@@ -1,6 +1,10 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Change the photo":"Cambiar la foto",
+"Use a photo as icon":"Usar una foto como icono",
+"Icon changed":"Icono cambiado",
+"Icon removed":"Icono quitado",
 "Your town awaits":"Tu pueblo te espera",
 "The town is resting":"El pueblo descansa",
 "Nothing pending. More tomorrow.":"Nada pendiente. Mañana más.",
