@@ -594,3 +594,4 @@ body.spl header,body.spl #nav,body.spl #panel,body.spl #mw>:not(#map){opacity:0;
 #gbo.cl fieldset{display:none}.gbb{justify-content:center;margin:6px 0 4px}
 fieldset.h3l>legend.x,dialog fieldset.h3l>legend,.h3l>legend{font-family:var(--ft);font-weight:var(--fw);font-size:19px!important;line-height:1.1;margin:22px 0 8px}
 #gd fieldset.pl0>legend,#gd #g1>label:first-child,#gd h3{font-family:var(--ft)!important;font-weight:var(--fw)!important;font-size:19px!important;line-height:1.1;margin:22px 0 8px}#gd #gbo fieldset>legend{font:700 15px var(--fb,inherit)!important;margin:10px 0 5px}#gd #g1>label:first-child{display:block;margin-top:4px}#gd #g1>label:first-child input{margin-top:8px;font-size:16px;font-family:inherit;font-weight:600}
+#frm:not([hidden]),#grm:not([hidden]){animation:rmdn .25s ease-out}@keyframes rmdn{from{opacity:0;transform:translateY(-6px)}}

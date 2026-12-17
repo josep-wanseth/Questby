@@ -1055,7 +1055,7 @@ const boB=()=>{const s=D?.s?.find(x=>x.p&&P[x.p]);return s?.p||(sel&&P[sel]?sel:
 Object.assign(A,{bornd(){if(!D?.bo)return;const o=D.bo.s;do D.bo.s=boRnd();while(D.bo.s==o&&Bosses.SHAPES.length>1);D.bo.c=Math.random()<.5?'':Bosses.PALETTE[Math.random()*Bosses.PALETTE.length|0];boDraw()},
  boedit(){const g=$('gbo'),c=g.classList.toggle('cl');$('gbe').setAttribute('aria-expanded',String(!c))}});
 // «Remind me» only makes sense with a date: the day of an appointment or a deadline
-const remVis=()=>{$('frm').hidden=!((kind()=='main'&&$('fd').value)||($('dlw')&&!$('dlw').hidden&&$('fdl').value));$('grm').hidden=!$('gdl').value};
+const remVis=()=>{$('frm').hidden=!($('dlw')&&!$('dlw').hidden&&$('fdl').value);$('grm').hidden=!$('gdl').value};
 ['fd','fdl','gdl'].forEach(i=>$(i).addEventListener('input',remVis));['fd','fdl','gdl'].forEach(i=>$(i).addEventListener('change',remVis));
 new MutationObserver(remVis).observe($('gd')||document.body,{attributes:true,attributeFilter:['open'],subtree:!$('gd')});
 // On phones, opening a form does not pop the keyboard up by itself
