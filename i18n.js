@@ -1,6 +1,7 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"More options":"Más opciones",
 "When you finish it, it goes to What I have learned.":"Al terminarlo, pasa a «Lo que he aprendido».",
 "Leave Questby?":"¿Seguro que quieres salir?",
 "Your game is saved.":"Tu partida está guardada.",

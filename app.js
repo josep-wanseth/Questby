@@ -1067,6 +1067,12 @@ const kbOk=()=>!matchMedia('(pointer:coarse)').matches;
   if(tab!='map'){A.tab('map');arm();return}
   arm();xOpen(`<h2>${_t('Leave Questby?')}</h2><p class="muted">${_t('Your game is saved.')}</p><div class="xb"><button class="go" data-a="xc">${_t('Stay')}</button><button class="alt" data-a="byebye">${_t('Leave')}</button></div>`)});
  A.byebye=()=>{bye=true;$('xd').close();history.go(-2);setTimeout(()=>{try{window.close()}catch{}},300)}})();
+// Difficulty: Easy, Normal, Hard by default; «+» opens Epic, the exact XP and (in challenges) step by step
+document.querySelectorAll('.dif').forEach(d=>{const b=document.createElement('button');b.type='button';b.className='difp';b.dataset.a='difmore';b.textContent='+';b.setAttribute('aria-label',_t('More options'));b.setAttribute('aria-expanded','false');d.querySelector('.xpi')?.before(b)});
+const difSync=()=>document.querySelectorAll('.dif').forEach(d=>{const i=d.querySelector('input'),v=+i?.value,o=d.classList.contains('op');d.classList.toggle('op',o);d.querySelector('.difp')?.setAttribute('aria-expanded',String(o));if(d.querySelector('[data-a=gall]'))$('gxl').closest('fieldset').hidden=!o});
+A.difmore=()=>{const d=event?.target?.closest('.dif');if(!d)return;d.classList.toggle('op');difSync()};
+new MutationObserver(()=>{document.querySelectorAll('.dif').forEach(d=>{if(!d.closest('dialog[open]'))d.classList.remove('op')});difSync()}).observe(document.body,{attributes:true,attributeFilter:['open'],subtree:true});
+difSync();
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(v){$('xd').close();A.recedit(v)},
