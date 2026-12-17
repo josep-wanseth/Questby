@@ -3,13 +3,13 @@
 // These values are public by design: what protects each game are the rules in firestore.rules.
 // While this is null, accounts are off and every game stays in its own browser.
 window.FIREBASE_CONFIG =  {
-    apiKey: "AIzaSyBVpr0RjH01w87Kqz8m6jjTctHA1xzwtLQ",
-    authDomain: "questby-16b10.firebaseapp.com",
-    projectId: "questby-16b10",
-    storageBucket: "questby-16b10.firebasestorage.app",
-    messagingSenderId: "522649636506",
-    appId: "1:522649636506:web:4379f902a6e12c4958d923",
-    measurementId: "G-233NS8XREH"
+    apiKey: "AIzaSyD4_faFcgDVZlVA0AAH3PQ5HjB35alNdq4",
+    authDomain: "questby-34c67.firebaseapp.com",
+    projectId: "questby-34c67",
+    storageBucket: "questby-34c67.firebasestorage.app",
+    messagingSenderId: "248362493388",
+    appId: "1:248362493388:web:e9b77179384695e76da969",
+    measurementId: "G-HJ1K6MKMEB"
   };
 
 // Web Push key for reminders (Project settings → Cloud Messaging → Web Push certificates → Key pair).
