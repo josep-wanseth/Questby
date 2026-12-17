@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The art of SideQuest</title>
+<title>The art of Questby</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Caprasimo&family=Figtree:wght@400;600;800&family=Fredoka:wght@400;600;700&family=Grandstander:wght@400;600;800&family=Lexend:wght@400;600;800&family=Lilita+One&family=Nunito:wght@400;600;800;900&family=Pixelify+Sans:wght@700&family=Rubik:wght@400;600;800;900&display=swap">
 <link rel="stylesheet" href="../style.css">
 <style>
@@ -36,7 +36,7 @@ const c=(x,t='',k='')=>`<div class="c ${k}">${x}${t}</div>`,g=(l,k='')=>`<div cl
  o=(k,v,x)=>`<div class="o" ${K.attrs({...U,[k]:v})} style="${K.css({...U,[k]:v})}">${x}</div>`,h=(m,e,col,w=0,x='none')=>H.svg({m,e,c:col,w,x}),COL=['#d8452b','#e8643c','#f0b400','#3f9a5a','#2f8f9d','#1765c4','#6b5bd2','#e2476f'];
 const one=P[5],av=x=>A.svg({k:'p5',...x},P[0],'flat');
 function draw(){K.put(document.documentElement,U);for(const k of'bpi')document.body.dataset[k]=U[k];
-document.getElementById('r').innerHTML=`<h1>The art of SideQuest</h1><p style="margin-top:10px;font-size:18px">A toy town with chunky round shapes, where your tasks are quests. Everything has a default look, and each user changes it to their taste.</p>
+document.getElementById('r').innerHTML=`<h1>The art of Questby</h1><p style="margin-top:10px;font-size:18px">A toy town with chunky round shapes, where your tasks are quests. Everything has a default look, and each user changes it to their taste.</p>
 <div class="hero">${F.svg(U,dk(),'40 440 960 560',[[0,330],[5,690],[2,900]].map(([i,x])=>`<g transform="translate(${x} ${i==0?880:862})">${G.g(G.ready(P[i],'flat',{p:i==5?'wave':'still'}))}</g>`).join(''))}</div>
 <section style="margin-top:34px"><h2>Default look</h2><table class="base"><thead><tr><th>Part</th><th>Default</th><th>Where to choose it</th></tr></thead><tbody>${[['Font',K.FU[U.t][0],'Settings'],['Avatar shape',A.FO[A.norm({}).s][0],'Settings'],['Character','The first of the eight','Tutorial'],['Avatar','Your character’s face','Tutorial'],['Buildings',H.ES.iso[0],'Tutorial'],['World',`${F.MUN[U.f][0]}, ${F.EST[U.e].toLowerCase()}, light: ${F.LUZ[U.l].toLowerCase()}`,'Tutorial'],['Colour',K.CO[U.c][0],'Tutorial'],['Buttons, markers and icons',`${K.BO[U.b][0]}, ${K.PI[U.p][0].toLowerCase()} and ${K.IC[U.i][0].toLowerCase()}`,'Tutorial']].map(r=>`<tr>${r.map((x,i)=>`<td>${i?x:`<strong>${x}</strong>`}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="muted" style="margin-top:12px">Whatever is chosen in the tutorial can also be changed later.</p></section>`
 +sec('Characters',TU,`8 ready to use, with no names, and an editor with ${n(G.BD).length} bodies, ${n(G.EY).length} eyes, ${n(G.HS).length} hairstyles and ${n(G.WE).length} kinds of clothes.`,g(P.map(p=>c(gen(p))))

@@ -3,7 +3,7 @@
 window.Worlds=(()=>{
 // --- Grid ---
 // The player picks how many rows of plots the town has (a smaller map is lighter on slow phones). It is read from the saved game before anything is drawn
-const SZ=[6,8,10],SR=(()=>{try{const m=JSON.parse(localStorage.getItem('sidequest'))?.ms;if(SZ.includes(m))return m}catch{}return 10})();
+const SZ=[6,8,10],SR=(()=>{try{const m=JSON.parse(localStorage.getItem('questby'))?.ms;if(SZ.includes(m))return m}catch{}return 10})();
 const T=70,C=6,CN=3*C+1,RN=3*SR+1,W=CN*T,H=RN*T,N=CN*RN;
 const cxy=t=>[(t%CN)*T+T/2,(t/CN|0)*T+T/2],tile=(c,r)=>c<0||r<0||c>=CN||r>=RN?-1:r*CN+c;
 const cor=t=>t%CN%3==0||(t/CN|0)%3==0;

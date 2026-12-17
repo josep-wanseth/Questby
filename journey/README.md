@@ -1,4 +1,4 @@
-# The SideQuest journey
+# The Questby journey
 
 How the project took shape, stage by stage: the idea, the result and how it looked.
 

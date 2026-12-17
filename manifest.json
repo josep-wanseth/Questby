@@ -1,7 +1,7 @@
 {
   "name": "Questby",
   "short_name": "Questby",
-  "description": "Turn your to-dos and calendar into side quests in an illustrated town you build yourself.",
+  "description": "Write down what you have to do, put it in order and keep it in an illustrated town you build yourself.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

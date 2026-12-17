@@ -1,5 +1,5 @@
 {
-const $=id=>document.getElementById(id), KEY='sidequest',ES=I18n.lang=='es';
+const $=id=>document.getElementById(id), KEY='questby',ES=I18n.lang=='es';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const plus=(n,b=new Date())=>iso(new Date(b.getFullYear(),b.getMonth(),b.getDate()+n));
@@ -171,13 +171,13 @@ function cdayOpen(k){const d=toD(k),B=bdOn(bdays(),d.getFullYear(),d.getMonth()+
 // --- Real weather (Settings): season by date, light by the clock, rain, snow or fog over the map and the temperature ---
 // Each part can be turned off, and all of it at once. Off: the season and light chosen in Design
 const wxOn=k=>S.wx?.on!==0&&S.wx?.p?.[k]!==0,wxC=()=>S.wx?.on===0?null:S.wx?.city;
-const wxLook=()=>({...S.ui,...(wxOn('season')||S.ui.e=='real'?{e:Weather.season(new Date(),S.wx?.city?.lat??40)}:{}),...(wxOn('clock')?{l:'clock'}:{})});
+const wxLook=()=>({...S.ui,...(!S.ui.e||S.ui.e=='real'?{e:Weather.season(new Date(),S.wx?.city?.lat??40)}:{}),...(!S.ui.l?{l:'clock'}:{})});
 let WX=null,wxRes=[];
 async function wxGet(){const c=wxC();if(!c||!(wxOn('fx')||wxOn('temp'))){WX=null;return wxPaint()}try{WX=await Weather.now(c.lat,c.lon)}catch{WX=Weather.last()}wxPaint()}
 function wxPaint(){const c=wxC(),w=WX,b=$('wxb');$('wxl').innerHTML=w&&c&&wxOn('fx')?Weather.layer(w):'';b.hidden=!(w&&c&&wxOn('temp'));
  if(!b.hidden){b.innerHTML=`<span aria-hidden="true">${Weather.icon(w)}</span><b>${w.c}°</b>`;b.setAttribute('aria-label',`${_t('Weather')}: ${Weather.NAME[w.k]}, ${w.c}°, ${c.n}`)}}
 setInterval(()=>{wxGet();draw()},10*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden){wxGet();draw()}});
-const WXP=()=>[['season',_t('Season by date'),_t('Spring, summer, autumn or winter by the day of the year, in your hemisphere.')],['fx',_t('Rain, snow and fog'),_t('Over the map, as it is outside now.')],['temp',_t('Temperature'),_t('A bubble over the zoom buttons. Tap it to see the weather.')],['clock',_t('Day and night by the clock'),_t('Sunrise, day, sunset and night by your time. Street lamps light up at night.')]];
+const WXP=()=>[['fx',_t('Rain, snow and fog'),_t('Over the map, as it is outside now.')],['temp',_t('Temperature'),_t('A bubble over the zoom buttons. Tap it to see the weather.')]];
 const wxBox=()=>{const w=S.wx||{},c=w.city,on=w.on!==0;return`<h3>${_t('Real weather')}</h3><p class="muted">${_t('The town follows the weather and the time of your city. To know it, the city name is sent to Open-Meteo, a free weather service. Nothing else.')}</p>
 <label class="lrc"><input type="checkbox" id="wxon" ${on?'checked':''}><span><b>${_t('Real weather in the town')}</b><small>${_t('Turn it off to choose the season and light by hand in Design.')}</small></span></label>
 ${on?`${c?`<p class="cln">📍 <b>${esc(c.n)}</b> <small class="muted">${esc(c.a)}</small></p>`:`<p class="muted">${_t('Write your city to see its weather. Season and light work without it.')}</p>`}<div class="wxs"><input id="wxq" type="search" enterkeyhint="search" placeholder="${c?_t('Change city'):_t('Your city')}" aria-label="${_t('Your city')}"><button type="button" class="alt" data-a="wxfind">${_t('Search')}</button></div><div id="wxr" aria-live="polite"></div>
@@ -348,8 +348,9 @@ $('map').addEventListener('touchend',e=>{if(e.touches.length<2)pz=null});
 $('map').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const r=$('map').getBoundingClientRect();zoom(kNow()*Math.exp(-e.deltaY/250),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 // --- Decorate: pick a piece and paint tiles. Tapping a tile that already has it takes it away ---
 let deco=false,brush='t',pg='nature',stroke=false,mode='.',lastT=-1,undo=[];
+let palMin=false;
 function palDraw(){const st=`style="${Worlds.vars(wxLook(),isDark())}" `,pb=(k,svg,n)=>`<button type="button" data-a="brush" data-v="${k}" aria-pressed="${brush==k}">${svg.replace('<svg ','<svg '+st)}<span>${n}</span></button>`;
- $('pal').innerHTML=`<div class="ptabs">${Object.entries(Worlds.GR).map(([g,n])=>`<button type="button" data-a="pgrp" data-v="${g}" aria-pressed="${g==pg}">${n}</button>`).join('')}</div><p class="phint">${pg=='ground'?_t('Terrain changes where the streets go.'):pg=='bridges'?_t('Pick one and tap a bridge on the map. Streets get a bridge wherever they cross water.'):_t('Decorations never move the streets.')}</p><div class="pgrid">${pg=='bridges'?Object.entries(Worlds.BRG).map(([k,n])=>pb('B'+k,Worlds.brIcon(k),n)).join(''):Worlds.PC.filter(p=>p[2]==pg).map(([k,n])=>DECO_SHOP.has(k)&&!has('d:'+k)?`<button type="button" class="lk" data-a="buy" data-v="d:${k}">${Worlds.icon(S.ui,k).replace('<svg ','<svg '+st)}<span>🔒 ${n}</span></button>`:pb(k,Worlds.icon(S.ui,k),n)).join('')+`<button type="button" data-a="brush" data-v="x" aria-pressed="${brush=='x'}"><svg viewBox="-38 -50 76 76" aria-hidden="true"><rect x="-34" y="-30" width="68" height="52" rx="12" fill="var(--grass)"/><g transform="translate(0 -4)rotate(-30)"><rect x="-20" y="-11" width="40" height="22" rx="5" fill="#f48fb0"/><rect x="-20" y="-11" width="15" height="22" rx="5" fill="#6aa6e8"/></g></svg><span>${_t('Erase')}</span></button>`}</div>`;$('dundo').disabled=!undo.length}
+ $('pal').classList.toggle('min',palMin);$('pal').innerHTML=`<button type="button" class="pmin" data-a="palmin" aria-expanded="${!palMin}">${I(palMin?'up':'down')}${palMin?_t('Show decorations'):_t('Lower the bar')}</button><div class="ptabs">${Object.entries(Worlds.GR).map(([g,n])=>`<button type="button" data-a="pgrp" data-v="${g}" aria-pressed="${g==pg}">${n}</button>`).join('')}</div><p class="phint">${pg=='ground'?_t('Terrain changes where the streets go.'):pg=='bridges'?_t('Pick one and tap a bridge on the map. Streets get a bridge wherever they cross water.'):_t('Decorations never move the streets.')}</p><div class="pgrid">${pg=='bridges'?Object.entries(Worlds.BRG).map(([k,n])=>pb('B'+k,Worlds.brIcon(k),n)).join(''):Worlds.PC.filter(p=>p[2]==pg).map(([k,n])=>DECO_SHOP.has(k)&&!has('d:'+k)?`<button type="button" class="lk" data-a="buy" data-v="d:${k}">${Worlds.icon(S.ui,k).replace('<svg ','<svg '+st)}<span>🔒 ${n}</span></button>`:pb(k,Worlds.icon(S.ui,k),n)).join('')+`<button type="button" data-a="brush" data-v="x" aria-pressed="${brush=='x'}"><svg viewBox="-38 -50 76 76" aria-hidden="true"><rect x="-34" y="-30" width="68" height="52" rx="12" fill="var(--grass)"/><g transform="translate(0 -4)rotate(-30)"><rect x="-20" y="-11" width="40" height="22" rx="5" fill="#f48fb0"/><rect x="-20" y="-11" width="15" height="22" rx="5" fill="#6aa6e8"/></g></svg><span>${_t('Erase')}</span></button>`}</div>`;$('dundo').disabled=!undo.length}
 function setDeco(v){deco=v;document.body.classList.toggle('deco',v);$('dbar').hidden=$('pal').hidden=!v;if(v){sel=null;shown=false;openP=openG=openPl=null;plans=false;$('grid').innerHTML=`<path d="${Array.from({length:Worlds.CN+1},(_,i)=>`M${i*Worlds.T} 0V${H}`).join('')+Array.from({length:Worlds.RN+1},(_,i)=>`M0 ${i*Worlds.T}H${W}`).join('')}" stroke="#ffffff" stroke-opacity=".35" stroke-width="2" fill="none"/>`;palDraw()}else $('grid').innerHTML='';draw()}
 // Where the finger is, in map units. A fast drag skips tiles, so the stroke is filled in between
 let lastU=null;const uAt=e=>{const r=$('world').getBoundingClientRect(),k=r.width/W;return[(e.clientX-r.left)/k,(e.clientY-r.top)/k]},tAt=e=>Worlds.at(...uAt(e));
@@ -534,7 +535,14 @@ function boDraw(){const o=D.bo,B=Bosses,b=(v,svg,on,l)=>`<button type="button" d
 const autoTh=()=>{if(D.bo&&!D.bo.man){const th=Bosses.theme($('gn').value);if(th!=D.bo.th){D.bo.th=th;boDraw()}}};$('gn').addEventListener('input',autoTh);
 // Ready-made goals shown when creating a challenge. [index in TPL], in display order
 const IDEAS=[4,1,2,5,6,3,7,0];
-function ideas(){$('gi').innerHTML=IDEAS.map(i=>{const x=TPL[i];return`<button type="button" data-a="idea" data-v="${i}" aria-pressed="${D.idea==i}">${Bosses.svg({s:D.bo.s,f:D.bo.f,th:Bosses.theme(x.t),tier:Bosses.tierOf(x.s.length),fit:1})}<span><strong>${x.t}</strong><small>${CAT[x.cat]}, ${x.s.length} ${_t('steps')}</small></span></button>`}).join('')}
+const ideaCard=i=>{const x=TPL[i];return`<button type="button" data-a="ideax" data-v="${i}" aria-pressed="${D.idea==i}">${Bosses.svg({s:D.bo.s,f:D.bo.f,th:Bosses.theme(x.t),tier:Bosses.tierOf(x.s.length),fit:1})}<span><strong>${x.t}</strong><small>${CAT[x.cat]}, ${x.s.length} ${_t('steps')}</small></span></button>`};
+// The ideas open in their own window, with a search box and a filter by attribute
+function ideas(){$('gi').innerHTML=`${D.idea!=null&&TPL[D.idea]?ideaCard(D.idea):''}<button type="button" class="alt" data-a="ideasopen">💡 ${_t('See ideas')} · ${IDEAS.length}</button>`}
+let idQ={s:'',c:''};
+function idDraw(){const n=norm(idQ.s.trim()),l=IDEAS.filter(i=>(!idQ.c||TPL[i].cat==idQ.c)&&(!n||norm(TPL[i].t+' '+TPL[i].s.map(x=>x[0]).join(' ')).includes(n)));
+ $('idl').innerHTML=l.map(ideaCard).join('')||`<p class="muted">${_t('Nothing matches. Try other words or filters.')}</p>`;
+ $('idc').innerHTML=[['',_t('All|filter')],...Object.entries(CAT)].map(([k,v])=>`<button type="button" data-a="idc" data-v="${k}" aria-pressed="${idQ.c==k}">${v}</button>`).join('')}
+function ideasOpen(){xOpen(`<h2 class="mkh">${_t('Ideas to get you started')}</h2><p class="muted">${_t('Tap one to load its steps. You can change everything.')}</p><label class="msr">${I('search')}<input id="ids" type="search" autocomplete="off" placeholder="${_t('Search…')}" value="${esc(idQ.s)}"></label><div class="seg3 wrap" id="idc"></div><div id="idl" class="gi"></div><div class="row"><button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`);$('xd').classList.add('coll');idDraw();$('ids').oninput=e=>{idQ.s=e.target.value;idDraw()}}
 function idea(i){D.idea=i;load(TPL[i]);ideas();$('gm').scrollIntoView({block:'nearest'})}
 const load=(tp,t)=>{const d=fromT(tp);put2({...d,t:t||d.t,s:tidy(d.s)},_t('Template loaded: change anything you like.'))};
 function template(){const t=$('gn').value.trim();if(!t){say(_t('First write what you want to achieve.'));$('gn').focus();return}
@@ -654,9 +662,9 @@ function node(id){const q=S.q.find(q=>q.id==id),d=isDone(q),lk=locked(q);$('nt')
  $('nb').innerHTML=`<button type="button" class="shut" data-a="close" aria-label="${_t('Close')}">${I('x')}</button><p style="margin:10px 0">${esc(q.how||'')}</p><p class="muted">${esc(whoOf(q)?.n||P[q.p].n)}, +${xpOf(q)} XP${lk?(_t('. Locked: first complete')+' ')+q.after.map(i=>S.q.find(x=>x.id==i)).filter(x=>x&&!isDone(x)).map(x=>'«'+esc(x.t)+'»').join((' '+_t('and')+' ')):''}</p>${d||!q.g||steps(goal(q)).length>=MAXS?'':`<h3>${_t('Too big?')}</h3><p class="muted">${_t('Add an easier mini task before it.')}</p><form class="mini" data-mini="${id}"><div class="sr"><input id="mt" maxlength="90" required autocomplete="off" aria-label="${_t('Mini task')}" placeholder="${_t('Something smaller')}"><span class="xpi"><input id="mx" type="number" inputmode="numeric" min="5" max="500" aria-label="${_t('Experience')}" value="${Math.max(5,Math.round(xpOf(q)/10)*5)}"></span></div><p class="muted" id="mm" role="status"></p><div class="row" style="margin:0"><button type="button" class="alt" id="mp" data-a="mprop" data-v="${id}">${_t('Make it smaller')}</button><button class="go">${_t('Add')}</button></div></form>`}<div class="row nact">${d?`<button class="alt" data-a="ndone" data-v="${id}">${_t('Reopen')}</button>`:lk?`<button class="go" data-a="nmany" data-v="${id}">${_t('Completed|one')}<small>${_t('and the {n} steps before').replace('{n}',before(q).length)}</small></button>`:`<button class="go" data-a="ndone" data-v="${id}">${_t('Completed|one')}</button>`}${d||lk?'':`<button class="alt" data-a="nmap" data-v="${q.p}">${_t('See on the map')}</button>`}<button class="alt" data-a="nedit" data-v="${id}">${_t('Edit')}</button></div>`;$('nd').showModal()}
 
 // --- Backup file: the whole game in one JSON file, to keep it safe or move it to another phone ---
-function bkup(){const b=new Blob([JSON.stringify({app:'sidequest',v:1,at:new Date().toISOString(),S})],{type:'application/json'}),a=document.createElement('a');
- a.href=URL.createObjectURL(b);a.download=`sidequest-${plus(0)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);toast(_t('Copy saved in your downloads'))}
-async function restore(f){let d=null;try{d=JSON.parse(await f.text())}catch{}const o=d?.app=='sidequest'&&d.S;
+function bkup(){const b=new Blob([JSON.stringify({app:'questby',v:1,at:new Date().toISOString(),S})],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download=`questby-${plus(0)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);toast(_t('Copy saved in your downloads'))}
+async function restore(f){let d=null;try{d=JSON.parse(await f.text())}catch{}const o=(d?.app=='questby'||d?.app=='questby')&&d.S;
  if(!o||typeof o!='object'||!Array.isArray(o.q)||!Array.isArray(o.g)||typeof o.b!='object'){toast(_t('That file is not a Questby copy'));return}
  act(()=>{S=o},_t('Copy loaded'))}
 
@@ -676,7 +684,7 @@ function uDraw(){const{o,t}=U,F=Worlds,K=Theme,dk=isDark(),on=(k,v)=>`type="butt
  $('uv').style.cssText=K.css(o);for(const k of'bi')$('uv').dataset[k]=o[k];
  $('uv').innerHTML=`<div class="fv">${F.svg({...o,...house},dk,'280 470 560 420')}</div><div class="bar2"><h2 id="ut">${_t('Your design')}</h2><button type="button" class="alt" data-a="ur">${_t('Random')}</button></div><div class="pin" style="left:50%;top:82%;height:136px"><span class="mki"><i class="tk">${I('ok')}</i></span><b>${_t('Supermarket')}</b></div><span class="go demo">${_t('Create task')}</span>`;
  $('un').innerHTML=Object.entries(UT).map(([k,n])=>`<button type="button" data-a="ut" data-v="${k}" aria-pressed="${k==t}">${n}</button>`).join('');
- $('ub').innerHTML=t=='f'?`<div class="wd">${Object.entries(F.MUN).map(([k,n])=>`<button class="xo" ${on('f',k)}>${F.svg({...o,...house,f:k},dk)}<span>${n[0]}</span></button>`).join('')}</div>`+cho('e',_t('Season'),F.EST)+cho('l',_t('Map light'),F.LUZ)+(wxOn('season')||wxOn('clock')?`<p class="muted">${_t('Real weather is on: the map follows the date and the clock. You can change it in Settings.')}</p>`:'')
+ $('ub').innerHTML=t=='f'?`<div class="wd">${Object.entries(F.MUN).map(([k,n])=>`<button class="xo" ${on('f',k)}>${F.svg({...o,...house,f:k},dk)}<span>${n[0]}</span></button>`).join('')}</div>`+cho('e',_t('Season'),F.EST)+cho('l',_t('Map light'),F.LUZ)
  :t=='t'?`<div class="wd">${Object.entries(K.FU).map(([k,n])=>wrap('t',k,`<strong>${n[0]}</strong><small>${_t('Buy bread, 18:30')}</small>`)).join('')}</div>`
  :t=='c'?`<div class="wd">${Object.entries(K.CO).map(([k,n])=>wrap('c',k,`<span class="dots"><i style="background:${n[1]}"></i><i style="background:${n[2]}"></i></span><small>${n[0]}</small>`)).join('')}</div>`
  :t=='b'?`<div class="wd">${Object.entries(K.BO).map(([k,n])=>wrap('b',k,`<span class="sm"><span class="go">${_t('Save')}</span></span><small>${n[0]}</small>`)).join('')}</div>`
@@ -787,10 +795,10 @@ $('panel').addEventListener('submit',e=>{if(!e.target.dataset.add)return;e.preve
 {const m=S.map;fix();if(S.map.length!=m?.length)save()}setAp();$('mk').innerHTML=I('plus')+_t('Create');$('dcb').innerHTML=I('pen')+_t('Decorate');$('zin').innerHTML=I('plus');$('zout').innerHTML=I('minus');$('zin').setAttribute('aria-label',_t('Zoom in'));$('zout').setAttribute('aria-label',_t('Zoom out'));$('dundo').innerHTML=I('undo')+_t('Undo');const TASKI='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="5" width="30" height="38" rx="6" fill="#fffaf0" stroke="#d8cfe8" stroke-width="2"/><circle cx="17" cy="16" r="4.5" fill="#4fb37d"/><path d="M15 16l1.6 1.6 3-3.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 16h9M14 26h19M14 33h13" stroke="#b9aed3" stroke-width="3" stroke-linecap="round"/></svg>',mi=(a,p,t,d)=>`<button data-a="${a}" type="button"><span class="ic">${p}</span><span class="tx"><b>${_t(t)}</b><small>${_t(d)}</small></span>${I('next')}</button>`;const mkM=()=>`<div class="sh" role="group" aria-labelledby="mkh"><i class="hd"></i><h2 id="mkh">${_t('What do you want to create?')}</h2>${mi('newb',svgM({m:'house',c:COL[0],e:S.be||'iso'}),'Create building','A new place for your tasks')}${mi('newp',svgP({o:People.PRE[6].o}),'Create person','Someone to do tasks with')}${mi('ui',Worlds.svg({...S.ui,house:S.be},isDark(),"420 640 200 190"),'Change design','Colours, fonts and the look of your town')}<button type="button" class="alt">${_t('Cancel')}</button></div>`;
  const addM=()=>`<div class="sh" role="group" aria-labelledby="mkh"><i class="hd"></i><h2 id="mkh">${_t('What do you want to add?')}</h2>${mi('new',TASKI,'Create task','Something to do: with or without a date, or a list')}${mi('newgoal',Bosses.svg({s:'drop',th:'std',c:Bosses.oldColour('Goal'),tier:1,fit:1}),'Create goal','Something big, split into steps')}<button type="button" class="alt">${_t('Cancel')}</button></div>`;$('menu').innerHTML=mkM();
 // --- Accounts: the game always lives in this browser, and also in the cloud once you sign in ---
-const AK='sidequest-account',SK='sidequest-sync',DK='sidequest-dirty',IK='sidequest-intro',DRK='sidequest-drive',getL=k=>{try{return localStorage.getItem(k)}catch{}},setL=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+const AK='questby-account',SK='questby-sync',DK='questby-dirty',IK='questby-intro',DRK='questby-drive',getL=k=>{try{return localStorage.getItem(k)}catch{}},setL=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 const me1=()=>Cloud.ready?Cloud.user:null,linked=()=>me1()&&getL(AK)==me1().uid;
 async function push(){if(!linked())return;const t=Date.now();try{await Cloud.put({save:getL(KEY),lang:I18n.lang,t,al:alarms(t,t+14*864e5).slice(0,300).map(({k,at,t,b})=>({k,at,t,b}))});setL(SK,t);setL(DK,null)}catch{}}
-function apply(d){setL(KEY,d.save);if(d.lang)setL('sidequest-lang',d.lang);setL(SK,d.t);setL(DK,null);location.reload()}
+function apply(d){setL(KEY,d.save);if(d.lang)setL('questby-lang',d.lang);setL(SK,d.t);setL(DK,null);location.reload()}
 let cloudD=null;
 // After signing in: bring the cloud game here, send this one up, or ask which to keep when both have progress
 async function linkCloud(){const u=me1();let d;try{d=await Cloud.load()}catch{return}
@@ -889,6 +897,7 @@ async function start(){let u=null,up=true;if(Cloud.ready)try{u=await Cloud.init(
  if(u){await linkCloud();pushSetup();return start2()}const a=getL(AK);
  if(a=='guest'||a&&!up)return start2();lgOpen()}
 const start2=()=>{ring();if(!S.tu||!S.self?.n)A.tu()};
+Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(){memNote()},
 note(v){$('toast').hidden=true;noteOpen(v)},
@@ -926,7 +935,7 @@ function alarms(a,b){const out=[],far=b+7*864e5;
  {const m=morn();if(m.on)for(const k of days(a-864e5,b)){const at=atT(k,m.h);if(at>a&&at<=b)out.push({k:'mo-'+k,at,t:'☀️ '+_t('Good morning!'),b:mornTxt(k)})}}
  return out.sort((x,y)=>x.at-y.at)}
 // Notifications need the browser's permission. Asked for the first time a reminder is chosen
-const NK='sidequest-alarm',PK='sidequest-push',canN=()=>'Notification' in window&&'serviceWorker' in navigator;
+const NK='questby-alarm',PK='questby-push',canN=()=>'Notification' in window&&'serviceWorker' in navigator;
 let swReg=null;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
 let mszV;function reSize(v){S.ms=v;save();location.reload()}
 async function askNotify(open){if(!canN())return open&&toast(_t('This browser cannot show notifications.'));

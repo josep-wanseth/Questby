@@ -544,3 +544,8 @@ header .lv span:first-child{flex:none}
 #mv .mvb{display:flex;gap:6px;margin-left:auto}
 body.moving #zm{display:none}
 body.moving #world{margin-bottom:55vh}
+/* The decorate bar can be lowered to see and erase more of the map; an arrow brings it back */
+#pal .pmin{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:2px 0 8px;font-weight:800;color:var(--soft)}
+#pal .pmin svg{width:18px;height:18px}
+#pal.min{padding-bottom:4px}
+#pal.min>:not(.pmin){display:none}

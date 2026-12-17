@@ -1,7 +1,7 @@
 // Questby real weather. The weather of the city you write in Settings, from Open-Meteo (free, no account).
 // Only the city name (to find it) and its coordinates (for the weather) are sent, nothing else from your game.
 window.Weather=(()=>{
-const GEO='https://geocoding-api.open-meteo.com/v1/search',API='https://api.open-meteo.com/v1/forecast',CK='sidequest-wx',AGE=30*6e4;
+const GEO='https://geocoding-api.open-meteo.com/v1/search',API='https://api.open-meteo.com/v1/forecast',CK='questby-wx',AGE=30*6e4;
 // Cities with that name: up to 5, to pick one
 async function find(q,lang){const r=await fetch(`${GEO}?name=${encodeURIComponent(q)}&count=5&language=${lang}&format=json`);if(!r.ok)throw Error(r.status);const j=await r.json();
  return(j.results||[]).map(x=>({n:x.name,a:[x.admin1,x.country].filter(Boolean).join(', '),lat:+x.latitude.toFixed(3),lon:+x.longitude.toFixed(3)}))}

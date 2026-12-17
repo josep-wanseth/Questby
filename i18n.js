@@ -1,6 +1,9 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"See ideas":"Ver ideas",
+"Show decorations":"Mostrar decoraciones",
+"Lower the bar":"Bajar la barra",
 "Galactic":"Galáctico",
 "Challenger":"Retador",
 "Goals created":"Objetivos creados",
@@ -1727,7 +1730,7 @@ const ES={
 "The buildings there move to the nearest free plots.":"Los edificios que hay ahí se moverán a las parcelas libres más cercanas.",
 "Shrink the map":"Hacerlo más pequeño",
 };
-const KEY='sidequest-lang',root=document.documentElement;let saved;try{saved=localStorage.getItem(KEY)}catch{}
+const KEY='questby-lang',root=document.documentElement;let saved;try{saved=localStorage.getItem(KEY)}catch{}
 const lang=root.dataset.lang||(['en','es'].includes(saved)?saved:/^es/i.test(navigator.language)?'es':'en');
 window._t=s=>lang=='es'&&ES[s]||s.split('|')[0];
 window.I18n={lang,set(l){try{localStorage.setItem(KEY,l)}catch{}},

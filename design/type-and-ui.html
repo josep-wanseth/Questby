@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SideQuest type and interface</title>
+<title>Questby type and interface</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Caprasimo&family=Figtree:wght@400;600;800&family=Fredoka:wght@400;600;700&family=Grandstander:wght@400;600;800&family=Lexend:wght@400;600;800&family=Lilita+One&family=Nunito:wght@400;600;800;900&family=Pixelify+Sans:wght@700&family=Rubik:wght@400;600;800;900&display=swap">
 <link rel="stylesheet" href="../style.css">
 <style>
@@ -20,7 +20,7 @@ h1{font-size:36px}h2{font-size:28px;margin-bottom:4px}.in section>p{max-width:62
 </style>
 </head>
 <body>
-<div class="in"><div class="hd"><h1>SideQuest type and interface</h1><p class="muted">Tap an option and the sample screen and the whole page change. The app works the same way.</p></div><div class="ph" id="ph"></div><div class="kit" id="kit"></div></div>
+<div class="in"><div class="hd"><h1>Questby type and interface</h1><p class="muted">Tap an option and the sample screen and the whole page change. The app works the same way.</p></div><div class="ph" id="ph"></div><div class="kit" id="kit"></div></div>
 <script src="../i18n.js"></script>
 <script src="../buildings.js"></script><script src="../worlds.js"></script><script src="../theme.js"></script>
 <script>
@@ -31,7 +31,7 @@ const pin=(n,c)=>`<span class="pin"><span class="${c}"><i>${n}</i></span></span>
 const o=(k,v,x)=>{const u={...S,[k]:v};return`<button class="o" data-k="${k}" data-v="${v}" aria-pressed="${S[k]==v}" ${K.attrs(u)} style="${K.css(u)}">${x}</button>`},sec=(t,d,k,T,f)=>`<section><h2>${t}</h2><p class="muted">${d}</p><div class="gr">${Object.entries(T).map(([v,n])=>o(k,v,f(n,v))).join('')}</div></section>`;
 function draw(){K.put(document.documentElement,S);for(const k of'bpi')document.body.dataset[k]=S[k];
  const q=(t,s,x,c)=>`<article class="q ${c}"><div class="qh"><span class="tick"><i></i></span><span class="qt"><strong>${t}</strong><small>${s}</small></span><span class="xp">+${x} XP</span></div></article>`;
- $('ph').innerHTML=`<header><h1 style="font-size:23px">SideQuest</h1><div class="lv"><div><span>Level 4</span><span>Streak: 6 days</span></div><div class="bar"><i style="width:62%"></i></div></div></header><div class="mp">${Worlds.svg({f:'miniature'},dk(),'210 660 640 360')}<div class="pin" style="left:49%;top:97%"><span class="m"><i>3</i></span><b>Supermarket</b></div></div><div class="bd2"><div class="top"><div><h2>Supermarket</h2><p class="muted">2 quests there</p></div><button class="go">Go there</button></div>${q('Do the shopping','Today at 18:30',55,'main')+q('Pick up the order','No date',20,'side')}<div class="row"><button class="alt">New quest here</button></div></div><nav class="nv">${[['map','Map'],['list','Quests'],0,['cal','Calendar'],['hero','Character']].map((n,i)=>n?`<button ${i?'':'aria-current="page"'}>${I(n[0])}${n[1]}</button>`:`<button class="new">${I('plus')}Quest</button>`).join('')}</nav>`;
+ $('ph').innerHTML=`<header><h1 style="font-size:23px">Questby</h1><div class="lv"><div><span>Level 4</span><span>Streak: 6 days</span></div><div class="bar"><i style="width:62%"></i></div></div></header><div class="mp">${Worlds.svg({f:'miniature'},dk(),'210 660 640 360')}<div class="pin" style="left:49%;top:97%"><span class="m"><i>3</i></span><b>Supermarket</b></div></div><div class="bd2"><div class="top"><div><h2>Supermarket</h2><p class="muted">2 quests there</p></div><button class="go">Go there</button></div>${q('Do the shopping','Today at 18:30',55,'main')+q('Pick up the order','No date',20,'side')}<div class="row"><button class="alt">New quest here</button></div></div><nav class="nv">${[['map','Map'],['list','Quests'],0,['cal','Calendar'],['hero','Character']].map((n,i)=>n?`<button ${i?'':'aria-current="page"'}>${I(n[0])}${n[1]}</button>`:`<button class="new">${I('plus')}Quest</button>`).join('')}</nav>`;
  $('kit').innerHTML=sec('Font','9 pairs: one for titles and one for reading.','t',K.FU,n=>`<strong>${n[0]}</strong><em>You reached level 12!</em><p>Buy bread, milk and eggs at 18:30.</p><small>${n[4]}</small>`)
  +sec('Colour','The background, bar and buttons change together. Quest type colours do not, so they are always recognisable.','c',K.CO,n=>`<span class="st2"><i style="background:var(--nav);flex:2"></i><i style="background:var(--btn)"></i><i style="background:var(--tint)"></i></span><em>${n[0]}</em><span class="go">Save</span>`)
  +sec('Buttons','4 shapes.','b',K.BO,n=>`<span class="sm"><span class="go">Save</span><span class="alt">Cancel</span></span><em>${n[0]}</em><small>${n[1]}</small>`)
