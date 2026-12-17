@@ -424,7 +424,7 @@ const lines=()=>$('fi').value.split('\n').map(x=>x.trim()).filter(Boolean);
 let fxT=false;const fxA=()=>{if(!fxT)$('fx').value=({main:50,side:30,daily:20})[kind()]+lines().length*5};
 const kind=()=>document.querySelector('[name=k]:checked').value;
 const rpv=()=>document.querySelector('[name=rp]:checked').value;
-const when=()=>{const k=kind(),w=rpv()=='w';$('when').hidden=k!='main';$('fd').required=k=='main';$('rep').hidden=k!='daily';$('every').hidden=w;$('wds').hidden=!w;$('dlw').hidden=k=='daily';
+const when=()=>{setTimeout(remVis);const k=kind(),w=rpv()=='w';$('when').hidden=k!='main';$('fd').required=k=='main';$('rep').hidden=k!='daily';$('every').hidden=w;$('wds').hidden=!w;$('dlw').hidden=k=='daily';
  $('frm').hidden=k=='side'&&!$('fdl').value;$('fnd').textContent=+$('fn').value==1?_t('day'):_t('days')};
 function fill(o){$('fp').innerHTML=opts(o.v);$({side:'ks',main:'km',daily:'kd'}[o.k]).checked=true;$('fd').value=o.k=='main'?o.day:'';$('fh').value=o.k=='main'?o.time:'';$(o.rp=='w'?'rpw':'rpn').checked=true;$('wds').innerHTML=wdUI(o.wd||[]);$('frt').value=o.k=='daily'?o.time||'':'';$('fdl').value=o.dl||'';$('fdlt').value=o.dlt||'';$('frms').innerHTML=remUI(o.rem||[]);$('fn').value=o.n||1;$('fi').value=o.items.map(i=>i.t||i).join('\n');when();fxA()}
 function openQ(q){edit=q||null;auto=!q;$('dt').textContent=q?_t('Edit task'):_t('New task');$('hint').hidden=!!q;$('del').hidden=!q;$('tpb').hidden=!!q;$('tps').hidden=!q||!!q.g;$('ft').value=q?q.t:'';
@@ -1054,6 +1054,10 @@ const boB=()=>{const s=D?.s?.find(x=>x.p&&P[x.p]);return s?.p||(sel&&P[sel]?sel:
  boRnd=()=>Bosses.SHAPES[Math.random()*Bosses.SHAPES.length|0];
 Object.assign(A,{bornd(){if(!D?.bo)return;const o=D.bo.s;do D.bo.s=boRnd();while(D.bo.s==o&&Bosses.SHAPES.length>1);D.bo.c=Math.random()<.5?'':Bosses.PALETTE[Math.random()*Bosses.PALETTE.length|0];boDraw()},
  boedit(){const g=$('gbo'),c=g.classList.toggle('cl');$('gbe').setAttribute('aria-expanded',String(!c))}});
+// «Remind me» only makes sense with a date: the day of an appointment or a deadline
+const remVis=()=>{$('frm').hidden=!((kind()=='main'&&$('fd').value)||($('dlw')&&!$('dlw').hidden&&$('fdl').value));$('grm').hidden=!$('gdl').value};
+['fd','fdl','gdl'].forEach(i=>$(i).addEventListener('input',remVis));['fd','fdl','gdl'].forEach(i=>$(i).addEventListener('change',remVis));
+new MutationObserver(remVis).observe($('gd')||document.body,{attributes:true,attributeFilter:['open'],subtree:!$('gd')});
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(v){$('xd').close();A.recedit(v)},
@@ -1371,7 +1375,8 @@ Object.assign(A,{season(){seaOpen()},step(v){const i=+v;if(i!=seaN()||stars()<(i
   grant('sk:tio:0');coin(50);save();flash('🎁 '+_t('The Tió left you presents!'));setTimeout(()=>{sync();draw();collOpen()},900)}});
 // --- News: a bell in the header with the number of unread news. Tapping one opens it or takes you there.
 // The number and the notice on opening the app can be turned off in Settings ---
-const NEWS=[{id:'xmas',d:'2026-12-17',i:'🎄',t:_t('Christmas is here!'),s:_t('Winter season, 16 skins, the Tió, chests and daily challenges. Tap to see it all.'),hot:1},
+const NEWS=[{id:'v11',d:'2026-12-18',i:'🛒',t:_t('Big update'),s:_t('Shopping list at the supermarket, 16 ready-made characters, photos and a diary, walk straight or teleport, and goals that look like their building.'),hot:1},
+ {id:'xmas',d:'2026-12-17',i:'🎄',t:_t('Christmas is here!'),s:_t('Winter season, 16 skins, the Tió, chests and daily challenges. Tap to see it all.'),hot:1},
  {id:'shop',d:'2026-12-17',i:'🛍️',t:_t('The shop opens'),s:_t('Earn coins by playing and spend them on skins, pets and decorations.'),hot:1,go:()=>shopOpen()},
  {id:'wx',d:'2026-12-12',i:'🌦️',t:_t('Real weather'),s:_t('Write your city in Settings and the town rains or snows as it does outside.'),go:()=>A.wxset()},
  {id:'cal',d:'2026-12-12',i:'📅',t:_t('Calendar'),s:_t('In Character: the days you did something and birthdays.'),go:()=>A.tab('hero')},

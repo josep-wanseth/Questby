@@ -1,6 +1,9 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Separate each step with a comma. For example: choose the recipe, buy the ingredients, cook dinner":"Separa cada paso con una coma. Por ejemplo: elegir receta, comprar los ingredientes, cocinar cena",
+"Big update":"Gran actualización",
+"Shopping list at the supermarket, 16 ready-made characters, photos and a diary, walk straight or teleport, and goals that look like their building.":"Lista de la compra en el supermercado, 16 personajes listos, fotos y diario, caminar directo o teletransporte, y objetivos con el estilo de su edificio.",
 "Another one":"Otro",
 "Edit look":"Editar aspecto",
 "Moving around the town":"Moverse por el pueblo",
