@@ -1,6 +1,13 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Hi,":"¡Hola,",
+"Hi!":"¡Hola!",
+"with Google":"con Google",
+"with email":"con correo",
+"without an account":"sin cuenta",
+"Change account":"Cambiar de cuenta",
+"Play":"Jugar",
 "Collect it in Tasks":"Recógelo en Tareas",
 "to collect":"por recoger",
 "Give a gift to":"Hacer un regalo a",

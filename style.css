@@ -557,3 +557,17 @@ body.moving #world{margin-bottom:55vh}
 .fsh .fpl{margin-left:auto;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}.fsh .fpl svg{width:20px;height:20px}
 
 .clm{min-height:32px;padding:0 10px;font-size:13px;white-space:nowrap;animation:clmP 1.6s ease-in-out infinite}@keyframes clmP{50%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){.clm{animation:none}}
+
+/* Start screen */
+body.spl header,body.spl #nav,body.spl #panel,body.spl #mw>:not(#map){opacity:0;pointer-events:none}
+#spl{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;padding:calc(48px + env(safe-area-inset-top)) 18px calc(34px + env(safe-area-inset-bottom));background:linear-gradient(color-mix(in srgb,var(--bg) 88%,transparent),color-mix(in srgb,var(--bg) 25%,transparent) 42%,color-mix(in srgb,var(--bg) 30%,transparent) 62%,color-mix(in srgb,var(--bg) 95%,transparent));overflow:hidden}
+#spl .vr{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;font-weight:800;font-size:12px;color:var(--soft);background:var(--sur);padding:4px 9px;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+#spl .vr:empty{display:none}
+#spl .lg{display:flex;align-items:center;gap:10px}#spl .lg img{width:44px;height:44px;border-radius:12px;box-shadow:0 4px 0 #0004}#spl .lg h1{font:var(--fw,800) 36px/1 var(--ft);margin:0;color:var(--ink)}
+#spl .ev{margin-top:12px;font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--daily)}
+#spl .hero{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:8px;background:color-mix(in srgb,var(--sur) 80%,transparent);padding:18px 22px;border-radius:24px;box-shadow:0 0 0 1px var(--line);backdrop-filter:blur(4px)}
+#spl .pic{width:110px;height:110px;border-radius:50%;background:var(--pl);overflow:hidden;box-shadow:0 0 0 4px var(--main),0 8px 24px #0006;display:grid;place-items:center}#spl .pic svg{width:100%;height:100%}
+#spl .hero b{font:var(--fw,800) 26px var(--ft);color:var(--ink)}#spl .hero small{color:var(--soft);font-weight:700}#spl .hero .alt{font-weight:800;margin-top:4px}
+#spl .go.big{font:var(--fw,800) 26px var(--ft);padding:14px;border-radius:18px;width:100%;max-width:420px;height:auto}
+#spl .sn i{position:absolute;top:-10px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.8;animation:splSn linear infinite}
+@keyframes splSn{to{transform:translateY(105vh)}}@media (prefers-reduced-motion:reduce){#spl .sn{display:none}}

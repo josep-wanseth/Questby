@@ -887,7 +887,7 @@ function lgDraw(msg='',ok=false){const L=$('ld'),em=esc(lg.email);
  $('lf')?.addEventListener('submit',lgMail)}
 function lgOpen(free=false){lg={m:getL(IK)?'in':'info',free,email:lg.email};lgDraw();if(!$('ld').open)$('ld').showModal();$('ld').scrollTop=0}
 const lgVals=()=>{lg.email=$('lem').value.trim();return[lg.email,$('lpw').value]};
-async function lgDone(){const u=me1();if(!u)return;$('ld').close();await linkCloud();pushSetup();draw();toast(_t('Signed in as')+' '+u.email);if(!lg.free)start2();setTimeout(ntfAsk,1200)}
+async function lgDone(){const u=me1();if(!u)return;$('ld').close();splOff();await linkCloud();pushSetup();draw();toast(_t('Signed in as')+' '+u.email);if(!lg.free)start2();setTimeout(ntfAsk,1200)}
 // After signing in, once: a sheet offers notifications (the browser only shows its own question after a tap)
 const ntfAsk=()=>{if(!canN()||Notification.permission!='default'||getL('questby-nask'))return;setL('questby-nask','1');ask(_t('Shall we notify you?'),()=>askNotify(true),`<p>${_t('Reminders for your tasks, cheers from friends and gifts, even with the app closed. You can change it in Settings.')}</p>`,true)};
 async function lgMail(e){e.preventDefault();if(!Cloud.ready){lgVals();return soon('login')}const[em,pw]=lgVals(),b=e.target.querySelector('.go');b.disabled=true;try{await(lg.m=='up'?Cloud.signUp(em,pw):Cloud.signIn(em,pw));await lgDone()}catch(x){lgDraw(authErr(x))}}
@@ -899,8 +899,16 @@ const acct=()=>{const u=me1();return`<h3>${_t('Account')}</h3>`+(u?`<p class="mu
  :`<p class="warn">${_t('Your game is saved only in this browser. If you clear the browser’s data or change phone, you will lose it.')}</p><div class="row"><button class="go" data-a="login">${_t('Sign in or create an account')}</button></div>`)};
 function wipe(){[KEY,AK,SK,DK,PK].forEach(k=>setL(k,null));location.reload()}
 async function start(){let u=null,up=true;if(Cloud.ready)try{u=await Cloud.init()}catch{up=false}
- if(u){await linkCloud();pushSetup();return start2()}const a=getL(AK);
- if(a=='guest'||a&&!up)return start2();lgOpen()}
+ if(u){await linkCloud();pushSetup();return splash()}const a=getL(AK);
+ if(a=='guest'||a&&!up)return splash();lgOpen()}
+// Start screen: your town behind, your character, who is signed in and a big Play. The event line and the version change with each release
+let verName='';fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{verName=j.name||'';const e=$('splv');if(e)e.textContent='v'+verName}).catch(()=>{});
+function splash(){const u=me1(),n=S.self?.n||'',d=document.createElement('div');d.id='spl';document.body.classList.add('spl');
+ let sn='';for(let i=0;i<30;i++)sn+=`<i style="left:${(i*37)%100}%;animation-delay:-${(i*7)%10}s;animation-duration:${8+(i%5)*2}s"></i>`;
+ d.innerHTML=`<div class="sn" aria-hidden="true">${inSea()?sn:''}</div><span class="vr" id="splv">${verName?'v'+verName:''}</span><div class="lg"><img src="icons/icon.svg" alt=""><h1>Questby</h1></div>${inSea()?`<span class="ev">❄ ${_t('Snow path')} ❄</span>`:''}`+
+  `<div class="hero"><span class="pic">${svgA()}</span><b>${n?_t('Hi,')+' '+esc(n)+'!':_t('Hi!')}</b><small>${_t('Level')} ${level(S.xp)} · ${u?(u.google?_t('with Google'):_t('with email')):_t('without an account')}</small><button type="button" class="alt" data-a="splsw">${u?_t('Change account'):_t('Sign in')}</button></div>`+
+  `<button type="button" class="go big" data-a="splgo">${_t('Play')}</button>`;document.body.append(d);d.querySelector('[data-a=splgo]').focus()}
+const splOff=()=>{$('spl')?.remove();document.body.classList.remove('spl')};
 const start2=()=>{ring();if(!S.tu||!S.self?.n)A.tu()};
 A.bkback=v=>{const c=bkList()[+v];if(!c)return;ask(_t('Go back to the copy of')+' '+dayName(c.d).toLowerCase()+'?',()=>{localStorage.setItem(KEY,c.s);location.reload()},`<p>${_t('What you did from the start of that day is lost. Your game is in the cloud too: if you have an account, it is replaced there as well.')}</p>`)};
 A.mkco=()=>{if(maker())act(()=>{S.co=(S.co||0)+1000},'+1000 🪙')};
@@ -920,6 +928,7 @@ const fAddBody=()=>{const s=frS();return`<h2 class="mkh">${_t('Add a friend')}</
   ${(s.out||[]).length?`<div class="fsh"><b>${_t('Waiting for an answer')}</b></div><ul class="chl2">${s.out.map(o=>`<li>${esc(o.c)}</li>`).join('')}</ul>`:''}`+`<div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`};
 A.faddw=()=>xOpen(fAddBody());
 A.dmclaim=v=>dmClaim(v);A.smclaim=k=>{if(!S.smU?.[k])return;const m=SM.find(x=>x[0]==k);delete S.smU[k];S.sm[k]=1;mcUp('rc');S.ss=(S.ss||0)+m[2];save();flash(`⭐ ${m[1]} · +${m[2]}`);seaCheck();draw();if($('xd').open&&$('xd').querySelector('.sml'))seaOpen(1)};
+A.splgo=()=>{splOff();start2()};A.splsw=()=>me1()?A.lout():lgOpen(true);
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(){memNote()},
