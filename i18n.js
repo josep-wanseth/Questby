@@ -1,6 +1,10 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Every day this browser keeps a copy of your game as it was when the day began, the last 7. Go back to one if something went wrong.":"Cada día este navegador guarda una copia de tu partida tal como estaba al empezar el día; se quedan las 7 últimas. Vuelve a una si algo ha salido mal.",
+"No copies yet.":"Aún no hay copias.",
+"Go back to the copy of":"¿Volver a la copia de",
+"What you did from the start of that day is lost. Your game is in the cloud too: if you have an account, it is replaced there as well.":"Se pierde lo que hiciste desde que empezó ese día. Si tienes cuenta, también se cambia en la nube.",
 "See ideas":"Ver ideas",
 "Show decorations":"Mostrar decoraciones",
 "Lower the bar":"Bajar la barra",
