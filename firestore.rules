@@ -94,6 +94,14 @@ service cloud.firestore {
         && str(d().item, 20) && str(d().n, 40);
     }
 
+    // Suggestions: anyone signed in can send one in their own name; no one can read them from the app
+    // (only the owner of the project, in the console, and the reminders job, which marks them as sent)
+    match /sugg/{id} {
+      allow create: if d().from == me() && only(['from', 'n', 'k', 't', 'at', 'lang', 'pushed'])
+        && d().k in ['idea', 'bug', 'other'] && str(d().t, 1000) && d().t.size() > 0
+        && str(d().n, 40) && str(d().lang, 5) && d().pushed == false;
+    }
+
     // Things done together: the members read them and move them forward; only the owner changes the title
     // and who is invited; whoever is invited can join or say no; anyone can leave
     match /groups/{gid} {

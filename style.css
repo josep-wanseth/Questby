@@ -494,3 +494,10 @@ body.visit #tbar,body.visit #panel{display:none}
 .qsw button{min-height:38px;background:none;color:var(--ink);box-shadow:none;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
 .qsw button[aria-pressed=true]{background:var(--sur);box-shadow:0 1px 4px #0002}
 .cwk{text-align:center;margin-top:16px;font-size:13px}
+
+/* Friend notices */
+#nav button{position:relative}
+.nbd{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e2476f;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal}
+.frn .rq b{display:flex;flex-direction:column}.frn .rq b small{color:var(--t2);font-weight:400;font-size:13px;width:auto;order:0}
+.frn .rq .alt,.frn .rq .go{min-height:36px;padding:0 10px;font-size:14px}
+.sgf{display:grid;gap:10px}.sgf textarea{width:100%;font:inherit;resize:vertical;min-height:96px}

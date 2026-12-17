@@ -24,3 +24,16 @@ for(const doc of (await db.collection('users').get()).docs){
   await doc.ref.update('sent',now,...[...bad].flatMap(t=>[new FieldPath('tok',t),FieldValue.delete()]));
 }
 console.log(`Sent ${n} reminders.`);
+
+// New suggestions go as a notice to the phone of whoever makes Questby (their user ID is the QB_ADMIN_UID secret).
+// They stay in Firestore to read them whole in the console; each one is sent only once
+const ADMIN=process.env.QB_ADMIN_UID,KIND={idea:'Idea',bug:'Something does not work',other:'Other'};
+if(ADMIN){
+  const tokens=Object.keys((await db.doc(`users/${ADMIN}`).get()).data()?.tok||{});
+  const list=tokens.length?(await db.collection('sugg').where('pushed','==',false).limit(50).get()).docs:[];
+  for(const d of list){const x=d.data();
+    await fcm.sendEachForMulticast({tokens,data:{title:`💡 ${KIND[x.k]||'Suggestion'} · ${String(x.n||'').slice(0,40)}`,body:String(x.t||'').slice(0,180),tag:'sg-'+d.id},webpush:{headers:{Urgency:'normal',TTL:'86400'}}});
+    await d.ref.update({pushed:true});
+  }
+  console.log(`Sent ${list.length} suggestions.`);
+}

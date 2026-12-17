@@ -292,7 +292,7 @@ cal(){const b=toD(day),mon=-((b.getDay()+6)%7),w=[...Array(7)].map((_,i)=>plus(m
 hero(){if(hset)return`<div class="sth"><button class="alt" data-a="setb" aria-label="${_t('Back|return')}">${I('prev')}</button><h2>${_t('Settings')}</h2></div>
  <h3>${_t('Design')}</h3><p class="muted">${_t('Change the map world, font, colours and buttons.')}</p><div class="row"><button class="alt" data-a="ui">${_t('Change the design')}</button><button class="alt" data-a="tu">${_t('Replay the tutorial')}</button></div>
  <h3>${_t('Map size')}</h3><p class="muted">${_t('A smaller map runs better on slow phones.')}</p><div class="cho">${Worlds.SZ.map((r,i)=>`<button type="button" data-a="msz" data-v="${r}" aria-pressed="${r==Worlds.SR}">${[_t('Small'),_t('Medium size'),_t('Large')][i]} <small>${r*C} ${_t('plots')}</small></button>`).join('')}</div>
- ${apSet()}${wxBox()}${langs()}${acct()}${photoBox()}${ntfBox()}<label class="lrc"><input type="checkbox" id="moon" ${morn().on?'checked':''}><span><b>${_t('Morning summary')}</b><small>${_t('A reminder with your quests and bosses of the day.')}</small></span></label>${morn().on?`<label class="moh">${_t('At')} <input type="time" id="moh" value="${morn().h}"></label>`:''}<label class="lrc"><input type="checkbox" id="nwon" ${S.nw?.off===1?'':'checked'}><span><b>${_t('News notices')}</b><small>${_t('The number on the bell and a short notice when something new arrives.')}</small></span></label><h3>${_t('Your birthday')}</h3><p class="muted">${_t('It shows in your streak calendar.')}</p>${bdIn('s',S.bd)}<h3>${_t('Data')}</h3><p class="muted">${_t('Save a copy of your game in a file, to keep it safe or take it to another phone.')}</p><div class="row"><button class="alt" data-a="bkup">${_t('Save a copy')}</button><label class="alt" for="bkf">${_t('Load a copy')}</label><input type="file" id="bkf" accept=".json,application/json" hidden></div>${S.ex?`<p class="muted" style="margin-top:12px">${_t('You are seeing sample quests and progress.')}</p>`:''}<div class="row"><button class="alt" data-a="zero">${_t('Start from scratch')}</button><button class="alt" data-a="demo">${_t('Load sample')}</button></div>`;
+ ${apSet()}${wxBox()}${langs()}${acct()}${photoBox()}${ntfBox()}<label class="lrc"><input type="checkbox" id="moon" ${morn().on?'checked':''}><span><b>${_t('Morning summary')}</b><small>${_t('A reminder with your quests and bosses of the day.')}</small></span></label>${morn().on?`<label class="moh">${_t('At')} <input type="time" id="moh" value="${morn().h}"></label>`:''}<label class="lrc"><input type="checkbox" id="nwon" ${S.nw?.off===1?'':'checked'}><span><b>${_t('News notices')}</b><small>${_t('The number on the bell and a short notice when something new arrives.')}</small></span></label>${suggBox()}<h3>${_t('Your birthday')}</h3><p class="muted">${_t('It shows in your streak calendar.')}</p>${bdIn('s',S.bd)}<h3>${_t('Data')}</h3><p class="muted">${_t('Save a copy of your game in a file, to keep it safe or take it to another phone.')}</p><div class="row"><button class="alt" data-a="bkup">${_t('Save a copy')}</button><label class="alt" for="bkf">${_t('Load a copy')}</label><input type="file" id="bkf" accept=".json,application/json" hidden></div>${S.ex?`<p class="muted" style="margin-top:12px">${_t('You are seeing sample quests and progress.')}</p>`:''}<div class="row"><button class="alt" data-a="zero">${_t('Start from scratch')}</button><button class="alt" data-a="demo">${_t('Load sample')}</button></div>`;
  const L=level(S.xp),K=S.g.filter(g=>g.learn&&!g.done),W=learned(),dt=d=>toD(d).toLocaleDateString(I18n.lang,{day:'numeric',month:'short',year:'numeric'});
  return`<div class="mA"><div class="stg"><i class="gr"></i>${svgH(L,{p:'wave',m:'happy'})}${S.pet?`<button type="button" class="spet" data-a="pat" aria-label="${_t('Pet your pet')}">${People.svg(petO())}</button>`:''}<button class="av" data-a="av" aria-label="${_t('Change avatar')}">${svgA()}</button><button class="alt tag" data-a="sett">${I('sets')}${_t('Settings')}</button></div>
  <div class="info"><h2>${esc(selfN())}</h2><p>${_t('Level')} ${L} · ${200-S.xp%200} ${_t('XP to level up')}</p><div class="bar"><i style="width:${S.xp%200/2}%"></i></div></div>
@@ -312,7 +312,7 @@ function draw(){
  $('panel').innerHTML=V[S.g.some(g=>g.id==openG)?'goal':tab=='map'&&openP?'who':pv||(tab=='map'&&zone?'zone':tab)]();
  $('plb').innerHTML=I('list')+_t('Plans');$('plb').setAttribute('aria-pressed',!!pv);
  $('avh').innerHTML=svgA()+(S.pet?`<i class="hpet">${People.svg(petO())}</i>`:'');$('lvt').textContent=(_t('Level')+' ')+level(S.xp);$('lvx').innerHTML=esc((_t('Streak:')+' ')+days(streak()))+wcs();$('lvb').style.width=S.xp%200/2+'%';$('coh').innerHTML=`🪙 <b>${S.co||0}</b>`;$('coh').setAttribute('aria-label',_t('Coins: open the shop'));if(dmReady){seaBtn();bell()}$('coh').classList.toggle('full',(S.co||0)>=CO.max);
- $('nav').innerHTML=[['map',_t('Map'),'map'],['list',_t('Quests'),'list'],0,['fr',_t('Friends'),'fr'],['hero',_t('Character'),'hero']].map(n=>n?`<button data-a="tab" data-v="${n[0]}" ${n[0]==tab||n[0]=='list'&&tab=='cal'?'aria-current="page"':''}>${I(n[2])}${n[1]}</button>`:`<button class="new" data-a="new" aria-label="${_t('New quest')}">${I('plus')}${_t('Quest')}</button>`).join('');
+ $('nav').innerHTML=[['map',_t('Map'),'map'],['list',_t('Quests'),'list'],0,['fr',_t('Friends'),'fr'],['hero',_t('Character'),'hero']].map(n=>n?`<button data-a="tab" data-v="${n[0]}" ${n[0]==tab||n[0]=='list'&&tab=='cal'?'aria-current="page"':''}>${I(n[2])}${n[1]}${n[0]=='fr'&&dmReady&&FR.rin.length+FR.gin.length?`<i class="nbd" aria-label="${_t('new')}">${FR.rin.length+FR.gin.length}</i>`:''}</button>`:`<button class="new" data-a="new" aria-label="${_t('New quest')}">${I('plus')}${_t('Quest')}</button>`).join('');
  for(const i of ids){const l=at(i),b=$('pin-'+i);b.setAttribute('aria-pressed',zone?P[i].z==sel:i==(sel||S.at));b.setAttribute('aria-label',P[i].n+', '+mis(l.length));
   // Small marks over the building: your boss's face if a boss step is here, a tick for other missions (red when late)
   const bq=l.find(q=>goal(q)?.type=='boss'),tk=l.filter(q=>goal(q)?.type!='boss');
@@ -1053,17 +1053,17 @@ Object.assign(A,{gift(){const m=dmDay();if(m.done.gift)return;const g=3+hsh('g'+
  pat(){flash('❤️ '+_t('Your pet is happy'));dmHit('pet')},hid(){const h=hidAt();if(!h)return;dmHit('animal');toast(_t('You found it!')+' '+Pets.PETS[h.k].n)}});
 {const pk=A.pick;A.pick=v=>{pk(v);dmHit('visit')};const so=shopOpen;shopOpen=p=>{so(p);dmHit('shop')};const co=A.collo;A.collo=()=>{co();dmHit('coll')};const dd=A.ddone;A.ddone=()=>{const u=undo.length;dd();if(u)dmHit('deco')}}
 // --- Chests: the same chest grows and gets finer (wood, silver, gold, mythic). Odds are shown, coins are less than the price, and a thing you have
-// becomes half its price in coins) and after 20 gold or mythic chests without a mythic, the next one brings one ---
-const CH={w:{n:_t('Wooden chest'),p:80,c:'br',o:[['coins',55],['br',35],['sl',9],['go',1]]},s:{n:_t('Silver chest'),p:250,c:'sl',o:[['coins',30],['br',30],['sl',30],['go',9],['di',1]]},g:{n:_t('Gold chest'),p:600,c:'go',o:[['sl',50],['go',38],['di',10],['my',2]]},m:{n:_t('Mythic chest'),p:1500,c:'my',o:[['go',55],['di',37],['my',8]]}},CHS=['w','s','g','m'];
+// becomes half its price in coins) and after 15 gold or diamond chests without a diamond, the next one brings one. Mythic things never come
+// from chests: only from events and from what you do in the app ---
+const CH={w:{n:_t('Wooden chest'),p:80,c:'br',o:[['coins',55],['br',35],['sl',9],['go',1]]},s:{n:_t('Silver chest'),p:250,c:'sl',o:[['coins',30],['br',30],['sl',30],['go',9],['di',1]]},g:{n:_t('Gold chest'),p:600,c:'go',o:[['sl',50],['go',40],['di',10]]},d:{n:_t('Diamond chest'),p:1000,c:'di',o:[['go',62],['di',38]]}},CHS=['w','s','g','d'],PITY=15;
 
-const chs=()=>S.ch??={w:0,s:0,g:0,m:0};
+const chs=()=>{const c=S.ch??={w:0,s:0,g:0,d:0};if(c.m){c.d=(c.d||0)+c.m;delete c.m}return c};
 const oddsTxt=t=>CH[t].o.map(([k,p])=>`<span class="od ${k=='coins'?'':k}">${k=='coins'?'🪙 '+_t('Coins'):RAR[k]} <b>${p}%</b></span>`).join('');
 function roll(t){const T=CH[t];let r=Math.random()*100,k=T.o.at(-1)[0];for(const[x,p]of T.o){if(r<p){k=x;break}r-=p}
- if(t=='g'||t=='m'){S.pity=(S.pity||0)+1;if(S.pity>=20)k='my';if(k=='my')S.pity=0}
+ if(t=='g'||t=='d'){S.pity=(S.pity||0)+1;if(S.pity>=PITY)k='di';if(k=='di')S.pity=0}
  // Coins are always less than the chest costs (a quarter to a half), so buying chests never pays for itself
  if(k=='coins'){const n=Math.round(T.p*(.25+Math.random()*.25));return{n:coin(n)}}
  const pool=k=>ITEMS.filter(x=>(!x.s||inSea())&&buyable(x)&&x.t==k);let tier=k,l=pool(k),bonus=0;
- if(k=='my'&&!l.length){tier='di';l=pool('di');bonus=300}
  if(!l.length)return{n:coin(Math.round(PRI[tier][0]/2)),tier,dup:1};
  const x=l[Math.floor(Math.random()*l.length)];
  // Something you already have: half of what it costs
@@ -1071,13 +1071,13 @@ function roll(t){const T=CH[t];let r=Math.random()*100,k=T.o.at(-1)[0];for(const
  if(x.k=='pet')own().p[x.pet]=['flat'];else own().i[x.id]=plus(0);if(bonus)coin(bonus);return{x,tier:k,bonus}}
 function chestOpen(t){const n=chs()[t]||0,can=(S.co||0)>=CH[t].p;
  xOpen(`<div class="chv ${CH[t].c}">${chestSvg(t)}</div><h2 class="mkh">${CH[t].n}</h2><p class="muted" style="text-align:center">${_t('If you already have what comes out, you get half its price in coins.')}</p><div class="odds">${oddsTxt(t)}</div>
-  ${t=='g'||t=='m'?`<p class="muted" style="text-align:center">${_t('Mythic guaranteed in')} ${20-(S.pity||0)} ${_t('gold or mythic chests')}</p>`:''}
+  ${t=='g'||t=='d'?`<p class="muted" style="text-align:center">${_t('Diamond guaranteed in')} ${PITY-Math.min(PITY-1,S.pity||0)} ${_t('gold or diamond chests')}</p>`:''}
   <div class="row">${n?`<button class="go" data-a="chop" data-v="${t}">${_t('Open')} · ${_t('you have')} ${n}</button>`:''}<button class="${n?'alt':'go'}" data-a="chbuy" data-v="${t}"${can?'':' disabled'}>${_t('Buy and open')} · 🪙 ${CH[t].p}</button></div>
   <div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
 function chestSvg(t,f={}){const P=(d,c,x='')=>`<path d="${d}" fill="${c}" ${x}/>`,C=(x,y,r,c,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${e}/>`,K='stroke="#2a1a22" stroke-width="3" stroke-linejoin="round"';
- const o={w:{z:.82,band:'#6b7690',bd:'#3d4256',lock:'#9aa3b8'},s:{z:.92,b:'#b9c3d4',d:'#8590a6',band:'#eef2f8',bd:'#6b7690',lock:'#eef2f8',corner:1,gem:[[0,-36,'#4da3f0',6]]},g:{z:1.02,b:'#f2b92c',d:'#c68a12',band:'#ffe9a0',bd:'#a8680a',lock:'#fff3c4',corner:1,crown:1,glow:1,gem:[[0,-36,'#e2476f',7],[-30,-2,'#62d8c8',4],[30,-2,'#62d8c8',4]]},m:{z:1.1,b:'#7a1a4a',d:'#4e0f30',band:'#ff7a9a',bd:'#ffd34d',lock:'#ffd34d',corner:1,crown:1,glow:1,gem:[[0,-36,'#ffd34d',8],[-30,-2,'#8af0ff',5],[30,-2,'#8af0ff',5]]}}[t],b=o.b||'#a7683d',d=o.d||'#7a4524',gem=([x,y,c,r])=>P(`M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}z`,c,'stroke="#2a1a22" stroke-width="2"');
+ const o={w:{z:.82,band:'#6b7690',bd:'#3d4256',lock:'#9aa3b8'},s:{z:.92,b:'#b9c3d4',d:'#8590a6',band:'#eef2f8',bd:'#6b7690',lock:'#eef2f8',corner:1,gem:[[0,-36,'#4da3f0',6]]},g:{z:1.02,b:'#f2b92c',d:'#c68a12',band:'#ffe9a0',bd:'#a8680a',lock:'#fff3c4',corner:1,crown:1,glow:1,gem:[[0,-36,'#e2476f',7],[-30,-2,'#62d8c8',4],[30,-2,'#62d8c8',4]]},d:{z:1.1,b:'#8fd8f0',d:'#4a9cc0',band:'#e6fbff',bd:'#2f6f92',lock:'#e6fbff',corner:1,crown:1,glow:1,gem:[[0,-36,'#3fd0ff',8],[-30,-2,'#ffffff',5],[30,-2,'#ffffff',5]]}}[t],b=o.b||'#a7683d',d=o.d||'#7a4524',gem=([x,y,c,r])=>P(`M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}z`,c,'stroke="#2a1a22" stroke-width="2"');
  const rays=(c,op)=>`<g opacity="${op}">${[...Array(12)].map((_,i)=>{const a=i*30,r=x=>x*Math.PI/180;return`<path d="M0-14L${(Math.cos(r(a))*120).toFixed(0)} ${(Math.sin(r(a))*120-14).toFixed(0)}L${(Math.cos(r(a+13))*120).toFixed(0)} ${(Math.sin(r(a+13))*120-14).toFixed(0)}z" fill="${c}"/>`}).join('')}</g>`;
- let s=f.ray?rays(f.ray,.55):o.glow?rays(t=='m'?'#ffd1e0':'#fff6c8',.5):'';s+=`<g transform="scale(${o.z})"><ellipse cy="26" rx="50" ry="8" fill="#0005"/>`;
+ let s=f.ray?rays(f.ray,.55):o.glow?rays(t=='d'?'#d6f6ff':'#fff6c8',.5):'';s+=`<g transform="scale(${o.z})"><ellipse cy="26" rx="50" ry="8" fill="#0005"/>`;
  // body
  s+=P('M-44-14H44V20Q44 26 38 26H-38Q-44 26-44 20z',b,K)+P('M-44-3H44M-44 9H44','none',`stroke="${d}" stroke-width="2.5"`)+P('M-46-14H46V-8H-46z',o.band,K);
  for(const x of[-30,30]){s+=P(`M${x-6}-14V26H${x+6}V-14z`,o.band,K);for(const y of[2,16])s+=C(x,y,2,o.bd)}
@@ -1177,7 +1177,7 @@ function xmasOpen(){const sk=ITEMS.filter(x=>x.k=='skin'&&x.s),bs=sk.filter(x=>!
  ${box('🔒',_t('Only earned'),`<div class="g3">${ern.map(x=>tile(x)).join('')}</div>`)}
  ${box('🪵',_t('The Tió night · 24 December'),`<p>${_t('That day something happens in the town. Go in, look for it and hit it with the stick… What comes out can only be got that night.')}</p>`)}
  ${box('☀️',_t('Daily missions'),`<p>${_t('Every day 5 new ones: find the hidden animal, visit any building, pet your pet, open the gift of the day… +5 🪙 each, +15 and 1 ⭐ if you do all five.')}</p>`)}
- ${box('🧰',_t('Chests'),`<p>${_t('Earned with the streak and on the path, or bought. If something you have comes out, you get half its price.')}</p>${chestSec().replace(/^<div class="sh">.*?<\/div>/,'')}<p>${_t('After 20 gold or mythic chests without a mythic, the next one brings one for sure.')}</p>`)}
+ ${box('🧰',_t('Chests'),`<p>${_t('Earned with the streak and on the path, or bought. If something you have comes out, you get half its price.')}</p>${chestSec().replace(/^<div class="sh">.*?<\/div>/,'')}<p>${_t('After 15 gold or diamond chests without a diamond, the next one brings one for sure. Mythic things never come from chests: only from events and from what you do.')}</p>`)}
  ${box('🎄',_t('For your town'),`<p>${_t('A Christmas tree (if you place it, it opens the season), a snowman, presents and lights that shine at night.')}</p><div class="g3">${dec.map(x=>tile(x)).join('')}</div>`)}
  <div class="row"><button class="go" data-a="season">${_t('Go to the season')}</button><button class="alt" data-a="shop" data-v="0">${_t('Go to the shop')}</button></div>`);$('xd').classList.add('coll')}
 Object.assign(A,{news(){newsOpen()},nw(v){const n=NEWS.find(x=>x.id==v);if(!n)return;(S.nw??={}).r={...S.nw.r,[v]:1};save();bell();if(v=='xmas')return xmasOpen();$('xd').close();n.go?.()}});
@@ -1233,7 +1233,9 @@ async function frLoad(quiet){if(!linked()||FR.busy||visit)return;FR.busy=1;FR.er
   FR.f=await Promise.all(ids.map(async u=>{try{return{...clean((await F.getDoc(F.doc(db,'card',u))).data()||{}),u}}catch{return{u,n:'?'}}}));
   await Promise.all(ids.map(async u=>{try{const p=await F.getDoc(F.doc(db,'pub',u));FR.pub[u]=p.exists()?clean(p.data()):null}catch{FR.pub[u]=null}}));
   FR.rin=(await F.getDocs(F.collection(db,'req',uid,'in'))).docs.map(d=>({...clean(d.data()),u:d.id}));
-  s.out=(s.out||[]).filter(o=>!ids.includes(o.u)&&Date.now()-o.at<30*864e5);
+  // New: someone wants to be your friend, or someone became your friend (accepted your request or opened your link)
+  const nR=FR.rin.filter(r=>!(s.rseen||[]).includes(r.u)),nF=s.known?ids.filter(u=>!s.known.includes(u)):[];s.rseen=FR.rin.map(r=>r.u);s.known=ids;
+  s.out=(s.out||[]).filter(o=>!ids.includes(o.u)&&Date.now()-o.at<30*864e5);FR.note={r:nR.map(r=>r.u),f:nF};
   const q=k=>F.getDocs(F.query(F.collection(db,'groups'),F.where(k,'array-contains',uid)));
   const gl=r=>r.docs.map(d=>{const g=cleanG(d.data());return g&&{...g,id:d.id}}).filter(Boolean);FR.grp=gl(await q('mem'));FR.gin=gl(await q('inv'));
   FR.gnames=Object.assign({},...FR.grp.map(g=>g.names||{}),...FR.gin.map(g=>g.names||{}));
@@ -1242,7 +1244,7 @@ async function frLoad(quiet){if(!linked()||FR.busy||visit)return;FR.busy=1;FR.er
   const ch=(await F.getDocs(F.collection(db,'cheers',uid,'in'))).docs.filter(d=>CHE[d.data().k]);s.cheers=[...ch.map(d=>({...clean(d.data()),id:d.id})),...(s.cheers||[])].slice(0,20);
   for(const d of ch)await F.deleteDoc(d.ref);if(ch.length&&s.notif){const c=ch[0].data();if(CHE[c.k])flash(CHE[c.k][0]+' '+nick(c.from)+' '+CHE[c.k][1])}
   for(const f of FR.f){const ev=FR.pub[f.u]?.ev||[],nw=ev.filter(e=>e.at>(s.seen[f.u]||0));if(nw.length&&s.seen[f.u]&&s.notif)flash('👥 '+nick(f.u)+' '+evTxt(nw.at(-1)));s.seen[f.u]=Math.max(s.seen[f.u]||1,...ev.map(e=>e.at))}
-  for(const g of FR.grp)grpCheck(g);FR.at=Date.now();save()}
+  for(const g of FR.grp)grpCheck(g);FR.at=Date.now();save();if(s.notif&&(FR.note.r.length||FR.note.f.length)&&!$('xd').open&&!$('td')?.open)frNote()}
  catch(e){FR.err=e.code=='out'?'':_t('Could not reach your friends. Check your connection.')}FR.busy=0;draw()}
 const CHE={five:['🙌',_t('gave you a high five')],clap:['👏',_t('is clapping for you')],go:['💪',_t('says: come on!')],well:['🎉',_t('says: well done!')],can:['⭐',_t('says: you can do it!')],beast:['🔥',_t('says: what a machine!')]};
 const evTxt=e=>e.k=='boss'?_t('defeated their boss')+' «'+e.t+'»':e.k=='lvl'?_t('reached level')+' '+e.t:e.k=='med'?_t('earned the medal')+' «'+e.t+'»':e.k=='str'?_t('has a streak of')+' '+e.t+' '+_t('days'):e.k=='with'?_t('did something with you:')+' «'+e.t+'»':'';
@@ -1326,6 +1328,29 @@ function profOpen(u,p,c){const me=!u;p=p||{};const n=me?selfN():nick(u),lk=me?{l
   <div class="row">${p.town?`<button class="alt" data-a="fvisit" data-v="${u}">🏘️ ${_t('Visit their town')}</button>`:''}<button class="alt" data-a="fgift" data-v="${u}">🎁 ${_t('Give a decoration')}</button><button class="alt" data-a="fnick" data-v="${u}">✏️ ${_t('Nickname')}</button></div>
   <div class="row"><button class="alt" data-a="frm" data-v="${u}">${_t('Remove friend')}</button><button class="alt danger" data-a="fblk" data-v="${u}">${_t('Block|friend')}</button></div>`:''}
   <div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
+// Suggestions: they go to Firestore, where only the person who makes Questby can read them (in the console),
+// and a notice arrives on their phone (tools/send-reminders.mjs, with the QB_ADMIN_UID secret)
+const SGK=[['idea',_t('Idea')],['bug',_t('Something does not work')],['other',_t('Other|suggestion')]];
+function suggBox(){const h=`<h3>${_t('Suggestions')}</h3>`;if(!Cloud.ready)return h+`<p class="muted">${_t('Suggestions need accounts, and accounts are not on yet in this copy of Questby.')}</p>`;
+ if(!linked())return h+`<p class="muted">${_t('Sign in to send a suggestion.')}</p><div class="row"><button class="alt" data-a="login">${_t('Sign in or create an account')}</button></div>`;
+ return h+`<form id="sgf" class="sgf"><label>${_t('About')}<select id="sgk">${SGK.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
+  <label>${_t('Your suggestion')}<textarea id="sgt" rows="4" maxlength="1000" required placeholder="${_t('What would you improve or add?')}"></textarea></label>
+  <p class="muted">${_t('It is sent with your character’s name. Only the person who makes Questby reads it.')}</p>
+  <div class="row"><button class="go">${_t('Send suggestion')}</button><button type="button" class="alt" data-a="myid">${_t('Copy my ID')}</button></div></form>`}
+addEventListener('submit',async e=>{if(e.target.id!='sgf')return;e.preventDefault();const t=$('sgt').value.trim().slice(0,1000),k=$('sgk').value;if(!t)return;
+ if(Date.now()-(S.sgAt||0)<6e4)return toast(_t('Wait a minute before sending another one'));
+ await fq(({F,db,uid})=>F.addDoc(F.collection(db,'sugg'),{from:uid,n:selfN().slice(0,40),k,t,at:Date.now(),lang:I18n.lang.slice(0,5),pushed:false}));
+ S.sgAt=Date.now();save();$('sgt').value='';toast(_t('Thank you! Suggestion sent'))});
+A.myid=()=>{const u=myUid();if(u)navigator.clipboard?.writeText(u).then(()=>toast(_t('ID copied')),()=>{})};
+// The notice inside the app: who wants to be your friend and who has added you, with what you can do about it
+function frNote(){const N=FR.note||{r:[],f:[]},R=FR.rin.filter(r=>N.r.includes(r.u)),Fs=FR.f.filter(f=>N.f.includes(f.u));if(!R.length&&!Fs.length)return;
+ xOpen(`<h2 class="mkh">🔔 ${_t('Friends')}</h2><div class="frn">${R.map(r=>`<div class="rq" data-row="${r.u}">${sv(People.svg(fLook(r),true))}<b>${esc(r.n)}<small>${_t('wants to be your friend')}</small></b>
+   <button class="go" data-a="facc" data-v="${r.u}">${_t('Accept')}</button><button class="alt" data-a="fno" data-v="${r.u}">${_t('No')}</button><button class="alt danger" data-a="fblk" data-v="${r.u}">${_t('Block|friend')}</button></div>`).join('')}
+  ${Fs.map(f=>`<div class="rq" data-row="${f.u}">${sv(People.svg(fLook(f),true))}<b>${esc(nick(f.u))}<small>${_t('has added you as a friend')}</small></b>
+   <button class="go" data-a="fopen" data-v="${f.u}">${_t('See profile')}</button><button class="alt" data-a="frm" data-v="${f.u}">${_t('Remove')}</button><button class="alt danger" data-a="fblk" data-v="${f.u}">${_t('Block|friend')}</button></div>`).join('')}</div>
+  <p class="muted" style="text-align:center">${_t('You can turn these notices off in Friends › Privacy.')}</p><div class="row"><button class="alt" data-a="xclose">${_t('Later')}</button></div>`);FR.note={r:[],f:[]}}
+// After answering one, its row goes; when none are left, the notice closes
+function noteDone(u){const r=document.querySelector(`#xd .frn [data-row="${u}"]`);if(!r)return;r.remove();if(!document.querySelector('#xd .frn [data-row]'))$('xd').close()}
 // Visiting a friend's town: their buildings and decorations on your map; nothing can be changed or saved, and you come back as you were
 var visit=null;
 function visitGo(u){const t=FR.pub[u]?.town;if(!t?.b)return;$('xd').close();visit={S:JSON.stringify(S),n:nick(u)};const k=Object.keys(t.b);S={...S,b:t.b,map:t.map,be:t.be||S.be,brg:t.brg||S.brg,pp:t.pp||[],q:[],g:[],at:k.includes('house')?'house':k[0]};
@@ -1367,8 +1392,8 @@ Object.assign(A,{fok(){$('xd').close();okFn?.();okFn=null},ftab(v){frS().tab=v;s
  async finv(){const tok=rnd(20,'abcdefghijkmnpqrstuvwxyz23456789');await fq(({F,db,uid})=>F.setDoc(F.doc(db,'invites',tok),{u:uid,n:selfN().slice(0,40),exp:F.Timestamp.fromMillis(Date.now()+864e5)}));const s=frS();s.inv=[...(s.inv||[]).filter(i=>i.at>Date.now()-864e5),{t:tok,at:Date.now()}];save();
   const url=location.origin+location.pathname+'?inv='+tok;xOpen(`<h2 class="mkh">${_t('Invite link')}</h2><p class="muted" style="text-align:center">${_t('Whoever opens it becomes your friend. It works for 24 hours.')}</p><div class="qr" id="qr"></div><input class="lnk" readonly value="${esc(url)}" aria-label="${_t('Invite link')}"><div class="row"><button class="go" data-a="fshare" data-v="${esc(url)}">${_t('Share')}</button><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);qrDraw(url)},
  fshare(v){if(navigator.share)navigator.share({title:'Questby',text:_t('Be my friend in Questby'),url:v}).catch(()=>{});else navigator.clipboard?.writeText(v).then(()=>toast(_t('Link copied')),()=>{})},
- async facc(u){await fq(async({F,db,uid})=>{const b=F.writeBatch(db);b.set(F.doc(db,'friends',uid,'list',u),{at:Date.now()});b.set(F.doc(db,'friends',u,'list',uid),{at:Date.now()});await b.commit();await F.deleteDoc(F.doc(db,'req',uid,'in',u))});toast(_t('You are now friends'));frLoad()},
- async fno(u){await fq(({F,db,uid})=>F.deleteDoc(F.doc(db,'req',uid,'in',u)));frLoad()},
+ async facc(u){const s=frS();s.known=[...new Set([...(s.known||[]),u])];noteDone(u);await fq(async({F,db,uid})=>{const b=F.writeBatch(db);b.set(F.doc(db,'friends',uid,'list',u),{at:Date.now()});b.set(F.doc(db,'friends',u,'list',uid),{at:Date.now()});await b.commit();await F.deleteDoc(F.doc(db,'req',uid,'in',u))});toast(_t('You are now friends'));frLoad()},
+ async fno(u){noteDone(u);await fq(({F,db,uid})=>F.deleteDoc(F.doc(db,'req',uid,'in',u)));frLoad()},
  fblk(u){ask(_t('Block them? They will not be able to send you requests, and they stop being your friend.'),()=>fq(async({F,db,uid})=>{await F.setDoc(F.doc(db,'blocks',uid,'list',u),{at:Date.now()});for(const r of[F.doc(db,'req',uid,'in',u),F.doc(db,'friends',uid,'list',u),F.doc(db,'friends',u,'list',uid)])await F.deleteDoc(r).catch(()=>{});frLoad()}))},
  frm(u){ask(_t('Remove this friend?'),()=>fq(async({F,db,uid})=>{for(const r of[F.doc(db,'friends',uid,'list',u),F.doc(db,'friends',u,'list',uid)])await F.deleteDoc(r).catch(()=>{});frLoad()}))},
  async cheer(v){const[u,k]=v.split(':');if(!CHE[k])return;await fq(({F,db,uid})=>F.addDoc(F.collection(db,'cheers',u,'in'),{from:uid,n:selfN().slice(0,40),k,at:Date.now()}));toast(CHE[k][0]+' '+_t('Sent to')+' '+nick(u))},
@@ -1401,7 +1426,7 @@ function qrDraw(url){const go=()=>{try{const q=qrcode(0,'M');q.addData(url);q.ma
 // Opening an invite link: become friends with whoever made it
 async function invCheck(){const tok=new URLSearchParams(location.search).get('inv');if(!tok||!/^[a-z0-9]{20}$/.test(tok))return;if(!linked()){sessionStorage.setItem('qb-inv',tok);return}history.replaceState(null,'',location.pathname);
  await fq(async({F,db,uid})=>{const d=await F.getDoc(F.doc(db,'invites',tok)).catch(()=>null);const i=d?.exists()&&clean(d.data());if(!i)return toast(_t('This invite link has expired'));if(i.u==uid)return toast(_t('That is your own link'));
-  ask(_t('Become friends with')+' '+esc(i.n)+'?',()=>fq(async({F,db,uid})=>{const b=F.writeBatch(db);b.set(F.doc(db,'friends',uid,'list',i.u),{at:Date.now(),inv:tok});b.set(F.doc(db,'friends',i.u,'list',uid),{at:Date.now(),inv:tok});await b.commit();frS().tab='f';toast(_t('You are now friends with')+' '+i.n);A.tab('fr');frLoad()}))})}
+  ask(_t('Become friends with')+' '+esc(i.n)+'?',()=>fq(async({F,db,uid})=>{const s=frS();s.known=[...new Set([...(s.known||[]),i.u])];const b=F.writeBatch(db);b.set(F.doc(db,'friends',uid,'list',i.u),{at:Date.now(),inv:tok});b.set(F.doc(db,'friends',i.u,'list',uid),{at:Date.now(),inv:tok});await b.commit();frS().tab='f';toast(_t('You are now friends with')+' '+i.n);A.tab('fr');frLoad()}))})}
 setTimeout(()=>{const p=sessionStorage.getItem('qb-inv');if(p&&linked()){history.replaceState(null,'','?inv='+p);sessionStorage.removeItem('qb-inv')}invCheck().catch(()=>{});if(linked()&&S.fr)frLoad(1)},2500);
 addEventListener('visibilitychange',()=>{if(!document.hidden&&linked()&&S.fr&&Date.now()-FR.at>5*6e4)frLoad(1)});
 

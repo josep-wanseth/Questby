@@ -27,3 +27,4 @@ jobs:
         run: node send-reminders.mjs
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          QB_ADMIN_UID: ${{ secrets.QB_ADMIN_UID }}
