@@ -13,4 +13,4 @@ window.FIREBASE_CONFIG = {
 
 // Web Push key for reminders (Project settings → Cloud Messaging → Web Push certificates → Key pair).
 // It is public too. While this is null, reminders only show while the app is open.
-window.FIREBASE_VAPID = null;
+window.FIREBASE_VAPID = "BHB-REUFJ8lbv4SfCtG1R25M1I1MLmAmONg9Zkn6mEkA61FZbHhvh43E5OzCWRRXaKViyZFNlzc-yg9nZFUKwBs";
