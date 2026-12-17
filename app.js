@@ -176,7 +176,7 @@ function cdayOpen(k){const d=toD(k),B=bdOn(bdays(),d.getFullYear(),d.getMonth()+
 // --- Real weather (Settings): season by date, light by the clock, rain, snow or fog over the map and the temperature ---
 // Each part can be turned off, and all of it at once. Off: the season and light chosen in Design
 const wxOn=k=>S.wx?.on!==0&&S.wx?.p?.[k]!==0,wxC=()=>S.wx?.on===0?null:S.wx?.city;
-const wxLook=()=>({...S.ui,...(wxOn('season')?{e:Weather.season(new Date(),S.wx?.city?.lat??40)}:{}),...(wxOn('clock')?{l:'clock'}:{})});
+const wxLook=()=>({...S.ui,...(wxOn('season')||S.ui.e=='real'?{e:Weather.season(new Date(),S.wx?.city?.lat??40)}:{}),...(wxOn('clock')?{l:'clock'}:{})});
 let WX=null,wxRes=[];
 async function wxGet(){const c=wxC();if(!c||!(wxOn('fx')||wxOn('temp'))){WX=null;return wxPaint()}try{WX=await Weather.now(c.lat,c.lon)}catch{WX=Weather.last()}wxPaint()}
 function wxPaint(){const c=wxC(),w=WX,b=$('wxb');$('wxl').innerHTML=w&&c&&wxOn('fx')?Weather.layer(w):'';b.hidden=!(w&&c&&wxOn('temp'));

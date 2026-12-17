@@ -1,6 +1,7 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"By the real date":"Según la fecha real",
 "Cheered today":"Ya le has animado hoy",
 "Could not send it. Check your connection.":"No se ha podido enviar. Revisa la conexión.",
 "Idea":"Idea",

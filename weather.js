@@ -21,7 +21,7 @@ const NAME={clear:_t('Clear|weather'),cloud:_t('Cloudy'),fog:_t('Fog'),rain:_t('
 // The layer over the map: falling drops or flakes, mist or cloud shadows. It never takes taps
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
-const drops=n=>many(n,i=>`<i class="wd" style="left:${(rnd(i)*110-5).toFixed(1)}%;animation-delay:${(-rnd(i+.5)*1.2).toFixed(2)}s;animation-duration:${(.7+rnd(i+.9)*.4).toFixed(2)}s;top:${(rnd(i+.2)*100).toFixed(1)}%"></i>`);
+const drops=n=>many(n,i=>`<i class="wxd" style="left:${(rnd(i)*110-5).toFixed(1)}%;animation-delay:${(-rnd(i+.5)*1.2).toFixed(2)}s;animation-duration:${(.7+rnd(i+.9)*.4).toFixed(2)}s;top:${(rnd(i+.2)*100).toFixed(1)}%"></i>`);
 function layer(w){if(!w)return'';const k=w.k;
  if(k=='rain')return`<div class="wx wx-rain">${drops(90)}</div>`;
  if(k=='storm')return`<div class="wx wx-storm"><b class="wdim"></b>${drops(140)}<b class="wfl"></b></div>`;

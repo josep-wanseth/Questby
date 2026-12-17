@@ -172,10 +172,10 @@ const MOD={miniature:{road:'#f3efe4',edge:'#c5bda6'},valley:{road:'#f1dfb2',edge
  treasure:{water:'#a9cfc6',road:'#fdf6e0',sand:'#f3dfb4',grass:'#f3e4bd'}};
 const INK={spring:{leaf:'#cbd7a2',leafb:'#ecc3bd'},summer:{leaf:'#b5c48a',leafb:'#c6cf9c'},autumn:{leaf:'#dfaa66',leafb:'#cc8253'},winter:{leaf:'#c3cfc4',leafb:'#d5dcd2',paper:'#f3efe2',paper2:'#cfcdbf',water:'#bcd6dc',sand:'#e8e2d0',road:'#fffdf6'}};
 const MUN={miniature:[_t('Miniature'),_t('Diamond meadow, kerbed streets and block trees. Made for the Miniature buildings.')],valley:[_t('Valley'),_t('Gentle hills, round trees and dirt paths.')],islands:[_t('Islands'),_t('Turquoise sea, sandy shores and palm trees.')],treasure:[_t('Treasure map'),_t('Parchment and ink. Your way is marked in red.')]};
-const EST={spring:_t('Spring'),summer:_t('Summer'),autumn:_t('Autumn'),winter:_t('Winter')},LUZ={auto:_t('Automatic'),clock:_t('By the clock'),day:_t('Day'),dusk:_t('Sunset'),night:_t('Night')};
-const ok=(t,k,d)=>Object.hasOwn(t,k)?k:d,norm=o=>({f:ok(MUN,o?.f,'miniature'),e:ok(EST,o?.e,'summer'),l:ok(LUZ,o?.l,'auto')});
+const EST={real:_t('By the real date'),spring:_t('Spring'),summer:_t('Summer'),autumn:_t('Autumn'),winter:_t('Winter')},LUZ={clock:_t('By the clock'),day:_t('Day'),dusk:_t('Sunset'),night:_t('Night')};
+const ok=(t,k,d)=>Object.hasOwn(t,k)?k:d,norm=o=>({f:ok(MUN,o?.f,'miniature'),e:o?.e=='real'?window.Weather?.season(new Date(),59)||'winter':ok(EST,o?.e,'summer'),l:ok(LUZ,o?.l,'clock')});
 // auto follows light or dark mode; clock checks the time
-const light=(o,dark)=>{const l=norm(o).l;if(l=='auto')return dark?'night':'day';if(l!='clock')return l;const h=new Date().getHours();return h>=7&&h<18?'day':h>=18&&h<21?'dusk':'night'};
+const light=(o,dark)=>{const l=norm(o).l;if(l!='clock')return l;const h=new Date().getHours();return h>=7&&h<18?'day':h>=18&&h<21?'dusk':'night'};
 function vars(o,dark){const{f,e}=norm(o),l=light(o,dark),c={...BASE,...MOD[f],...LAND[e],...(f=='treasure'?INK[e]:{})};
  if(f=='treasure')c.grass=MOD.treasure.grass;if(f=='islands'&&e!='winter')c.shadow='#4f9c5e';if(f=='islands'&&e=='winter')c.water='#6db9d4';if(e=='autumn')c.shadow='#a88f4c';
  c.top=mx(c.leaf,'#ffffff',.22);c.topb=mx(c.leafb,'#ffffff',.22);if(e=='winter')c.top=c.topb='#ffffff';
