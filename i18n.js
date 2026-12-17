@@ -1,6 +1,14 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Mythic chest":"Cofre mítico",
+"You already had it: you get half its price.":"Ya lo tenías: te damos la mitad de su precio.",
+"You had everything of this rarity, so you get half its price.":"Ya tenías todo de esta rareza: te damos la mitad de su precio.",
+"If you already have what comes out, you get half its price in coins.":"Si ya tienes lo que sale, te damos la mitad de su precio en monedas.",
+"gold or mythic chests":"cofres de oro o míticos",
+"odds shown":"probabilidades a la vista",
+"Earned with the streak and on the path, or bought. If something you have comes out, you get half its price.":"Se ganan con la racha y en el camino, o se compran. Si sale algo que ya tienes, te dan la mitad de su precio.",
+"After 20 gold or mythic chests without a mythic, the next one brings one for sure.":"Tras 20 cofres de oro o míticos sin mítica, el siguiente trae una seguro.",
 "Christmas is here!":"¡Llega la Navidad!",
 "Winter season, 16 skins, the Tió, chests and daily missions. Tap to see it all.":"Temporada de invierno, 16 skins, el Tió, cofres y misiones del día. Toca para verlo todo.",
 "The shop opens":"Abre la tienda",

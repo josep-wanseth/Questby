@@ -1048,28 +1048,32 @@ function dmCard(){const m=dmDay(),n=m.ids.filter(i=>m.done[i]).length,all=n==m.i
 Object.assign(A,{gift(){const m=dmDay();if(m.done.gift)return;const g=3+hsh('g'+m.d)%8;coin(g);flash('🎁 +'+g+' 🪙');setTimeout(()=>dmHit('gift'),900)},
  pat(){flash('❤️ '+_t('Your pet is happy'));dmHit('pet')},hid(){const h=hidAt();if(!h)return;dmHit('animal');toast(_t('You found it!')+' '+Pets.PETS[h.k].n)}});
 {const pk=A.pick;A.pick=v=>{pk(v);dmHit('visit')};const so=shopOpen;shopOpen=p=>{so(p);dmHit('shop')};const co=A.collo;A.collo=()=>{co();dmHit('coll')};const dd=A.ddone;A.ddone=()=>{const u=undo.length;dd();if(u)dmHit('deco')}}
-// --- Chests: the same chest grows and gets finer (wood, silver, gold). Odds are shown, there are no repeats (a thing you have
-// becomes its price in coins) and after 10 silver or gold chests without a mythic, the next one brings one ---
-const CH={w:{n:_t('Wooden chest'),p:80,c:'br',o:[['coins',60],['br',25],['sl',10],['go',5]]},s:{n:_t('Silver chest'),p:250,c:'sl',o:[['coins',30],['sl',35],['go',25],['di',8],['my',2]]},g:{n:_t('Gold chest'),p:600,c:'go',o:[['go',45],['di',40],['my',15]]}};
+// --- Chests: the same chest grows and gets finer (wood, silver, gold, mythic). Odds are shown, coins are less than the price, and a thing you have
+// becomes half its price in coins) and after 20 gold or mythic chests without a mythic, the next one brings one ---
+const CH={w:{n:_t('Wooden chest'),p:80,c:'br',o:[['coins',55],['br',35],['sl',9],['go',1]]},s:{n:_t('Silver chest'),p:250,c:'sl',o:[['coins',30],['br',30],['sl',30],['go',9],['di',1]]},g:{n:_t('Gold chest'),p:600,c:'go',o:[['sl',50],['go',38],['di',10],['my',2]]},m:{n:_t('Mythic chest'),p:1500,c:'my',o:[['go',55],['di',37],['my',8]]}},CHS=['w','s','g','m'];
 
-const chs=()=>S.ch??={w:0,s:0,g:0};
+const chs=()=>S.ch??={w:0,s:0,g:0,m:0};
 const oddsTxt=t=>CH[t].o.map(([k,p])=>`<span class="od ${k=='coins'?'':k}">${k=='coins'?'🪙 '+_t('Coins'):RAR[k]} <b>${p}%</b></span>`).join('');
 function roll(t){const T=CH[t];let r=Math.random()*100,k=T.o.at(-1)[0];for(const[x,p]of T.o){if(r<p){k=x;break}r-=p}
- if(t!='w'){S.pity=(S.pity||0)+1;if(S.pity>=10)k='my';if(k=='my')S.pity=0}
- if(k=='coins'){const n=t=='w'?20+Math.floor(Math.random()*41):80+Math.floor(Math.random()*121);return{n:coin(n)}}
- const pool=k=>ITEMS.filter(x=>(!x.s||inSea())&&buyable(x)&&!has(x.id)&&x.t==k);let tier=k,l=pool(k),bonus=0;
+ if(t=='g'||t=='m'){S.pity=(S.pity||0)+1;if(S.pity>=20)k='my';if(k=='my')S.pity=0}
+ // Coins are always less than the chest costs (a quarter to a half), so buying chests never pays for itself
+ if(k=='coins'){const n=Math.round(T.p*(.25+Math.random()*.25));return{n:coin(n)}}
+ const pool=k=>ITEMS.filter(x=>(!x.s||inSea())&&buyable(x)&&x.t==k);let tier=k,l=pool(k),bonus=0;
  if(k=='my'&&!l.length){tier='di';l=pool('di');bonus=300}
- if(!l.length)return{n:coin(PRI[tier][0]+bonus),tier,dup:1};
- const x=l[Math.floor(Math.random()*l.length)];if(x.k=='pet')own().p[x.pet]=['flat'];else own().i[x.id]=plus(0);if(bonus)coin(bonus);return{x,tier:k,bonus}}
+ if(!l.length)return{n:coin(Math.round(PRI[tier][0]/2)),tier,dup:1};
+ const x=l[Math.floor(Math.random()*l.length)];
+ // Something you already have: half of what it costs
+ if(has(x.id)){const h=Math.round(price(x)/2)||Math.round(PRI[x.t][0]/2);return{x,tier:x.t,dup:1,n:coin(h+bonus)}}
+ if(x.k=='pet')own().p[x.pet]=['flat'];else own().i[x.id]=plus(0);if(bonus)coin(bonus);return{x,tier:k,bonus}}
 function chestOpen(t){const n=chs()[t]||0,can=(S.co||0)>=CH[t].p;
- xOpen(`<div class="chv ${CH[t].c}">${chestSvg(t)}</div><h2 class="mkh">${CH[t].n}</h2><p class="muted" style="text-align:center">${_t('No repeats: if you already have what comes out, you get its price in coins.')}</p><div class="odds">${oddsTxt(t)}</div>
-  ${t!='w'?`<p class="muted" style="text-align:center">${_t('Mythic guaranteed in')} ${10-(S.pity||0)} ${_t('silver or gold chests')}</p>`:''}
+ xOpen(`<div class="chv ${CH[t].c}">${chestSvg(t)}</div><h2 class="mkh">${CH[t].n}</h2><p class="muted" style="text-align:center">${_t('If you already have what comes out, you get half its price in coins.')}</p><div class="odds">${oddsTxt(t)}</div>
+  ${t=='g'||t=='m'?`<p class="muted" style="text-align:center">${_t('Mythic guaranteed in')} ${20-(S.pity||0)} ${_t('gold or mythic chests')}</p>`:''}
   <div class="row">${n?`<button class="go" data-a="chop" data-v="${t}">${_t('Open')} · ${_t('you have')} ${n}</button>`:''}<button class="${n?'alt':'go'}" data-a="chbuy" data-v="${t}"${can?'':' disabled'}>${_t('Buy and open')} · 🪙 ${CH[t].p}</button></div>
   <div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
 function chestSvg(t,f={}){const P=(d,c,x='')=>`<path d="${d}" fill="${c}" ${x}/>`,C=(x,y,r,c,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${e}/>`,K='stroke="#2a1a22" stroke-width="3" stroke-linejoin="round"';
- const o={w:{z:.82,band:'#6b7690',bd:'#3d4256',lock:'#9aa3b8'},s:{z:.92,band:'#e6ecf6',bd:'#8d98ad',lock:'#e6ecf6',corner:1,gem:[[0,-36,'#4da3f0',6]]},g:{z:1.02,b:'#8a4a26',band:'#ffd34d',bd:'#a8680a',lock:'#ffd34d',corner:1,crown:1,glow:1,gem:[[0,-36,'#e2476f',7],[-30,-2,'#62d8c8',4],[30,-2,'#62d8c8',4]]}}[t],b=o.b||'#a7683d',d='#7a4524',gem=([x,y,c,r])=>P(`M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}z`,c,'stroke="#2a1a22" stroke-width="2"');
+ const o={w:{z:.82,band:'#6b7690',bd:'#3d4256',lock:'#9aa3b8'},s:{z:.92,b:'#b9c3d4',d:'#8590a6',band:'#eef2f8',bd:'#6b7690',lock:'#eef2f8',corner:1,gem:[[0,-36,'#4da3f0',6]]},g:{z:1.02,b:'#f2b92c',d:'#c68a12',band:'#ffe9a0',bd:'#a8680a',lock:'#fff3c4',corner:1,crown:1,glow:1,gem:[[0,-36,'#e2476f',7],[-30,-2,'#62d8c8',4],[30,-2,'#62d8c8',4]]},m:{z:1.1,b:'#7a1a4a',d:'#4e0f30',band:'#ff7a9a',bd:'#ffd34d',lock:'#ffd34d',corner:1,crown:1,glow:1,gem:[[0,-36,'#ffd34d',8],[-30,-2,'#8af0ff',5],[30,-2,'#8af0ff',5]]}}[t],b=o.b||'#a7683d',d=o.d||'#7a4524',gem=([x,y,c,r])=>P(`M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}z`,c,'stroke="#2a1a22" stroke-width="2"');
  const rays=(c,op)=>`<g opacity="${op}">${[...Array(12)].map((_,i)=>{const a=i*30,r=x=>x*Math.PI/180;return`<path d="M0-14L${(Math.cos(r(a))*120).toFixed(0)} ${(Math.sin(r(a))*120-14).toFixed(0)}L${(Math.cos(r(a+13))*120).toFixed(0)} ${(Math.sin(r(a+13))*120-14).toFixed(0)}z" fill="${c}"/>`}).join('')}</g>`;
- let s=f.ray?rays(f.ray,.55):o.glow?rays('#fff6c8',.5):'';s+=`<g transform="scale(${o.z})"><ellipse cy="26" rx="50" ry="8" fill="#0005"/>`;
+ let s=f.ray?rays(f.ray,.55):o.glow?rays(t=='m'?'#ffd1e0':'#fff6c8',.5):'';s+=`<g transform="scale(${o.z})"><ellipse cy="26" rx="50" ry="8" fill="#0005"/>`;
  // body
  s+=P('M-44-14H44V20Q44 26 38 26H-38Q-44 26-44 20z',b,K)+P('M-44-3H44M-44 9H44','none',`stroke="${d}" stroke-width="2.5"`)+P('M-46-14H46V-8H-46z',o.band,K);
  for(const x of[-30,30]){s+=P(`M${x-6}-14V26H${x+6}V-14z`,o.band,K);for(const y of[2,16])s+=C(x,y,2,o.bd)}
@@ -1086,8 +1090,8 @@ function chestSvg(t,f={}){const P=(d,c,x='')=>`<path d="${d}" fill="${c}" ${x}/>
 const RCOL={br:'#d39462',sl:'#e6ecf6',go:'#ffd34d',di:'#8af0ff',my:'#ff7a7a'};
 function chestGo(t,buy){if(buy){if((S.co||0)<CH[t].p)return;S.co-=CH[t].p}else{if(!(chs()[t]>0))return;S.ch[t]--}
  const r=roll(t);S.chO=(S.chO||0)+1;save();const x=r.x,fin=x?x.t:r.tier||'br',L=['br','sl','go','di','my'].slice(0,['br','sl','go','di','my'].indexOf(fin)+1);
- const show=()=>{xOpen(`<div class="buy ${fin} pop"><span class="rk">${x?RAR[x.t]:r.dup?_t('Repeated'):_t('Coins')}</span>${x?artOf(x):chestSvg(t,{open:1,glow:RCOL[fin]})}</div>
-  <h2 class="mkh">${x?esc(nameOf(x)):'+'+r.n+' 🪙'}</h2>${!x&&!r.n?`<p class="muted" style="text-align:center">${_t('Your piggy bank is full.')}</p>`:''}<p class="muted" style="text-align:center">${x?(x.k=='skin'?_t('Put it on in Character › Collection.'):x.k=='deco'?_t('You will find it in Decorate.'):_t('It is yours.'))+(r.bonus?` +${r.bonus} 🪙`:''):r.dup?_t('You had everything of this rarity, so you get its price.'):''}</p>
+ const show=()=>{xOpen(`<div class="buy ${fin} pop"><span class="rk">${x?RAR[x.t]+(r.dup?' · '+_t('Repeated'):''):_t('Coins')}</span>${x?artOf(x):chestSvg(t,{open:1,glow:RCOL[fin]})}</div>
+  <h2 class="mkh">${x?esc(nameOf(x)):'+'+r.n+' 🪙'}</h2>${r.dup&&x?`<p class="muted" style="text-align:center">${_t('You already had it: you get half its price.')} +${r.n} 🪙</p>`:''}${!x&&!r.n?`<p class="muted" style="text-align:center">${_t('Your piggy bank is full.')}</p>`:''}<p class="muted" style="text-align:center">${x&&!r.dup?(x.k=='skin'?_t('Put it on in Character › Collection.'):x.k=='deco'?_t('You will find it in Decorate.'):_t('It is yours.'))+(r.bonus?` +${r.bonus} 🪙`:''):!x&&r.dup?_t('You had everything of this rarity, so you get half its price.'):''}</p>
   <div class="row">${chs()[t]>0?`<button class="go" data-a="chop" data-v="${t}">${_t('Open another')}</button>`:''}<button class="alt" data-a="xclose">${_t('Close')}</button></div>`);seaCheck();draw()};
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return show();
  xOpen(`<div class="chv cha"><div id="chst"></div><p class="chl" id="chl"></p></div><h2 class="mkh">${_t('Opening…')}</h2>`);
@@ -1095,7 +1099,7 @@ function chestGo(t,buy){if(buy){if((S.co||0)<CH[t].p)return;S.co-=CH[t].p}else{i
  L.forEach((k,i)=>setTimeout(()=>st(k,i==L.length-1),i*480));
  const end=L.length*480+420;setTimeout(()=>{const e=$('chst');if(e){e.parentNode.classList.add('op');$('chl').textContent=RAR[fin]}if(e)e.innerHTML=chestSvg(t,{open:1,ray:RCOL[fin],glow:RCOL[fin]})+(x?`<div class="chi">${artOf(x)}</div>`:'<div class="chi c">🪙</div>')},end);
  setTimeout(show,end+900)}
-chestSec=()=>`<div class="sh"><b>${_t('Chests')}</b><span class="tm">${_t('odds shown, no repeats')}</span></div><div class="g3">${['w','s','g'].map(t=>`<button type="button" class="tl ${CH[t].c}" data-a="chest" data-v="${t}">${chestSvg(t)}<span class="nm">${CH[t].n}<i>${chs()[t]?`${_t('You have')} ${chs()[t]}`:'🪙 '+CH[t].p}</i></span></button>`).join('')}</div>`;
+chestSec=()=>`<div class="sh"><b>${_t('Chests')}</b><span class="tm">${_t('odds shown')}</span></div><div class="g2 chg">${CHS.map(t=>`<button type="button" class="tl ${CH[t].c}" data-a="chest" data-v="${t}">${chestSvg(t)}<span class="nm">${CH[t].n}<i>${chs()[t]?`${_t('You have')} ${chs()[t]}`:'🪙 '+CH[t].p}</i></span></button>`).join('')}</div>`;
 
 // --- Winter season, until 31 January: season missions give stars, stars climb the snow path (15 steps, 3 stars each).
 // Some skins are only earned here; the Tió comes on the night of 24 December ---
@@ -1131,7 +1135,7 @@ function seaOpen(keep){const sc=$('xd').querySelector('.trk')?.scrollLeft,top=$(
   <ul class="sml">${SM.map(([k,n,st,f,g])=>{const v=Math.min(f(),g),d=S.sm?.[k];return`<li class="${d?'ok':''}"><i>${d?'✓':''}</i><span>${n}${g>1?` <small>${v}/${g}</small>`:''}</span><b>+${st} ⭐</b></li>`}).join('')}</ul>
   <p class="muted">${_t('Complete all of them and Mother Christmas is yours.')}</p>
   <div class="sh"><b>${_t('Only earned')}</b>${cnt(ern)}</div><div class="g3">${ern.map(x=>tile(x)).join('')}</div>
-  <div class="sh"><b>${_t('Your chests')}</b></div><div class="g3">${['w','s','g'].map(t=>`<button type="button" class="tl ${CH[t].c}" data-a="chest" data-v="${t}">${chestSvg(t)}<span class="nm">${CH[t].n}<i>${chs()[t]?`${_t('You have')} ${chs()[t]}`:'🪙 '+CH[t].p}</i></span></button>`).join('')}</div>
+  <div class="sh"><b>${_t('Your chests')}</b></div><div class="g2 chg">${CHS.map(t=>`<button type="button" class="tl ${CH[t].c}" data-a="chest" data-v="${t}">${chestSvg(t)}<span class="nm">${CH[t].n}<i>${chs()[t]?`${_t('You have')} ${chs()[t]}`:'🪙 '+CH[t].p}</i></span></button>`).join('')}</div>
   <div class="row"><button class="alt" data-a="shop" data-v="0">${_t('Christmas shop')}</button><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);
  $('xd').classList.add('coll');if(keep){$('xd').scrollTop=top;$('xd').querySelector('.trk').scrollLeft=sc}else{const n=$('xd').querySelector('.stp.can,.stp:not(.ok)');n?.scrollIntoView({inline:'center',block:'nearest'});$('xd').scrollTop=0}}
 // Round season button on the map, with a ring that fills as you climb the path
@@ -1169,7 +1173,7 @@ function xmasOpen(){const sk=ITEMS.filter(x=>x.k=='skin'&&x.s),bs=sk.filter(x=>!
  ${box('🔒',_t('Only earned'),`<div class="g3">${ern.map(x=>tile(x)).join('')}</div>`)}
  ${box('🪵',_t('The Tió night · 24 December'),`<p>${_t('That day something happens in the town. Go in, look for it and hit it with the stick… What comes out can only be got that night.')}</p>`)}
  ${box('☀️',_t('Daily missions'),`<p>${_t('Every day 5 new ones: find the hidden animal, visit any building, pet your pet, open the gift of the day… +5 🪙 each, +15 and 1 ⭐ if you do all five.')}</p>`)}
- ${box('🧰',_t('Chests'),`<p>${_t('Earned with the streak and on the path, or bought. They never repeat: if something you have comes out, you get its price.')}</p>${chestSec().replace(/^<div class="sh">.*?<\/div>/,'')}<p>${_t('After 10 silver or gold chests without a mythic, the next one brings one for sure.')}</p>`)}
+ ${box('🧰',_t('Chests'),`<p>${_t('Earned with the streak and on the path, or bought. If something you have comes out, you get half its price.')}</p>${chestSec().replace(/^<div class="sh">.*?<\/div>/,'')}<p>${_t('After 20 gold or mythic chests without a mythic, the next one brings one for sure.')}</p>`)}
  ${box('🎄',_t('For your town'),`<p>${_t('A Christmas tree (if you place it, it opens the season), a snowman, presents and lights that shine at night.')}</p><div class="g3">${dec.map(x=>tile(x)).join('')}</div>`)}
  <div class="row"><button class="go" data-a="season">${_t('Go to the season')}</button><button class="alt" data-a="shop" data-v="0">${_t('Go to the shop')}</button></div>`);$('xd').classList.add('coll')}
 Object.assign(A,{news(){newsOpen()},nw(v){const n=NEWS.find(x=>x.id==v);if(!n)return;(S.nw??={}).r={...S.nw.r,[v]:1};save();bell();if(v=='xmas')return xmasOpen();$('xd').close();n.go?.()}});
