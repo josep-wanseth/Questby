@@ -1,6 +1,7 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"and the {n} steps before":"y los {n} pasos de antes",
 "Demolish {n}?":"¿Derribar {n}?",
 "There is something here:":"Aquí hay cosas:",
 "A step of a boss":"Un paso de un jefe",
