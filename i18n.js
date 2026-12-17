@@ -1,6 +1,14 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Your town awaits":"Tu pueblo te espera",
+"The town is resting":"El pueblo descansa",
+"Nothing pending. More tomorrow.":"Nada pendiente. Mañana más.",
+"+ Add something":"+ Añadir algo",
+"The diary is resting":"El diario descansa",
+"When you finish a task, tick «Keep in the diary» or add a photo.":"Al terminar una tarea, marca «Guardar en el diario» o añade una foto.",
+"No memories yet":"Aún no hay recuerdos",
+"When you finish a task with them, you can save one.":"Cuando termines una tarea con esta persona, podrás guardar uno.",
 "Your friends’ birthdays show here when they add theirs.":"Los cumpleaños de tus amigos salen aquí cuando ponen el suyo.",
 "Sign in and add friends to see their birthdays here.":"Inicia sesión y añade amigos para ver aquí sus cumpleaños.",
 "Your birthday (optional)":"Tu cumpleaños (opcional)",
