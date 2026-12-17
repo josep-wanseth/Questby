@@ -1051,17 +1051,7 @@ Object.assign(A,{gift(){const m=dmDay();if(m.done.gift)return;const g=3+hsh('g'+
 // --- Chests: the same chest grows and gets finer (wood, silver, gold). Odds are shown, there are no repeats (a thing you have
 // becomes its price in coins) and after 10 silver or gold chests without a mythic, the next one brings one ---
 const CH={w:{n:_t('Wooden chest'),p:80,c:'br',o:[['coins',60],['br',25],['sl',10],['go',5]]},s:{n:_t('Silver chest'),p:250,c:'sl',o:[['coins',30],['sl',35],['go',25],['di',8],['my',2]]},g:{n:_t('Gold chest'),p:600,c:'go',o:[['go',45],['di',40],['my',15]]}};
-function chestSvg(t){const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,K='stroke="#2a1a22" stroke-width="3" stroke-linejoin="round"';
- const o={w:{z:.82,band:'#6b7690',bd:'#3d4256',lock:'#9aa3b8'},s:{z:.92,band:'#e6ecf6',bd:'#8d98ad',lock:'#e6ecf6',corner:1,gem:[[0,-36,'#4da3f0',6]]},g:{z:1.02,b:'#8a4a26',band:'#ffd34d',bd:'#a8680a',lock:'#ffd34d',corner:1,crown:1,glow:1,gem:[[0,-36,'#e2476f',7],[-30,-2,'#62d8c8',4],[30,-2,'#62d8c8',4]]}}[t],b=o.b||'#a7683d',d='#7a4524';
- let s=`<g transform="scale(${o.z})"><ellipse cy="26" rx="50" ry="8" fill="#0005"/>`;
- if(o.glow)s+=`<g opacity=".5">${[0,40,80,120,160,200,240,280,320].map(a=>{const r=x=>x*Math.PI/180;return`<path d="M0-10L${(Math.cos(r(a))*90).toFixed(0)} ${(Math.sin(r(a))*90-10).toFixed(0)}L${(Math.cos(r(a+14))*90).toFixed(0)} ${(Math.sin(r(a+14))*90-10).toFixed(0)}z" fill="#fff6c8"/>`}).join('')}</g>`;
- s+=P('M-44-14H44V20Q44 26 38 26H-38Q-44 26-44 20z',b,K)+P('M-44-3H44M-44 9H44','none',`stroke="${d}" stroke-width="2.5"`)+P('M-46-14Q-46-50 0-50Q46-50 46-14z',b,K)+P('M-44-26H44M-40-38H40','none',`stroke="${d}" stroke-width="2.5"`)+P('M-46-14H46V-8H-46z',o.band,K);
- for(const x of[-30,30]){s+=P(`M${x-6}-49V26H${x+6}V-49z`,o.band,K);for(const y of[-34,-20,2,16])s+=C(x,y,2,o.bd)}
- if(o.corner)for(const sx of[-1,1])s+=P(`M${sx*44} 14V26H${sx*30}Q${sx*42} 24 ${sx*44} 14z`,o.band,K);
- s+=P('M-10-20H10V2Q10 8 0 10Q-10 8-10 2z',o.lock,K)+C(0,-10,4,'#2a1a22')+P('M-1.5-10h3v8h-3z','#2a1a22');
- (o.gem||[]).forEach(([x,y,c,r])=>s+=P(`M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}z`,c,'stroke="#2a1a22" stroke-width="2"'));
- if(o.crown)s+=`<g transform="translate(0 -52)">${P('M-16 0L-18-18-8-8 0-22 8-8 18-18 16 0z','#ffd34d',K)}${C(0,-22,2.5,'#e2476f')}</g>`;
- return`<svg viewBox="-80 -100 160 135" aria-hidden="true">${s}</g></svg>`}
+
 const chs=()=>S.ch??={w:0,s:0,g:0};
 const oddsTxt=t=>CH[t].o.map(([k,p])=>`<span class="od ${k=='coins'?'':k}">${k=='coins'?'🪙 '+_t('Coins'):RAR[k]} <b>${p}%</b></span>`).join('');
 function roll(t){const T=CH[t];let r=Math.random()*100,k=T.o.at(-1)[0];for(const[x,p]of T.o){if(r<p){k=x;break}r-=p}
@@ -1076,12 +1066,35 @@ function chestOpen(t){const n=chs()[t]||0,can=(S.co||0)>=CH[t].p;
   ${t!='w'?`<p class="muted" style="text-align:center">${_t('Mythic guaranteed in')} ${10-(S.pity||0)} ${_t('silver or gold chests')}</p>`:''}
   <div class="row">${n?`<button class="go" data-a="chop" data-v="${t}">${_t('Open')} · ${_t('you have')} ${n}</button>`:''}<button class="${n?'alt':'go'}" data-a="chbuy" data-v="${t}"${can?'':' disabled'}>${_t('Buy and open')} · 🪙 ${CH[t].p}</button></div>
   <div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
+function chestSvg(t,f={}){const P=(d,c,x='')=>`<path d="${d}" fill="${c}" ${x}/>`,C=(x,y,r,c,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${e}/>`,K='stroke="#2a1a22" stroke-width="3" stroke-linejoin="round"';
+ const o={w:{z:.82,band:'#6b7690',bd:'#3d4256',lock:'#9aa3b8'},s:{z:.92,band:'#e6ecf6',bd:'#8d98ad',lock:'#e6ecf6',corner:1,gem:[[0,-36,'#4da3f0',6]]},g:{z:1.02,b:'#8a4a26',band:'#ffd34d',bd:'#a8680a',lock:'#ffd34d',corner:1,crown:1,glow:1,gem:[[0,-36,'#e2476f',7],[-30,-2,'#62d8c8',4],[30,-2,'#62d8c8',4]]}}[t],b=o.b||'#a7683d',d='#7a4524',gem=([x,y,c,r])=>P(`M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}z`,c,'stroke="#2a1a22" stroke-width="2"');
+ const rays=(c,op)=>`<g opacity="${op}">${[...Array(12)].map((_,i)=>{const a=i*30,r=x=>x*Math.PI/180;return`<path d="M0-14L${(Math.cos(r(a))*120).toFixed(0)} ${(Math.sin(r(a))*120-14).toFixed(0)}L${(Math.cos(r(a+13))*120).toFixed(0)} ${(Math.sin(r(a+13))*120-14).toFixed(0)}z" fill="${c}"/>`}).join('')}</g>`;
+ let s=f.ray?rays(f.ray,.55):o.glow?rays('#fff6c8',.5):'';s+=`<g transform="scale(${o.z})"><ellipse cy="26" rx="50" ry="8" fill="#0005"/>`;
+ // body
+ s+=P('M-44-14H44V20Q44 26 38 26H-38Q-44 26-44 20z',b,K)+P('M-44-3H44M-44 9H44','none',`stroke="${d}" stroke-width="2.5"`)+P('M-46-14H46V-8H-46z',o.band,K);
+ for(const x of[-30,30]){s+=P(`M${x-6}-14V26H${x+6}V-14z`,o.band,K);for(const y of[2,16])s+=C(x,y,2,o.bd)}
+ if(o.corner)for(const sx of[-1,1])s+=P(`M${sx*44} 14V26H${sx*30}Q${sx*42} 24 ${sx*44} 14z`,o.band,K);
+ s+=P('M-10-20H10V2Q10 8 0 10Q-10 8-10 2z',o.lock,K)+C(0,-10,4,'#2a1a22')+P('M-1.5-10h3v8h-3z','#2a1a22');(o.gem||[]).filter(g=>g[1]>-20).forEach(g=>s+=gem(g));
+ if(f.glow&&!f.open)s+=P('M-46-16H46V-12H-46z',f.glow,'opacity=".95"');
+ // lid
+ let l=P('M-46-14Q-46-50 0-50Q46-50 46-14z',b,K)+P('M-44-26H44M-40-38H40','none',`stroke="${d}" stroke-width="2.5"`);
+ for(const x of[-30,30]){l+=P(`M${x-6}-49V-14H${x+6}V-49z`,o.band,K);for(const y of[-34,-20])l+=C(x,y,2,o.bd)}
+ (o.gem||[]).filter(g=>g[1]<=-20).forEach(g=>l+=gem(g));if(o.crown)l+=`<g transform="translate(0 -52)">${P('M-16 0L-18-18-8-8 0-22 8-8 18-18 16 0z','#ffd34d',K)}${C(0,-22,2.5,'#e2476f')}</g>`;
+ s+=f.open?`<ellipse cy="-16" rx="40" ry="7" fill="${f.glow||'#fff6c8'}"/><g transform="translate(0 -30) rotate(-8 0 -14) translate(0 -14) scale(1 .7) translate(0 14)">${l}</g>`:l;
+ return`<svg viewBox="-80 -100 160 135" aria-hidden="true">${s}</g></svg>`}
+// Opening: the glow climbs the rarities (bronze, silver, gold…) and stops on the one that came out, then the lid pops
+const RCOL={br:'#d39462',sl:'#e6ecf6',go:'#ffd34d',di:'#8af0ff',my:'#ff7a7a'};
 function chestGo(t,buy){if(buy){if((S.co||0)<CH[t].p)return;S.co-=CH[t].p}else{if(!(chs()[t]>0))return;S.ch[t]--}
- const r=roll(t);S.chO=(S.chO||0)+1;save();
- xOpen(`<div class="chv ${CH[t].c} shake">${chestSvg(t)}</div><h2 class="mkh">${_t('Opening…')}</h2>`);
- setTimeout(()=>{const x=r.x,tier=r.tier||'br';xOpen(`<div class="buy ${x?x.t:tier}"><span class="rk">${x?RAR[x.t]:r.dup?_t('Repeated'):_t('Coins')}</span>${x?artOf(x):chestSvg(t)}</div>
+ const r=roll(t);S.chO=(S.chO||0)+1;save();const x=r.x,fin=x?x.t:r.tier||'br',L=['br','sl','go','di','my'].slice(0,['br','sl','go','di','my'].indexOf(fin)+1);
+ const show=()=>{xOpen(`<div class="buy ${fin} pop"><span class="rk">${x?RAR[x.t]:r.dup?_t('Repeated'):_t('Coins')}</span>${x?artOf(x):chestSvg(t,{open:1,glow:RCOL[fin]})}</div>
   <h2 class="mkh">${x?esc(nameOf(x)):'+'+r.n+' 🪙'}</h2>${!x&&!r.n?`<p class="muted" style="text-align:center">${_t('Your piggy bank is full.')}</p>`:''}<p class="muted" style="text-align:center">${x?(x.k=='skin'?_t('Put it on in Character › Collection.'):x.k=='deco'?_t('You will find it in Decorate.'):_t('It is yours.'))+(r.bonus?` +${r.bonus} 🪙`:''):r.dup?_t('You had everything of this rarity, so you get its price.'):''}</p>
-  <div class="row">${chs()[t]>0?`<button class="go" data-a="chop" data-v="${t}">${_t('Open another')}</button>`:''}<button class="alt" data-a="xclose">${_t('Close')}</button></div>`);seaCheck();draw()},1100)}
+  <div class="row">${chs()[t]>0?`<button class="go" data-a="chop" data-v="${t}">${_t('Open another')}</button>`:''}<button class="alt" data-a="xclose">${_t('Close')}</button></div>`);seaCheck();draw()};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return show();
+ xOpen(`<div class="chv cha"><div id="chst"></div><p class="chl" id="chl"></p></div><h2 class="mkh">${_t('Opening…')}</h2>`);
+ const st=(k,last)=>{const e=$('chst');if(!e)return;e.parentNode.className=`chv cha ${k}${last?' fin':''}`;e.innerHTML=chestSvg(t,{ray:RCOL[k],glow:RCOL[k]});$('chl').textContent=RAR[k]+(last?'!':'…')};
+ L.forEach((k,i)=>setTimeout(()=>st(k,i==L.length-1),i*480));
+ const end=L.length*480+420;setTimeout(()=>{const e=$('chst');if(e){e.parentNode.classList.add('op');$('chl').textContent=RAR[fin]}if(e)e.innerHTML=chestSvg(t,{open:1,ray:RCOL[fin],glow:RCOL[fin]})+(x?`<div class="chi">${artOf(x)}</div>`:'<div class="chi c">🪙</div>')},end);
+ setTimeout(show,end+900)}
 chestSec=()=>`<div class="sh"><b>${_t('Chests')}</b><span class="tm">${_t('odds shown, no repeats')}</span></div><div class="g3">${['w','s','g'].map(t=>`<button type="button" class="tl ${CH[t].c}" data-a="chest" data-v="${t}">${chestSvg(t)}<span class="nm">${CH[t].n}<i>${chs()[t]?`${_t('You have')} ${chs()[t]}`:'🪙 '+CH[t].p}</i></span></button>`).join('')}</div>`;
 
 // --- Winter season, until 31 January: season missions give stars, stars climb the snow path (15 steps, 3 stars each).
