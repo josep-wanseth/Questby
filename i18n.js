@@ -1,6 +1,8 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"For example: Bakery":"Por ejemplo: Panadería",
+"Here it goes. Tap another free spot to change it.":"Aquí va. Toca otro hueco libre para cambiarlo.",
 "Days with something done:":"Días con algo hecho:",
 "Do something on 3 days":"Haz algo 3 días",
 "Do something on 7 days":"Haz algo 7 días",
