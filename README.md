@@ -42,6 +42,9 @@ Turn your to-dos and calendar into side quests in an illustrated town you build 
 - **News:** a bell in the header counts the unread news. The Christmas news opens a full page with the season, the skins, the Tió night, the daily missions, chests and decorations; the rest take you where the news is. The number and the notice on opening the app can be turned off in Settings.
 - **Morning summary:** a reminder at the hour you choose (8:00 by default) with the quests and boss deadlines of the day. It can be turned off in Settings.
 - **Dictation:** a microphone in the quest title. Say “buy bread tomorrow at 6” and the date and time fill themselves in. The browser does the listening; in Chrome the sound goes to Google to turn it into text.
+- **Friends:** a tab in the bottom bar (the calendar now lives in Quests, next to the list). Add friends with a code like `QB-7K4P-2M` or with an invite link and QR that works for 24 hours. Accept, say no or block requests. Give friends private nicknames, send cheers (there is no free chat, only ready-made phrases), give them a decoration and visit their town without being able to change anything. The summary shows your “cool friends”: the ones you have something going with, your shared bosses and their life, and their news.
+- **Together:** a weekly quest (“gym 3 times a week”, each of you), a shared boss (co-op or split), a streak challenge with three hearts for the group, and a weekly group boss that comes back every Monday. Each part gives its XP and 3 coins; when everyone makes it, each gets +120 XP and +40 coins. Things done together have their own weekly cap of 1500 XP and 200 coins, apart from playing alone.
+- **Privacy:** your game is always private. You choose who sees your profile (no one, all friends or only some) and what they see: level and attributes, medals, what you learned, streak, bosses and town. Private quests and bosses never show, and photos never leave your phone or your Drive. You can see your profile as a friend sees it.
 - **Backup file:** save your whole game in a file and load it again, on this phone or another.
 - **Accounts:** sign in with Google or with email and password to keep your game in the cloud and open it on any device, or play without an account in this browser only. Log out and delete the account from Settings.
 - **Clear notices:** before signing in, a screen explains what is saved where with Google, with email and without an account, and that the app is in testing. Parts that are not built yet show «Coming soon» with what is missing.
@@ -80,6 +83,10 @@ Accounts use [Firebase](https://firebase.google.com) on its free plan. To turn t
 4. Create a Firestore database and publish the rules in `firestore.rules`, so each player can only read and write their own game.
 
 Each game is stored at `users/{user id}` as the same text the browser keeps locally.
+
+Friends use a few more collections, all closed by the rules unless a rule opens them: friend codes can be looked up only by their exact code, a profile summary can be read only by the friends its owner allows, cheers and gifts can only be sent by friends, and things done together can only be read by their members. No one can list players or search them.
+
+To try friends on your own computer, run the Firebase emulator (`firebase emulators:start --only auth,firestore --project demo-questby`) and, on `127.0.0.1` or `localhost`, set `localStorage['qb-emu']='1'`: the app then uses the emulator instead of a real project. Two accounts can be tested side by side in `127.0.0.1` and `localhost`.
 
 ## Reminders
 

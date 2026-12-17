@@ -5,7 +5,7 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const plus=(n,b=new Date())=>iso(new Date(b.getFullYear(),b.getMonth(),b.getDate()+n));
 const toD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const norm=s=>s.normalize('NFC').toLowerCase().replace(/[\u00e0-\u00ff]/g,c=>c.normalize('NFD')[0]);
-const ic={next:'<path d="M9 6l6 6-6 6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',prev:'<path d="M15 6l-6 6 6 6"/>',sets:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',minus:'<path d="M5 12h14"/>',map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',list:'<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',hero:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/>',plus:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 13l5 5 9-11"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const ic={next:'<path d="M9 6l6 6-6 6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',prev:'<path d="M15 6l-6 6 6 6"/>',sets:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',minus:'<path d="M5 12h14"/>',map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',list:'<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',fr:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-8 13-8 13 0"/><circle cx="17" cy="7" r="2.8"/><path d="M16 13c4 0 6 2.5 6 6.5"/>',hero:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/>',plus:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 13l5 5 9-11"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ic[n]}</svg>`;
 
 // --- World: 20 plots joined by streets. Buildings (S.b) take up plots ---
@@ -111,7 +111,7 @@ function setLang(l){if(l==I18n.lang)return;const m=I18n.map(l),f=x=>Object.hasOw
 const APP={dark:_t('Dark|appearance'),light:_t('Light|appearance'),auto:_t('Like the phone')},apSet=()=>`<h3>${_t('Appearance')}</h3><div class="cho">${Object.entries(APP).map(([k,n])=>`<button type="button" data-a="ap" data-v="${k}" aria-pressed="${k==S.ap}">${n}</button>`).join('')}</div>`,langs=()=>`<h3>${_t('Language')}</h3><div class="cho">${[['en','English'],['es','Español']].map(([k,n])=>`<button type="button" data-a="lang" data-v="${k}" lang="${k}" aria-pressed="${k==I18n.lang}">${n}</button>`).join('')}</div>`;
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch{} if(!S?.q)S=seed();
 let hset=false,placing=null,shown=false,openPl=null,plans=false,openG=null,openP=null,moving=null,D=null,tab='map',sel=null,day=plus(0),walking=false,prev=null,edit=null,auto=false,tt;
-let onSave=()=>{};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}onSave()};
+let onSave=()=>{};const save=()=>{if(visit)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}onSave()};
 // A repeating quest stays done for n days, or, on chosen days of the week, until the next of those days
 const wkly=q=>q.k=='daily'&&q.rp=='w'&&q.wd?.length,lastOcc=q=>{for(let i=0;i<7;i++){const d=plus(-i);if(q.wd.includes(toD(d).getDay()))return d}return plus(-6)};
 const isDone=q=>q.k=='daily'?!!q.done&&(wkly(q)?q.done>=lastOcc(q):q.done>plus(-(q.n||1))):!!q.done;
@@ -204,7 +204,7 @@ const ACH=[{n:_t('First step'),d:_t('Complete a quest'),m:1,f:total},{n:_t('On t
 function dayName(s){const d=Math.round((toD(s)-toD(plus(0)))/864e5);return d==0?_t('Today'):d==1?_t('Tomorrow'):d==-1?_t('Yesterday'):toD(s).toLocaleDateString(I18n.lang,{weekday:'short',day:'numeric',month:'short'})}
 let noteQ=null;
 function toast(m,undo){clearTimeout(tt);const t=$('toast'),n=noteQ;noteQ=null;t.innerHTML=`<span>${esc(m)}</span>`+(n?`<button data-a="note" data-v="q:${n}">${_t('Add a note')}</button>`:'')+(undo?('<button data-a="undo">'+_t('Undo')+'</button>'):'<span></span>');t.hidden=false;tt=setTimeout(()=>t.hidden=true,n?8000:undo?6000:3500)}
-function act(fn,msg){prev=JSON.stringify(S);const w0=S.wc||0;fn();fix();if(dmReady){if(S.dm)dmCount();seaCheck()}if(typeof msg=='function')msg=msg();if((S.wc||0)>w0&&msg)msg+=_t('. You earn a streak freeze');const nw=ACH.filter(a=>!S.ach.includes(a.n)&&a.f()>=a.m).map(a=>a.n);S.ach.push(...nw);if(nw.length)coin(nw.length*CO.medal);save();draw();if(msg)toast(msg+(nw.length?(_t('. Achievement:')+' ')+nw.join(', '):''),true)}
+function act(fn,msg){if(visit)return toast(_t('You are visiting. Go back home to change things.'));prev=JSON.stringify(S);const w0=S.wc||0,fs0=dmReady&&S.fr?frSnap():null;fn();fix();if(dmReady){if(S.dm)dmCount();seaCheck()}if(typeof msg=='function')msg=msg();if((S.wc||0)>w0&&msg)msg+=_t('. You earn a streak freeze');const nw=ACH.filter(a=>!S.ach.includes(a.n)&&a.f()>=a.m).map(a=>a.n);S.ach.push(...nw);if(nw.length)coin(nw.length*CO.medal);if(fs0)frAfter(fs0);save();draw();if(msg)toast(msg+(nw.length?(_t('. Achievement:')+' ')+nw.join(', '):''),true)}
 // Closes a challenge when no steps are left
 function settle(g){if(!g||g.done)return;const l=steps(g);if(!l.length){S.g=S.g.filter(x=>x!=g);openG=null;return}
  if(l.every(isDone)){const l0=level(S.xp);g.done=plus(0);g.won=g.x??200;g.wa=share(g.won,atsOf(g),g.sp);S.xp+=g.won;give(g.wa);
@@ -254,6 +254,8 @@ function qfDraw(){const o=S.q.filter(q=>!isDone(q)&&!locked(q)),ch=(k,v,n)=>`<bu
  pl=ids.filter(i=>o.some(q=>q.p==i&&!q.who)).map(i=>ch('p','b:'+i,P[i].n)),pp=S.pp.filter(x=>o.some(q=>q.who==x.id)).map(x=>ch('p','p:'+x.id,x.n));
  xOpen(`<h2 class="mkh">${_t('Filters')}</h2>`+grp(_t('When'),Object.entries(FW).map(([v,n])=>ch('w',v,n)))+grp(_t('Place or person'),[...pl,...pp])+grp(_t('Attribute it raises'),S.bars.map(b=>ch('a',b.id,barN(b))))+grp(_t('Type'),Object.entries(FK).map(([v,n])=>ch('k',v,n)))+grp(_t('Difficulty'),Object.entries(FX).map(([v,n])=>ch('x',v,n)))
   +`<div class="top"><button type="button" class="alt" data-a="qfc">${_t('Clear')}</button><button type="button" class="go" data-a="xclose">${_t('See quests')}</button></div>`)}
+// Quests can be seen as a list or as a calendar
+const qsw=()=>`<div class="qsw" role="group" aria-label="${_t('View|quests')}">${[['list',_t('List'),'list'],['cal',_t('Calendar'),'cal']].map(([k,n,i])=>`<button data-a="tab" data-v="${k}" aria-pressed="${tab==k}">${I(i)}${n}</button>`).join('')}</div>`;
 const V={
 goal(){const g=S.g.find(g=>g.id==openG),l=steps(g),n=l.filter(isDone).length,b=g.type=='boss';
  return`<div class="top"><button class="alt" data-a="back">${_t('Back|return')}</button><div class="row" style="margin:0"><button class="alt" data-a="gedit" data-v="${g.id}">${_t('Edit steps')}</button><button class="alt" data-a="delgoal" data-v="${g.id}">${_t('Delete')}</button></div></div>${b?arena(g,l,n):`<div class="arena skill">${svgH(level(S.xp))}<h2>${esc(g.t)}</h2><p>${CAT[g.cat]}. ${g.done?_t('Mastered'):`${n} ${_t('of')} ${l.length} ${_t('done')}`}</p><div class="bar"><i style="width:${n/(l.length||1)*100}%"></i></div></div>`}${g.w?`<p class="warn">${esc(g.w)}</p>`:''}${goalTree(g)}${g.learn?`<h3>${_t('Memories')}</h3><p class="muted">${_t('No photos or videos yet. Add some to see your progress.')}</p><div class="row"><button class="alt" data-a="addmem">${_t('Add a photo or video')}</button></div>`:''}`},
@@ -281,9 +283,9 @@ who(){const x=S.pp.find(p=>p.id==openP),l=S.q.filter(q=>q.who==x.id&&!isDone(q)&
  return`<div class="top"><button class="alt" data-a="cancel">${_t('Back|return')}</button><button class="alt" data-a="editp" data-v="${x.id}">${_t('Edit person')}</button></div><div class="who">${svgP(x)}<div><h2>${esc(x.n)}</h2><p class="muted">${x.r?esc(x.r)+'. ':''}${_t('Lives in')} ${esc(P[x.b].n)}.${bdOk(x.bd)?`<br>🎂 ${new Date(2000,x.bd.m-1,x.bd.d).toLocaleDateString(I18n.lang,{day:'numeric',month:'long'})}${ageIn(x,new Date().getFullYear())?' · '+ageIn(x,new Date().getFullYear())+' '+_t('years old this year'):''}`:''}</p></div></div>${l.length?l.map(q=>card(q,true,false)).join(''):`<p class="muted" style="margin-top:14px">${_t('You have nothing pending with')} ${esc(x.n)}.</p>`}<div class="row"><button class="go" data-a="new">${_t('New quest with')} ${esc(x.n)}</button></div>`},
 zone(){const z=sel,l=ids.filter(i=>P[i].z==z);return`<div class="top"><div><h2>${_t('Going to:')} ${z}</h2><p class="muted">${mis(l.flatMap(at).length)} ${_t('in this area. Choose the first stop.')}</p></div><button class="alt" data-a="cancel">${_t('Back|return')}</button></div>`+l.filter(i=>at(i).length).map(i=>`<div class="top"><h3>${esc(P[i].n)}</h3><button class="alt" data-a="pick" data-v="${i}">${_t('See route')}</button></div>${at(i).map(q=>card(q,false,false)).join('')}`).join('')},
 list(){const o=S.q.filter(q=>!isDone(q)&&!locked(q));
- return`${dmCard()}<h2>${_t('Quests')}</h2><p class="muted">${o.length?mis(o.length)+(' '+_t('to do')):_t('All done. Create another with the + button.')}</p><div class="fsel"><label class="msr">${I('search')}<input id="qs" type="search" autocomplete="off" placeholder="${_t('Search…')}" aria-label="${_t('Search quests')}" value="${esc(FQ.s)}"></label><button class="alt" data-a="qf" aria-haspopup="dialog">${I('filter')}${fOn()?_t('Filters')+' · '+fOn():_t('All|filter')}</button></div><div id="qres">${qres()}</div>`},
+ return`${dmCard()}${qsw()}<h2>${_t('Quests')}</h2><p class="muted">${o.length?mis(o.length)+(' '+_t('to do')):_t('All done. Create another with the + button.')}</p><div class="fsel"><label class="msr">${I('search')}<input id="qs" type="search" autocomplete="off" placeholder="${_t('Search…')}" aria-label="${_t('Search quests')}" value="${esc(FQ.s)}"></label><button class="alt" data-a="qf" aria-haspopup="dialog">${I('filter')}${fOn()?_t('Filters')+' · '+fOn():_t('All|filter')}</button></div><div id="qres">${qres()}</div>`},
 cal(){const b=toD(day),mon=-((b.getDay()+6)%7),w=[...Array(7)].map((_,i)=>plus(mon+i,b)),on=d=>S.q.filter(q=>q.k=='main'&&q.day==d||q.dl==d||wkly(q)&&q.wd.includes(toD(d).getDay())).sort(ord),l=on(day);
- return`<div class="top"><h2 style="text-transform:capitalize">${b.toLocaleDateString(I18n.lang,{month:'long',year:'numeric'})}</h2><div><button class="alt" data-a="day" data-v="${plus(-7,b)}" aria-label="${_t('Previous week')}">‹</button> <button class="alt" data-a="day" data-v="${plus(7,b)}" aria-label="${_t('Next week')}">›</button></div></div>
+ return`${qsw()}<div class="top"><h2 style="text-transform:capitalize">${b.toLocaleDateString(I18n.lang,{month:'long',year:'numeric'})}</h2><div><button class="alt" data-a="day" data-v="${plus(-7,b)}" aria-label="${_t('Previous week')}">‹</button> <button class="alt" data-a="day" data-v="${plus(7,b)}" aria-label="${_t('Next week')}">›</button></div></div>
  <div class="week">${w.map(d=>`<button data-a="day" data-v="${d}" aria-pressed="${d==day}" aria-label="${dayName(d)}, ${mis(on(d).length)}">${(ES?'LMXJVSD':'MTWTFSS')[(toD(d).getDay()+6)%7]}<b>${toD(d).getDate()}</b>${on(d).slice(0,3).map(()=>'<i></i>').join('')}</button>`).join('')}</div>
  <h3>${dayName(day)}</h3>${l.length?l.map(q=>card(q,true)).join(''):('<p class="muted">'+_t('Nothing scheduled this day. A good time for a side quest.')+'</p>')}${day==plus(0)?sect(_t('Overdue'),S.q.filter(q=>late(q)&&!l.includes(q)).sort(ord)):''}
  <div class="row"><label class="alt" for="ics">${I('cal')}${_t('Import calendar (.ics)')}</label><input type="file" id="ics" accept=".ics,text/calendar" hidden></div><p class="muted" style="margin-top:8px">${_t('Google Calendar, Apple and Outlook export this format.')}</p>`},
@@ -310,7 +312,7 @@ function draw(){
  $('panel').innerHTML=V[S.g.some(g=>g.id==openG)?'goal':tab=='map'&&openP?'who':pv||(tab=='map'&&zone?'zone':tab)]();
  $('plb').innerHTML=I('list')+_t('Plans');$('plb').setAttribute('aria-pressed',!!pv);
  $('avh').innerHTML=svgA()+(S.pet?`<i class="hpet">${People.svg(petO())}</i>`:'');$('lvt').textContent=(_t('Level')+' ')+level(S.xp);$('lvx').innerHTML=esc((_t('Streak:')+' ')+days(streak()))+wcs();$('lvb').style.width=S.xp%200/2+'%';$('coh').innerHTML=`🪙 <b>${S.co||0}</b>`;$('coh').setAttribute('aria-label',_t('Coins: open the shop'));if(dmReady){seaBtn();bell()}$('coh').classList.toggle('full',(S.co||0)>=CO.max);
- $('nav').innerHTML=[['map',_t('Map'),'map'],['list',_t('Quests'),'list'],0,['cal',_t('Calendar'),'cal'],['hero',_t('Character'),'hero']].map(n=>n?`<button data-a="tab" data-v="${n[0]}" ${n[0]==tab?'aria-current="page"':''}>${I(n[2])}${n[1]}</button>`:`<button class="new" data-a="new" aria-label="${_t('New quest')}">${I('plus')}${_t('Quest')}</button>`).join('');
+ $('nav').innerHTML=[['map',_t('Map'),'map'],['list',_t('Quests'),'list'],0,['fr',_t('Friends'),'fr'],['hero',_t('Character'),'hero']].map(n=>n?`<button data-a="tab" data-v="${n[0]}" ${n[0]==tab||n[0]=='list'&&tab=='cal'?'aria-current="page"':''}>${I(n[2])}${n[1]}</button>`:`<button class="new" data-a="new" aria-label="${_t('New quest')}">${I('plus')}${_t('Quest')}</button>`).join('');
  for(const i of ids){const l=at(i),b=$('pin-'+i);b.setAttribute('aria-pressed',zone?P[i].z==sel:i==(sel||S.at));b.setAttribute('aria-label',P[i].n+', '+mis(l.length));
   // Small marks over the building: your boss's face if a boss step is here, a tick for other missions (red when late)
   const bq=l.find(q=>goal(q)?.type=='boss'),tk=l.filter(q=>goal(q)?.type!='boss');
@@ -571,7 +573,7 @@ const tStep=n=>{TU.i=n;TU.max=Math.max(TU.max||0,n);draw();$('tb').scrollTop=0;$
 const named=()=>{if(S.self.n&&S.self.pr)return true;if(TU.i)tStep(0);if(!S.self.n)askName($('tname'));else{const e=$('tpr');if(!e.querySelector('.err'))e.insertAdjacentHTML('beforeend',`<span class="err" role="alert" style="display:block;width:100%">${_t('Choose how we should refer to you.')}</span>`);e.querySelector('button').focus()}return false};
 $('td').addEventListener('cancel',e=>{e.preventDefault();if(named())$('skd').showModal()});
 // Skipping: whatever was not chosen yet is picked at random
-function surprise(){const p=t=>{const k=Object.keys(t);return k[Math.random()*k.length|0]},m=TU.max||0,K=Avatar,T=Theme;
+function surprise(){const p=t=>{const k=Object.keys(t);return k[Math.random()*k.length|0]},m=TU?.max||0,K=Avatar,T=Theme;
  if(m<1){S.self={...People.random(),n:S.self.n,pr:S.self.pr};S.fi=p(People.FI)}
  if(m<3)S.av={...S.av,k:p(K.IM),p:Math.random()<.5?-1:+p(People.SK),g:p(K.GE),s:p(K.FO),b:p(K.BO),bc:+p(K.BC),f:p(K.FN),fc:+p(K.FC)};
  if(m<4)S.be=p(Buildings.ES);if(m<5)S.ui={...S.ui,f:p(Worlds.MUN),e:p(Worlds.EST)};if(m<6)S.ui={...S.ui,t:p(T.FU),c:p(T.CO),b:p(T.BO),i:p(T.IC)};fix();save()}
@@ -594,7 +596,7 @@ $('bf').onsubmit=e=>{e.preventDefault();const n=$('bn').value.trim();if(!n)retur
  act(()=>{S.b[id]={...(S.b[id]||{s:slot}),...o};if(all){S.be=o.e;for(const i in S.b)S.b[i].e=o.e}},all?_t('The whole town changes style'):eb?_t('Building updated'):n+(' '+_t('is now in your town')));if(!eb)A.pick(id)};
 let pLook=null;const pShow=()=>$('pm').innerHTML=svgP({o:pLook});
 function openPd(id,b){ep=id||null;const x=id?S.pp.find(p=>p.id==id):{n:'',r:'',o:People.PRE[Math.random()*8|0].o,b:b||(free().length?'new':'house')};pLook={...lookOf(x)};$('pt').textContent=id?_t('Edit person'):_t('Create person');$('pok').textContent=id?_t('Save'):_t('Create');$('pdel').hidden=!id;$('pn').value=x.n;$('pr').value=x.r||'';$('pbdw').innerHTML=bdIn('p',x.bd);pShow();
- $('pb').innerHTML=(free().length?('<option value="new">'+_t('Build them a new house')+'</option>'):'')+ids.map(i=>`<option value="${i}">${esc(P[i].n)}</option>`).join('');$('pb').value=x.b;$('pd').showModal();$('pd').scrollTop=0;if(!id)$('pn').focus()}
+ $('pb').innerHTML=(free().length?('<option value="new">'+_t('Build them a new house')+'</option>'):'')+ids.map(i=>`<option value="${i}">${esc(P[i].n)}</option>`).join('');$('pb').value=x.b;const fl=FR.f;$('pfrw').hidden=!fl.length&&!x.fr;$('pfr').innerHTML=`<option value="">${_t('No one')}</option>`+fl.map(f=>`<option value="${f.u}">${esc(nick(f.u))}</option>`).join('')+(x.fr&&!fl.some(f=>f.u==x.fr)?`<option value="${esc(x.fr)}">?</option>`:'');$('pfr').value=x.fr||'';$('pd').showModal();$('pd').scrollTop=0;if(!id)$('pn').focus()}
 // --- Character editor: your own (me) or a townsperson ---
 let X=null;
 const XT={per:_t('Ready-made'),b:_t('Body'),e:_t('Face'),h:_t('Hair'),w:_t('Clothes'),f:_t('Paint')};
@@ -624,7 +626,7 @@ const openSelf=()=>openLook(true,S.self||People.PRE[0].o,(o,f,n)=>act(()=>{S.sel
 $('ch').addEventListener('close',()=>{if(X?.me&&!S.self){S.self={...People.PRE[0].o};save()}X=null});
 $('ch').addEventListener('input',e=>{if(e.target.id=='xn')X.n=e.target.value});
 $('cf').onsubmit=e=>{e.preventDefault();xSave()};
-$('pf').onsubmit=e=>{e.preventDefault();const n=$('pn').value.trim();if(!n)return askName($('pn'));const id=ep||uid(),nw=!ep,hs=$('pb').value,o={n,r:$('pr').value.trim(),o:pLook,bd:bdOut('p')};if(!o.bd)delete o.bd;$('pd').close();
+$('pf').onsubmit=e=>{e.preventDefault();const n=$('pn').value.trim();if(!n)return askName($('pn'));const id=ep||uid(),nw=!ep,hs=$('pb').value,o={n,r:$('pr').value.trim(),o:pLook,bd:bdOut('p'),fr:$('pfr').value};if(!o.bd)delete o.bd;$('pd').close();
  act(()=>{let b=hs;if(b=='new'){b='u'+uid();S.b[b]=mk(((_t('Home of')+' ')+n).slice(0,30),'house',COL[Math.random()*COL.length|0],near())}const x=S.pp.find(p=>p.id==id);if(x)Object.assign(x,o,{b});else S.pp.push({id,...o,b});S.q.forEach(q=>{if(q.who==id)q.p=b})},nw?n+(' '+_t('now lives in your town')):_t('Person updated'));
  const b=S.pp.find(p=>p.id==id).b;A.pick(b);if(!nw)A.who(id)};
 const ghost=([x,y])=>`<g class="ghost" transform="translate(${x} ${y-26})scale(.95)"><ellipse cy="22" rx="74" ry="22" fill="#211c4422"/><g fill="#ffffff66" stroke="#fff" stroke-width="4" stroke-dasharray="10 7" stroke-linejoin="round"><path d="M-62-10L0 24 62-10V-62L0-96-62-62z"/><path d="M-62-62L0-28 62-62M0-28V24"/><path d="M-70-58L-6-118 70-62"/></g><g transform="translate(0 -40)"><circle r="24" fill="#ffc629" stroke="#fff" stroke-width="4"/><path d="M-11 0h22M0-11v22" stroke="#211c44" stroke-width="6" stroke-linecap="round"/></g></g>`;
@@ -1195,6 +1197,197 @@ const morn=()=>({on:1,h:'08:00',...S.mo});
 function dayPlan(d){const dw=toD(d).getDay(),q=S.q.filter(q=>{if(q.k=='daily')return wkly(q)?q.wd.includes(dw):!(d==plus(0)&&isDone(q));return!isDone(q)&&(q.k=='main'&&q.day==d||q.dl==d)}),g=S.g.filter(g=>!g.done&&g.dl==d);return{q,g}}
 function mornTxt(d){const{q,g}=dayPlan(d),n=q.length,names=q.slice(0,3).map(x=>x.t).join(', ')+(n>3?'…':'');
  return n||g.length?[n?`${n} ${n==1?_t('quest'):_t('quests')}: ${names}`:'',...g.map(x=>`👾 ${x.t} · ${_t('deadline today')}`)].filter(Boolean).join(' · '):_t('A free day. Your five daily missions are waiting.')}
+// --- Friends: a code or an invite link to add each other, a summary you choose to share, cheers without free chat,
+// gifts, visiting their town, and quests, bosses and streaks done together. Everything goes through Firestore and its
+// rules (firestore.rules): your game stays private, friends only read what you share ---
+const FR={f:[],pub:{},rin:[],grp:[],gin:[],busy:0,err:'',at:0,gnames:{}},frS=()=>S.fr??={vis:{lvl:1,att:1,med:1,lrn:1,str:1,bos:1,town:1,ph:0},mode:'none',allow:[],nick:{},out:[],ev:[],paid:{},seen:{},notif:1,tab:'sum'};
+const wkKey=()=>{const d=toD(plus(0));return plus(-((d.getDay()+6)%7))},COOP={x:1500,c:200,tick:3,tx:120,tc:40};
+const nick=u=>frS().nick[u]||FR.f.find(f=>f.u==u)?.n||FR.gnames[u]||'?',fLook=f=>People.ready(f?.look||People.PRE[0].o,fin());
+const rnd=(n,a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789')=>[...crypto.getRandomValues(new Uint32Array(n))].map(x=>a[x%a.length]).join('');
+const myUid=()=>Cloud.user?.uid;
+// Rewards from things done together: their own weekly cap, apart from playing alone
+function coopGive(x,c){const w=wkKey();if(S.cw?.w!=w)S.cw={w,x:0,c:0};x=Math.max(0,Math.min(x,COOP.x-S.cw.x));c=Math.max(0,Math.min(c,COOP.c-S.cw.c));S.cw.x+=x;S.xp+=x;c=coin(c);S.cw.c+=c;return{x,c}}
+// What friends may see. Private quests and bosses never go in
+function pubOf(){const s=frS(),v=s.vis,o={mode:s.mode,allow:s.mode=='some'?s.allow:[],at:Date.now()};
+ if(v.lvl){o.lvl=level(S.xp);o.xp=S.xp;o.att=S.bars.map(b=>({n:barN(b),c:b.c||'',v:S.st[b.id]||0}))}
+ if(v.med)o.med=S.ach.slice(-30);if(v.lrn)o.lrn=learned().filter(l=>!(l.g||l.q).pv).slice(0,20).map(l=>({t:l.t,d:l.d}));
+ if(v.str)o.str={c:streak(),b:best()};if(v.bos)o.bos=S.g.filter(g=>g.type=='boss'&&!g.pv).slice(-12).map(g=>({t:g.t,d:g.done||'',o:bossO(g)}));
+ if(v.town)o.town={b:S.b,map:S.map,be:S.be||null,brg:S.brg||null,pp:S.pp.map(p=>({id:p.id,n:p.n,o:p.o,b:p.b}))};
+ o.ev=(s.ev||[]).filter(e=>e.k=='with'||v[{boss:'bos',lvl:'lvl',med:'med',str:'str'}[e.k]]).slice(-20);return JSON.parse(JSON.stringify(o))}
+const myLook=()=>JSON.parse(JSON.stringify(S.ws||S.self||People.PRE[0].o));
+async function frPub(){const{F,db,uid}=await Cloud.fs(),s=frS();
+ if(!s.code){for(let i=0;i<5&&!s.code;i++){const c=`QB-${rnd(4)}-${rnd(2)}`;try{await F.setDoc(F.doc(db,'codes',c),{u:uid});s.code=c;save()}catch{}}}
+ await F.setDoc(F.doc(db,'card',uid),{n:selfN().slice(0,40),look:myLook()});await F.setDoc(F.doc(db,'pub',uid),pubOf())}
+let frT=0;const frPubSoon=()=>{if(!linked()||visit)return;clearTimeout(frT);frT=setTimeout(()=>frPub().catch(()=>{}),3000)};
+// Everything about friends, read again when the tab opens or the app comes back
+async function frLoad(quiet){if(!linked()||FR.busy||visit)return;FR.busy=1;FR.err='';if(!quiet)draw();
+ try{const{F,db,uid}=await Cloud.fs(),s=frS();await frPub();
+  const ids=(await F.getDocs(F.collection(db,'friends',uid,'list'))).docs.map(d=>d.id);
+  FR.f=await Promise.all(ids.map(async u=>{try{return{u,...(await F.getDoc(F.doc(db,'card',u))).data()}}catch{return{u,n:'?'}}}));
+  await Promise.all(ids.map(async u=>{try{const p=await F.getDoc(F.doc(db,'pub',u));FR.pub[u]=p.exists()?p.data():null}catch{FR.pub[u]=null}}));
+  FR.rin=(await F.getDocs(F.collection(db,'req',uid,'in'))).docs.map(d=>({u:d.id,...d.data()}));
+  s.out=(s.out||[]).filter(o=>!ids.includes(o.u)&&Date.now()-o.at<30*864e5);
+  const q=k=>F.getDocs(F.query(F.collection(db,'groups'),F.where(k,'array-contains',uid)));
+  FR.grp=(await q('mem')).docs.map(d=>({id:d.id,...d.data()}));FR.gin=(await q('inv')).docs.map(d=>({id:d.id,...d.data()}));
+  FR.gnames=Object.assign({},...FR.grp.map(g=>g.names||{}),...FR.gin.map(g=>g.names||{}));
+  // Gifts go into your things; cheers and friends' news are shown once
+  for(const d of(await F.getDocs(F.collection(db,'gifts',uid,'in'))).docs){const x=d.data(),it=IT[x.item];if(it&&!has(x.item))own().i[x.item]=plus(0);else if(it)coin(Math.round(price(it)/2));if(it)flash('🎁 '+nick(x.from)+' '+_t('sent you a gift:')+' '+nameOf(it));await F.deleteDoc(d.ref)}
+  const ch=(await F.getDocs(F.collection(db,'cheers',uid,'in'))).docs;s.cheers=[...ch.map(d=>({...d.data(),id:d.id})),...(s.cheers||[])].slice(0,20);
+  for(const d of ch)await F.deleteDoc(d.ref);if(ch.length&&s.notif){const c=ch[0].data();if(CHE[c.k])flash(CHE[c.k][0]+' '+nick(c.from)+' '+CHE[c.k][1])}
+  for(const f of FR.f){const ev=FR.pub[f.u]?.ev||[],nw=ev.filter(e=>e.at>(s.seen[f.u]||0));if(nw.length&&s.seen[f.u]&&s.notif)flash('👥 '+nick(f.u)+' '+evTxt(nw.at(-1)));s.seen[f.u]=Math.max(s.seen[f.u]||1,...ev.map(e=>e.at))}
+  for(const g of FR.grp)grpCheck(g);FR.at=Date.now();save()}
+ catch(e){FR.err=e.code=='out'?'':_t('Could not reach your friends. Check your connection.')}FR.busy=0;draw()}
+const CHE={five:['🙌',_t('gave you a high five')],clap:['👏',_t('is clapping for you')],go:['💪',_t('says: come on!')],well:['🎉',_t('says: well done!')],can:['⭐',_t('says: you can do it!')],beast:['🔥',_t('says: what a machine!')]};
+const evTxt=e=>e.k=='boss'?_t('defeated their boss')+' «'+e.t+'»':e.k=='lvl'?_t('reached level')+' '+e.t:e.k=='med'?_t('earned the medal')+' «'+e.t+'»':e.k=='str'?_t('has a streak of')+' '+e.t+' '+_t('days'):e.k=='with'?_t('did something with you:')+' «'+e.t+'»':'';
+// My news for friends, noticed after every action
+const frSnap=()=>({l:level(S.xp),a:S.ach.length,b:S.g.filter(g=>g.done).map(g=>g.id),q:S.q.filter(q=>q.who&&isDone(q)).map(q=>q.id),s:streak()});
+function frAfter(o){if(!S.fr||visit)return;const s=frS(),now=Date.now(),n0=(s.ev||[]).length,add=(k,t,u)=>{s.ev=[...(s.ev||[]),{k,t:String(t).slice(0,80),at:now,...(u?{u}:{})}].slice(-20)};
+ const l=level(S.xp);if(l>o.l)add('lvl',l);S.ach.slice(o.a).forEach(n=>add('med',n));S.g.filter(g=>g.done&&!o.b.includes(g.id)&&g.type=='boss'&&!g.pv).forEach(g=>add('boss',g.t));
+ const st=streak();if(st>o.s&&[7,14,30,60,100,365].includes(st))add('str',st);
+ S.q.filter(q=>q.who&&isDone(q)&&!o.q.includes(q.id)&&!q.pv).forEach(q=>{const p=S.pp.find(p=>p.id==q.who);if(p?.fr)add('with',q.t,p.fr)});
+ if(s.ev.length!=n0||s.ev.at(-1)?.at==now)frPubSoon()}
+// --- Together: a weekly quest (gym 3 times a week), a shared boss, a streak challenge, and the weekly group boss ---
+const GK={wk:['🏋️',_t('Weekly quest together')],boss:['👾',_t('Shared boss')],str:['🔥',_t('Streak challenge together')],wboss:['📅',_t('Weekly group boss')]};
+function grpState(g){const w=wkKey(),mem=g.mem||[];
+ if(g.kind=='wk'){const c=g.wk?.[w]||{};return{w,c,all:mem.every(u=>(c[u]||0)>=g.n),p:mem.reduce((a,u)=>a+Math.min(c[u]||0,g.n),0)/(mem.length*g.n||1)}}
+ if(g.kind=='boss'||g.kind=='wboss'){const hp=g.kind=='wboss'&&g.wk0!=w?g.max:g.hp;return{w,hp,all:hp<=0,p:1-hp/g.max}}
+ if(g.kind=='str'){const t=plus(0),ds=[];for(let d=g.start;d<t&&ds.length<g.days;d=plus(1,toD(d)))ds.push(d);const miss=ds.filter(d=>mem.some(u=>!g.dd?.[d]?.[u])).length,h=Math.max(0,3-miss);
+  return{h,lost:h<=0,all:h>0&&ds.length>=g.days,p:ds.length/g.days}}return{p:0}}
+function grpCheck(g){const st=grpState(g),key=g.id+':'+(g.kind=='wk'||g.kind=='wboss'?st.w:'end'),s=frS();
+ if(st.all&&(g.mem||[]).length>1&&!s.paid[key]){s.paid[key]=1;const r=coopGive(COOP.tx,COOP.tc);if(g.kind!='wk')s.tw=(s.tw||0)+1;flash('🤝 '+g.t+': '+_t('done together!')+` +${r.x} XP · +${r.c} 🪙`);save()}}
+async function grpTick(id){const{F,db,uid}=await Cloud.fs(),ref=F.doc(db,'groups',id);let msg='';
+ await F.runTransaction(db,async tr=>{const g=(await tr.get(ref)).data(),w=wkKey(),t=plus(0);if(!g)return;
+  if(g.kind=='wk'){const c=g.wk?.[w]?.[uid]||0;if(c>=g.n){msg=_t('You already did your part this week');return}tr.update(ref,{[`wk.${w}.${uid}`]:c+1})}
+  else if(g.kind=='boss'||g.kind=='wboss'){const nw=g.kind=='wboss'&&g.wk0!=w;let hp=nw?g.max:g.hp;if(hp<=0){msg=_t('This boss is already defeated');return}
+   const mine=(nw?[]:g.hits||[]).filter(h=>h.u==uid).length;if(g.mode=='split'&&mine>=Math.ceil(g.max/((g.mem||[]).length+(g.inv||[]).length||1))){msg=_t('You did your share. Now it is the others’ turn');return}
+   hp--;tr.update(ref,{hp,wk0:w,hits:[...(nw?[]:g.hits||[]),{u:uid,at:t,w}].slice(-200),done:hp<=0?t:''})}
+  else if(g.kind=='str'){if(g.dd?.[t]?.[uid]){msg=_t('You already did it today');return}tr.update(ref,{[`dd.${t}.${uid}`]:1})}});
+ if(msg)return toast(msg);const g=FR.grp.find(x=>x.id==id),r=coopGive(g?.x||40,COOP.tick);if(!S.log.includes(plus(0)))S.log.push(plus(0));save();toast(`${GK[g?.kind]?.[0]||''} +${r.x} XP · +${r.c} 🪙`);frLoad(1)}
+// --- Screens ---
+const fTab=()=>frS().tab||'sum',sv=s=>`<span class="fav">${s}</span>`;
+function frHead(){const n=FR.rin.length+FR.gin.length,T=[['sum',_t('Summary')],['f',_t('Friends')],['tog',_t('Together')],['req',_t('Requests')+(n?' · '+n:'')],['priv',_t('Privacy')]];
+ return`<h2>${_t('Friends')}</h2><div class="ftb" role="tablist">${T.map(([k,n])=>`<button role="tab" aria-selected="${fTab()==k}" data-a="ftab" data-v="${k}">${n}</button>`).join('')}</div>`}
+function grpCard(g,full){const st=grpState(g),k=GK[g.kind],mem=g.mem||[],me=myUid();
+ const who=mem.map(u=>{const f=u==me?{look:myLook()}:FR.f.find(f=>f.u==u);const c=g.kind=='wk'?` ${Math.min(st.c[u]||0,g.n)}/${g.n}`:g.kind=='str'?(g.dd?.[plus(0)]?.[u]?' ✓':' ·'):'';return`<span>${sv(People.svg(fLook(f),true))}${u==me?_t('You'):esc(nick(u))}${c}</span>`}).join('');
+ const bar=g.kind=='str'?`<div class="bar"><i style="width:${st.p*100}%"></i></div><small><span class="hrt">${'❤'.repeat(st.h)}${'♡'.repeat(3-st.h)}</span> · ${_t('day')} ${Math.min(g.days,Math.round(st.p*g.days)+1)} ${_t('of')} ${g.days}${st.lost?' · '+_t('No hearts left'):''}</small>`
+  :g.kind=='wk'?`<div class="bar"><i style="width:${st.p*100}%"></i></div><small>${st.all?_t('Everyone did it this week!'):_t('If you all make it:')+` +${COOP.tx} XP · +${COOP.tc} 🪙 ${_t('each')}`}</small>`
+  :`<div class="bar hp"><i style="width:${(1-st.p)*100}%"></i></div><small>${st.hp>0?`${_t('Life')} ${st.hp}/${g.max} · ${g.mode=='split'?_t('Split'):_t('Co-op')}`:_t('Defeated together!')}</small>`;
+ const can=g.kind=='str'?!g.dd?.[plus(0)]?.[me]&&!st.lost&&!st.all:g.kind=='wk'?(st.c[me]||0)<g.n:!st.all;
+ return`<div class="gcard ${g.kind}">${g.kind.includes('boss')?`<i class="gb">${Bosses.svg({...(g.o||{}),fit:1})}</i>`:''}<h3>${k[0]} ${esc(g.t)}</h3><small>${k[1]}</small><div class="ppl">${who}</div>${bar}
+  ${full?`<div class="row">${can?`<button class="go" data-a="gtick" data-v="${g.id}">${g.kind=='str'?_t('Done today'):g.kind=='wk'?_t('I did it'):_t('Hit it')}</button>`:''}<button class="alt" data-a="gmore" data-v="${g.id}" aria-label="${_t('More')}">⋯</button></div>`:''}</div>`}
+const fCard=f=>{const p=FR.pub[f.u],n=FR.grp.filter(g=>g.mem.includes(f.u)).length;return`<div class="frow"><button type="button" class="fcard" data-a="fopen" data-v="${f.u}">${sv(People.svg(fLook(f),true))}<span><b>${esc(nick(f.u))}</b><small>${[p?.lvl?_t('Level')+' '+p.lvl:'',p?.str?.c?_t('streak')+' '+p.str.c+' 🔥':'',n?n+' '+_t('together'):''].filter(Boolean).join(' · ')||_t('Profile hidden')}</small></span></button>
+ <div class="che">${Object.entries(CHE).slice(0,3).map(([k,c])=>`<button type="button" data-a="cheer" data-v="${f.u}:${k}" aria-label="${c[1]}">${c[0]}</button>`).join('')}</div></div>`};
+V.fr=()=>{const s=frS(),t=fTab();if(!Cloud.ready)return`<h2>${_t('Friends')}</h2><p class="muted">${_t('Friends need accounts, and accounts are not on yet in this copy of Questby.')}</p>`;
+ if(!linked())return`<h2>${_t('Friends')}</h2><div class="fintro">${sv(People.svg(selfO(1),true))}<p>${_t('Add friends with a code or a link, cheer each other on and do quests and bosses together, like going to the gym 3 times a week.')}</p><p class="muted">${_t('You need an account. Your game stays private: friends only see what you choose in Privacy.')}</p><div class="row"><button class="go" data-a="login">${_t('Sign in or create an account')}</button></div></div>`;
+ if(!FR.at&&!FR.busy)setTimeout(()=>frLoad());
+ let h=frHead()+(FR.err?`<p class="warn">${FR.err}</p>`:'')+(FR.busy&&!FR.at?`<p class="muted">${_t('Loading…')}</p>`:'');
+ if(t=='sum'){const live=FR.grp.filter(g=>!grpState(g).lost&&!(g.kind=='boss'&&g.hp<=0)&&!(g.kind=='str'&&grpState(g).all)),bos=live.filter(g=>g.kind.includes('boss')),cool=FR.f.filter(f=>live.some(g=>g.mem.includes(f.u)));
+  h+=`${s.mode=='none'?`<p class="warn">${_t('Your profile is hidden: friends only see your name and look.')} <button type="button" class="alt" data-a="ftab" data-v="priv">${_t('Privacy')}</button></p>`:''}${(s.cheers||[]).length?`<div class="fsh"><b>${_t('For you')}</b></div><ul class="chl2">${s.cheers.slice(0,5).map(c=>`<li>${CHE[c.k]?.[0]||'👋'} <b>${esc(nick(c.from))}</b> ${CHE[c.k]?.[1]||''}</li>`).join('')}</ul>`:''}
+  <div class="fsh"><b>${_t('Cool friends')}</b><span class="cnt">${cool.length}</span></div><p class="muted">${_t('The friends you have something going with.')}</p>${cool.length?`<div class="fl">${cool.map(fCard).join('')}</div>`:`<p class="muted">${_t('Nothing together yet. Start something in Together.')}</p>`}
+  ${bos.length?`<div class="fsh"><b>${_t('Your bosses together')}</b></div>${bos.map(g=>grpCard(g,1)).join('')}`:''}
+  ${live.filter(g=>!g.kind.includes('boss')).map(g=>grpCard(g,1)).join('')}
+  <div class="fsh"><b>${_t('News from friends')}</b></div>${frNews()}
+  <p class="muted cwk">${_t('This week together:')} ${S.cw?.w==wkKey()?S.cw.x:0}/${COOP.x} XP · ${S.cw?.w==wkKey()?S.cw.c:0}/${COOP.c} 🪙</p>`}
+ if(t=='f')h+=FR.f.length?`<div class="fl">${FR.f.map(fCard).join('')}</div>`:`<p class="muted">${_t('No friends yet. Share your code or a link in Requests.')}</p>`;
+ if(t=='tog')h+=`<div class="row"><button class="go" data-a="gnew">${_t('Start something together')}</button></div>${FR.grp.length?FR.grp.map(g=>grpCard(g,1)).join(''):`<p class="muted">${_t('Quests, bosses and streaks you share with friends show here.')}</p>`}`;
+ if(t=='req')h+=`<div class="code"><small>${_t('Your friend code')}</small><b>${s.code||'…'}</b><div class="row"><button class="alt" data-a="fcopy">${_t('Copy')}</button><button class="alt" data-a="finv">${_t('Invite link and QR')}</button><button class="alt" data-a="fnewc">${_t('New code')}</button></div></div>
+  <form class="fadd" id="fadd"><label>${_t('Add with their code')}<input id="fcode" autocomplete="off" autocapitalize="characters" placeholder="QB-XXXX-XX" maxlength="10"></label><button class="go">${_t('Send request')}</button></form>
+  ${FR.rin.length?`<div class="fsh"><b>${_t('They want to be your friends')}</b></div>${FR.rin.map(r=>`<div class="rq">${sv(People.svg(fLook(r),true))}<b>${esc(r.n)}</b><button class="go" data-a="facc" data-v="${r.u}">${_t('Accept')}</button><button class="alt" data-a="fno" data-v="${r.u}">${_t('No')}</button><button class="alt" data-a="fblk" data-v="${r.u}" aria-label="${_t('Block|friend')}">🚫</button></div>`).join('')}`:''}
+  ${FR.gin.length?`<div class="fsh"><b>${_t('Invitations to do things together')}</b></div>${FR.gin.map(g=>`<div class="rq"><b>${GK[g.kind][0]} ${esc(g.t)}</b><small>${_t('from')} ${esc(g.names?.[g.owner]||'')}</small><button class="go" data-a="gjoin" data-v="${g.id}">${_t('Join')}</button><button class="alt" data-a="gno" data-v="${g.id}">${_t('No')}</button></div>`).join('')}`:''}
+  ${(s.out||[]).length?`<div class="fsh"><b>${_t('Waiting for an answer')}</b></div><ul class="chl2">${s.out.map(o=>`<li>${esc(o.c)}</li>`).join('')}</ul>`:''}`;
+ if(t=='priv'){const v=s.vis,TG=[['lvl',_t('Level and attributes')],['med',_t('Medals')],['lrn',_t('What I have learned')],['str',_t('Streak')],['bos',_t('Bosses')],['town',_t('My town (they can visit it)')]];
+  h+=`<p class="muted">${_t('Your game is always private. Here you choose the small summary your friends can see. Private quests and bosses never show.')}</p>
+  <div class="fsh"><b>${_t('Who sees my profile')}</b></div><div class="seg3">${[['none',_t('No one')],['all',_t('All my friends')],['some',_t('Only the ones I choose')]].map(([k,n])=>`<button type="button" aria-pressed="${s.mode==k}" data-a="fmode" data-v="${k}">${n}</button>`).join('')}</div>
+  ${s.mode=='some'?`<div class="fsel2">${FR.f.map(f=>`<label class="lrc"><input type="checkbox" data-fal="${f.u}" ${s.allow.includes(f.u)?'checked':''}><span><b>${esc(nick(f.u))}</b></span></label>`).join('')||`<p class="muted">${_t('No friends yet.')}</p>`}</div>`:''}
+  <div class="fsh"><b>${_t('What they see')}</b></div>${TG.map(([k,n])=>`<label class="lrc"><input type="checkbox" data-fvis="${k}" ${v[k]?'checked':''} ${s.mode=='none'?'disabled':''}><span><b>${n}</b></span></label>`).join('')}
+  <p class="muted">${_t('Photos never leave your phone or your Drive.')}</p>
+  <label class="lrc"><input type="checkbox" id="fntf" ${s.notif?'checked':''}><span><b>${_t('Notices from friends')}</b><small>${_t('“Ana defeated her boss”, cheers and gifts, when the app opens.')}</small></span></label>
+  <div class="row"><button class="alt" data-a="fme">${_t('See my profile as a friend sees it')}</button></div>
+  <p class="muted">${_t('There is no free chat: only cheers and ready-made phrases. You can remove or block anyone from their profile.')}</p>`}
+ return h};
+function frNews(){const l=FR.f.flatMap(f=>(FR.pub[f.u]?.ev||[]).map(e=>({...e,f:f.u}))).sort((a,b)=>b.at-a.at).slice(0,8);
+ return l.length?`<ul class="chl2">${l.map(e=>`<li><b>${esc(nick(e.f))}</b> ${esc(evTxt(e))} <button type="button" class="mini" data-a="cheer" data-v="${e.f}:clap" aria-label="${_t('Clap')}">👏</button></li>`).join('')}</ul>`:`<p class="muted">${_t('When your friends defeat a boss or earn a medal, you will see it here.')}</p>`}
+// A friend's profile (or yours, as they see it)
+function profOpen(u,p,c){const me=!u;p=p||{};const n=me?selfN():nick(u),lk=me?{look:myLook()}:c||{},sec=(t,b)=>b?`<div class="fsh"><b>${t}</b></div>${b}`:'';
+ xOpen(`<div class="prof">${sv(People.svg(fLook(lk),true))}<div><h2>${esc(n)}</h2>${!me&&frS().nick[u]?`<small class="muted">${esc(c?.n||'')}</small>`:''}${p.lvl?`<p>${_t('Level')} ${p.lvl}${p.str?` · ${_t('streak')} ${p.str.c} 🔥 (${_t('best')} ${p.str.b})`:''}</p>`:p.str?`<p>${_t('streak')} ${p.str.c} 🔥</p>`:''}</div></div>
+  ${!me&&!FR.pub[u]?`<p class="muted">${_t('They keep their profile hidden.')}</p>`:''}${me&&frS().mode=='none'?`<p class="warn">${_t('Your profile is hidden: friends only see your name and look.')}</p>`:''}
+  ${sec(_t('Attributes'),(p.att||[]).map(a=>`<div class="pat"><span>${esc(a.n)}</span><div class="bar"><i style="width:${Math.min(100,a.v/10)}%;background:${esc(a.c||'#62d8c8')}"></i></div><b>${+a.v||0}</b></div>`).join(''))}
+  ${sec(_t('Bosses'),(p.bos||[]).length?`<div class="pbos">${p.bos.map(b=>`<span class="${b.d?'ok':''}"><i>${Bosses.svg({...(b.o||{}),fit:1})}</i>${esc(b.t)}${b.d?' ✓':''}</span>`).join('')}</div>`:'')}
+  ${sec(_t('Medals'),(p.med||[]).length?`<p>${p.med.map(m=>'🏅 '+esc(m)).join(' · ')}</p>`:'')}
+  ${sec(_t('What they have learned'),(p.lrn||[]).length?`<ul class="chl2">${p.lrn.map(l=>`<li>${esc(l.t)}</li>`).join('')}</ul>`:'')}
+  ${!me?`<div class="fsh"><b>${_t('Cheer')}</b></div><div class="che big">${Object.entries(CHE).map(([k,c])=>`<button type="button" data-a="cheer" data-v="${u}:${k}">${c[0]}</button>`).join('')}</div>
+  <div class="row">${p.town?`<button class="alt" data-a="fvisit" data-v="${u}">🏘️ ${_t('Visit their town')}</button>`:''}<button class="alt" data-a="fgift" data-v="${u}">🎁 ${_t('Give a decoration')}</button><button class="alt" data-a="fnick" data-v="${u}">✏️ ${_t('Nickname')}</button></div>
+  <div class="row"><button class="alt" data-a="frm" data-v="${u}">${_t('Remove friend')}</button><button class="alt danger" data-a="fblk" data-v="${u}">${_t('Block|friend')}</button></div>`:''}
+  <div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
+// Visiting a friend's town: their buildings and decorations on your map; nothing can be changed or saved, and you come back as you were
+var visit=null;
+function visitGo(u){const t=FR.pub[u]?.town;if(!t?.b)return;$('xd').close();visit={S:JSON.stringify(S),n:nick(u)};const k=Object.keys(t.b);S={...S,b:t.b,map:t.map,be:t.be||S.be,brg:t.brg||S.brg,pp:t.pp||[],q:[],g:[],at:k.includes('house')?'house':k[0]};
+ document.body.classList.add('visit');let b=$('vbar');if(!b){b=document.createElement('div');b.id='vbar';b.className='vbar';document.body.append(b)}b.innerHTML=`🏘️ ${_t('Town of')} ${esc(visit.n)} <button class="go" data-a="vback">${_t('Go back home')}</button>`;b.hidden=false;sel=null;A.tab('map');sync();draw();look(P[S.at].x,P[S.at].y)}
+function visitEnd(){if(!visit)return;S=JSON.parse(visit.S);visit=null;document.body.classList.remove('visit');$('vbar').hidden=true;sel=null;sync();draw();look(P[S.at].x,P[S.at].y);A.tab('fr')}
+// Start something together: what, with whom, and how hard
+function gnewOpen(K='wk'){if(!FR.f.length)return toast(_t('Add a friend first'));
+ xOpen(`<h2 class="mkh">${_t('Start something together')}</h2><div class="seg3 wrap">${Object.entries(GK).map(([k,v])=>`<button type="button" aria-pressed="${k==K}" data-a="gkind" data-v="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>
+  <form id="gform" class="gform"><label>${_t('What')}<input id="gt2" required maxlength="80" autocomplete="off" placeholder="${K=='wk'?_t('Go to the gym'):K=='str'?_t('Exercise every day'):_t('Move house')}"></label>
+  ${K=='wk'?`<label>${_t('Times a week, each of you')}<input id="gn2" type="number" min="1" max="14" value="3" inputmode="numeric"></label>`:''}
+  ${K.includes('boss')?`<label>${_t('Life (steps to defeat it)')}<input id="gn2" type="number" min="2" max="60" value="${K=='wboss'?6:10}" inputmode="numeric"></label><div class="seg3"><button type="button" aria-pressed="true" data-a="gmode" data-v="coop">${_t('Co-op: everyone hits it')}</button><button type="button" aria-pressed="false" data-a="gmode" data-v="split">${_t('Split: each does a share')}</button></div>${K=='wboss'?`<p class="muted">${_t('Every Monday it comes back with full life, for a new week.')}</p>`:''}`:''}
+  ${K=='str'?`<label>${_t('Days')}<input id="gn2" type="number" min="3" max="60" value="7" inputmode="numeric"></label><p class="muted">${_t('Every day each of you marks it. If someone misses a day, the group loses a heart, not everything. Three hearts.')}</p>`:''}
+  <fieldset class="pl0"><legend>${_t('How hard is it?')}</legend><div class="dif3">${[[20,_t('Easy')],[40,_t('Normal')],[80,_t('Hard')]].map(([x,n])=>`<button type="button" aria-pressed="${x==40}" data-a="gdif" data-v="${x}">${n}</button>`).join('')}</div></fieldset>
+  <fieldset class="pl0"><legend>${_t('With')}</legend>${FR.f.map(f=>`<label class="lrc"><input type="checkbox" data-gw="${f.u}"><span>${sv(People.svg(fLook(f),true))}<b>${esc(nick(f.u))}</b></span></label>`).join('')}</fieldset>
+  <p class="muted">${_t('Each part you do gives its XP and')} ${COOP.tick} 🪙; ${_t('doing it all together gives')} +${COOP.tx} XP ${_t('and')} +${COOP.tc} 🪙 ${_t('each. Up to')} ${COOP.x} XP ${_t('and')} ${COOP.c} 🪙 ${_t('a week from things together.')}</p>
+  <div class="row"><button type="button" class="alt" data-a="xclose">${_t('Cancel')}</button><button class="go">${_t('Invite')}</button></div></form>`);const d=$('xd').dataset;$('xd').classList.add('coll');d.gk=K;d.gx=40;d.gm='coop'}
+async function gnewSave(){const d=$('xd').dataset,K=d.gk,t=$('gt2').value.trim(),n=+($('gn2')?.value||0),w=[...document.querySelectorAll('[data-gw]:checked')].map(i=>i.dataset.gw);
+ if(!t)return;if(!w.length)return toast(_t('Choose at least one friend'));const{F,db,uid}=await Cloud.fs(),cl=(v,a,b)=>Math.max(a,Math.min(b,v||a));
+ const g={t,kind:K,owner:uid,mem:[uid],inv:w,names:{[uid]:selfN().slice(0,40)},x:+d.gx||40,at:Date.now(),start:plus(0),done:''};
+ if(K=='wk')Object.assign(g,{n:cl(n,1,14),wk:{}});
+ if(K.includes('boss')){const m=cl(n,2,60);Object.assign(g,{max:m,hp:m,mode:d.gm||'coop',hits:[],wk0:wkKey(),o:{s:Bosses.SHAPES[Math.random()*Bosses.SHAPES.length|0],th:Bosses.theme(t),c:Bosses.oldColour(t),f:fin(),tier:Bosses.tierOf(m)}})}
+ if(K=='str')Object.assign(g,{days:cl(n,3,60),dd:{}});
+ try{await F.addDoc(F.collection(db,'groups'),JSON.parse(JSON.stringify(g)));$('xd').close();frS().tab='tog';toast(_t('Invitation sent'));frLoad()}catch{toast(_t('Could not save it. Try again.'))}}
+const fq=async f=>{try{return await f(await Cloud.fs())}catch(e){toast(_t('Could not reach your friends. Check your connection.'));throw e}};
+const ask=(t,go)=>xOpen(`<h2 class="mkh">${t}</h2><div class="row"><button class="alt" data-a="xclose">${_t('Cancel')}</button><button class="go danger" data-a="fok">${_t('Yes')}</button></div>`,okFn=go);let okFn=null;
+Object.assign(A,{fok(){$('xd').close();okFn?.();okFn=null},ftab(v){frS().tab=v;save();draw();$('panel').scrollTop=0},
+ fcopy(){navigator.clipboard?.writeText(frS().code).then(()=>toast(_t('Code copied')),()=>{})},
+ async fnewc(){const s=frS(),old=s.code;await fq(async({F,db})=>{s.code='';await frPub();if(old)await F.deleteDoc(F.doc(db,'codes',old)).catch(()=>{})});save();toast(_t('New code. The old one no longer works.'));draw()},
+ async finv(){const tok=rnd(20,'abcdefghijkmnpqrstuvwxyz23456789');await fq(({F,db,uid})=>F.setDoc(F.doc(db,'invites',tok),{u:uid,n:selfN().slice(0,40),exp:F.Timestamp.fromMillis(Date.now()+864e5)}));
+  const url=location.origin+location.pathname+'?inv='+tok;xOpen(`<h2 class="mkh">${_t('Invite link')}</h2><p class="muted" style="text-align:center">${_t('Whoever opens it becomes your friend. It works for 24 hours.')}</p><div class="qr" id="qr"></div><input class="lnk" readonly value="${esc(url)}" aria-label="${_t('Invite link')}"><div class="row"><button class="go" data-a="fshare" data-v="${esc(url)}">${_t('Share')}</button><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);qrDraw(url)},
+ fshare(v){if(navigator.share)navigator.share({title:'Questby',text:_t('Be my friend in Questby'),url:v}).catch(()=>{});else navigator.clipboard?.writeText(v).then(()=>toast(_t('Link copied')),()=>{})},
+ async facc(u){await fq(async({F,db,uid})=>{const b=F.writeBatch(db);b.set(F.doc(db,'friends',uid,'list',u),{at:Date.now()});b.set(F.doc(db,'friends',u,'list',uid),{at:Date.now()});await b.commit();await F.deleteDoc(F.doc(db,'req',uid,'in',u))});toast(_t('You are now friends'));frLoad()},
+ async fno(u){await fq(({F,db,uid})=>F.deleteDoc(F.doc(db,'req',uid,'in',u)));frLoad()},
+ fblk(u){ask(_t('Block them? They will not be able to send you requests, and they stop being your friend.'),()=>fq(async({F,db,uid})=>{await F.setDoc(F.doc(db,'blocks',uid,'list',u),{at:Date.now()});for(const r of[F.doc(db,'req',uid,'in',u),F.doc(db,'friends',uid,'list',u),F.doc(db,'friends',u,'list',uid)])await F.deleteDoc(r).catch(()=>{});frLoad()}))},
+ frm(u){ask(_t('Remove this friend?'),()=>fq(async({F,db,uid})=>{for(const r of[F.doc(db,'friends',uid,'list',u),F.doc(db,'friends',u,'list',uid)])await F.deleteDoc(r).catch(()=>{});frLoad()}))},
+ async cheer(v){const[u,k]=v.split(':');if(!CHE[k])return;await fq(({F,db,uid})=>F.addDoc(F.collection(db,'cheers',u,'in'),{from:uid,n:selfN().slice(0,40),k,at:Date.now()}));toast(CHE[k][0]+' '+_t('Sent to')+' '+nick(u))},
+ fopen(u){profOpen(u,FR.pub[u],FR.f.find(f=>f.u==u))},fme(){profOpen('',pubOf())},
+ fnick(u){xOpen(`<h2 class="mkh">✏️ ${_t('Nickname for')} ${esc(FR.f.find(f=>f.u==u)?.n||'')}</h2><p class="muted" style="text-align:center">${_t('Only you see it.')}</p><form id="nkf" data-u="${u}"><input id="nk" maxlength="30" autocomplete="off" value="${esc(frS().nick[u]||'')}"><div class="row"><button type="button" class="alt" data-a="fopen" data-v="${u}">${_t('Cancel')}</button><button class="go">${_t('Save')}</button></div></form>`);$('nk').focus()},
+ fvisit(u){visitGo(u)},vback(){visitEnd()},
+ fgift(u){const l=byP(ITEMS.filter(x=>x.k=='deco'&&buyable(x)&&(!x.s||inSea())));xOpen(`<h2 class="mkh">🎁 ${_t('Give a decoration to')} ${esc(nick(u))}</h2><p class="muted" style="text-align:center">${_t('You pay it and it appears in their Decorate.')}</p><div class="g3">${l.map(x=>`<button type="button" class="tl ${x.t}" data-a="fgift2" data-v="${u}|${x.id}">${artOf(x)}<span class="nm">${esc(nameOf(x))}<i>🪙 ${price(x)}</i></span></button>`).join('')}</div><div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);$('xd').classList.add('coll')},
+ async fgift2(v){const[u,id]=v.split('|'),x=IT[id];if(!x)return;const p=price(x);if((S.co||0)<p)return toast(_t('Not enough coins'));await fq(({F,db,uid})=>F.addDoc(F.collection(db,'gifts',u,'in'),{from:uid,n:selfN().slice(0,40),item:id,at:Date.now()}));S.co-=p;save();$('xd').close();toast('🎁 '+_t('Sent to')+' '+nick(u));draw()},
+ fmode(v){frS().mode=v;save();frPubSoon();draw()},
+ gnew(){gnewOpen()},gkind(v){gnewOpen(v)},gdif(v){$('xd').dataset.gx=v;document.querySelectorAll('[data-a=gdif]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))},gmode(v){$('xd').dataset.gm=v;document.querySelectorAll('[data-a=gmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))},
+ async gtick(id){await fq(()=>grpTick(id))},
+ async gjoin(id){await fq(({F,db,uid})=>F.updateDoc(F.doc(db,'groups',id),{mem:F.arrayUnion(uid),inv:F.arrayRemove(uid),['names.'+uid]:selfN().slice(0,40)}));toast(_t('You joined'));frS().tab='tog';frLoad()},
+ async gno(id){await fq(({F,db,uid})=>F.updateDoc(F.doc(db,'groups',id),{inv:F.arrayRemove(uid)}));frLoad()},
+ gmore(id){const g=FR.grp.find(x=>x.id==id),me=myUid();if(!g)return;const hist=(g.hits||[]).slice(-8).reverse();
+  xOpen(`${grpCard(g,0)}${hist.length?`<div class="fsh"><b>${_t('Last hits')}</b></div><ul class="chl2">${hist.map(h=>`<li>${h.u==me?_t('You'):esc(nick(h.u))} · ${esc(h.at)}</li>`).join('')}</ul>`:''}
+   <div class="row">${g.owner==me?`<button class="alt danger" data-a="gdel" data-v="${id}">${_t('Delete for everyone')}</button>`:`<button class="alt" data-a="gleave" data-v="${id}">${_t('Leave')}</button>`}<button class="alt" data-a="xclose">${_t('Close')}</button></div>`)},
+ gleave(id){ask(_t('Leave it?'),()=>fq(async({F,db,uid})=>{await F.updateDoc(F.doc(db,'groups',id),{mem:F.arrayRemove(uid)});frLoad()}))},
+ gdel(id){ask(_t('Delete it for everyone?'),()=>fq(async({F,db})=>{await F.deleteDoc(F.doc(db,'groups',id));frLoad()}))}});
+// Sending a request with a code, saving a nickname, starting something together
+addEventListener('submit',async e=>{const id=e.target.id;if(!['fadd','gform','nkf'].includes(id))return;e.preventDefault();
+ if(id=='nkf'){const u=e.target.dataset.u,n=$('nk').value.trim();if(n)frS().nick[u]=n.slice(0,30);else delete frS().nick[u];save();A.fopen(u);draw();return}
+ if(id=='gform')return gnewSave();
+ const c=$('fcode').value.trim().toUpperCase().replace(/\s/g,'');if(!/^QB-[A-Z0-9]{4}-[A-Z0-9]{2}$/.test(c))return toast(_t('That code does not look right. It is like QB-7K4P-2M.'));
+ await fq(async({F,db,uid})=>{const d=await F.getDoc(F.doc(db,'codes',c));const u=d.exists()&&d.data().u;if(!u)return toast(_t('No one has that code'));if(u==uid)return toast(_t('That is your own code'));
+  await F.setDoc(F.doc(db,'req',u,'in',uid),{n:selfN().slice(0,40),look:myLook(),at:Date.now()}).then(()=>{const s=frS();s.out=[...s.out.filter(o=>o.u!=u),{u,c,at:Date.now()}];save();toast(_t('Request sent'));draw()},()=>toast(_t('Could not send it. Maybe you are already friends.')))})});
+addEventListener('change',e=>{const t=e.target,s=S.fr;if(!s)return;if(t.dataset.fvis){s.vis[t.dataset.fvis]=t.checked?1:0;save();frPubSoon()}else if(t.dataset.fal){s.allow=t.checked?[...new Set([...s.allow,t.dataset.fal])]:s.allow.filter(u=>u!=t.dataset.fal);save();frPubSoon()}else if(t.id=='fntf'){s.notif=t.checked?1:0;save()}});
+// A QR for the invite link, drawn by a small library (MIT) that is only downloaded when needed, checked against its hash
+function qrDraw(url){const go=()=>{try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch{}};
+ if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.integrity='sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';s.crossOrigin='anonymous';s.onload=go;document.head.append(s)}
+// Opening an invite link: become friends with whoever made it
+async function invCheck(){const tok=new URLSearchParams(location.search).get('inv');if(!tok||!/^[a-z0-9]{20}$/.test(tok))return;if(!linked()){sessionStorage.setItem('qb-inv',tok);return}history.replaceState(null,'',location.pathname);
+ await fq(async({F,db,uid})=>{const d=await F.getDoc(F.doc(db,'invites',tok)).catch(()=>null);const i=d?.exists()&&d.data();if(!i)return toast(_t('This invite link has expired'));if(i.u==uid)return toast(_t('That is your own link'));
+  ask(_t('Become friends with')+' '+esc(i.n)+'?',()=>fq(async({F,db,uid})=>{const b=F.writeBatch(db);b.set(F.doc(db,'friends',uid,'list',i.u),{at:Date.now(),inv:tok});b.set(F.doc(db,'friends',i.u,'list',uid),{at:Date.now(),inv:tok});await b.commit();frS().tab='f';toast(_t('You are now friends with')+' '+i.n);A.tab('fr');frLoad()}))})}
+setTimeout(()=>{const p=sessionStorage.getItem('qb-inv');if(p&&linked()){history.replaceState(null,'','?inv='+p);sessionStorage.removeItem('qb-inv')}invCheck().catch(()=>{});if(linked()&&S.fr)frLoad(1)},2500);
+addEventListener('visibilitychange',()=>{if(!document.hidden&&linked()&&S.fr&&Date.now()-FR.at>5*6e4)frLoad(1)});
+
 dmReady=true;sync();draw();look(P[S.at].x,P[S.at].y);start();
 const repaint=()=>{sync();draw()};setInterval(sync,300000);dark.addEventListener('change',repaint);new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }

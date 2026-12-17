@@ -1,11 +1,15 @@
 // Questby accounts: sign in with Google or with email and password, and keep the game in the cloud (Firebase).
 // The Firebase code is only downloaded when it is needed. Without firebase-config.js, accounts are off.
 window.Cloud=(()=>{
-const V='10.12.2',U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`,ready=!!window.FIREBASE_CONFIG?.apiKey;
+// Local tests only: on this computer, with qb-emu set, it talks to the Firebase emulator instead of the real project
+const EMU=['127.0.0.1','localhost'].includes(location.hostname)&&localStorage.getItem('qb-emu')=='1',
+ CFG=EMU?{apiKey:'demo-key',authDomain:'demo-questby.firebaseapp.com',projectId:'demo-questby',appId:'demo'}:window.FIREBASE_CONFIG;
+const V='10.12.2',U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`,ready=!!CFG?.apiKey;
 let A,F,fb,auth,db,user=null,started=null;
 function init(){if(!ready)return Promise.reject(Object.assign(new Error('off'),{code:'off'}));
  return started??=(async()=>{const[app,a,f]=await Promise.all(['app','auth','firestore'].map(m=>import(U(m))));A=a;F=f;
-  fb=app.initializeApp(window.FIREBASE_CONFIG);auth=a.getAuth(fb);auth.languageCode=I18n.lang;db=f.getFirestore(fb);
+  fb=app.initializeApp(CFG);auth=a.getAuth(fb);auth.languageCode=I18n.lang;db=f.getFirestore(fb);
+  if(EMU){a.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});f.connectFirestoreEmulator(db,'127.0.0.1',8080)}
   // Wait for the first answer: is someone signed in on this device?
   user=await new Promise(ok=>{const stop=a.onAuthStateChanged(auth,u=>{stop();ok(u)})});a.onAuthStateChanged(auth,u=>user=u);
   try{await a.getRedirectResult(auth)}catch{}return user})().catch(e=>{started=null;throw e})}
@@ -21,6 +25,8 @@ return{ready,init,
  out:()=>go(async()=>{await A.signOut(auth);user=null}),
  load:()=>go(async()=>{const s=await F.getDoc(ref());return s.exists()?s.data():null}),
  put:d=>go(()=>F.setDoc(ref(),d,{merge:true})),
+ // Friends and things done together use Firestore directly: its functions, the database and who you are
+ fs:()=>go(()=>user?{F,db,uid:user.uid}:Promise.reject(Object.assign(new Error('out'),{code:'out'}))),
  // Push reminders: this device's address for Firebase Cloud Messaging, kept in the player's document
  token:(reg,vapidKey)=>go(async()=>{const m=await import(U('messaging'));const t=await m.getToken(m.getMessaging(fb),{vapidKey,serviceWorkerRegistration:reg});if(t)await F.setDoc(ref(),{tok:{[t]:Date.now()}},{merge:true});return t}),
  untoken:t=>go(()=>F.updateDoc(ref(),new F.FieldPath('tok',t),F.deleteField())),
