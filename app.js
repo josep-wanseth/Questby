@@ -20,7 +20,7 @@ const via=r=>r.slice(1,-1).map(on).filter(Boolean);
 const rect=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
 const MOD=Buildings.MOD;
 const COL=['#d8452b','#e8643c','#f0b400','#3f9a5a','#2f8f9d','#1765c4','#6b5bd2','#e2476f'];
-const lookOf=p=>p.o;
+const lookOf=p=>p.lo||p.o;
 const fin=()=>Object.hasOwn(People.FI,S.fi)?S.fi:'flat';
 const svgP=p=>People.svg(People.ready(lookOf(p),fin())),houseOf=b=>({m:b.m,e:b.e||S.be||'iso',c:b.c,w:b.w||0,x:b.d||'none'}),svgM=b=>Buildings.svg(b);
 // At night buildings have dim walls and lit windows
@@ -329,7 +329,7 @@ function draw(){
  $('panel').innerHTML=V[S.g.some(g=>g.id==openG)?'goal':tab=='map'&&openP?'who':pv||(tab=='map'&&zone?'zone':tab)]();
  $('plb').innerHTML=I('list')+_t('Plans');$('plb').setAttribute('aria-pressed',!!pv);
  $('avh').innerHTML=svgA()+(S.pet?`<i class="hpet">${People.svg(petO())}</i>`:'');$('lvt').textContent=(_t('Level')+' ')+level(S.xp);$('lvx').textContent=`${S.xp%200} / 200 XP`;$('lvb').style.width=S.xp%200/2+'%';$('coh').innerHTML=`🪙 <b>${S.co||0}</b>`;$('coh').setAttribute('aria-label',_t('Coins: open the shop'));if(dmReady){seaBtn();bell()}$('coh').classList.toggle('full',(S.co||0)>=CO.max);
- $('nav').innerHTML=[['map',_t('Map'),'map'],['list',_t('Tasks'),'list'],0,['fr',_t('Friends'),'fr'],['shop',_t('Shop'),'bag']].map(n=>n?`<button data-a="${n[0]=='shop'?'shop':'tab'}" data-v="${n[0]}" ${n[0]==tab||n[0]=='list'&&tab=='cal'?'aria-current="page"':''}>${I(n[2])}${n[1]}${n[0]=='list'&&claimN()?`<i class="nbd" aria-label="${_t('to collect')}">${claimN()}</i>`:''}${n[0]=='fr'&&dmReady&&FR.rin.length+FR.gin.length?`<i class="nbd" aria-label="${_t('new')}">${FR.rin.length+FR.gin.length}</i>`:''}</button>`:`<button class="new" data-a="addm" aria-haspopup="dialog" aria-label="${_t('Create a task or a goal')}">${I('plus')}${_t('Create|new')}</button>`).join('');
+ $('nav').innerHTML=[['map',_t('Map'),'map'],['list',_t('Tasks'),'list'],0,['fr',_t('Friends'),'fr'],['shop',_t('Shop'),'bag']].map(n=>n?`<button data-a="${n[0]=='shop'?'shop':'tab'}" data-v="${n[0]}" ${n[0]==tab||n[0]=='list'&&tab=='cal'?'aria-current="page"':''}>${I(n[2])}${n[1]}${n[0]=='list'&&claimN()?`<i class="nbd" aria-label="${_t('to collect')}">${claimN()}</i>`:''}${n[0]=='fr'&&dmReady&&FR.rin.length+FR.gin.length+(FR.lin||[]).length?`<i class="nbd" aria-label="${_t('new')}">${FR.rin.length+FR.gin.length+(FR.lin||[]).length}</i>`:''}</button>`:`<button class="new" data-a="addm" aria-haspopup="dialog" aria-label="${_t('Create a task or a goal')}">${I('plus')}${_t('Create|new')}</button>`).join('');
  for(const i of ids){const l=at(i),b=$('pin-'+i);b.setAttribute('aria-pressed',zone?P[i].z==sel:i==(sel||S.at));b.setAttribute('aria-label',P[i].n+', '+mis(l.length));
   // Small marks over the building: your boss's face if a boss step is here, a tick for other missions (red when late)
   const bq=l.find(q=>goal(q)?.type=='boss'),tk=l.filter(q=>goal(q)?.type!='boss');
@@ -790,7 +790,7 @@ del(){const id=edit.id;$('dlg').close();act(()=>{const g=goal(S.q.find(q=>q.id==
 undo(){if(prev){S=JSON.parse(prev);prev=null;fix();if(!P[S.at])S.at='house';save();draw()}$('toast').hidden=true},
 done(v){const q=S.q.find(q=>q.id==v),d=isDone(q),x=xpOf(q),l0=level(S.xp),l1=level(S.xp+x);
  if(d)act(()=>{const dd=q.done;q.done='';const g=goal(q);if(g?.done)reopen(g);const m=q.won||x;S.xp=Math.max(0,S.xp-m);give(q.wa,-1);q.wa=null;uncoin(q.co,dd);q.co=0;S.cnt[q.p]=Math.max(0,(S.cnt[q.p]||0)-1)},_t('Task reopened'));
- else noteQ=q.id,act(()=>{q.done=plus(0);q.won=x;q.wa=awardOf(q,x);S.xp+=x;give(q.wa);q.co=coin(CO.dif[dif(q)]+(l1-l0)*CO.lvl,1);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));(S.dh??={})[plus(0)]=[...(S.dh[plus(0)]||[]),{t:q.t,x}];if(q.k=='daily')q.items.forEach(i=>i.d=false);settle(goal(q))},()=>(l1>l0?`${_t('You reached level')} ${l1}! +${x} XP`:`${_t('Task complete, +')}${x} XP`)+(q.co?` · +${q.co} 🪙`:''))},
+ else noteQ=q.id,act(()=>{q.done=plus(0);q.won=x;q.wa=awardOf(q,x);{const w=whoOf(q);if(w?.lk&&w.lks=='ok')(S.wt??={})[w.lk]=(S.wt[w.lk]||0)+1}S.xp+=x;give(q.wa);q.co=coin(CO.dif[dif(q)]+(l1-l0)*CO.lvl,1);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));(S.dh??={})[plus(0)]=[...(S.dh[plus(0)]||[]),{t:q.t,x}];if(q.k=='daily')q.items.forEach(i=>i.d=false);settle(goal(q))},()=>(l1>l0?`${_t('You reached level')} ${l1}! +${x} XP`:`${_t('Task complete, +')}${x} XP`)+(q.co?` · +${q.co} 🪙`:''))},
 zero(){act(()=>{S={at:'house',xp:0,log:[],cnt:{},q:[],g:[],tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av,em:S.em};openG=null},_t('New game'));sel=null;draw()},demo(){act(()=>{S={...seed(),tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av};openG=null},_t('Sample loaded'));sel=null;draw()}};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('menu').hidden){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false);$('mk').focus()}});document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?.id!='mk'&&!(e.target.closest('#menu .sh')&&!e.target.closest('button'))){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false)}if(b)A[b.dataset.a](b.dataset.v,b)});
 $('panel').addEventListener('change',e=>{const c=e.target;if(c.id=='ics'&&c.files[0])ics(c.files[0]);else if(c.id=='bkf'&&c.files[0]){restore(c.files[0]);c.value=''}else if(c.dataset.c){const q=S.q.find(q=>q.id==c.dataset.c);q.items[c.dataset.j].d=c.checked;save();const s=c.closest('.q').querySelector('small');s.lastChild.textContent=s.lastChild.textContent.replace(/\d+ de/,q.items.filter(i=>i.d).length+(' '+_t('of')))}});
@@ -929,6 +929,16 @@ const fAddBody=()=>{const s=frS();return`<h2 class="mkh">${_t('Add a friend')}</
 A.faddw=()=>xOpen(fAddBody());
 A.dmclaim=v=>dmClaim(v);A.smclaim=k=>{if(!S.smU?.[k])return;const m=SM.find(x=>x[0]==k);delete S.smU[k];S.sm[k]=1;mcUp('rc');S.ss=(S.ss||0)+m[2];save();flash(`⭐ ${m[1]} · +${m[2]}`);seaCheck();draw();if($('xd').open&&$('xd').querySelector('.sml'))seaOpen(1)};
 A.splgo=()=>{splOff();start2()};A.splsw=()=>me1()?A.lout():lgOpen(true);
+// Linked character: one person of your town is a real friend. They accept; then it wears their look and what you do with them counts for both
+function lkBox(u,p){const me=myUid(),mine=S.pp.find(x=>x.lk==u),n=(S.wt?.[u]||0)+(+p?.wt?.[me]||0);
+ return`<div class="lkb">${n?`<p>🤝 <b>${n}</b> ${n==1?_t('task done together'):_t('tasks done together')}</p>`:''}${mine?`<p class="muted">${mine.lks=='ok'?_t('In your town as'):_t('Waiting for them to accept, as')} «${esc(mine.n)}»</p><div class="row"><button class="alt" data-a="lkoff" data-v="${u}">${_t('Unlink')}</button></div>`
+  :S.pp.length?`<div class="row"><button class="alt" data-a="lkask" data-v="${u}">🤝 ${_t('Link to someone in my town')}</button></div>`:''}</div>`}
+Object.assign(A,{
+ lkask(u){const l=S.pp.filter(x=>!x.lk);if(!l.length)return toast(_t('Everyone in your town is already linked.'));xOpen(`<h2 class="mkh">🤝 ${_t('Who is')} ${esc(nick(u))} ${_t('in your town?')}</h2><p class="muted">${_t('They get a request. If they accept, that person takes their look, and what you do together shows in both profiles.')}</p><div class="pkl">${l.map(x=>`<button type="button" class="alt" data-a="lkask2" data-v="${u}|${x.id}">${esc(x.n)}</button>`).join('')}</div><div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)},
+ async lkask2(v){const[u,id]=v.split('|'),x=S.pp.find(p=>p.id==id);if(!x)return;try{await fq(({F,db,uid})=>F.setDoc(F.doc(db,'links',u,'in',uid),{n:selfN().slice(0,40),pn:String(x.n).slice(0,40),at:Date.now()}));x.lk=u;x.lks='wait';save();$('xd').close();toast(_t('Request sent to')+' '+nick(u))}catch{}},
+ async lkyes(u){try{await fq(async({F,db,uid})=>{await F.setDoc(F.doc(db,'links',u,'ok',uid),{at:Date.now()});await F.deleteDoc(F.doc(db,'links',uid,'in',u))});toast('🤝 '+_t('Now you are in the town of')+' '+nick(u));frLoad()}catch{}},
+ async lkno(u){await fq(({F,db,uid})=>F.deleteDoc(F.doc(db,'links',uid,'in',u))).catch(()=>{});frLoad()},
+ async lkoff(u){const x=S.pp.find(p=>p.lk==u);if(!x)return;ask(_t('Unlink')+' «'+x.n+'»?',async()=>{await fq(async({F,db,uid})=>{await F.deleteDoc(F.doc(db,'links',uid,'ok',u)).catch(()=>{});await F.deleteDoc(F.doc(db,'links',u,'in',uid)).catch(()=>{})}).catch(()=>{});delete x.lk;delete x.lks;delete x.lo;save();draw();toast(_t('Unlinked'))},'',true)}});
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(){memNote()},
@@ -1314,6 +1324,7 @@ function pubOf(){const s=frS(),v=s.vis,o={mode:s.mode,allow:s.mode=='some'?s.all
  if(v.med)o.med=S.ach.slice(-30);if(v.lrn)o.lrn=learned().filter(l=>!(l.g||l.q).pv).slice(0,20).map(l=>({t:l.t,d:l.d}));
  if(v.bos)o.bos=S.g.filter(g=>g.type=='boss'&&!g.pv).slice(-12).map(g=>({t:g.t,d:g.done||'',o:bossO(g)}));
  if(v.town)o.town={b:S.b,map:S.map,be:S.be||null,brg:S.brg||null,pp:S.pp.map(p=>({id:p.id,n:p.n,o:p.o,b:p.b}))};
+ if(S.wt)o.wt=Object.fromEntries(Object.entries(S.wt).filter(([u])=>FR.f.some(f=>f.u==u)).slice(0,200));
  o.ev=(s.ev||[]).filter(e=>e.k=='with'||v[{boss:'bos',lvl:'lvl',med:'med',str:'str'}[e.k]]).slice(-20);return JSON.parse(JSON.stringify(o))}
 const myLook=()=>JSON.parse(JSON.stringify(S.ws||S.self||People.PRE[0].o));
 async function frPub(){const{F,db,uid}=await Cloud.fs(),s=frS();
@@ -1327,6 +1338,11 @@ async function frLoad(quiet){if(!linked()||FR.busy||visit)return;FR.busy=1;FR.er
   FR.f=await Promise.all(ids.map(async u=>{try{return{...clean((await F.getDoc(F.doc(db,'card',u))).data()||{}),u}}catch{return{u,n:'?'}}}));
   await Promise.all(ids.map(async u=>{try{const p=await F.getDoc(F.doc(db,'pub',u));FR.pub[u]=p.exists()?clean(p.data()):null}catch{FR.pub[u]=null}}));
   FR.rin=(await F.getDocs(F.collection(db,'req',uid,'in'))).docs.map(d=>({...clean(d.data()),u:d.id}));
+  // Linked characters: requests to you, and friends who said yes to yours. A linked person wears your friend's look
+  FR.lin=(await F.getDocs(F.collection(db,'links',uid,'in'))).docs.map(d=>({...clean(d.data()),u:d.id})).filter(l=>ids.includes(l.u));
+  {const ok=(await F.getDocs(F.collection(db,'links',uid,'ok'))).docs.map(d=>d.id);for(const p of S.pp){if(!p.lk)continue;
+   if(ok.includes(p.lk)&&ids.includes(p.lk)){if(p.lks!='ok')flash('🤝 '+nick(p.lk)+' '+_t('is now in your town'));p.lks='ok';const f=FR.f.find(f=>f.u==p.lk);if(f?.look)p.lo=f.look}
+   else if(p.lks=='ok'||!ids.includes(p.lk)){delete p.lk;delete p.lks;delete p.lo}}save()}
   // New: someone wants to be your friend, or someone became your friend (accepted your request or opened your link)
   const nR=FR.rin.filter(r=>!(s.rseen||[]).includes(r.u)),nF=s.known?ids.filter(u=>!s.known.includes(u)):[];s.rseen=FR.rin.map(r=>r.u);s.known=ids;
   s.out=(s.out||[]).filter(o=>!ids.includes(o.u)&&Date.now()-o.at<30*864e5);FR.note={r:nR.map(r=>r.u),f:nF};
@@ -1367,7 +1383,7 @@ async function grpTick(id){const{F,db,uid}=await Cloud.fs(),ref=F.doc(db,'groups
  if(msg)return toast(msg);const g=FR.grp.find(x=>x.id==id),r=coopGive(g?.x||40,COOP.tick);if(!S.log.includes(plus(0)))S.log.push(plus(0));save();toast(`${GK[g?.kind]?.[0]||''} +${r.x} XP · +${r.c} 🪙`);frLoad(1)}
 // --- Screens ---
 const fTab=()=>({req:'f'})[frS().tab]||frS().tab||'sum',sv=s=>`<span class="fav">${s}</span>`;
-function frHead(){const n=FR.rin.length+FR.gin.length,T=[['sum',_t('Summary')],['f',_t('Friends')+(FR.rin.length?' · '+FR.rin.length:'')],['tog',_t('Together')+(FR.gin.length?' · '+FR.gin.length:'')],['priv',_t('Privacy')]];
+function frHead(){const n=FR.rin.length+FR.gin.length,T=[['sum',_t('Summary')],['f',_t('Friends')+(FR.rin.length+(FR.lin||[]).length?' · '+(FR.rin.length+(FR.lin||[]).length):'')],['tog',_t('Together')+(FR.gin.length?' · '+FR.gin.length:'')],['priv',_t('Privacy')]];
  return`<h2>${_t('Friends')}</h2><div class="ftb" role="tablist">${T.map(([k,n])=>`<button role="tab" aria-selected="${fTab()==k}" data-a="ftab" data-v="${k}">${n}</button>`).join('')}</div>`}
 function grpCard(g,full){const st=grpState(g),k=GK[g.kind],mem=g.mem||[],me=myUid();
  const who=mem.map(u=>{const f=u==me?{look:myLook()}:FR.f.find(f=>f.u==u);const c=g.kind=='wk'?` ${Math.min(st.c[u]||0,g.n)}/${g.n}`:g.kind=='str'?(g.dd?.[plus(0)]?.[u]?' ✓':' ·'):'';return`<span>${sv(People.svg(fLook(f),true))}${u==me?_t('You'):esc(nick(u))}${c}</span>`}).join('');
@@ -1392,7 +1408,7 @@ V.fr=()=>{const s=frS(),t=fTab();if(!Cloud.ready)return`<h2>${_t('Friends')}</h2
   ${live.filter(g=>!g.kind.includes('boss')).map(g=>grpCard(g,1)).join('')}
   <div class="fsh"><b>${_t('News from friends')}</b></div>${frNews()}
   <p class="muted cwk">${_t('This week together:')} ${S.cw?.w==wkKey()?S.cw.x:0}/${COOP.x} XP · ${S.cw?.w==wkKey()?S.cw.c:0}/${COOP.c} 🪙</p>`}
- if(t=='f')h+=`<div class="fsh"><b>${_t('Friends')}</b><span class="cnt">${FR.f.length}</span><button class="go fpl" data-a="faddw" aria-label="${_t('Add a friend')}">${I('plus')}</button></div>`+`${FR.rin.length?`<div class="fsh"><b>${_t('They want to be your friends')}</b></div>${FR.rin.map(r=>`<div class="rq">${sv(People.svg(fLook(r),true))}<b>${esc(r.n)}</b><button class="go" data-a="facc" data-v="${r.u}">${_t('Accept')}</button><button class="alt" data-a="fno" data-v="${r.u}">${_t('No')}</button><button class="alt" data-a="fblk" data-v="${r.u}" aria-label="${_t('Block|friend')}">🚫</button></div>`).join('')}`:''}`+(FR.f.length?`<div class="fl">${FR.f.map(fCard).join('')}</div>`:`<p class="muted">${_t('No friends yet. Tap + to add one with a code or a link.')}</p>`);
+ if(t=='f')h+=((FR.lin||[]).length?`<div class="fsh"><b>${_t('They want you in their town')}</b></div>${FR.lin.map(l=>`<div class="rq"><b>${esc(nick(l.u))}</b><small>${_t('as')} «${esc(l.pn)}»</small><button class="go" data-a="lkyes" data-v="${l.u}">${_t('Accept')}</button><button class="alt" data-a="lkno" data-v="${l.u}">${_t('No')}</button></div>`).join('')}`:'')+`<div class="fsh"><b>${_t('Friends')}</b><span class="cnt">${FR.f.length}</span><button class="go fpl" data-a="faddw" aria-label="${_t('Add a friend')}">${I('plus')}</button></div>`+`${FR.rin.length?`<div class="fsh"><b>${_t('They want to be your friends')}</b></div>${FR.rin.map(r=>`<div class="rq">${sv(People.svg(fLook(r),true))}<b>${esc(r.n)}</b><button class="go" data-a="facc" data-v="${r.u}">${_t('Accept')}</button><button class="alt" data-a="fno" data-v="${r.u}">${_t('No')}</button><button class="alt" data-a="fblk" data-v="${r.u}" aria-label="${_t('Block|friend')}">🚫</button></div>`).join('')}`:''}`+(FR.f.length?`<div class="fl">${FR.f.map(fCard).join('')}</div>`:`<p class="muted">${_t('No friends yet. Tap + to add one with a code or a link.')}</p>`);
  if(t=='tog')h+=`${FR.gin.length?`<div class="fsh"><b>${_t('Invitations to do things together')}</b></div>${FR.gin.map(g=>`<div class="rq"><b>${GK[g.kind][0]} ${esc(g.t)}</b><small>${_t('from')} ${esc(g.names?.[g.owner]||'')}</small><button class="go" data-a="gjoin" data-v="${g.id}">${_t('Join')}</button><button class="alt" data-a="gno" data-v="${g.id}">${_t('No')}</button></div>`).join('')}`:''}`+`<div class="row"><button class="go" data-a="gnew">${_t('Start something together')}</button></div>${FR.grp.length?FR.grp.map(g=>grpCard(g,1)).join(''):`<p class="muted">${_t('Tasks and goals you share with friends show here.')}</p>`}`;
  if(t=='priv'){const v=s.vis,TG=[['lvl',_t('Level and attributes')],['med',_t('Medals')],['lrn',_t('What I have learned')],['bos',_t('Goals')],['town',_t('My town (they can visit it)')]];
   h+=`<p class="muted">${_t('Your game is always private. Here you choose the small summary your friends can see. Private tasks and goals never show.')}</p>
@@ -1409,7 +1425,7 @@ function frNews(){const l=FR.f.flatMap(f=>(FR.pub[f.u]?.ev||[]).map(e=>({...e,f:
 // A friend's profile (or yours, as they see it)
 function profOpen(u,p,c){const me=!u;p=p||{};const n=me?selfN():nick(u),lk=me?{look:myLook()}:c||{},sec=(t,b)=>b?`<div class="fsh"><b>${t}</b></div>${b}`:'';
  xOpen(`<div class="prof">${sv(People.svg(fLook(lk),true))}<div><h2>${esc(n)}</h2>${!me&&frS().nick[u]?`<small class="muted">${esc(c?.n||'')}</small>`:''}${p.lvl?`<p>${_t('Level')} ${p.lvl}</p>`:''}</div></div>
-  ${!me&&!FR.pub[u]?`<p class="muted">${_t('They keep their profile hidden.')}</p>`:''}${me&&frS().mode=='none'?`<p class="warn">${_t('Your profile is hidden: friends only see your name and look.')}</p>`:''}
+  ${!me?lkBox(u,p):''}${!me&&!FR.pub[u]?`<p class="muted">${_t('They keep their profile hidden.')}</p>`:''}${me&&frS().mode=='none'?`<p class="warn">${_t('Your profile is hidden: friends only see your name and look.')}</p>`:''}
   ${sec(_t('Attributes'),(p.att||[]).map(a=>`<div class="pat"><span>${esc(a.n)}</span><div class="bar"><i style="width:${Math.min(100,a.v/10)}%;background:${esc(a.c||'#62d8c8')}"></i></div><b>${+a.v||0}</b></div>`).join(''))}
   ${sec(_t('Goals'),(p.bos||[]).length?`<div class="pbos">${p.bos.map(b=>`<span class="${b.d?'ok':''}"><i>${Bosses.svg({...(b.o||{}),fit:1})}</i>${esc(b.t)}${b.d?' ✓':''}</span>`).join('')}</div>`:'')}
   ${sec(_t('Medals'),(p.med||[]).length?`<p>${p.med.map(m=>'🏅 '+esc(m)).join(' · ')}</p>`:'')}

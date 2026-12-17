@@ -41,9 +41,21 @@ service cloud.firestore {
       allow read: if me() == uid || (friendOf(uid) && (resource.data.mode == 'all'
         || (resource.data.mode == 'some' && me() in resource.data.allow)));
       allow write: if me() == uid && d().mode in ['none', 'all', 'some']
-        && only(['mode', 'allow', 'at', 'lvl', 'xp', 'att', 'med', 'lrn', 'str', 'bos', 'town', 'ev'])
-        && d().allow is list && d().allow.size() <= 200 && d().ev is list && d().ev.size() <= 20;
+        && only(['mode', 'allow', 'at', 'lvl', 'xp', 'att', 'med', 'lrn', 'str', 'bos', 'town', 'ev', 'wt'])
+        && d().allow is list && d().allow.size() <= 200 && d().ev is list && d().ev.size() <= 20
+        && (!('wt' in d()) || (d().wt is map && d().wt.size() <= 200));
       allow delete: if me() == uid;
+    }
+
+    // Linked characters: you ask a friend to be one of the people in your town; they accept with an ok
+    match /links/{to}/in/{from} {
+      allow read, delete: if me() == to || me() == from;
+      allow create: if me() == from && friendOf(to) && only(['n', 'pn', 'at']) && str(d().n, 40) && str(d().pn, 40);
+    }
+    match /links/{u}/ok/{f} {
+      allow read, delete: if me() == u || me() == f;
+      allow create: if me() == f && only(['at'])
+        && exists(/databases/$(database)/documents/links/$(f)/in/$(u));
     }
 
     // Friend requests: the one who asks writes it, both can see and delete it

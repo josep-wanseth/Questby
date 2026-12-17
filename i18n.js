@@ -1,6 +1,21 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"They want you in their town":"Te quieren en su pueblo",
+"as":"como",
+"task done together":"tarea hecha juntos",
+"tasks done together":"tareas hechas juntos",
+"In your town as":"En tu pueblo como",
+"Waiting for them to accept, as":"Esperando a que acepte, como",
+"Unlink":"Quitar enlace",
+"Link to someone in my town":"Enlazar con alguien de mi pueblo",
+"Everyone in your town is already linked.":"Todas las personas de tu pueblo ya están enlazadas.",
+"Who is":"¿Quién es",
+"in your town?":"en tu pueblo?",
+"They get a request. If they accept, that person takes their look, and what you do together shows in both profiles.":"Le llega una petición. Si acepta, esa persona tendrá su aspecto, y lo que hagáis juntos saldrá en los dos perfiles.",
+"Request sent to":"Petición enviada a",
+"Now you are in the town of":"Ya estás en el pueblo de",
+"Unlinked":"Enlace quitado",
 "Hi,":"¡Hola,",
 "Hi!":"¡Hola!",
 "with Google":"con Google",

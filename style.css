@@ -571,3 +571,5 @@ body.spl header,body.spl #nav,body.spl #panel,body.spl #mw>:not(#map){opacity:0;
 #spl .go.big{font:var(--fw,800) 26px var(--ft);padding:14px;border-radius:18px;width:100%;max-width:420px;height:auto}
 #spl .sn i{position:absolute;top:-10px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.8;animation:splSn linear infinite}
 @keyframes splSn{to{transform:translateY(105vh)}}@media (prefers-reduced-motion:reduce){#spl .sn{display:none}}
+
+.lkb{margin:6px 0}.lkb p{margin:4px 0}.pkl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
