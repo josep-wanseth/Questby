@@ -137,7 +137,7 @@ details summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:15px}.ad
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 #menu{position:fixed;inset:0;z-index:30;background:#1a16304d}
-#menu .sh{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin-inline:auto;background:var(--sur);color:var(--ink);border-radius:24px 24px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px #0003;animation:shup .22s ease-out}@keyframes shup{from{translate:0 100%}}
+#menu .sh{display:block;margin:0;position:absolute;left:0;right:0;bottom:0;max-width:480px;margin-inline:auto;background:var(--sur);color:var(--ink);border-radius:24px 24px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px #0003;animation:shup .22s ease-out}@keyframes shup{from{translate:0 100%}}
 #menu .hd{display:block;width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 8px}#menu h2{margin:2px 4px 6px;font:var(--fw) 21px var(--ft)}
 #menu [data-a]{display:flex;align-items:center;gap:12px;width:100%;padding:10px 6px;text-align:left;border-radius:14px}#menu [data-a]+[data-a]{border-top:1px solid var(--line);border-radius:0}#menu [data-a]:hover{background:var(--bg);border-radius:14px}
 #menu .ic{flex:none;width:60px;height:60px;border-radius:16px;background:var(--bg);display:grid;place-items:center;overflow:hidden}#menu .ic svg{width:48px;height:48px}#menu [data-a=ui] .ic svg{width:100%;height:100%}
@@ -521,3 +521,20 @@ header .lv span:first-child{flex:none}
 .scht{flex:1;min-width:0;color:#fff}.scht>b{font:var(--fw) 18px var(--ft);text-shadow:0 1px 2px #0008}.scht .odds{justify-content:flex-start;margin:6px 0}.scht small{display:block;color:#ffffffcc;font-size:12px}.scht .row{margin:8px 0 0}.scht .row button{min-height:38px}
 /* My quests / App missions */
 .qvs{margin:0 0 12px}.qvs button{flex:1}.smb{margin-top:12px}.smb .sml{margin:8px 0}
+/* Building sheet: name, edit and demolish (or move, for your house) together, close on the other side */
+.bph{display:flex;align-items:center;gap:8px}
+.bph h2{margin:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--tint);color:var(--ink)}
+.ib svg{width:18px;height:18px}
+.ib.red{background:light-dark(#fde3e3,#4a1f27);color:light-dark(#c62828,#ff8a8a)}
+.ib.cls{margin-left:auto}
+.bpn{margin:4px 0 6px}
+.row .go svg{width:18px;height:18px}
+/* Favourites: a star on each task, filled when it is one */
+.fav{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:var(--soft);margin:-4px -6px 0 -4px}
+.fav svg{width:20px;height:20px}
+.fav[aria-pressed=true]{color:#f4b400}
+.fav[aria-pressed=true] svg{fill:#f4b400}
+.alt.fav{width:auto;height:auto;margin:0;border-radius:999px;gap:6px}
+.alt.fav svg{width:18px;height:18px}
+.bc .fv svg{width:15px;height:15px;fill:#f4b400;stroke:#f4b400;vertical-align:-2px;margin-right:4px}

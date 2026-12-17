@@ -28,7 +28,7 @@
 <nav id="nav"></nav>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="f">
-<div class="dth"><h2 id="dt">New quest</h2><button type="button" class="alt" id="tpb" data-a="tpl">Use a template</button></div>
+<div class="dth"><h2 id="dt">New task</h2><button type="button" class="alt" id="tpb" data-a="tpl">Use a template</button></div>
 <label>What do you have to do?<input id="ft" required autocomplete="off" placeholder="Buy tomorrow at 6pm: milk, bread"></label>
 <p class="muted" id="hint">Write it your way: the place, date and list fill themselves in.</p>
 <label>Place or person<select id="fp"></select></label>
@@ -47,7 +47,6 @@
 <fieldset class="pl0"><legend>How hard is it for you?</legend><div class="dif"><button type="button" data-a="dif" data-v="20">Easy</button><button type="button" data-a="dif" data-v="40">Normal</button><button type="button" data-a="dif" data-v="80">Hard</button><button type="button" data-a="dif" data-v="150">Epic</button><span class="xpi"><input type="number" id="fx" min="5" max="500" required inputmode="numeric" aria-label="Experience it gives"></span></div></fieldset>
 <fieldset class="pl0" id="fab"><legend>Attributes it raises</legend><div class="bars" id="fat"></div></fieldset>
 <label class="lrc"><input type="checkbox" id="flr"><span><b>It’s something I’m learning</b><small>When you finish it, it goes to What I have learned, in Character.</small></span></label>
-<button type="button" class="alt" id="big" data-a="big" style="justify-content:center">It’s something big: make it a final boss</button>
 <button type="button" class="alt" id="tps" data-a="tps" style="justify-content:center">Save as a template</button>
 <div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button type="button" class="alt" id="del" data-a="del">Delete</button><button class="go">Save</button></div>
 </form></dialog>
@@ -56,7 +55,7 @@
 <div id="g1">
 <label>What do you want to achieve?<input id="gn" required maxlength="120" autocomplete="off" placeholder="I want to do a backflip"></label>
 <label class="lrc"><input type="checkbox" id="glr"><span><b>It’s something I’m learning</b><small>When you finish it, it goes to What I have learned, in Character.</small></span></label>
-<div id="gbo"><h3>Your boss</h3><div class="bpv" id="gbv"></div>
+<div id="gbo"><h3>Your goal</h3><div class="bpv" id="gbv"></div>
 <fieldset class="pl0"><legend>Shape</legend><div class="bop" id="gbs"></div></fieldset>
 <fieldset class="pl0"><legend>Style</legend><div class="bop" id="gbf"></div></fieldset>
 <fieldset class="pl0"><legend>Theme</legend><div class="bop" id="gbt"></div></fieldset>
@@ -100,7 +99,7 @@
 <dialog id="td" class="ed tut" aria-labelledby="tt"><form id="tf"><div class="tp"><div><h2 id="tt" tabindex="-1"></h2><span id="tn"></span></div><button type="button" class="alt" data-a="tskip">Skip</button></div><div class="bar"><i id="tp"></i></div><div class="tvw" id="tv"></div>
 <div class="bdy" id="tb"></div>
 <div class="top"><button type="button" class="alt" id="tbk" data-a="tbk">Back</button><span></span><button class="go" id="tgo"></button></div></form></dialog>
-<dialog id="pkd" aria-labelledby="pkt"><form id="pkf"><h2 id="pkt">Choose quests</h2><p class="muted">Tick what you want in this plan. New ones go at the end.</p><div id="pkl"></div>
+<dialog id="pkd" aria-labelledby="pkt"><form id="pkf"><h2 id="pkt">Choose tasks</h2><p class="muted">Tick what you want in this plan. New ones go at the end.</p><div id="pkl"></div>
 <div class="top"><button type="button" class="alt" data-a="pkno">Cancel</button><button class="go">Save</button></div></form></dialog>
 <dialog id="skd" aria-labelledby="skt"><h2 id="skt">Skip the rest?</h2><p>Everything you haven’t chosen yet (character, avatar, buildings, world and colours) will be chosen at random. You can change it any time in Character.</p>
 <div class="top"><button type="button" class="alt" data-a="skno">Keep choosing</button><button type="button" class="go" data-a="skgo">Skip and surprise me</button></div></dialog>
@@ -108,7 +107,7 @@
 <dialog id="ad" class="acd" aria-label="Account"></dialog>
 <dialog id="xd" class="xsh" aria-label="Notice"></dialog>
 <dialog id="shp" aria-label="Shop"></dialog>
-<dialog id="bard" aria-labelledby="bart"><form id="barf"><h2 id="bart">Your attributes</h2><p class="muted">Each one is a bar that goes up with the quests and challenges you choose. Tap the colour to change it.</p>
+<dialog id="bard" aria-labelledby="bart"><form id="barf"><h2 id="bart">Your attributes</h2><p class="muted">Each one is a bar that goes up with the tasks and challenges you choose. Tap the colour to change it.</p>
 <div id="barl"></div><button type="button" class="alt" id="badd" data-a="badd">Add attribute</button><p class="warn" id="bgone" hidden></p>
 <div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button class="go">Save</button></div></form></dialog>
 <dialog id="win"><div id="wb"></div><button class="go" data-a="close">Continue</button></dialog>

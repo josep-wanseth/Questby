@@ -129,8 +129,8 @@ function gs(o,f){const th=THEMES.includes(o.th)?o.th:'std',shape=SHAPES.includes
 // fit:true crops the empty sky over small bosses, for small pictures
 const FIT=['-66 -122 132 138','-78 -154 156 170',VB];
 const svg=o=>`<svg viewBox="${o.fit?FIT[o.tier??1]:VB}" aria-hidden="true">${g(o)}</svg>`;
-const NAME={std:_t('Standard|boss'),sport:_t('Sport|boss'),music:_t('Music|boss'),clean:_t('Hygiene|boss'),shop:_t('Shopping|boss'),study:_t('Studies|boss'),work:_t('Work|boss'),paper:_t('Paperwork|boss'),home:_t('Home|boss'),cook:_t('Cooking|boss'),health:_t('Health|boss'),garden:_t('Garden|boss'),travel:_t('Travel|boss'),money:_t('Money|boss'),pet:_t('Pet|boss')};
-const SNAME={drop:_t('Jelly|boss'),chibi:_t('Character|boss'),soft:_t('Soft block|boss'),cube:_t('Cube|boss'),tower:_t('Tower|boss')};
+const NAME={std:_t('Standard|goal'),sport:_t('Sport|goal'),music:_t('Music|goal'),clean:_t('Hygiene|goal'),shop:_t('Shopping|goal'),study:_t('Studies|goal'),work:_t('Work|goal'),paper:_t('Paperwork|goal'),home:_t('Home|goal'),cook:_t('Cooking|goal'),health:_t('Health|goal'),garden:_t('Garden|goal'),travel:_t('Travel|goal'),money:_t('Money|goal'),pet:_t('Pet|goal')};
+const SNAME={drop:_t('Jelly|goal'),chibi:_t('Character|goal'),soft:_t('Soft block|goal'),cube:_t('Cube|goal'),tower:_t('Tower|goal')};
 // The theme a goal suggests, from words in English or Spanish. The first match wins, so music goes before studies ("learn the guitar")
 const KW=[['music',/\b(music|musica|guitar|piano|cant(ar|o)\b|cancion|songs?\b|sing(ing)?\b|bateria|drums?\b|violin|ukelele|ukulele|concier|concert|band\b)/],
  ['sport',/\b(corr(er|o)\b|marat|gimnas|gym|deport|sport|futbol|football|soccer|balonces|basket|tenis|tennis|padel|nad(ar|o)\b|natacion|swim|bici|cycl|entren|train(ing)?\b|workout|dominada|pull-?ups?|flexion|push-?ups?|sentadilla|squat|pino\b|handstand|mortal\b|backflip|yoga|escala|climb|run(ning)?\b|abdominal|pesas|fitness|pilates|box(eo|ing)\b|patin|skat|surf|esqui|ski(ing)?\b)/],
