@@ -1,6 +1,7 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Maker":"Solo para ti",
 "Every day this browser keeps a copy of your game as it was when the day began, the last 7. Go back to one if something went wrong.":"Cada día este navegador guarda una copia de tu partida tal como estaba al empezar el día; se quedan las 7 últimas. Vuelve a una si algo ha salido mal.",
 "No copies yet.":"Aún no hay copias.",
 "Go back to the copy of":"¿Volver a la copia de",

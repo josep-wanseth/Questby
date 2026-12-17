@@ -17,4 +17,8 @@ window.FIREBASE_CONFIG = {
 // Public too. With it, Google sign-in uses Google's own account picker, which also works in the installed app.
 window.GOOGLE_CLIENT_ID = "507360626534-u510tfk9l6ohd0og1620u89egdl4ibub.apps.googleusercontent.com";
 
+// The user ID of whoever makes Questby: only that account sees the maker's tools in Settings.
+// It only changes that account's own game; the rules in firestore.rules still apply.
+window.QB_MAKER = "WLRy1mX8MHe8wPOOjOob1MSSEKJ2";
+
 window.FIREBASE_VAPID = "BHB-REUFJ8lbv4SfCtG1R25M1I1MLmAmONg9Zkn6mEkA61FZbHhvh43E5OzCWRRXaKViyZFNlzc-yg9nZFUKwBs";

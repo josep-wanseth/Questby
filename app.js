@@ -901,6 +901,7 @@ async function start(){let u=null,up=true;if(Cloud.ready)try{u=await Cloud.init(
  if(a=='guest'||a&&!up)return start2();lgOpen()}
 const start2=()=>{ring();if(!S.tu||!S.self?.n)A.tu()};
 A.bkback=v=>{const c=bkList()[+v];if(!c)return;ask(_t('Go back to the copy of')+' '+dayName(c.d).toLowerCase()+'?',()=>{localStorage.setItem(KEY,c.s);location.reload()},`<p>${_t('What you did from the start of that day is lost. Your game is in the cloud too: if you have an account, it is replaced there as well.')}</p>`)};
+A.mkco=()=>{if(maker())act(()=>{S.co=(S.co||0)+1000},'+1000 🪙')};
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(){memNote()},
@@ -1395,7 +1396,9 @@ function profOpen(u,p,c){const me=!u;p=p||{};const n=me?selfN():nick(u),lk=me?{l
 // Suggestions, with or without an account: they go to Firestore, where only the person who makes Questby can read them (in the console),
 // and a notice arrives on their phone (tools/send-reminders.mjs, with the QB_ADMIN_UID secret)
 const SGK=[['idea',_t('Idea')],['bug',_t('Something does not work')],['other',_t('Other|suggestion')]];
-function suggBox(){const h=`<h3>${_t('Suggestions')}</h3>`;if(!Cloud.ready)return h+`<p class="muted">${_t('Suggestions need accounts, and accounts are not on yet in this copy of Questby.')}</p>`;
+// Maker's tools: only for the account in QB_MAKER, and only on its own game
+const maker=()=>!!window.QB_MAKER&&Cloud.user?.uid==window.QB_MAKER;
+function suggBox(){const h=(maker()?`<h3>${_t('Maker')}</h3><div class="row"><button type="button" class="alt" data-a="mkco">+1000 🪙</button></div>`:'')+`<h3>${_t('Suggestions')}</h3>`;if(!Cloud.ready)return h+`<p class="muted">${_t('Suggestions need accounts, and accounts are not on yet in this copy of Questby.')}</p>`;
  return h+`<form id="sgf" class="sgf"><label>${_t('About')}<select id="sgk">${SGK.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
   <label>${_t('Your suggestion')}<textarea id="sgt" rows="4" maxlength="1000" required placeholder="${_t('What would you improve or add?')}"></textarea></label>
   <p class="muted">${_t('It is sent with your character’s name. Only the person who makes Questby reads it.')}</p>
