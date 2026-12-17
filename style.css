@@ -436,3 +436,7 @@ header .brand{display:flex;align-items:center;gap:7px}header .brand img{width:28
 .cha{position:relative;transition:background .3s}.cha #chst{position:relative}.cha #chst svg{animation:chs .3s ease-in-out infinite}.cha.fin #chst svg{animation:chs .18s ease-in-out infinite}.cha.op{padding-top:64px;transition:padding .3s}.cha.op #chst>svg{animation:none;height:130px}.cha.op .chi{top:-66px}
 .chl{text-align:center;font:var(--fw) 22px var(--ft);margin:4px 0 6px;color:#fff;text-shadow:0 2px 6px #0008}.chi{position:absolute;left:50%;top:-6px;width:40%;transform:translateX(-50%);animation:chup .7s cubic-bezier(.2,1.4,.4,1) both}.chi svg{width:100%;height:auto;animation:none!important}.chi.c{font-size:58px;text-align:center;width:auto}
 @keyframes chup{from{transform:translate(-50%,60%) scale(.2);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}.buy.pop{animation:bpop .35s ease-out}@keyframes bpop{from{transform:scale(.85);opacity:.4}to{transform:scale(1);opacity:1}}
+
+/* Dictation and morning summary */
+.hasmic{position:relative}.hasmic input{padding-right:48px}.mic{position:absolute;right:5px;bottom:5px;width:38px;height:38px;border:0;border-radius:50%;background:var(--line);font-size:18px;display:grid;place-items:center;padding:0}.mic.on{background:#ff4d6a;animation:micp 1s ease-in-out infinite}@keyframes micp{50%{box-shadow:0 0 0 8px #ff4d6a33}}
+.moh{display:flex;align-items:center;gap:8px;margin:-4px 0 12px 38px;font-weight:700}.moh input{width:auto}

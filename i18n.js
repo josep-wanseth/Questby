@@ -1,6 +1,16 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Say it":"Dictar",
+"Your browser listens and writes it. In Chrome the sound goes to Google to do it.":"Tu navegador escucha y lo escribe. En Chrome, el sonido va a Google para hacerlo.",
+"The microphone is blocked. Allow it in the browser settings.":"El micrófono está bloqueado. Permítelo en los ajustes del navegador.",
+"Could not listen. Try again.":"No se pudo escuchar. Prueba otra vez.",
+"deadline today":"vence hoy",
+"A free day. Your five daily missions are waiting.":"Día libre. Te esperan tus cinco misiones del día.",
+"Good morning!":"¡Buenos días!",
+"Morning summary":"Resumen de la mañana",
+"A reminder with your quests and bosses of the day.":"Un aviso con tus misiones y jefes del día.",
+"At":"A las",
 "Mythic chest":"Cofre mítico",
 "You already had it: you get half its price.":"Ya lo tenías: te damos la mitad de su precio.",
 "You had everything of this rarity, so you get half its price.":"Ya tenías todo de esta rareza: te damos la mitad de su precio.",
