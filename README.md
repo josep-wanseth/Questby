@@ -22,7 +22,8 @@ Write down what you have to do, put it in order and keep it in an illustrated to
 - **Search and filters:** find tasks by text, and filter them by when, place or person, attribute, type and difficulty.
 - **Postpone:** tasks for today or late ones can move to tomorrow, or to another day, in one tap.
 - **Templates:** save a task as a template and use it to fill a new one.
-- **Notes and diary:** after finishing a task you can add a note. Things you learn keep a diary notebook with those notes and pages you write later.
+- **Memories and diary:** after finishing a task or goal you can add photos, a video (up to 30 s) and a note, and keep it in the diary. Tasks › Diary lists them, the ones with notes or photos first. Each person in your town has a «Memories» tab with what you did together.
+- **Photos and videos:** kept on the phone and, if you connect Google Drive (any account, `drive.file` permission only), uploaded to a «Questby» folder. Photos are shrunk to about 200 KB.
 - **Free-text input:** "Buy tomorrow at 6pm: milk, bread" fills in the date, place and list.
 - **Calendar:** weekly view and `.ics` import.
 - **Two languages:** English and Spanish, switchable at any time.
@@ -46,10 +47,10 @@ Write down what you have to do, put it in order and keep it in an illustrated to
 - **News:** an envelope in the header counts the unread news. The Christmas news opens a page to read about the season, the skins, the event rewards, the Tió night, the daily challenges, chests and decorations, with nothing to tap inside but the way to the season, the shop or out; the rest take you where the news is. The number and the notice on opening the app can be turned off in Settings.
 - **Morning summary:** a reminder at the hour you choose (8:00 by default) with the tasks and goal deadlines of the day. It can be turned off in Settings.
 - **Dictation:** a microphone in the task title. Say “buy bread tomorrow at 6” and the date and time fill themselves in. The browser does the listening; in Chrome the sound goes to Google to turn it into text.
-- **Character:** opened by tapping your photo in the header or your character on the map; the bottom bar has Map, Tasks, Create (a task or a goal), Friends and Shop.
+- **Character:** opened by pressing your photo in the header or your character on the map; the bottom bar has Map, Tasks, Create (a task or a goal), Friends and Shop.
 - **Friends:** a tab in the bottom bar (the calendar now lives in Tasks, next to the list). Add friends with a code like `QB-7K4P-2M` or with an invite link and QR that works for 24 hours. Accept, say no or block requests. Give friends private nicknames, send cheers (there is no free chat, only ready-made phrases; one a day for each friend, and one more for each new thing they do), give them a decoration and visit their town without being able to change anything. The summary shows your “cool friends”: the ones you have something going with, your shared goals and their life, and their news.
 - **Together:** a weekly task (“gym 3 times a week”, each of you), a shared goal (co-op or split), and a weekly group goal that comes back every Monday. Each part gives its XP and 3 coins; when everyone makes it, each gets +120 XP and +40 coins. Things done together have their own weekly cap of 1500 XP and 200 coins, apart from playing alone.
-- **Privacy:** your game is always private. You choose who sees your profile (no one, all friends or only some) and what they see: level and attributes, medals, what you learned, goals and town. Private tasks and goals never show, and photos never leave your phone or your Drive. You can see your profile as a friend sees it.
+- **Privacy:** your game is always private. You choose who sees your profile (no one, all friends or only some) and what they see: level and attributes, the last 30 things finished, medals, what you learned, goals and town. Private tasks and goals never show, and photos never leave your phone or your Drive. You can see your profile as a friend sees it.
 - **Updates:** version.json holds the latest version (v), the oldest one still allowed (min) and the name shown on the start screen (name, for example 1.0). Raise v on every release; raise min too when people must update. Open apps show a bar to update, or a sheet that cannot be skipped below min.
 - **Daily copies:** the first save of each day keeps a copy of the game in the browser, the last 7. Settings › Data lists them and can go back to one.
 - **News:** an envelope in the header with what is new; one button marks everything as read.

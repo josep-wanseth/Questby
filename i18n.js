@@ -1,6 +1,9 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"With email, your photos stay on this phone unless you connect Google Drive in Settings.":"Con correo, tus fotos se quedan en este móvil, salvo que conectes Google Drive en Ajustes.",
+"The last 30 things I finished":"Las últimas 30 cosas que he terminado",
+"Recently finished":"Terminado hace poco",
 "On this phone, or in your Drive if you connect it.":"En este móvil, o en tu Drive si lo conectas.",
 "Without Drive, you lose the photos and videos.":"Sin Drive, pierdes las fotos y los vídeos.",
 "Photos or videos only on this phone:":"Fotos o vídeos solo en este móvil:",

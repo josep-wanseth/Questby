@@ -843,16 +843,12 @@ const gperm=()=>xOpen(`<div class="hic">${G_ICON}</div><h2 class="mkh">${_t('Goo
 // Screens 4 and 5: the first time you add a photo
 const memNote=()=>drv()?xOpen(`<div class="hic">${svI(LIC.folder)}</div><h2 class="mkh">${_t('Your memories go to your Drive')}</h2>
  <ul class="chk">${chk('','cam',_t('Photos are saved smaller so they take little space: about 200 KB each.'))}${chk('','vid',_t('Videos, up to 30 seconds.'))}${chk('','wifi',_t('Without internet they stay on the phone and upload by themselves when you are back online.'))}${chk('','folder',_t('If your Drive is full, we tell you and they stay on the phone until you free some space.'))}</ul>
- <p class="warn">${_t('If you delete something from the «Questby» folder in your Drive, it also disappears from the app.')}</p><div class="xb"><button type="button" class="go" data-a="soon" data-v="photo">${_t('Got it, add a photo')}</button></div>`)
+ <p class="warn">${_t('If you delete something from the «Questby» folder in your Drive, it also disappears from the app.')}</p><div class="xb"><button type="button" class="go" data-a="xclose">${_t('Got it, add a photo')}</button></div>`)
  :xOpen(`<div class="hic">${svI(LIC.phone)}</div><h2 class="mkh">${_t('These photos stay only on this phone')}</h2>
  <p class="warn"><b>${_t('They will be lost')}</b> ${_t('if you clear the browser’s data, uninstall the app or change phone. Your email account doesn’t keep them.')}</p>
  <ul class="chk">${chk('','phone',_t('On iPhone, add Questby to the home screen so Safari doesn’t delete them if you don’t open it for a few days.'))}${chk('','folder',_t('Make copies whenever you want with «Export memories», in Settings.'))}${chk('','vid',_t('Videos, up to 30 seconds.'))}</ul>
- <div class="xb"><button type="button" class="go" data-a="soon" data-v="photo">${_t('Got it, add a photo')}</button><button type="button" class="alt" data-a="soon" data-v="drive">${_t('Save in Google Drive')}</button></div>`);
+ <div class="xb"><button type="button" class="go" data-a="xclose">${_t('Got it, add a photo')}</button><button type="button" class="alt" data-a="drvon">${_t('Save in Google Drive')}</button></div>`);
 // Screen 6: photos and videos in Settings
-const photoBox0=()=>{const d=drv();return`<h3>${_t('Photos and videos')} <span class="soon">${_t('Coming soon')}</span></h3><div class="ntc"><div class="cd"><b class="t"><i>${svI(LIC[d?'folder':'phone'])}</i>${d?_t('In your Google Drive'):_t('Only on this phone')}</b><p class="muted">${d?_t('«Questby» folder. They use your Google space, not Questby’s.'):_t('They will be lost if you clear the browser’s data, uninstall the app or change phone.')+(me1()?.google?'':' '+_t('To keep them in your Drive, sign in with Google.'))}</p></div></div>
- <div class="stt"><div><b>0</b>${_t('photos')}</div><div><b>0</b>${_t('videos')}</div><div><b>0 MB</b>${_t('in total')}</div></div>
- <div class="row">${d?`<button class="alt" data-a="soon" data-v="folder">${_t('Open the folder in Drive')}</button>`:me1()?.google?`<button class="alt" data-a="soon" data-v="drive">${_t('Save in Google Drive')}</button>`:''}<button class="alt" data-a="soon" data-v="export">${_t('Export memories')}</button>${d?`<button class="alt" data-a="soon" data-v="unlink">${_t('Disconnect Drive')}</button>`:''}</div>
- ${d?`<p class="fine">${_t('If you disconnect Drive, what is already there stays in your Drive and new things are saved only on this phone.')}</p>`:''}`};
 // The diary of something learned: notes written when finishing its quests, and pages written from the memory.
 // Photos and videos will go in the same notebook
 const dEnt=(g,q)=>[...(g?steps(g):[q]).filter(x=>x?.note).map(x=>({d:x.nd||x.done,t:x.note,s:g?x.t:''})),...((g||q).di||[]).map(e=>({d:e.d,t:e.t}))].sort((a,b)=>a.d<b.d?-1:1),
@@ -865,7 +861,7 @@ const memOf=v=>{const[k,id]=v.split(':');return k=='g'?{g:S.g.find(x=>x.id==id)}
 function memOpen(v){const{g,q}=memOf(v),o=g||q;if(!o)return;const c=barOf(atsOf(o)[0])?.c;
  xOpen(`<div class="mpic">${g?svgB(g,!!g.done,1):`<i class="md"${c?` style="background:${c}"`:''}>${esc(([...o.t.trim()][0]||'★').toUpperCase())}</i>`}</div><h2 class="mkh">${esc(o.t)}</h2><p class="muted mkp">${o.done?_t('Learned on')+' '+toD(o.done).toLocaleDateString(I18n.lang,{day:'numeric',month:'long',year:'numeric'}):_t('Learning now')}</p>
  <h3>${_t('Diary')}</h3>${diary(g,q)}
- <div class="xb"><button type="button" class="go" data-a="note" data-v="m:${v}">${_t('Write in the diary')}</button><button type="button" class="alt" data-a="addmem">${_t('Add a photo or video')}</button>${g?`<button type="button" class="alt" data-a="xgoal" data-v="${g.id}">${_t('See the goal')}</button>`:''}<button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
+ <div class="xb"><button type="button" class="go" data-a="note" data-v="m:${v}">${_t('Write in the diary')}</button><button type="button" class="alt" data-a="addmem" data-v="${v}">${_t('Add a photo or video')}</button>${g?`<button type="button" class="alt" data-a="xgoal" data-v="${g.id}">${_t('See the goal')}</button>`:''}<button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
 // Before you start: what is saved and where, with Google, with email and without an account
 const intro=()=>{const row=(k,v,c='')=>`<dt>${k}</dt><dd${c?` class="${c}"`:''}>${v}</dd>`,card=(i,t,r)=>`<div class="cd"><b class="t"><i>${i}</i>${t}</b><dl>${r}</dl></div>`;
  return`<div class="lgw"><h1>Questby</h1><h2 class="lgi">${_t('Before you start: what is saved and where')}</h2>
@@ -882,7 +878,7 @@ function lgDraw(msg='',ok=false){const L=$('ld'),em=esc(lg.email);
   <button type="button" class="gg" data-a="gperm">${G_ICON}${_t('Continue with Google')}</button><p class="gl">${svI(LIC.folder)}${_t('Your photos and videos will go to your Google Drive')}</p><p class="or"><span>${_t('or with your email')}</span></p>
   <label>${_t('Email')}<input id="lem" type="email" autocomplete="email" inputmode="email" value="${em}" required></label>
   <label>${_t('Password')}<input id="lpw" type="password" autocomplete="${lg.m=='up'?'new-password':'current-password'}" minlength="6" required>${lg.m=='up'?`<small class="muted">${_t('At least 6 characters.')}</small>`:''}</label>
-  ${msg?`<p class="${ok?'okm':'err'}" role="alert">${esc(msg)}</p>`:''}<button class="go wide">${lg.m=='up'?_t('Create account'):_t('Sign in')}</button><p class="fine lgn">${_t('With email, your photos and videos are saved only on this phone.')}</p>
+  ${msg?`<p class="${ok?'okm':'err'}" role="alert">${esc(msg)}</p>`:''}<button class="go wide">${lg.m=='up'?_t('Create account'):_t('Sign in')}</button><p class="fine lgn">${_t('With email, your photos stay on this phone unless you connect Google Drive in Settings.')}</p>
   <div class="lgl">${lg.m=='up'?`<button type="button" data-a="lmode">${_t('I already have an account')}</button>`:`<button type="button" data-a="lmode">${_t('Create an account')}</button><button type="button" data-a="lforgot">${_t('Forgot your password?')}</button>`}<button type="button" data-a="linfo">${_t('What is saved and where')}</button></div>
   ${lg.free?'':`<p class="or"><span></span></p><button type="button" class="alt wide" data-a="lguest">${_t('Play without an account')}</button>${langs()}`}</form>`;
  $('lf')?.addEventListener('submit',lgMail)}
@@ -1005,9 +1001,11 @@ Object.assign(A,{
  drvfold(){const u=Media.folderUrl();if(u)window.open(u,'_blank','noopener')},
  async drvup(){await Media.token(true).catch(()=>null);await upAll();draw()}});
 setTimeout(()=>{if(Media.on())Media.token(false).then(t=>t&&upAll())},3000);
+// The profile shows only the last 30 tasks and goals finished (no notes or photos; private ones never)
+const doneLast=()=>[...S.q.filter(q=>q.done&&!q.pv&&q.k!='daily').map(q=>({t:q.t,d:q.done,k:'q'})),...(S.g||[]).filter(g=>g.done&&!g.pv).map(g=>({t:g.t,d:g.done,k:'g'}))].sort((a,b)=>a.d<b.d?1:-1).slice(0,30).map(x=>({...x,t:String(x.t).slice(0,80)}));
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
- gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(){memNote()},
+ gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(v){$('xd').close();A.recedit(v)},
 note(v){$('toast').hidden=true;noteOpen(v)},
 nsave(v){const t=$('ntx').value.trim(),[k,...r]=v.split(':'),id=r.join(':');if(k=='q'){const q=S.q.find(x=>x.id==id);act(()=>{q.note=t;q.nd=t?plus(0):''},t?_t('Note saved'):_t('Note deleted'));$('xd').close()}
  else{const{g,q}=memOf(id),o=g||q;if(t)act(()=>{o.di=[...(o.di||[]),{d:plus(0),t}]},_t('Written in the diary'));memOpen(id)}},xgoal(v){$('xd').close();A.goal(v)},
@@ -1385,9 +1383,10 @@ const cleanG=g=>{g=clean(g);if(!GK[g.kind])return null;g.mem=(g.mem||[]).filter(
 // Rewards from things done together: their own weekly cap, apart from playing alone
 function coopGive(x,c){const w=wkKey();if(S.cw?.w!=w)S.cw={w,x:0,c:0};x=Math.max(0,Math.min(x,COOP.x-S.cw.x));c=Math.max(0,Math.min(c,COOP.c-S.cw.c));S.cw.x+=x;S.xp+=x;c=coin(c);S.cw.c+=c;return{x,c}}
 // What friends may see. Private quests and bosses never go in
-function pubOf(){const s=frS(),v=s.vis,o={mode:s.mode,allow:s.mode=='some'?s.allow:[],at:Date.now()};
+function pubOf(){const s=frS(),v=s.vis;v.don??=1;const o={mode:s.mode,allow:s.mode=='some'?s.allow:[],at:Date.now()};
  if(v.lvl){o.lvl=level(S.xp);o.xp=S.xp;o.att=S.bars.map(b=>({n:barN(b),c:b.c||'',v:S.st[b.id]||0}))}
  if(v.med)o.med=S.ach.slice(-30);if(v.lrn)o.lrn=learned().filter(l=>!(l.g||l.q).pv).slice(0,20).map(l=>({t:l.t,d:l.d}));
+ if(v.don)o.don=doneLast();
  if(v.bos)o.bos=S.g.filter(g=>g.type=='boss'&&!g.pv).slice(-12).map(g=>({t:g.t,d:g.done||'',o:bossO(g)}));
  if(v.town)o.town={b:S.b,map:S.map,be:S.be||null,brg:S.brg||null,pp:S.pp.map(p=>({id:p.id,n:p.n,o:p.o,b:p.b}))};
  if(S.wt)o.wt=Object.fromEntries(Object.entries(S.wt).filter(([u])=>FR.f.some(f=>f.u==u)).slice(0,200));
@@ -1476,7 +1475,7 @@ V.fr=()=>{const s=frS(),t=fTab();if(!Cloud.ready)return`<h2>${_t('Friends')}</h2
   <p class="muted cwk">${_t('This week together:')} ${S.cw?.w==wkKey()?S.cw.x:0}/${COOP.x} XP · ${S.cw?.w==wkKey()?S.cw.c:0}/${COOP.c} 🪙</p>`}
  if(t=='f')h+=((FR.lin||[]).length?`<div class="fsh"><b>${_t('They want you in their town')}</b></div>${FR.lin.map(l=>`<div class="rq"><b>${esc(nick(l.u))}</b><small>${_t('as')} «${esc(l.pn)}»</small><button class="go" data-a="lkyes" data-v="${l.u}">${_t('Accept')}</button><button class="alt" data-a="lkno" data-v="${l.u}">${_t('No')}</button></div>`).join('')}`:'')+`<div class="fsh"><b>${_t('Friends')}</b><span class="cnt">${FR.f.length}</span><button class="go fpl" data-a="faddw" aria-label="${_t('Add a friend')}">${I('plus')}</button></div>`+`${FR.rin.length?`<div class="fsh"><b>${_t('They want to be your friends')}</b></div>${FR.rin.map(r=>`<div class="rq">${sv(People.svg(fLook(r),true))}<b>${esc(r.n)}</b><button class="go" data-a="facc" data-v="${r.u}">${_t('Accept')}</button><button class="alt" data-a="fno" data-v="${r.u}">${_t('No')}</button><button class="alt" data-a="fblk" data-v="${r.u}" aria-label="${_t('Block|friend')}">🚫</button></div>`).join('')}`:''}`+(FR.f.length?`<div class="fl">${FR.f.map(fCard).join('')}</div>`:`<p class="muted">${_t('No friends yet. Tap + to add one with a code or a link.')}</p>`);
  if(t=='tog')h+=`${FR.gin.length?`<div class="fsh"><b>${_t('Invitations to do things together')}</b></div>${FR.gin.map(g=>`<div class="rq"><b>${GK[g.kind][0]} ${esc(g.t)}</b><small>${_t('from')} ${esc(g.names?.[g.owner]||'')}</small><button class="go" data-a="gjoin" data-v="${g.id}">${_t('Join')}</button><button class="alt" data-a="gno" data-v="${g.id}">${_t('No')}</button></div>`).join('')}`:''}`+`<div class="row"><button class="go" data-a="gnew">${_t('Start something together')}</button></div>${FR.grp.length?FR.grp.map(g=>grpCard(g,1)).join(''):`<p class="muted">${_t('Tasks and goals you share with friends show here.')}</p>`}`;
- if(t=='priv'){const v=s.vis,TG=[['lvl',_t('Level and attributes')],['med',_t('Medals')],['lrn',_t('What I have learned')],['bos',_t('Goals')],['town',_t('My town (they can visit it)')]];
+ if(t=='priv'){const v=s.vis;v.don??=1;const TG=[['lvl',_t('Level and attributes')],['don',_t('The last 30 things I finished')],['med',_t('Medals')],['lrn',_t('What I have learned')],['bos',_t('Goals')],['town',_t('My town (they can visit it)')]];
   h+=`<p class="muted">${_t('Your game is always private. Here you choose the small summary your friends can see. Private tasks and goals never show.')}</p>
   <div class="fsh"><b>${_t('Who sees my profile')}</b></div><div class="seg3">${[['none',_t('No one')],['all',_t('All my friends')],['some',_t('Only the ones I choose')]].map(([k,n])=>`<button type="button" aria-pressed="${s.mode==k}" data-a="fmode" data-v="${k}">${n}</button>`).join('')}</div>
   ${s.mode=='some'?`<div class="fsel2">${FR.f.map(f=>`<label class="lrc"><input type="checkbox" data-fal="${f.u}" ${s.allow.includes(f.u)?'checked':''}><span><b>${esc(nick(f.u))}</b></span></label>`).join('')||`<p class="muted">${_t('No friends yet.')}</p>`}</div>`:''}
@@ -1495,6 +1494,7 @@ function profOpen(u,p,c){const me=!u;p=p||{};const n=me?selfN():nick(u),lk=me?{l
   ${sec(_t('Attributes'),(p.att||[]).map(a=>`<div class="pat"><span>${esc(a.n)}</span><div class="bar"><i style="width:${Math.min(100,a.v/10)}%;background:${esc(a.c||'#62d8c8')}"></i></div><b>${+a.v||0}</b></div>`).join(''))}
   ${sec(_t('Goals'),(p.bos||[]).length?`<div class="pbos">${p.bos.map(b=>`<span class="${b.d?'ok':''}"><i>${Bosses.svg({...(b.o||{}),fit:1})}</i>${esc(b.t)}${b.d?' ✓':''}</span>`).join('')}</div>`:'')}
   ${sec(_t('Medals'),(p.med||[]).length?`<p>${p.med.map(m=>'🏅 '+esc(m)).join(' · ')}</p>`:'')}
+  ${sec(_t('Recently finished'),(p.don||[]).length?`<ul class="pdon">${p.don.map(x=>`<li><i>${x.k=='g'?'🏆':'✓'}</i>${esc(x.t)}<small>${toD(x.d).toLocaleDateString(I18n.lang,{day:'numeric',month:'short'})}</small></li>`).join('')}</ul>`:'')}
   ${sec(_t('What they have learned'),(p.lrn||[]).length?`<ul class="chl2">${p.lrn.map(l=>`<li>${esc(l.t)}</li>`).join('')}</ul>`:'')}
   ${!me?`<div class="fsh"><b>${_t('Cheer')}</b></div><div class="che big">${cheerBtns(u,Object.entries(CHE))}</div>
   <div class="row">${p.town?`<button class="alt" data-a="fvisit" data-v="${u}">🏘️ ${_t('Visit their town')}</button>`:''}<button class="alt" data-a="fgift" data-v="${u}">🎁 ${_t('Give a decoration')}</button><button class="alt" data-a="fnick" data-v="${u}">✏️ ${_t('Nickname')}</button></div>
