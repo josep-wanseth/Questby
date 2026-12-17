@@ -1,6 +1,12 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"When you finish it, it goes to What I have learned.":"Al terminarlo, pasa a «Lo que he aprendido».",
+"Leave Questby?":"¿Seguro que quieres salir?",
+"Your game is saved.":"Tu partida está guardada.",
+"Stay":"Quedarme",
+"Bigger update":"Actualización gorda",
+"Create no longer opens the keyboard by itself, the back button asks before leaving, the create button works in every tab and the challenge form is tidier.":"Crear ya no abre el teclado solo, el botón de atrás pregunta antes de salir, Crear funciona en todas las pestañas y el formulario de retos está más ordenado.",
 "Separate each step with a comma. For example: choose the recipe, buy the ingredients, cook dinner":"Separa cada paso con una coma. Por ejemplo: elegir receta, comprar los ingredientes, cocinar cena",
 "Big update":"Gran actualización",
 "Shopping list at the supermarket, 16 ready-made characters, photos and a diary, walk straight or teleport, and goals that look like their building.":"Lista de la compra en el supermercado, 16 personajes listos, fotos y diario, caminar directo o teletransporte, y objetivos con el estilo de su edificio.",
@@ -976,7 +982,7 @@ const ES={
 "When you finish a challenge or task marked “It’s something I’m learning”, it appears here.":"Cuando terminas un reto o una tarea marcados con «Es algo que aprendo», aparece aquí.",
 "Attributes it raises":"Atributos que sube",
 "It’s something I’m learning":"Es algo que aprendo",
-"When you finish it, it goes to What I have learned, in Character.":"Al terminarlo, pasa a «Lo que he aprendido», en Personaje.",
+"When you finish it, it goes to What I have learned, in Character.":"Al terminarlo, pasa a «Lo que he aprendido».",
 "Your attributes":"Tus atributos",
 "Each one is a bar that goes up with the tasks and challenges you choose. Tap the colour to change it.":"Cada uno es una barra que sube con las tareas y retos que elijas. Pulsa el color para cambiarlo.",
 "Add attribute":"Añadir atributo",

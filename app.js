@@ -430,7 +430,7 @@ function fill(o){$('fp').innerHTML=opts(o.v);$({side:'ks',main:'km',daily:'kd'}[
 function openQ(q){edit=q||null;auto=!q;$('dt').textContent=q?_t('Edit task'):_t('New task');$('hint').hidden=!!q;$('del').hidden=!q;$('tpb').hidden=!!q;$('tps').hidden=!q||!!q.g;$('ft').value=q?q.t:'';
  fxT=!!q;if(q)$('fx').value=xpOf(q);
  fill(q?{...q,v:val(q)}:{v:openP?'p:'+openP:'b:'+(sel&&!isZone()?sel:S.at),k:'side',day:'',time:'',items:[]});
- BS.fat=bsOf(q);barUI('fat');$('fab').hidden=!!q?.g;$('flr').checked=!!q?.learn;lrnV();$('dlg').showModal();$('ft').focus()}
+ BS.fat=bsOf(q);barUI('fat');$('fab').hidden=!!q?.g;$('flr').checked=!!q?.learn;lrnV();$('dlg').showModal();kbOk()&&$('ft').focus()}
 // A quest that is a step of a challenge takes its attributes from the challenge; repeating quests cannot be learned
 const lrnV=()=>{$('flr').closest('label').hidden=!!edit?.g||kind()=='daily'};
 $('fx').oninput=()=>fxT=true;$('fn').oninput=when;
@@ -484,7 +484,7 @@ $('barf').onsubmit=e=>{e.preventDefault();const nb=BD.map((b,i)=>{const nm=b.nm.
 function openGoal(t='',g){D={id:g?.id,w:g?.w||'',s:g?steps(g).map(q=>({id:q.id,t:q.t,how:q.how,p:q.p,who:q.who,x:xpOf(q),day:q.day||'',time:q.time||'',after:q.after||[],ok:isDone(q)})):[]};
  D.bo=g?{f:'flat',...boOf(g),man:1}:{s:boRnd(),th:boTh(t),c:'',f:fin(),man:0};$('gbo').classList.add('cl');$('gbe').setAttribute('aria-expanded','false');$('gbe').textContent='✏️ '+_t('Edit look');$('gbe').previousElementSibling.textContent='🎲 '+_t('Another one');boDraw();BS.gat=bsOf(g);barUI('gat');$('glr').checked=!!g?.learn;
  $('gt').textContent=g?_t('Edit challenge'):_t('New challenge');$('gok').textContent=g?_t('Save'):_t('Create challenge');$('gen').hidden=!!g;$('gn').value=g?g.t:t;$('gx').value=g?.x??200;
- $('gdl').value=g?.dl||'';$('gdlt').value=g?.dlt||'';$('grms').innerHTML=remUI(g?.rem||[]);say('');if(!g){slots();ideas()}rows();page(1);$('gd').showModal();$('gd').scrollTop=0;if(!g)$('gn').focus()}
+ $('gdl').value=g?.dl||'';$('gdlt').value=g?.dlt||'';$('grms').innerHTML=remUI(g?.rem||[]);say('');if(!g){slots();ideas()}rows();page(1);$('gd').showModal();$('gd').scrollTop=0;if(!g)kbOk()&&$('gn').focus()}
 // The challenge is made in two pages: first the steps, then the experience each one gives
 function page(n){$('g1').hidden=n==2;$('g2').hidden=n!=2;$('gpg').textContent=n==2?_t('2 of 2: experience, place and day'):_t('1 of 2: steps');if(n==2)xpRows();$('gd').scrollTop=0}
 const when2=x=>`${about(x)}, ${x.day?dayName(x.day)+(x.time?' '+x.time:''):_t('No date').toLowerCase()}`;
@@ -550,7 +550,7 @@ function idDraw(){const n=norm(idQ.s.trim()),l=IDEAS.filter(i=>(!idQ.c||TPL[i].c
 function ideasOpen(){xOpen(`<h2 class="mkh">${_t('Ideas to get you started')}</h2><p class="muted">${_t('Tap one to load its steps. You can change everything.')}</p><label class="msr">${I('search')}<input id="ids" type="search" autocomplete="off" placeholder="${_t('Search…')}" value="${esc(idQ.s)}"></label><div class="seg3 wrap" id="idc"></div><div id="idl" class="gi"></div><div class="row"><button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`);$('xd').classList.add('coll');idDraw();$('ids').oninput=e=>{idQ.s=e.target.value;idDraw()}}
 function idea(i){D.idea=i;load(TPL[i]);ideas();$('gm').scrollIntoView({block:'nearest'})}
 const load=(tp,t)=>{const d=fromT(tp);put2({...d,t:t||d.t,s:tidy(d.s)},_t('Template loaded: change anything you like.'))};
-function template(){const t=$('gn').value.trim();if(!t){say(_t('First write what you want to achieve.'));$('gn').focus();return}
+function template(){const t=$('gn').value.trim();if(!t){say(_t('First write what you want to achieve.'));kbOk()&&$('gn').focus();return}
  const tp=TPL.find(x=>x.re.test(norm(t)));if(!tp)return say(_t('No template for this one yet. Write your own steps below.'));D.idea=TPL.indexOf(tp);const own=t.replace(/^(quiero|i want to|i’d like to) /i,'');load(tp,own[0].toUpperCase()+own.slice(1));ideas()} // keeps the user's own title
 // Takes back the reward of a challenge that is no longer complete
 function reopen(g){S.xp=Math.max(0,S.xp-g.won);give(g.wa,-1);g.done='';g.won=0;g.wa=null}
@@ -740,7 +740,7 @@ tpl(){tplDraw()},
 tps(){const q=edit;if(!q)return;const o={id:uid(),items:q.items.map(i=>i.t)};for(const k of TPF)if(q[k]!=null)o[k]=q[k];o.x=xpOf(q);act(()=>{S.tp=[...(S.tp||[]).filter(x=>x.t!=o.t),o]},_t('Saved as a template'))},
 tpd(v){act(()=>{S.tp=(S.tp||[]).filter(x=>x.id!=v)},_t('Template deleted'));tplDraw()},
 tpu(v){const o=S.tp.find(x=>x.id==v),v2=o.who&&S.pp.some(p=>p.id==o.who)?'p:'+o.who:'b:'+(P[o.p]?o.p:S.at);$('xd').close();auto=false;fxT=true;$('ft').value=o.t;$('fx').value=o.x||30;
- fill({...o,v:v2,day:o.k=='main'?plus(0):'',items:o.items||[]});BS.fat=bsOf(o);barUI('fat');$('flr').checked=!!o.learn;lrnV();$('ft').focus()},
+ fill({...o,v:v2,day:o.k=='main'?plus(0):'',items:o.items||[]});BS.fat=bsOf(o);barUI('fat');$('flr').checked=!!o.learn;lrnV();kbOk()&&$('ft').focus()},
 qf(){qfDraw()},qfs(v){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);FQ[k]=FQ[k]==x?'':x;qfDraw();draw()},qfc(){FQ={s:FQ.s,w:'',p:'',a:'',k:'',x:''};if($('xd').open)qfDraw();draw()},
 tu(){S.self??={...People.PRE[0].o};TU={i:0,go:'demo',max:0};draw();$('td').showModal();$('tt').focus()},tbk(){tStep(TU.i-1)},tskip(){if(named())$('skd').showModal()},skno(){$('skd').close()},skgo(){$('skd').close();surprise();$('td').close()},
 ts(v){const[k,x]=v.split(':'),[g,p]=k.split('.'),at=$('tb').scrollTop;if(k=='pre'||k=='rnd')S.self={...(k=='pre'?People.PRE[x].o:People.random()),g:S.self.g||'adult',n:S.self.n,pr:S.self.pr};else if(k=='go')TU.go=x;else if(p)S[g]={...S[g],[p]:/^(s|hc|c|bc|fc|p)$/.test(p)&&g!='ui'?+x:x};else S[k]=x;fix();save();draw();$('tb').scrollTop=at;$('tb').querySelector(`[data-v="${v}"]`)?.focus({preventScroll:true})},
@@ -1058,6 +1058,15 @@ Object.assign(A,{bornd(){if(!D?.bo)return;const o=D.bo.s;do D.bo.s=boRnd();while
 const remVis=()=>{$('frm').hidden=!((kind()=='main'&&$('fd').value)||($('dlw')&&!$('dlw').hidden&&$('fdl').value));$('grm').hidden=!$('gdl').value};
 ['fd','fdl','gdl'].forEach(i=>$(i).addEventListener('input',remVis));['fd','fdl','gdl'].forEach(i=>$(i).addEventListener('change',remVis));
 new MutationObserver(remVis).observe($('gd')||document.body,{attributes:true,attributeFilter:['open'],subtree:!$('gd')});
+// On phones, opening a form does not pop the keyboard up by itself
+const kbOk=()=>!matchMedia('(pointer:coarse)').matches;
+// Back button: close what is open; on the main screen, ask before leaving the app
+(()=>{const arm=()=>history.pushState({qb:1},'');arm();let bye=false;
+ addEventListener('popstate',()=>{if(bye)return;const d=[...document.querySelectorAll('dialog[open]')].pop(),m=$('menu');
+  if(d){d.close();arm();return}if(m&&!m.hidden){m.hidden=true;arm();return}
+  if(tab!='map'){A.tab('map');arm();return}
+  arm();xOpen(`<h2>${_t('Leave Questby?')}</h2><p class="muted">${_t('Your game is saved.')}</p><div class="xb"><button class="go" data-a="xc">${_t('Stay')}</button><button class="alt" data-a="byebye">${_t('Leave')}</button></div>`)});
+ A.byebye=()=>{bye=true;$('xd').close();history.go(-2);setTimeout(()=>{try{window.close()}catch{}},300)}})();
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(v){$('xd').close();A.recedit(v)},
@@ -1375,7 +1384,8 @@ Object.assign(A,{season(){seaOpen()},step(v){const i=+v;if(i!=seaN()||stars()<(i
   grant('sk:tio:0');coin(50);save();flash('🎁 '+_t('The Tió left you presents!'));setTimeout(()=>{sync();draw();collOpen()},900)}});
 // --- News: a bell in the header with the number of unread news. Tapping one opens it or takes you there.
 // The number and the notice on opening the app can be turned off in Settings ---
-const NEWS=[{id:'v11',d:'2026-12-18',i:'🛒',t:_t('Big update'),s:_t('Shopping list at the supermarket, 16 ready-made characters, photos and a diary, walk straight or teleport, and goals that look like their building.'),hot:1},
+const NEWS=[{id:'v12',d:'2026-12-18',i:'✨',t:_t('Bigger update'),s:_t('Create no longer opens the keyboard by itself, the back button asks before leaving, the create button works in every tab and the challenge form is tidier.'),hot:1},
+ {id:'v11',d:'2026-12-18',i:'🛒',t:_t('Big update'),s:_t('Shopping list at the supermarket, 16 ready-made characters, photos and a diary, walk straight or teleport, and goals that look like their building.'),hot:1},
  {id:'xmas',d:'2026-12-17',i:'🎄',t:_t('Christmas is here!'),s:_t('Winter season, 16 skins, the Tió, chests and daily challenges. Tap to see it all.'),hot:1},
  {id:'shop',d:'2026-12-17',i:'🛍️',t:_t('The shop opens'),s:_t('Earn coins by playing and spend them on skins, pets and decorations.'),hot:1,go:()=>shopOpen()},
  {id:'wx',d:'2026-12-12',i:'🌦️',t:_t('Real weather'),s:_t('Write your city in Settings and the town rains or snows as it does outside.'),go:()=>A.wxset()},
