@@ -796,7 +796,7 @@ const svI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const beta=()=>`<div class="beta"><i>${svI(LIC.flask)}</i><span><b>${_t('Questby is being tested')}</b>${_t('We recommend signing in with a new Google account, only for Questby. That way your photos and videos use that account’s space and not yours, and your usual email and Drive stay apart.')}</span></div>`;
 // Notices about photos and videos, and what is not built yet
 const drv=()=>!!me1()?.google&&getL(DRK)=='yes',chk=(c,i,t)=>`<li class="${c}"><i>${svI(LIC[i])}</i><span>${t}</span></li>`;
-function xOpen(h){const X=$('xd');X.innerHTML=h;if(!X.open)X.showModal();X.scrollTop=0}
+function xOpen(h){const X=$('xd');X.classList.remove('coll','full');X.innerHTML=h;if(!X.open)X.showModal();X.scrollTop=0}
 const SOON={
  login:[_t('Accounts|soon'),[_t('Set up Firebase: create the project and paste its settings (you do this).'),_t('Turn on Google and email sign-in in Firebase.'),_t('Publish the app on a web address with HTTPS.')]],
  photo:[_t('Photos and videos|soon'),[_t('Take or choose a photo or video from your phone.'),_t('Make photos smaller (about 200 KB) and keep videos to 30 seconds.'),_t('Save them on this phone, or in your Drive if you signed in with Google.'),_t('See them in the diary notebook of each skill, next to your notes and by date.'),_t('Use a photo as the skill’s icon.')]],
@@ -1028,7 +1028,7 @@ function collOpen(keep){const st=$('xd').scrollTop,G=[[_t('Character skins'),x=>
   ${tio?`<h3>${_t('Your Tió’s blanket')}</h3><div class="tiov">${People.svg(petO(),true)}</div><div class="row" style="margin:0 0 6px">${Object.entries(Skins.SK.tio.PAT).map(([k,t])=>`<button type="button" class="alt xh" data-a="tiop" data-v="p:${k}" aria-pressed="${(tio.p||'stripes')==k}">${t}</button>`).join('')}</div>${['a','b'].map((c,i)=>`<div class="xc">${TIOC.map(col=>`<button type="button" data-a="tiop" data-v="${c}:${col}" aria-label="${i?_t('Second colour'):_t('First colour')}" aria-pressed="${(tio[c]||['#ffc629','#d8343a'][i])==col}"><i style="background:${col}"></i></button>`).join('')}</div>`).join('')}`:''}
   ${G.map(([t,f])=>{const l=byP(ITEMS.filter(f));return`<div class="sh"><b>${t}</b>${cnt(l)}</div><div class="g3">${l.map(cTile).join('')}</div>`}).join('')}
   <div class="row"><button class="alt" data-a="shop">${_t('Go to the shop')}</button><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);$('xd').classList.add('coll');if(keep)$('xd').scrollTop=st}
-$('xd').addEventListener('close',()=>$('xd').classList.remove('coll'));
+$('xd').addEventListener('close',()=>$('xd').classList.remove('coll','full'));
 function collUse(id){const x=IT[id];if(!x||!has(id))return;const on=isOn(x);
  act(()=>{if(x.k=='skin'){const pet=Skins.SK[x.sk].k=='pet';if(pet){if(on)delete S.pet.sk;else S.pet={...(S.pet||{k:'',f:fin()}),sk:x.sk,v:x.v,so:S.pet?.so||{}};if(S.pet&&!S.pet.k&&!S.pet.sk)S.pet=null}else S.ws=on?null:{sk:x.sk,v:x.v}}
   else if(x.k=='hat')S.self={...(S.self||People.PRE[0].o),t:on?'none':x.h};
@@ -1136,21 +1136,21 @@ function seaCheck(){if(!inSea())return;let msg=[];S.sl??=level(S.xp);S.sm??={};
  if(msg.length){save();flash(msg.at(-1))}}
 function stepGo(i){const[k,v,ex]=TRACK[i];let t='';if(k=='c')t=`+${coin(v)} 🪙`;else if(k=='ch'){chs()[v]++;t=CH[v].n}else t=grant(v);if(ex)chs()[ex]++;return t}
 const rw=([k,v,ex])=>k=='c'?`<b class="rc">🪙<br>${v}</b>`:k=='ch'?chestSvg(v):SURP.has(v)&&!has(v)?`<span class="sil">${artOf(IT[v])}</span>`:artOf(IT[v]);
-function seaOpen(keep){const sc=$('xd').querySelector('.trk')?.scrollLeft,top=$('xd').scrollTop;seaCheck();const s=stars(),got=S.sc||[],nx=got.length,left=Math.max(0,Math.ceil((toD(SEA.to)-toD(plus(0)))/864e5)+1);
- const ern=ITEMS.filter(x=>EARN[x.id]);
- xOpen(`<div class="seah"><b>❄️ ${SEA.n}</b><span>${left} ${_t('days left')} · ⭐ ${s}</span></div>
-  <div class="sh"><b>${_t('Snow path')}</b><span class="cnt">${nx} ${_t('of')} ${TRACK.length}</span></div>
+// The season, full screen, in two tabs: its missions and the snow path
+function seaOpen(keep){const sc=$('xd').querySelector('.trk')?.scrollLeft,top=$('xd').scrollTop;seaCheck();const s=stars(),got=S.sc||[],nx=got.length,left=Math.max(0,Math.ceil((toD(SEA.to)-toD(plus(0)))/864e5)+1),t=S.seaT=='p'?'p':'m';
+ xOpen(`<button type="button" class="shut" data-a="xclose" aria-label="${_t('Close')}">${I('x')}</button><div class="seah"><b>❄️ ${SEA.n}</b><span>${left} ${_t('days left')} · ⭐ ${s}</span></div>
+  <div class="seg2 ftb" role="tablist">${[['m',_t('Missions|season')],['p',_t('Snow path')]].map(([k,n])=>`<button type="button" role="tab" data-a="seat" data-v="${k}" aria-selected="${t==k}">${n}</button>`).join('')}</div>
+  ${t=='p'?`<div class="sh"><b>${_t('Snow path')}</b><span class="cnt">${nx} ${_t('of')} ${TRACK.length}</span></div>
   <div class="trk">${TRACK.map((r,i)=>{const need=(i+1)*STEP,done=got.includes(i),can=!done&&s>=need&&i==nx;return`<div class="stp${done?' ok':can?' can':''}"><span class="n">${i+1}</span><div class="rw">${rw(r)}</div><span class="need">${done?'✓':'⭐ '+need}</span>${can?`<button class="go" data-a="step" data-v="${i}">${_t('Collect')}</button>`:''}</div>`}).join('')}</div>
-  <p class="muted">${_t('Stars come from the season missions and from doing all five daily missions.')}</p>
-  <div class="sh"><b>${_t('Season missions')}</b><span class="cnt">${SM.filter(m=>S.sm?.[m[0]]).length} ${_t('of')} ${SM.length}</span></div>
+  <p class="muted">${_t('Stars come from the season missions and from doing all five daily missions.')}</p>`
+  :`<div class="sh"><b>${_t('Season missions')}</b><span class="cnt">${SM.filter(m=>S.sm?.[m[0]]).length} ${_t('of')} ${SM.length}</span></div>
   <ul class="sml">${SM.map(([k,n,st,f,g])=>{const v=Math.min(f(),g),d=S.sm?.[k];return`<li class="${d?'ok':''}"><i>${d?'✓':''}</i><span>${n}${g>1?` <small>${v}/${g}</small>`:''}</span><b>+${st} ⭐</b></li>`}).join('')}</ul>
-  <p class="muted">${_t('Complete all of them and Mother Christmas is yours.')}</p>
-  <div class="sh"><b>${_t('Only earned')}</b>${cnt(ern)}</div><div class="g3">${ern.map(x=>tile(x)).join('')}</div>
-  <div class="sh"><b>${_t('Your chests')}</b></div><div class="g2 chg">${CHS.map(t=>`<button type="button" class="tl ${CH[t].c}" data-a="chest" data-v="${t}">${chestSvg(t)}<span class="nm">${CH[t].n}<i>${chs()[t]?`${_t('You have')} ${chs()[t]}`:'🪙 '+CH[t].p}</i></span></button>`).join('')}</div>
-  <div class="row"><button class="alt" data-a="shop" data-v="0">${_t('Christmas shop')}</button><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);
- $('xd').classList.add('coll');if(keep){$('xd').scrollTop=top;$('xd').querySelector('.trk').scrollLeft=sc}else{const n=$('xd').querySelector('.stp.can,.stp:not(.ok)');n?.scrollIntoView({inline:'center',block:'nearest'});$('xd').scrollTop=0}}
+  <p class="muted">${_t('Complete all of them and Mother Christmas is yours.')}</p>`}
+  <div class="row"><button class="alt" data-a="shop" data-v="0">${_t('Christmas shop')}</button></div>`);
+ $('xd').classList.add('coll','full');if(t=='p'){if(keep){$('xd').scrollTop=top;$('xd').querySelector('.trk').scrollLeft=sc}else{const n=$('xd').querySelector('.stp.can,.stp:not(.ok)');n?.scrollIntoView({inline:'center',block:'nearest'});$('xd').scrollTop=0}}}
+A.seat=v=>{S.seaT=v;save();seaOpen()};
 // Round season button on the map, with a ring that fills as you climb the path
-function seaBtn(){let b=$('seab');if(!inSea()){b?.remove();return}seaCheck();if(!b){b=document.createElement('button');b.id='seab';b.className='seab';b.dataset.a='season';$('mw').append(b)}
+function seaBtn(){let b=$('seab');if(!inSea()){b?.remove();return}seaCheck();if(!b){b=document.createElement('button');b.id='seab';b.className='seab';b.dataset.a='season';($('bel')||$('coh')).before(b)}
  const p=seaN()/TRACK.length*100,can=stars()>=(seaN()+1)*STEP&&seaN()<TRACK.length;b.setAttribute('aria-label',SEA.n+', '+seaN()+' '+_t('of')+' '+TRACK.length);
  b.style.setProperty('--p',p+'%');b.innerHTML=`<span>🎄</span>${can?'<i>!</i>':''}`}
 // The Tió: only on 24 December. Tap it with the stick until it leaves you presents
@@ -1169,27 +1169,29 @@ const NEWS=[{id:'xmas',d:'2026-12-17',i:'🎄',t:_t('Christmas is here!'),s:_t('
  {id:'pets',d:'2026-12-10',i:'🐾',t:_t('26 pets'),s:_t('Choose a companion in Character.'),go:()=>A.tab('hero')}];
 const nwOn=()=>S.nw?.off!==1,unread=()=>NEWS.filter(n=>!S.nw?.r?.[n.id]),dmo=d=>{const[,m,dd]=d.split('-');return+dd+' '+_t(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1])};
 function bell(){let b=$('bel');if(!b){b=document.createElement('button');b.id='bel';b.className='bel';b.dataset.a='news';$('coh').before(b)}const n=nwOn()?unread().length:0;
- b.setAttribute('aria-label',_t('News')+(n?', '+n+' '+_t('unread'):''));b.innerHTML=`🔔${n?`<i>${n}</i>`:''}`}
-function newsOpen(){const u=unread().length;xOpen(`<div class="nwh"><b>🔔 ${_t('News')}</b>${u?`<span>${u} ${_t('unread')}</span>`:''}</div>
+ b.setAttribute('aria-label',_t('News')+(n?', '+n+' '+_t('unread'):''));b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#fff6e0"/><path d="M3 6.6l9 6.6 9-6.6" fill="none" stroke="#e2476f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>${n?`<i>${n}</i>`:''}`}
+function newsOpen(){const u=unread().length;xOpen(`<div class="nwh"><b>✉️ ${_t('News')}</b>${u?`<span>${u} ${_t('unread')}</span>`:''}</div>
  <ul class="nwl">${NEWS.map(n=>`<li><button type="button" class="${S.nw?.r?.[n.id]?'':'new'}" data-a="nw" data-v="${n.id}"><i>${n.i}</i><span><b>${n.t}</b><small>${n.s}</small><em>${dmo(n.d)}</em></span></button></li>`).join('')}</ul>
  <div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
+// In the news everything is only to look at: the tiles there cannot be tapped
+const still=h=>h.replace(/<button type="button"/g,'<div').replace(/<\/button>/g,'</div>').replace(/ data-[av]="[^"]*"/g,'');
 function xmasOpen(){const sk=ITEMS.filter(x=>x.k=='skin'&&x.s),bs=sk.filter(x=>!EARN[x.id]),ern=ITEMS.filter(x=>EARN[x.id]),hero=['sk:elf:0','sk:santa:0','sk:snowman:1'].map(i=>artOf(IT[i])).join(''),dec=ITEMS.filter(x=>x.k=='deco'&&x.s);
  const box=(i,t,b)=>`<section class="nws"><h3>${i} ${t}</h3>${b}</section>`;
- xOpen(`<div class="nwx"><div><small>${SEA.n.toUpperCase()}</small><b>${_t('Christmas is here!')}</b><span>${_t('Until 31 January')}</span></div><div class="hr">${hero}</div></div>
+ xOpen(still(`<div class="nwx"><div><small>${SEA.n.toUpperCase()}</small><b>${_t('Christmas is here!')}</b><span>${_t('Until 31 January')}</span></div><div class="hr">${hero}</div></div>
  ${box('❄️',SEA.n,`<p>${_t('Do season and daily missions to earn ⭐ stars. With them you climb the snow path: 15 steps with coins, decorations, chests and skins that cannot be bought.')}</p>
   <div class="nwd"><span><b>${dmo('2026-12-17')}</b>${_t('starts')}</span><span><b>${dmo('2026-12-24')}</b>${_t('Tió night')}</span><span><b>${dmo('2027-01-31')}</b>${_t('ends')}</span></div>
   <div class="sh"><b>${_t('Snow path')}</b><span class="cnt">${seaN()} ${_t('of')} ${TRACK.length}</span></div><div class="dmc"><div class="bar"><i style="width:${seaN()/TRACK.length*100}%"></i></div></div>`)}
  ${box('🎁',_t('Christmas skins')+' · '+sk.length+' '+_t('new'),`<p>${_t('Elf, snowman, gnome, Father Christmas and Rudolph, in 3 models each.')} ${bs.length} ${_t('in the shop')}, ${ern.length-SURP.size} ${_t('earned and')} ${SURP.size} ${_t('surprises')}.</p>
   <div class="g3">${['sk:elf:0','sk:snowman:0','sk:gnome:0'].map(i=>tile(IT[i])).join('')}</div><div class="sh"><b>${_t('You have')}</b>${cnt(sk)}</div>`)}
- ${box('🔒',_t('Only earned'),`<div class="g3">${ern.map(x=>tile(x)).join('')}</div>`)}
+ ${box('🎁',_t('Event rewards'),`<div class="g3">${ern.map(x=>tile(x)).join('')}</div>`)}
  ${box('🪵',_t('The Tió night · 24 December'),`<p>${_t('That day something happens in the town. Go in, look for it and hit it with the stick… What comes out can only be got that night.')}</p>`)}
  ${box('☀️',_t('Daily missions'),`<p>${_t('Every day 5 new ones: find the hidden animal, visit any building, pet your pet, open the gift of the day… +5 🪙 each, +15 and 1 ⭐ if you do all five.')}</p>`)}
  ${box('🧰',_t('Chests'),`<p>${_t('Earned with the streak and on the path, or bought. If something you have comes out, you get half its price.')}</p>${chestSec().replace(/^<div class="sh">.*?<\/div>/,'')}<p>${_t('After 15 gold or diamond chests without a diamond, the next one brings one for sure. Mythic things never come from chests: only from events and from what you do.')}</p>`)}
- ${box('🎄',_t('For your town'),`<p>${_t('A Christmas tree (if you place it, it opens the season), a snowman, presents and lights that shine at night.')}</p><div class="g3">${dec.map(x=>tile(x)).join('')}</div>`)}
- <div class="row"><button class="go" data-a="season">${_t('Go to the season')}</button><button class="alt" data-a="shop" data-v="0">${_t('Go to the shop')}</button></div>`);$('xd').classList.add('coll')}
+ ${box('🎄',_t('For your town'),`<p>${_t('A Christmas tree (if you place it, it opens the season), a snowman, presents and lights that shine at night.')}</p><div class="g3">${dec.map(x=>tile(x)).join('')}</div>`)}`)+
+ `<div class="row"><button class="go" data-a="season">${_t('Go to the season')}</button><button class="alt" data-a="shop" data-v="0">${_t('Go to the shop')}</button><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);$('xd').classList.add('coll')}
 Object.assign(A,{news(){newsOpen()},nw(v){const n=NEWS.find(x=>x.id==v);if(!n)return;(S.nw??={}).r={...S.nw.r,[v]:1};save();bell();if(v=='xmas')return xmasOpen();$('xd').close();n.go?.()}});
 addEventListener('change',e=>{const t=e.target;if(t.id=='moon'||t.id=='moh'){S.mo={...morn(),[t.id=='moon'?'on':'h']:t.id=='moon'?(t.checked?1:0):t.value||'08:00'};save();if(typeof push=='function')push();draw();return}if(e.target.id!='nwon')return;S.nw={...S.nw,off:e.target.checked?0:1};save();bell()});
-setTimeout(()=>{bell();const u=unread();if(nwOn()&&u.length)flash('🔔 '+u[0].t+(u.length>1?` +${u.length-1}`:''))},1500);
+setTimeout(()=>{bell();const u=unread();if(nwOn()&&u.length)flash(u[0].t+(u.length>1?` +${u.length-1}`:''))},1500);
 // --- Dictation: a microphone in the quest title. What you say is written in the field, and the field already
 // understands dates, times, places and lists. The browser does the listening (Chrome sends the sound to Google to do it) ---
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition,ft=$('ft');

@@ -412,8 +412,8 @@ header .brand{display:flex;align-items:center;gap:7px}header .brand img{width:28
 .mA button.spet{border:0;background:none;padding:0;cursor:pointer}
 
 /* Season and chests */
-.seab{position:absolute;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;width:58px;height:58px;border:0;border-radius:50%;padding:0;background:conic-gradient(#ffd34d var(--p,0%),#ffffff33 0);box-shadow:0 4px 14px #0006;display:grid;place-items:center}
-.seab span{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a4a8c,#1b2a5c);display:grid;place-items:center;font-size:26px}.seab i{position:absolute;top:-2px;right:-2px;background:#ff4d6a;color:#fff;border-radius:99px;min-width:20px;height:20px;font:900 13px/20px var(--ft);font-style:normal;animation:hidb 1.6s infinite}
+.seab{position:relative;flex:none;width:36px;height:36px;border:0;border-radius:50%;padding:0;background:conic-gradient(#ffd34d var(--p,0%),#ffffff33 0);box-shadow:0 4px 14px #0006;display:grid;place-items:center}
+.seab span{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a4a8c,#1b2a5c);display:grid;place-items:center;font-size:17px}.seab i{position:absolute;top:-2px;right:-2px;background:#ff4d6a;color:#fff;border-radius:99px;min-width:20px;height:20px;font:900 13px/20px var(--ft);font-style:normal;animation:hidb 1.6s infinite}
 .seah{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-radius:16px;color:#fff;background:linear-gradient(120deg,#1b2a5c,#3a5aa8);margin-bottom:4px}.seah b{font:var(--fw) 20px var(--ft)}.seah span{font-weight:800;font-size:13px;white-space:nowrap}
 .trk{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
 .stp{flex:0 0 92px;scroll-snap-align:center;position:relative;border-radius:14px;padding:22px 4px 8px;background:var(--line);text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -506,3 +506,11 @@ body.visit #tbar,body.visit #panel{display:none}
 #nd{padding-top:8px}#nd h2{padding-right:48px}#nd .shut{position:absolute;top:14px;right:14px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--tint);color:var(--ink)}#nd .shut svg{width:18px;height:18px}
 #nd .nact{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));margin:16px -16px calc(-16px - env(safe-area-inset-bottom));padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--sur);box-shadow:0 -1px 0 var(--line);z-index:3}
 #nd .nact .go{flex:1 1 100%;display:grid;gap:2px}#nd .nact .go small{font-size:12.5px;font-weight:600;opacity:.85}#nd .nact .alt{flex:1}
+/* The season, full screen */
+#xd.full{margin:0;width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0;padding-top:calc(14px + env(safe-area-inset-top))}
+#xd.full:before{display:none}#xd.full .shut{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--tint);color:var(--ink)}#xd.full .shut svg{width:18px;height:18px}
+#xd.full .seah{padding-right:48px}#xd .seg2{display:flex;gap:6px;margin:10px 0 4px}#xd .seg2 button{flex:1}
+/* Header: the envelope and the season tree fit, and the level text shrinks if it must */
+.bel svg{width:26px;height:26px;display:block}header .lv{min-width:0}header .lv div{min-width:0;overflow:hidden}header .lv span{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:420px){header{gap:9px;padding:9px 12px}header h1.brand{display:none}}
+header .lv span:first-child{flex:none}
