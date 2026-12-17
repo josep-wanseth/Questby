@@ -1284,8 +1284,10 @@ function grpCard(g,full){const st=grpState(g),k=GK[g.kind],mem=g.mem||[],me=myUi
  const can=g.kind=='str'?!g.dd?.[plus(0)]?.[me]&&!st.lost&&!st.all:g.kind=='wk'?(st.c[me]||0)<g.n:!st.all;
  return`<div class="gcard ${g.kind}">${g.kind.includes('boss')?`<i class="gb">${Bosses.svg({...(g.o||{}),fit:1})}</i>`:''}<h3>${k[0]} ${esc(g.t)}</h3><small>${k[1]}</small><div class="ppl">${who}</div>${bar}
   ${full?`<div class="row">${can?`<button class="go" data-a="gtick" data-v="${g.id}">${g.kind=='str'?_t('Done today'):g.kind=='wk'?_t('I did it'):_t('Hit it')}</button>`:''}<button class="alt" data-a="gmore" data-v="${g.id}" aria-label="${_t('More')}">⋯</button></div>`:''}</div>`}
+const cheerOf=u=>{const m=frS().chs??={};return m[u]??={d:'',e:[]}},cheerDone=()=>`<small class="cdone">✓ ${_t('Cheered today')}</small>`,
+ cheerBtns=(u,l)=>cheerOf(u).d==plus(0)?cheerDone():l.map(([k,c])=>`<button type="button" data-a="cheer" data-v="${u}:${k}" aria-label="${c[1]}">${c[0]}</button>`).join('');
 const fCard=f=>{const p=FR.pub[f.u],n=FR.grp.filter(g=>g.mem.includes(f.u)).length;return`<div class="frow"><button type="button" class="fcard" data-a="fopen" data-v="${f.u}">${sv(People.svg(fLook(f),true))}<span><b>${esc(nick(f.u))}</b><small>${[p?.lvl?_t('Level')+' '+p.lvl:'',p?.str?.c?_t('streak')+' '+p.str.c+' 🔥':'',n?n+' '+_t('together'):''].filter(Boolean).join(' · ')||_t('Profile hidden')}</small></span></button>
- <div class="che">${Object.entries(CHE).slice(0,3).map(([k,c])=>`<button type="button" data-a="cheer" data-v="${f.u}:${k}" aria-label="${c[1]}">${c[0]}</button>`).join('')}</div></div>`};
+ <div class="che">${cheerBtns(f.u,Object.entries(CHE).slice(0,3))}</div></div>`};
 V.fr=()=>{const s=frS(),t=fTab();if(!Cloud.ready)return`<h2>${_t('Friends')}</h2><p class="muted">${_t('Friends need accounts, and accounts are not on yet in this copy of Questby.')}</p>`;
  if(!linked())return`<h2>${_t('Friends')}</h2><div class="fintro">${sv(People.svg(selfO(1),true))}<p>${_t('Add friends with a code or a link, cheer each other on and do quests and bosses together, like going to the gym 3 times a week.')}</p><p class="muted">${_t('You need an account. Your game stays private: friends only see what you choose in Privacy.')}</p><div class="row"><button class="go" data-a="login">${_t('Sign in or create an account')}</button></div></div>`;
  if(!FR.at&&!FR.busy)setTimeout(()=>frLoad());
@@ -1315,7 +1317,7 @@ V.fr=()=>{const s=frS(),t=fTab();if(!Cloud.ready)return`<h2>${_t('Friends')}</h2
   <p class="muted">${_t('There is no free chat: only cheers and ready-made phrases. You can remove or block anyone from their profile.')}</p>`}
  return h};
 function frNews(){const l=FR.f.flatMap(f=>(FR.pub[f.u]?.ev||[]).map(e=>({...e,f:f.u}))).sort((a,b)=>b.at-a.at).slice(0,8);
- return l.length?`<ul class="chl2">${l.map(e=>`<li><b>${esc(nick(e.f))}</b> ${esc(evTxt(e))} <button type="button" class="mini" data-a="cheer" data-v="${e.f}:clap" aria-label="${_t('Clap')}">👏</button></li>`).join('')}</ul>`:`<p class="muted">${_t('When your friends defeat a boss or earn a medal, you will see it here.')}</p>`}
+ return l.length?`<ul class="chl2">${l.map(e=>`<li><b>${esc(nick(e.f))}</b> ${esc(evTxt(e))} ${cheerOf(e.f).e.includes(e.at)?'<span class="cdone">✓</span>':`<button type="button" class="mini" data-a="cheer" data-v="${e.f}:clap:${e.at|0}" aria-label="${_t('Clap')}">👏</button>`}</li>`).join('')}</ul>`:`<p class="muted">${_t('When your friends defeat a boss or earn a medal, you will see it here.')}</p>`}
 // A friend's profile (or yours, as they see it)
 function profOpen(u,p,c){const me=!u;p=p||{};const n=me?selfN():nick(u),lk=me?{look:myLook()}:c||{},sec=(t,b)=>b?`<div class="fsh"><b>${t}</b></div>${b}`:'';
  xOpen(`<div class="prof">${sv(People.svg(fLook(lk),true))}<div><h2>${esc(n)}</h2>${!me&&frS().nick[u]?`<small class="muted">${esc(c?.n||'')}</small>`:''}${p.lvl?`<p>${_t('Level')} ${p.lvl}${p.str?` · ${_t('streak')} ${p.str.c} 🔥 (${_t('best')} ${p.str.b})`:''}</p>`:p.str?`<p>${_t('streak')} ${p.str.c} 🔥</p>`:''}</div></div>
@@ -1324,22 +1326,21 @@ function profOpen(u,p,c){const me=!u;p=p||{};const n=me?selfN():nick(u),lk=me?{l
   ${sec(_t('Bosses'),(p.bos||[]).length?`<div class="pbos">${p.bos.map(b=>`<span class="${b.d?'ok':''}"><i>${Bosses.svg({...(b.o||{}),fit:1})}</i>${esc(b.t)}${b.d?' ✓':''}</span>`).join('')}</div>`:'')}
   ${sec(_t('Medals'),(p.med||[]).length?`<p>${p.med.map(m=>'🏅 '+esc(m)).join(' · ')}</p>`:'')}
   ${sec(_t('What they have learned'),(p.lrn||[]).length?`<ul class="chl2">${p.lrn.map(l=>`<li>${esc(l.t)}</li>`).join('')}</ul>`:'')}
-  ${!me?`<div class="fsh"><b>${_t('Cheer')}</b></div><div class="che big">${Object.entries(CHE).map(([k,c])=>`<button type="button" data-a="cheer" data-v="${u}:${k}">${c[0]}</button>`).join('')}</div>
+  ${!me?`<div class="fsh"><b>${_t('Cheer')}</b></div><div class="che big">${cheerBtns(u,Object.entries(CHE))}</div>
   <div class="row">${p.town?`<button class="alt" data-a="fvisit" data-v="${u}">🏘️ ${_t('Visit their town')}</button>`:''}<button class="alt" data-a="fgift" data-v="${u}">🎁 ${_t('Give a decoration')}</button><button class="alt" data-a="fnick" data-v="${u}">✏️ ${_t('Nickname')}</button></div>
   <div class="row"><button class="alt" data-a="frm" data-v="${u}">${_t('Remove friend')}</button><button class="alt danger" data-a="fblk" data-v="${u}">${_t('Block|friend')}</button></div>`:''}
   <div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
-// Suggestions: they go to Firestore, where only the person who makes Questby can read them (in the console),
+// Suggestions, with or without an account: they go to Firestore, where only the person who makes Questby can read them (in the console),
 // and a notice arrives on their phone (tools/send-reminders.mjs, with the QB_ADMIN_UID secret)
 const SGK=[['idea',_t('Idea')],['bug',_t('Something does not work')],['other',_t('Other|suggestion')]];
 function suggBox(){const h=`<h3>${_t('Suggestions')}</h3>`;if(!Cloud.ready)return h+`<p class="muted">${_t('Suggestions need accounts, and accounts are not on yet in this copy of Questby.')}</p>`;
- if(!linked())return h+`<p class="muted">${_t('Sign in to send a suggestion.')}</p><div class="row"><button class="alt" data-a="login">${_t('Sign in or create an account')}</button></div>`;
  return h+`<form id="sgf" class="sgf"><label>${_t('About')}<select id="sgk">${SGK.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
   <label>${_t('Your suggestion')}<textarea id="sgt" rows="4" maxlength="1000" required placeholder="${_t('What would you improve or add?')}"></textarea></label>
   <p class="muted">${_t('It is sent with your character’s name. Only the person who makes Questby reads it.')}</p>
-  <div class="row"><button class="go">${_t('Send suggestion')}</button><button type="button" class="alt" data-a="myid">${_t('Copy my ID')}</button></div></form>`}
+  <div class="row"><button class="go">${_t('Send suggestion')}</button>${linked()?`<button type="button" class="alt" data-a="myid">${_t('Copy my ID')}</button>`:''}</div></form>`}
 addEventListener('submit',async e=>{if(e.target.id!='sgf')return;e.preventDefault();const t=$('sgt').value.trim().slice(0,1000),k=$('sgk').value;if(!t)return;
  if(Date.now()-(S.sgAt||0)<6e4)return toast(_t('Wait a minute before sending another one'));
- await fq(({F,db,uid})=>F.addDoc(F.collection(db,'sugg'),{from:uid,n:selfN().slice(0,40),k,t,at:Date.now(),lang:I18n.lang.slice(0,5),pushed:false}));
+ try{await Cloud.sugg({n:selfN().slice(0,40),k,t,at:Date.now(),lang:I18n.lang.slice(0,5),pushed:false})}catch{return toast(_t('Could not send it. Check your connection.'))}
  S.sgAt=Date.now();save();$('sgt').value='';toast(_t('Thank you! Suggestion sent'))});
 A.myid=()=>{const u=myUid();if(u)navigator.clipboard?.writeText(u).then(()=>toast(_t('ID copied')),()=>{})};
 // The notice inside the app: who wants to be your friend and who has added you, with what you can do about it
@@ -1396,7 +1397,12 @@ Object.assign(A,{fok(){$('xd').close();okFn?.();okFn=null},ftab(v){frS().tab=v;s
  async fno(u){noteDone(u);await fq(({F,db,uid})=>F.deleteDoc(F.doc(db,'req',uid,'in',u)));frLoad()},
  fblk(u){ask(_t('Block them? They will not be able to send you requests, and they stop being your friend.'),()=>fq(async({F,db,uid})=>{await F.setDoc(F.doc(db,'blocks',uid,'list',u),{at:Date.now()});for(const r of[F.doc(db,'req',uid,'in',u),F.doc(db,'friends',uid,'list',u),F.doc(db,'friends',u,'list',uid)])await F.deleteDoc(r).catch(()=>{});frLoad()}))},
  frm(u){ask(_t('Remove this friend?'),()=>fq(async({F,db,uid})=>{for(const r of[F.doc(db,'friends',uid,'list',u),F.doc(db,'friends',u,'list',uid)])await F.deleteDoc(r).catch(()=>{});frLoad()}))},
- async cheer(v){const[u,k]=v.split(':');if(!CHE[k])return;await fq(({F,db,uid})=>F.addDoc(F.collection(db,'cheers',u,'in'),{from:uid,n:selfN().slice(0,40),k,at:Date.now()}));toast(CHE[k][0]+' '+_t('Sent to')+' '+nick(u))},
+ // A friend can be cheered once a day, and once more for each new thing they do (a boss, a medal…)
+ async cheer(v){const[u,k,e]=v.split(':'),at=+e||0,c=cheerOf(u);if(!CHE[k]||(at?c.e.includes(at):c.d==plus(0)))return;
+  await fq(({F,db,uid})=>F.setDoc(F.doc(db,'cheers',u,'in',uid+'_'+(at?'e'+at:'d'+plus(0))),{from:uid,n:selfN().slice(0,40),k,at:Date.now()}));
+  if(at)c.e=[at,...c.e].slice(0,30);else c.d=plus(0);save();
+  document.querySelectorAll(at?`[data-a=cheer][data-v="${v}"]`:'.che').forEach(b=>{if(at)b.outerHTML='<span class="cdone">✓</span>';else if(b.querySelector(`[data-v^="${u}:"]`))b.innerHTML=cheerDone()});
+  toast(CHE[k][0]+' '+_t('Sent to')+' '+nick(u))},
  fopen(u){profOpen(u,FR.pub[u],FR.f.find(f=>f.u==u))},fme(){profOpen('',pubOf())},
  fnick(u){xOpen(`<h2 class="mkh">✏️ ${_t('Nickname for')} ${esc(FR.f.find(f=>f.u==u)?.n||'')}</h2><p class="muted" style="text-align:center">${_t('Only you see it.')}</p><form id="nkf" data-u="${u}"><input id="nk" maxlength="30" autocomplete="off" value="${esc(frS().nick[u]||'')}"><div class="row"><button type="button" class="alt" data-a="fopen" data-v="${u}">${_t('Cancel')}</button><button class="go">${_t('Save')}</button></div></form>`);$('nk').focus()},
  fvisit(u){visitGo(u)},vback(){visitEnd()},

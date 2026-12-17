@@ -85,7 +85,9 @@ service cloud.firestore {
     // Cheers and gifts: only friends can send them, in their own name, only you read them
     match /cheers/{to}/in/{id} {
       allow read, delete: if me() == to;
+      // One a day (id: sender_dYYYY-MM-DD) and one for each thing the friend did (id: sender_e + its time)
       allow create: if d().from == me() && friendOf(to) && only(['from', 'n', 'k', 'at'])
+        && id.matches(me() + '_(d[0-9]{4}-[0-9]{2}-[0-9]{2}|e[0-9]{1,15})')
         && d().k in ['five', 'clap', 'go', 'well', 'can', 'beast'] && str(d().n, 40);
     }
     match /gifts/{to}/in/{id} {
@@ -94,10 +96,10 @@ service cloud.firestore {
         && str(d().item, 20) && str(d().n, 40);
     }
 
-    // Suggestions: anyone signed in can send one in their own name; no one can read them from the app
-    // (only the owner of the project, in the console, and the reminders job, which marks them as sent)
+    // Suggestions: anyone can send one, signed in (in their own name) or not (with no name); no one can read them
+    // from the app (only the owner of the project, in the console, and the reminders job, which marks them as sent)
     match /sugg/{id} {
-      allow create: if d().from == me() && only(['from', 'n', 'k', 't', 'at', 'lang', 'pushed'])
+      allow create: if (request.auth == null ? d().from == '' : d().from == me()) && only(['from', 'n', 'k', 't', 'at', 'lang', 'pushed'])
         && d().k in ['idea', 'bug', 'other'] && str(d().t, 1000) && d().t.size() > 0
         && str(d().n, 40) && str(d().lang, 5) && d().pushed == false;
     }

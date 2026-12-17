@@ -27,6 +27,8 @@ return{ready,init,
  put:d=>go(()=>F.setDoc(ref(),d,{merge:true})),
  // Friends and things done together use Firestore directly: its functions, the database and who you are
  fs:()=>go(()=>user?{F,db,uid:user.uid}:Promise.reject(Object.assign(new Error('out'),{code:'out'}))),
+ // A suggestion: it can be sent signed in or not (then without who sent it)
+ sugg:d=>go(()=>F.addDoc(F.collection(db,'sugg'),{...d,from:user?.uid||''})),
  // Push reminders: this device's address for Firebase Cloud Messaging, kept in the player's document
  token:(reg,vapidKey)=>go(async()=>{const m=await import(U('messaging'));const t=await m.getToken(m.getMessaging(fb),{vapidKey,serviceWorkerRegistration:reg});if(t)await F.setDoc(ref(),{tok:{[t]:Date.now()}},{merge:true});return t}),
  untoken:t=>go(()=>F.updateDoc(ref(),new F.FieldPath('tok',t),F.deleteField())),
