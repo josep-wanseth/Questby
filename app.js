@@ -225,7 +225,7 @@ function act(fn,msg){if(visit)return toast(_t('You are visiting. Go back home to
 function settle(g){if(!g||g.done)return;const l=steps(g);if(!l.length){S.g=S.g.filter(x=>x!=g);openG=null;return}
  if(l.every(isDone)){const l0=level(S.xp);g.done=plus(0);g.won=g.x??200;g.wa=share(g.won,atsOf(g),g.sp);S.xp+=g.won;give(g.wa);
  g.co=coin((level(S.xp)-l0)*CO.lvl,1);if(bossPays(g)){g.co+=coin(CO.boss);(S.bw??=[]).push(plus(0))}
- $('wb').innerHTML=svgB(g,true)+`<h2>${_t('Goal reached!')}</h2><p>${esc(g.t)}<br>+${g.won} ${_t('bonus XP')}${waTxt(g.wa)}${g.co?` · +${g.co} 🪙`:''}</p>${g.learn?`<p class="wl">${_t('Added to what you have learned, in Character.')}</p>`:''}`;$('win').showModal()}}
+ $('wb').innerHTML=svgB(g,true)+`<h2>${_t('Goal reached!')}</h2><p>${esc(g.t)}<br>+${g.won} ${_t('bonus XP')}${waTxt(g.wa)}${g.co?` · +${g.co} 🪙`:''}</p>${g.learn?`<p class="wl">${_t('Added to what you have learned, in Character.')}</p>`:''}`;$('win').showModal();$('win').addEventListener('close',()=>recAsk('g',g.id),{once:true})}}
 const waTxt=wa=>{const t=Object.entries(wa||{}).filter(([id,v])=>v&&barOf(id)).map(([id,v])=>`${esc(barN(barOf(id)))} +${v}`).join(', ');return t?': '+t:''},barsT=o=>atsOf(o).map(id=>esc(barN(barOf(id)))).join(', ');
 
 // --- Views ---
@@ -267,7 +267,7 @@ function qres(){if(FQ.s.trim()||fOn()){const l=S.q.filter(q=>!isDone(q)&&!locked
   +(nd?`<div class="row"><button class="alt" data-a="qdn" aria-expanded="${qDone}">${qDone?_t('Hide completed'):_t('Completed')+' · '+nd}</button></div>`+(qDone?(BD.length?`<h3>${_t('Goals reached')}</h3>`+BD.map(gc).join(''):'')+sect(_t('Completed'),d):''):'')}
 // Completed quests stay hidden until you ask for them; the app's own missions have their own page
 let qDone=false,qView='mine';
-const qvs=()=>`<div class="ftb qvs" role="tablist">${[['mine',_t('My tasks')],['app',_t('App missions')+(claimN()?' · '+claimN():'')]].map(([k,n])=>`<button type="button" role="tab" data-a="qv" data-v="${k}" aria-selected="${qView==k}">${n}</button>`).join('')}</div>`;
+const qvs=()=>`<div class="ftb qvs" role="tablist">${[['mine',_t('My tasks')],['app',_t('App missions')+(claimN()?' · '+claimN():'')],['dia','📖 '+_t('Diary')]].map(([k,n])=>`<button type="button" role="tab" data-a="qv" data-v="${k}" aria-selected="${qView==k}">${n}</button>`).join('')}</div>`;
 function qfDraw(){const o=S.q.filter(q=>!isDone(q)&&!locked(q)),ch=(k,v,n)=>`<button type="button" data-a="qfs" data-v="${k}:${v}" aria-pressed="${FQ[k]==v}">${esc(n)}</button>`,grp=(h,l)=>l.length?`<h3>${h}</h3><div class="cho qfc">${l.join('')}</div>`:'',
  pl=ids.filter(i=>o.some(q=>q.p==i&&!q.who)).map(i=>ch('p','b:'+i,P[i].n)),pp=S.pp.filter(x=>o.some(q=>q.who==x.id)).map(x=>ch('p','p:'+x.id,x.n));
  xOpen(`<h2 class="mkh">${_t('Filters')}</h2>`+grp(_t('When'),Object.entries(FW).map(([v,n])=>ch('w',v,n)))+grp(_t('Place or person'),[...pl,...pp])+grp(_t('Attribute it raises'),S.bars.map(b=>ch('a',b.id,barN(b))))+grp(_t('Type'),Object.entries(FK).map(([v,n])=>ch('k',v,n)))+grp(_t('Difficulty'),Object.entries(FX).map(([v,n])=>ch('x',v,n)))
@@ -296,10 +296,11 @@ plan(){const p=plan(),l=pq(p),nx=l.find(q=>!isDone(q)),B=S.g.filter(g=>!g.done);
  <form id="plf" class="plf"><label>${_t('Or write a new one')}<input id="plt" maxlength="90" autocomplete="off" placeholder="${_t('Buy flowers at the market')}"></label><label>${_t('Part of a challenge')}<select id="plg"><option value="">${_t('No, a loose task')}</option>${B.map(g=>`<option value="${g.id}">${esc((g.type=='boss'?_t('Goal:'):_t('Skill:'))+' '+g.t)}</option>`).join('')}</select></label><button class="alt">${_t('Add to the plan')}</button></form>
  <div class="row"><button class="alt" data-a="pldel">${_t('Delete plan')}</button></div>`},
 who(){const x=S.pp.find(p=>p.id==openP),l=S.q.filter(q=>q.who==x.id&&!isDone(q)&&!locked(q)).sort(ord);
- return`<div class="top"><button class="alt" data-a="cancel">${_t('Back|return')}</button><button class="alt" data-a="editp" data-v="${x.id}">${_t('Edit person')}</button></div><div class="who">${svgP(x)}<div><h2>${esc(x.n)}</h2><p class="muted">${x.r?esc(x.r)+'. ':''}${_t('Lives in')} ${esc(P[x.b].n)}.${bdOk(x.bd)?`<br>🎂 ${new Date(2000,x.bd.m-1,x.bd.d).toLocaleDateString(I18n.lang,{day:'numeric',month:'long'})}${ageIn(x,new Date().getFullYear())?' · '+ageIn(x,new Date().getFullYear())+' '+_t('years old this year'):''}`:''}</p>${lkPill(x)}</div></div>${l.length?l.map(q=>card(q,true,false)).join(''):`<p class="muted" style="margin-top:14px">${_t('You have nothing pending with')} ${esc(x.n)}.</p>`}<div class="row"><button class="go" data-a="new">${_t('New task with')} ${esc(x.n)}</button></div>`},
+ return`<div class="top"><button class="alt" data-a="cancel">${_t('Back|return')}</button><button class="alt" data-a="editp" data-v="${x.id}">${_t('Edit person')}</button></div><div class="who">${svgP(x)}<div><h2>${esc(x.n)}</h2><p class="muted">${x.r?esc(x.r)+'. ':''}${_t('Lives in')} ${esc(P[x.b].n)}.${bdOk(x.bd)?`<br>🎂 ${new Date(2000,x.bd.m-1,x.bd.d).toLocaleDateString(I18n.lang,{day:'numeric',month:'long'})}${ageIn(x,new Date().getFullYear())?' · '+ageIn(x,new Date().getFullYear())+' '+_t('years old this year'):''}`:''}</p>${lkPill(x)}</div></div><div class="ftb qvs" role="tablist">${[['p',_t('Pending')],['m','📷 '+_t('Memories')+(recOfP(x.id).length?' · '+recOfP(x.id).length:'')]].map(([k,n])=>`<button type="button" role="tab" data-a="ptab" data-v="${k}" aria-selected="${pTab==k}">${n}</button>`).join('')}</div>${pTab=='m'?recGrid(recOfP(x.id),x.n):l.length?l.map(q=>card(q,true,false)).join(''):`<p class="muted" style="margin-top:14px">${_t('You have nothing pending with')} ${esc(x.n)}.</p>`}<div class="row"><button class="go" data-a="new">${_t('New task with')} ${esc(x.n)}</button></div>`},
 zone(){const z=sel,l=ids.filter(i=>P[i].z==z);return`<div class="top"><div><h2>${_t('Going to:')} ${z}</h2><p class="muted">${mis(l.flatMap(at).length)} ${_t('in this area. Choose the first stop.')}</p></div><button class="alt" data-a="cancel">${_t('Back|return')}</button></div>`+l.filter(i=>at(i).length).map(i=>`<div class="top"><h3>${esc(P[i].n)}</h3><button class="alt" data-a="pick" data-v="${i}">${_t('See route')}</button></div>${at(i).map(q=>card(q,false,false)).join('')}`).join('')},
 list(){const o=S.q.filter(q=>!isDone(q)&&!locked(q));
  if(qView=='app')return`${qvs()}${dmCard()}${inSea()?smBox():''}`;
+ if(qView=='dia')return qvs()+diaView();
  return`${qvs()}${qsw()}<h2>${_t('Tasks')}</h2><p class="muted">${o.length?mis(o.length)+(' '+_t('to do')):_t('All done. Create another with the + button.')}</p><div class="fsel"><label class="msr">${I('search')}<input id="qs" type="search" autocomplete="off" placeholder="${_t('Search…')}" aria-label="${_t('Search tasks')}" value="${esc(FQ.s)}"></label><button class="alt" data-a="qf" aria-haspopup="dialog">${I('filter')}${fOn()?_t('Filters')+' · '+fOn():_t('All|filter')}</button></div><div id="qres">${qres()}</div>`},
 cal(){const b=toD(day),mon=-((b.getDay()+6)%7),w=[...Array(7)].map((_,i)=>plus(mon+i,b)),on=d=>S.q.filter(q=>q.k=='main'&&q.day==d||q.dl==d||wkly(q)&&q.wd.includes(toD(d).getDay())).sort(ord),l=on(day);
  return`${qsw()}<div class="top"><h2 style="text-transform:capitalize">${b.toLocaleDateString(I18n.lang,{month:'long',year:'numeric'})}</h2><div><button class="alt" data-a="day" data-v="${plus(-7,b)}" aria-label="${_t('Previous week')}">‹</button> <button class="alt" data-a="day" data-v="${plus(7,b)}" aria-label="${_t('Next week')}">›</button></div></div>
@@ -790,7 +791,7 @@ del(){const id=edit.id;$('dlg').close();act(()=>{const g=goal(S.q.find(q=>q.id==
 undo(){if(prev){S=JSON.parse(prev);prev=null;fix();if(!P[S.at])S.at='house';save();draw()}$('toast').hidden=true},
 done(v){const q=S.q.find(q=>q.id==v),d=isDone(q),x=xpOf(q),l0=level(S.xp),l1=level(S.xp+x);
  if(d)act(()=>{const dd=q.done;q.done='';const g=goal(q);if(g?.done)reopen(g);const m=q.won||x;S.xp=Math.max(0,S.xp-m);give(q.wa,-1);q.wa=null;uncoin(q.co,dd);q.co=0;S.cnt[q.p]=Math.max(0,(S.cnt[q.p]||0)-1)},_t('Task reopened'));
- else noteQ=q.id,act(()=>{q.done=plus(0);q.won=x;q.wa=awardOf(q,x);{const w=whoOf(q);if(w?.lk&&w.lks=='ok')(S.wt??={})[w.lk]=(S.wt[w.lk]||0)+1}S.xp+=x;give(q.wa);q.co=coin(CO.dif[dif(q)]+(l1-l0)*CO.lvl,1);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));(S.dh??={})[plus(0)]=[...(S.dh[plus(0)]||[]),{t:q.t,x}];if(q.k=='daily')q.items.forEach(i=>i.d=false);settle(goal(q))},()=>(l1>l0?`${_t('You reached level')} ${l1}! +${x} XP`:`${_t('Task complete, +')}${x} XP`)+(q.co?` · +${q.co} 🪙`:''))},
+ else setTimeout(()=>recAsk('q',q.id),700),act(()=>{q.done=plus(0);q.won=x;q.wa=awardOf(q,x);{const w=whoOf(q);if(w?.lk&&w.lks=='ok')(S.wt??={})[w.lk]=(S.wt[w.lk]||0)+1}S.xp+=x;give(q.wa);q.co=coin(CO.dif[dif(q)]+(l1-l0)*CO.lvl,1);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));(S.dh??={})[plus(0)]=[...(S.dh[plus(0)]||[]),{t:q.t,x}];if(q.k=='daily')q.items.forEach(i=>i.d=false);settle(goal(q))},()=>(l1>l0?`${_t('You reached level')} ${l1}! +${x} XP`:`${_t('Task complete, +')}${x} XP`)+(q.co?` · +${q.co} 🪙`:''))},
 zero(){act(()=>{S={at:'house',xp:0,log:[],cnt:{},q:[],g:[],tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av,em:S.em};openG=null},_t('New game'));sel=null;draw()},demo(){act(()=>{S={...seed(),tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av};openG=null},_t('Sample loaded'));sel=null;draw()}};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('menu').hidden){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false);$('mk').focus()}});document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?.id!='mk'&&!(e.target.closest('#menu .sh')&&!e.target.closest('button'))){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false)}if(b)A[b.dataset.a](b.dataset.v,b)});
 $('panel').addEventListener('change',e=>{const c=e.target;if(c.id=='ics'&&c.files[0])ics(c.files[0]);else if(c.id=='bkf'&&c.files[0]){restore(c.files[0]);c.value=''}else if(c.dataset.c){const q=S.q.find(q=>q.id==c.dataset.c);q.items[c.dataset.j].d=c.checked;save();const s=c.closest('.q').querySelector('small');s.lastChild.textContent=s.lastChild.textContent.replace(/\d+ de/,q.items.filter(i=>i.d).length+(' '+_t('of')))}});
@@ -823,7 +824,7 @@ const svI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
  LIC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/>',folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/>',ok:'<path d="M5 12l5 5 9-10"/>',no:'<path d="M6 6l12 12M18 6L6 18"/>',dot:'<circle cx="12" cy="12" r="3" fill="currentColor"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',vid:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',wifi:'<path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>'};
 const beta=()=>`<div class="beta"><i>${svI(LIC.flask)}</i><span><b>${_t('Questby is being tested')}</b>${_t('We recommend signing in with a new Google account, only for Questby. That way your photos and videos use that account’s space and not yours, and your usual email and Drive stay apart.')}</span></div>`;
 // Notices about photos and videos, and what is not built yet
-const drv=()=>!!me1()?.google&&getL(DRK)=='yes',chk=(c,i,t)=>`<li class="${c}"><i>${svI(LIC[i])}</i><span>${t}</span></li>`;
+const drv=()=>Media.on(),chk=(c,i,t)=>`<li class="${c}"><i>${svI(LIC[i])}</i><span>${t}</span></li>`;
 function xOpen(h){const X=$('xd');X.classList.remove('coll','full');X.innerHTML=h;if(!X.open)X.showModal();X.scrollTop=0}
 const SOON={
  login:[_t('Accounts|soon'),[_t('Set up Firebase: create the project and paste its settings (you do this).'),_t('Turn on Google and email sign-in in Firebase.'),_t('Publish the app on a web address with HTTPS.')]],
@@ -848,7 +849,7 @@ const memNote=()=>drv()?xOpen(`<div class="hic">${svI(LIC.folder)}</div><h2 clas
  <ul class="chk">${chk('','phone',_t('On iPhone, add Questby to the home screen so Safari doesn’t delete them if you don’t open it for a few days.'))}${chk('','folder',_t('Make copies whenever you want with «Export memories», in Settings.'))}${chk('','vid',_t('Videos, up to 30 seconds.'))}</ul>
  <div class="xb"><button type="button" class="go" data-a="soon" data-v="photo">${_t('Got it, add a photo')}</button><button type="button" class="alt" data-a="soon" data-v="drive">${_t('Save in Google Drive')}</button></div>`);
 // Screen 6: photos and videos in Settings
-const photoBox=()=>{const d=drv();return`<h3>${_t('Photos and videos')} <span class="soon">${_t('Coming soon')}</span></h3><div class="ntc"><div class="cd"><b class="t"><i>${svI(LIC[d?'folder':'phone'])}</i>${d?_t('In your Google Drive'):_t('Only on this phone')}</b><p class="muted">${d?_t('«Questby» folder. They use your Google space, not Questby’s.'):_t('They will be lost if you clear the browser’s data, uninstall the app or change phone.')+(me1()?.google?'':' '+_t('To keep them in your Drive, sign in with Google.'))}</p></div></div>
+const photoBox0=()=>{const d=drv();return`<h3>${_t('Photos and videos')} <span class="soon">${_t('Coming soon')}</span></h3><div class="ntc"><div class="cd"><b class="t"><i>${svI(LIC[d?'folder':'phone'])}</i>${d?_t('In your Google Drive'):_t('Only on this phone')}</b><p class="muted">${d?_t('«Questby» folder. They use your Google space, not Questby’s.'):_t('They will be lost if you clear the browser’s data, uninstall the app or change phone.')+(me1()?.google?'':' '+_t('To keep them in your Drive, sign in with Google.'))}</p></div></div>
  <div class="stt"><div><b>0</b>${_t('photos')}</div><div><b>0</b>${_t('videos')}</div><div><b>0 MB</b>${_t('in total')}</div></div>
  <div class="row">${d?`<button class="alt" data-a="soon" data-v="folder">${_t('Open the folder in Drive')}</button>`:me1()?.google?`<button class="alt" data-a="soon" data-v="drive">${_t('Save in Google Drive')}</button>`:''}<button class="alt" data-a="soon" data-v="export">${_t('Export memories')}</button>${d?`<button class="alt" data-a="soon" data-v="unlink">${_t('Disconnect Drive')}</button>`:''}</div>
  ${d?`<p class="fine">${_t('If you disconnect Drive, what is already there stays in your Drive and new things are saved only on this phone.')}</p>`:''}`};
@@ -870,7 +871,7 @@ const intro=()=>{const row=(k,v,c='')=>`<dt>${k}</dt><dd${c?` class="${c}"`:''}>
  return`<div class="lgw"><h1>Questby</h1><h2 class="lgi">${_t('Before you start: what is saved and where')}</h2>
  ${beta()}
  <div class="ntc">${card(G_ICON,_t('With Google'),row(_t('Game'),_t('In your account. You can open it on any phone or computer.'))+row(_t('Photos and videos'),_t('In your Google Drive, in the «Questby» folder. They use your Google space.'))+row(_t('If you clear data'),_t('You lose nothing.'),'good'))}
- ${card(svI(LIC.mail),_t('With email'),row(_t('Game'),_t('In your account.'))+row(_t('Photos and videos'),_t('Only on this phone.'))+row(_t('If you clear data'),_t('You lose the photos and videos.'),'bad'))}
+ ${card(svI(LIC.mail),_t('With email'),row(_t('Game'),_t('In your account.'))+row(_t('Photos and videos'),_t('On this phone, or in your Drive if you connect it.'))+row(_t('If you clear data'),_t('Without Drive, you lose the photos and videos.'),'bad'))}
  ${card(svI(LIC.phone),_t('Without an account'),row(_t('Everything'),_t('Only on this phone.'))+row(_t('If you clear data'),_t('You lose everything.'),'bad'))}</div>
  <p class="fine">${_t('«Clearing data» means clearing the browser’s data, uninstalling the app or changing phone. We never see the rest of your Drive or share your data, and you can delete your account whenever you want.')}</p>
  <button type="button" class="go wide" data-a="lintro">${_t('Got it')}</button></div>`};
@@ -944,6 +945,66 @@ const UPL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const lkPill=x=>x.lk?`<button type="button" class="lkC" data-a="fopen" data-v="${x.lk}">🤝 ${x.lks=='ok'?esc(nick(x.lk)):_t('Waiting for')+' '+esc(nick(x.lk))}</button>`:`<button type="button" class="lkC" data-a="lkpick" data-v="${x.id}">${UPL} ${_t('Link with a friend')}</button>`;
 A.lkpick=id=>{if(!linked())return toast(_t('You need an account to link with friends.'));const l=FR.f.filter(f=>!S.pp.some(p=>p.lk==f.u));if(!l.length)return toast(_t('Add a friend first'));const x=S.pp.find(p=>p.id==id);
  xOpen(`<h2 class="mkh">🤝 ${_t('Who is')} ${esc(x.n)}?</h2><p class="muted">${_t('They get a request. If they accept, that person takes their look, and what you do together shows in both profiles.')}</p><div class="pkl">${l.map(f=>`<button type="button" class="alt" data-a="lkask2" data-v="${f.u}|${id}">${sv(People.svg(fLook(f),true))} ${esc(nick(f.u))}</button>`).join('')}</div><div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)};
+// ---- Memories: photos, videos and diary notes on finished tasks and goals ----
+// Each task or goal can hold: note (text), md (photos/videos [{id,v,did}]), dy (kept in the diary)
+let pTab='p',recT=null,recM=[],recBusy=0;const RECMAX=12;
+const recObj=(k,id)=>k=='g'?(S.g||[]).find(x=>x.id==id):S.q.find(x=>x.id==id);
+const recOfP=pid=>S.q.filter(q=>q.who==pid&&q.md?.length).flatMap(q=>q.md.map(m=>({...m,q})));
+const hasRec=o=>!!(o.note||o.md?.length);
+// Shows thumbnails once they are read from the phone or from Drive
+const thumbs=()=>document.querySelectorAll('[data-mid]:not([data-ok])').forEach(async e=>{e.dataset.ok=1;const m={id:e.dataset.mid,did:e.dataset.did||''};const u=await Media.url(m).catch(()=>null);
+ if(!u){e.classList.add('gone');return}if(e.dataset.v2=='1'){const v=document.createElement('video');v.src=u;v.muted=true;v.playsInline=true;v.preload='metadata';e.prepend(v)}else e.style.backgroundImage=`url(${u})`});
+const mThumb=(m,cap='')=>`<button type="button" class="rph${m.v?' v':''}" data-a="recview" data-v="${m.id}" data-mid="${m.id}" data-did="${m.did||''}" data-v2="${m.v?1:0}" aria-label="${m.v?_t('Video'):_t('Photo')}">${cap?`<i>${cap}</i>`:''}${m.did||!Media.on()?'':`<b class="pend" title="${_t('Only on this phone')}">📱</b>`}</button>`;
+const recGrid=(l,n)=>l.length?`<div class="rgr">${l.map(m=>mThumb(m,toD(m.q.done||plus(0)).toLocaleDateString(I18n.lang,{day:'numeric',month:'short'}))).join('')}</div><p class="muted">${_t('Press one to see it big.')}</p>`
+ :`<p class="muted" style="margin-top:14px">${_t('No photos or videos with')} ${esc(n)} ${_t('yet. When you finish a task with them, you can save one.')}</p>`;
+// The sheet after finishing: photo, gallery, video, a note and «Keep in the diary»
+function recAsk(k,id){const o=recObj(k,id);if(!o||!o.done)return;recT={k,id};recM=[];
+ xOpen(`<div class="ok1">🎉</div><h2 class="mkh">${_t('Keep a memory?')}</h2><p class="muted mkp">${esc(o.t)}</p>
+ <div class="rgr" id="rcm"></div>
+ <div class="rbt"><label class="go">📷 ${_t('Take a photo')}<input type="file" accept="image/*" capture="environment" hidden data-rec="1"></label><label class="alt">🖼️ ${_t('From the gallery')}<input type="file" accept="image/*,video/*" multiple hidden data-rec="1"></label><label class="alt">🎬 ${_t('Video (30 s)')}<input type="file" accept="video/*" capture="environment" hidden data-rec="1"></label></div>
+ <textarea id="rtx" rows="3" maxlength="1000" placeholder="${_t('How did it go? Write what you want to remember…')}">${esc(o.note||'')}</textarea>
+ <label class="rdy"><input type="checkbox" id="rdy" ${o.dy||o.note?'checked':''}> 📖 ${_t('Keep in the diary')}</label>
+ <p class="fine">${Media.on()?'☁️ '+_t('Saved in your Drive · «Questby» folder'):'📱 '+_t('Saved only on this phone.')+' <button type="button" class="lnk" data-a="drvon">'+_t('Save in Google Drive')+'</button>'}</p>
+ <div class="xb"><button type="button" class="go" data-a="recok">${_t('Save')}</button><button type="button" class="alt" data-a="xclose">${_t('Not now')}</button></div>`);
+ const t=$('rtx');t.addEventListener('input',()=>{if(t.value.trim())$('rdy').checked=true});
+ document.querySelectorAll('[data-rec]').forEach(i=>i.addEventListener('change',()=>recAdd(i)))}
+async function recAdd(inp){const f=[...inp.files];inp.value='';for(const x of f){if(recM.length>=RECMAX)break;recBusy++;
+ try{recM.push(await Media.add(x));$('rdy').checked=true}catch(e){toast(e.code=='long'?_t('Videos can last up to 30 seconds.'):e.code=='big'?_t('That video is too big.'):_t('That file could not be read.'))}recBusy--}
+ $('rcm').innerHTML=recM.map(m=>mThumb(m)).join('');thumbs()}
+// Uploads what is only on the phone, when Drive is connected and there is internet
+let upBusy=0;async function upAll(){if(upBusy||!Media.on()||!navigator.onLine)return;upBusy=1;let n=0;
+ try{if(!await Media.token(false))return;for(const o of [...S.q,...(S.g||[])])for(const m of o.md||[])if(!m.did){const d=await Media.upload(m.id,(o.t||'').slice(0,40)+' '+m.id+(m.v?'.mp4':'.jpg'));if(d){m.did=d;n++}}}
+ catch(e){if(e.code=='full')toast(_t('Your Drive is full. The photos stay on this phone for now.'))}finally{upBusy=0;if(n)save()}}
+addEventListener('online',()=>upAll());let thT;new MutationObserver(()=>{clearTimeout(thT);thT=setTimeout(thumbs,60)}).observe(document.body,{childList:true,subtree:true});
+const recLocal=()=>[...S.q,...(S.g||[])].reduce((n,o)=>n+(o.md||[]).filter(m=>!m.did).length,0);
+// The diary: finished tasks and goals, the ones with something written or a photo first
+let diaK='q';
+function diaView(){const l=(diaK=='g'?(S.g||[]):S.q).filter(o=>o.done&&(o.dy||hasRec(o)||diaK=='g'));
+ l.sort((a,b)=>(hasRec(b)-hasRec(a))||(a.done<b.done?1:-1));const loc=recLocal();
+ return`<div class="ftb qvs" role="tablist">${[['q',_t('Tasks')],['g',_t('Goals')]].map(([k,n])=>`<button type="button" role="tab" data-a="diak" data-v="${k}" aria-selected="${diaK==k}">${n}</button>`).join('')}</div>
+ ${loc&&!Media.on()?`<div class="dwarn">⚠️ ${_t('Photos or videos only on this phone:')} ${loc}. ${_t('If you clear the browser’s data they will be lost.')} <button type="button" class="alt" data-a="drvon">${_t('Save in Google Drive')}</button></div>`:''}
+ ${l.length?l.map(o=>`<article class="dye"><small>${toD(o.done).toLocaleDateString(I18n.lang,{day:'numeric',month:'short',year:'numeric'})}</small><h3>${esc(o.t)}</h3>${o.note?`<p>${esc(o.note)}</p>`:''}${o.md?.length?`<div class="rgr">${o.md.map(m=>mThumb(m)).join('')}</div>`:''}<button type="button" class="alt sm" data-a="recedit" data-v="${diaK}:${o.id}">✍️ ${hasRec(o)?_t('Edit'):_t('Write in the diary')}</button></article>`).join('')
+ :`<p class="muted" style="margin-top:14px">${_t('Your diary is empty. When you finish a task, tick «Keep in the diary» or add a photo.')}</p>`}`}
+// Settings: where your photos are
+const photoBox=()=>{const on=Media.on(),loc=recLocal(),n=[...S.q,...(S.g||[])].reduce((a,o)=>a+(o.md||[]).length,0);
+ return`<h3>${_t('Photos and videos')}</h3><div class="ntc"><div class="cd"><b class="t"><i>${svI(LIC[on?'folder':'phone'])}</i>${on?_t('In your Google Drive'):_t('Only on this phone')}</b><p class="muted">${on?_t('«Questby» folder. They use your Google space, not Questby’s.'):_t('They will be lost if you clear the browser’s data, uninstall the app or change phone.')}</p></div></div>
+ <div class="stt"><div><b>${n}</b>${_t('photos and videos')}</div><div><b>${loc}</b>${_t('only on this phone')}</div></div>
+ <div class="row">${on?`<button class="alt" data-a="drvfold">${_t('Open the folder in Drive')}</button>${loc?`<button class="alt" data-a="drvup">${_t('Upload now')}</button>`:''}<button class="alt" data-a="drvoff">${_t('Disconnect Drive')}</button>`:`<button class="go" data-a="drvon">${_t('Save in Google Drive')}</button>`}</div>
+ <p class="fine">${on?_t('If you disconnect Drive, what is already there stays in your Drive and new things are saved only on this phone.'):_t('You can connect Drive even if you signed in with email. Questby only sees the files it saves itself.')}</p>`};
+Object.assign(A,{
+ ptab(v){pTab=v=='m'?'m':'p';draw();setTimeout(thumbs,50)},
+ diak(v){diaK=v=='g'?'g':'q';draw();setTimeout(thumbs,50)},
+ recedit(v){const[k,...r]=v.split(':');recAsk(k,r.join(':'));setTimeout(()=>{recM=[...(recObj(k,r.join(':')).md||[])];$('rcm').innerHTML=recM.map(m=>mThumb(m)).join('');thumbs()},30)},
+ async recok(){if(recBusy)return toast(_t('Wait a moment, still saving…'));const o=recObj(recT.k,recT.id);if(!o)return;const t=$('rtx').value.trim(),dy=$('rdy').checked;
+  act(()=>{o.note=t;o.nd=t?(o.nd||plus(0)):'';o.md=recM.length?recM:undefined;if(!o.md)delete o.md;o.dy=dy||undefined;if(!dy)delete o.dy},dy?_t('Saved in your diary'):_t('Saved'));$('xd').close();upAll()},
+ async recview(v){const all=[...S.q,...(S.g||[])].flatMap(o=>(o.md||[]).map(m=>({m,o}))),x=all.find(e=>e.m.id==v)||{m:recM.find(m=>m.id==v),o:null};if(!x.m)return;
+  const u=await Media.url(x.m);if(!u)return toast(_t('This photo is no longer here.'));
+  xOpen(`${x.m.v?`<video class="rbig" src="${u}" controls playsinline autoplay></video>`:`<img class="rbig" src="${u}" alt="">`}${x.o?`<h2 class="mkh">${esc(x.o.t)}</h2><p class="muted mkp">${toD(x.o.done||plus(0)).toLocaleDateString(I18n.lang,{day:'numeric',month:'long',year:'numeric'})}${x.o.note?'<br>'+esc(x.o.note):''}</p>`:''}<div class="xb"><button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`)},
+ async drvon(){try{await Media.connect();setL(DRK,'yes');toast(_t('Google Drive connected.'));draw();upAll()}catch(e){toast(_t('Drive was not connected. You can try again in Settings.'))}},
+ drvoff(){ask(_t('Disconnect Drive?'),()=>{Media.disconnect();setL(DRK,'no');draw()},_t('What is already there stays in your Drive. New photos are saved only on this phone.'))},
+ drvfold(){const u=Media.folderUrl();if(u)window.open(u,'_blank','noopener')},
+ async drvup(){await Media.token(true).catch(()=>null);await upAll();draw()}});
+setTimeout(()=>{if(Media.on())Media.token(false).then(t=>t&&upAll())},3000);
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(){memNote()},
@@ -1098,7 +1159,7 @@ function bunOk(v){const[ids,off]=v.split('|'),l=ids.split(',').map(i=>IT[i]).fil
  act(()=>{S.co-=p;l.forEach(x=>{if(x.k=='pet')own().p[x.pet]=['flat'];else own().i[x.id]=plus(0)})},_t('Bundle bought'));shopDraw(true)}
 let chestSec=null;
 Object.assign(A,{shop(){shopOpen()},shopx(){$('shp').close();draw()},shopg(v){shopPg=+v;const pg=$('shp').querySelector('.pgs');pg.scrollTo({left:shopPg*pg.clientWidth,behavior:'smooth'})},
- qv(v){qView=v=='app'?'app':'mine';draw()},qdn(){qDone=!qDone;draw()},
+ qv(v){qView=['app','dia'].includes(v)?v:'mine';draw()},qdn(){qDone=!qDone;draw()},
  buy(v){const[id,f]=v.split('|');buyOpen(id,f)},buyok(v){buyOk(v)},bun(v){if(confirm(_t('Buy the whole bundle?')))bunOk(v)}});
 // --- Collection: everything you own and what is missing, with counts. Tap what you own to put it on (no trying on what you don't have) ---
 const TIOC=['#ffc629','#d8343a','#1765c4','#23744a','#ffffff','#211c44','#f39b1d','#e2476f'];
