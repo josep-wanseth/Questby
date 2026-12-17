@@ -482,7 +482,7 @@ $('barf').onsubmit=e=>{e.preventDefault();const nb=BD.map((b,i)=>{const nm=b.nm.
  act(()=>{S.bars=nb;for(const b of BD.gone)delete S.st[b.id]},_t('Attributes saved'))};
 // D is the editor draft:{t,cat,w,s:[steps],id?,old?}
 function openGoal(t='',g){D={id:g?.id,w:g?.w||'',s:g?steps(g).map(q=>({id:q.id,t:q.t,how:q.how,p:q.p,who:q.who,x:xpOf(q),day:q.day||'',time:q.time||'',after:q.after||[],ok:isDone(q)})):[]};
- D.bo=g?{f:'flat',...boOf(g),man:1}:{s:'drop',th:Bosses.theme(t),c:'',f:fin(),man:0};boDraw();BS.gat=bsOf(g);barUI('gat');$('glr').checked=!!g?.learn;
+ D.bo=g?{f:'flat',...boOf(g),man:1}:{s:boRnd(),th:boTh(t),c:'',f:fin(),man:0};$('gbo').classList.add('cl');$('gbe').setAttribute('aria-expanded','false');$('gbe').textContent='✏️ '+_t('Edit look');$('gbe').previousElementSibling.textContent='🎲 '+_t('Another one');boDraw();BS.gat=bsOf(g);barUI('gat');$('glr').checked=!!g?.learn;
  $('gt').textContent=g?_t('Edit challenge'):_t('New challenge');$('gok').textContent=g?_t('Save'):_t('Create challenge');$('gen').hidden=!!g;$('gn').value=g?g.t:t;$('gx').value=g?.x??200;
  $('gdl').value=g?.dl||'';$('gdlt').value=g?.dlt||'';$('grms').innerHTML=remUI(g?.rem||[]);say('');if(!g){slots();ideas()}rows();page(1);$('gd').showModal();$('gd').scrollTop=0;if(!g)$('gn').focus()}
 // The challenge is made in two pages: first the steps, then the experience each one gives
@@ -537,7 +537,7 @@ function boDraw(){const o=D.bo,B=Bosses,b=(v,svg,on,l)=>`<button type="button" d
  $('gbt').innerHTML=B.THEMES.map(th=>b('th:'+th,B.svg({...o,th,fit:1}),o.th==th,B.NAME[th])).join('');
  $('gbc').innerHTML=sw('',B.COL[o.th],!o.c,_t('Colour of the theme'))+cs.map((c,i)=>sw(c,c,o.c==c,`${_t('Colour')} ${i+1}`)).join('');bview()}
 // While the theme was not chosen by hand, it follows the words of the goal
-const autoTh=()=>{if(D.bo&&!D.bo.man){const th=Bosses.theme($('gn').value);if(th!=D.bo.th){D.bo.th=th;boDraw()}}};$('gn').addEventListener('input',autoTh);
+const autoTh=()=>{if(D.bo&&!D.bo.man){const th=boTh($('gn').value);if(th!=D.bo.th){D.bo.th=th;boDraw()}}};$('gn').addEventListener('input',autoTh);
 // Ready-made goals shown when creating a challenge. [index in TPL], in display order
 const IDEAS=[4,1,2,5,6,3,7,0];
 const ideaCard=i=>{const x=TPL[i];return`<button type="button" data-a="ideax" data-v="${i}" aria-pressed="${D.idea==i}">${Bosses.svg({s:D.bo.s,f:D.bo.f,th:Bosses.theme(x.t),tier:Bosses.tierOf(x.s.length),fit:1})}<span><strong>${x.t}</strong><small>${CAT[x.cat]}, ${x.s.length} ${_t('steps')}</small></span></button>`};
@@ -1047,6 +1047,13 @@ Object.assign(A,{shopl(b){listaOpen(b)},shadd(v){shAdd(v)},shdel(j){const q=shop
  shclose(){const q=shopQ(shB);if(q&&!q.items.length)S.q=S.q.filter(x=>x!=q);save();$('xd').close();draw()},
  shdone(){const q=shopQ(shB);if(!q)return;$('xd').close();q.items.forEach(i=>i.d=true);A.done(q.id)},
  mvset(v){S.mv=v=='tp'?'tp':'walk';save();draw()}});
+// A new goal starts as a random creature dressed like the building it belongs to (the words of the goal win if they say more)
+const MTH={house:'home',cabin:'home',apartments:'home',castle:'home',logcabin:'home',icecastle:'home',bank:'money',school:'study',library:'study',observatory:'study',magetower:'study',office:'work',tower:'work',shop:'shop',stand:'shop',market:'shop',post:'paper',clinic:'health',square:'sport',park:'garden',coop:'garden',garden:'garden',greenhouse:'garden',barn:'pet',windmill:'garden',bakery:'cook',lighthouse:'travel'};
+const boB=()=>{const s=D?.s?.find(x=>x.p&&P[x.p]);return s?.p||(sel&&P[sel]?sel:S.at)},
+ boTh=t=>{const w=Bosses.theme(t||'');if(w!='std')return w;const b=P[boB()];if(!b)return'std';const n=Bosses.theme(b.n);return n!='std'?n:MTH[b.m]||'std'},
+ boRnd=()=>Bosses.SHAPES[Math.random()*Bosses.SHAPES.length|0];
+Object.assign(A,{bornd(){if(!D?.bo)return;const o=D.bo.s;do D.bo.s=boRnd();while(D.bo.s==o&&Bosses.SHAPES.length>1);D.bo.c=Math.random()<.5?'':Bosses.PALETTE[Math.random()*Bosses.PALETTE.length|0];boDraw()},
+ boedit(){const g=$('gbo'),c=g.classList.toggle('cl');$('gbe').setAttribute('aria-expanded',String(!c))}});
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(v){$('xd').close();A.recedit(v)},

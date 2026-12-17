@@ -1,6 +1,8 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Another one":"Otro",
+"Edit look":"Editar aspecto",
 "Moving around the town":"Moverse por el pueblo",
 "Walk":"Caminar",
 "Teleport":"Teletransporte",
