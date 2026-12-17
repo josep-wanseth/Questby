@@ -5,7 +5,7 @@ const ES={
 "The town is resting":"El pueblo descansa",
 "Nothing pending. More tomorrow.":"Nada pendiente. Mañana más.",
 "+ Add something":"+ Añadir algo",
-"The diary is resting":"El diario descansa",
+"Your diary is empty":"El diario está vacío",
 "When you finish a task, tick «Keep in the diary» or add a photo.":"Al terminar una tarea, marca «Guardar en el diario» o añade una foto.",
 "No memories yet":"Aún no hay recuerdos",
 "When you finish a task with them, you can save one.":"Cuando termines una tarea con esta persona, podrás guardar uno.",

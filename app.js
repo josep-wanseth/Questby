@@ -980,7 +980,7 @@ function diaView(){const l=(diaK=='g'?(S.g||[]):S.q).filter(o=>o.done&&(o.dy||ha
  return`<div class="ftb qvs" role="tablist">${[['q',_t('Tasks')],['g',_t('Goals')]].map(([k,n])=>`<button type="button" role="tab" data-a="diak" data-v="${k}" aria-selected="${diaK==k}">${n}</button>`).join('')}</div>
  ${loc&&!Media.on()?`<div class="dwarn">⚠️ ${_t('Photos or videos only on this phone:')} ${loc}. ${_t('If you clear the browser’s data they will be lost.')} <button type="button" class="alt" data-a="drvon">${_t('Save in Google Drive')}</button></div>`:''}
  ${l.length?l.map(o=>`<article class="dye"><small>${toD(o.done).toLocaleDateString(I18n.lang,{day:'numeric',month:'short',year:'numeric'})}</small><h3>${esc(o.t)}</h3>${o.note?`<p>${esc(o.note)}</p>`:''}${o.md?.length?`<div class="rgr">${o.md.map(m=>mThumb(m)).join('')}</div>`:''}<button type="button" class="alt sm" data-a="recedit" data-v="${diaK}:${o.id}">✍️ ${hasRec(o)?_t('Edit'):_t('Write in the diary')}</button></article>`).join('')
- :emp('📖🌙',_t('The diary is resting'),_t('When you finish a task, tick «Keep in the diary» or add a photo.'))}`}
+ :emp('📖🌙',_t('Your diary is empty'),_t('When you finish a task, tick «Keep in the diary» or add a photo.'))}`}
 // Settings: where your photos are
 const photoBox=()=>{const on=Media.on(),loc=recLocal(),n=[...S.q,...(S.g||[])].reduce((a,o)=>a+(o.md||[]).length,0);
  return`<h3>${_t('Photos and videos')}</h3><div class="ntc"><div class="cd"><b class="t"><i>${svI(LIC[on?'folder':'phone'])}</i>${on?_t('In your Google Drive'):_t('Only on this phone')}</b><p class="muted">${on?_t('«Questby» folder. They use your Google space, not Questby’s.'):_t('They will be lost if you clear the browser’s data, uninstall the app or change phone.')}</p></div></div>
