@@ -245,6 +245,8 @@ unicorn:{n:_t('Unicorn|pet'),k:'magic',f:(s='#fbf7ff',c='#b9a0ff')=>{const sh='#
  +eyes(-8,-32.4,11)+L('M-17.2-36.8l-2.2-1.6M-15.4-38.2l-1.4-2.2M1.2-36.8l2.2-1.6',INK,1.3)
  +cheeks(-8,-27.4,21)+smile(-10,-21.8,2,INK,1.3)
  +star(-22,-48,3.4,'#fff2a8')+star(17,-50,2.4,'#ffffff')}},
+phoenix:{n:_t('Phoenix|pet'),k:'magic',f:(s,c)=>window.Extras?Extras.PET.phoenix(s,c):''},
+whale:{n:_t('Cloud whale|pet'),k:'magic',f:(s,c)=>window.Extras?Extras.PET.whale(s,c):''},
 wisp:{n:_t('Will-o’-the-wisp|pet'),k:'magic',f:(s='#7fe0ff',c='#ffffff')=>{const b=lt(s,.55);return ''
  +O(0,-4,14,s,3,'opacity=".25"')
  +D('M0-58q6 10 4 16q6-4 6-10q8 12 4 24q-2 14-14 14t-14-14q-2-10 4-18q0 6 4 8q-2-10 6-20z',s)
@@ -323,13 +325,17 @@ const SPOT={dog:[-7,-43,1,-7,-19,10],cat:[-8,-41,1,-8,-18,10],bunny:[-8,-37,.85,
  redpanda:[-8,-40,1,-8,-15,10],capybara:[-8,-37,1,-8,-15,11],hedgehog:[-10,-27,.8,-11,-8,8],penguin:[0,-42,1,0,-17,14],duck:[-7,-40,.95,-7,-19,10],owl:[0,-40,1.1,0,-21,12],
  parrot:[-3,-45,.9,-3,-25,8],turtle:[-25,-25,.7,-24,-13,6],frog:[0,-39,1,0,-17,12],axolotl:[-8,-34,1,-8,-15,10],dragon:[-10,-38,1,-10,-17,10],unicorn:[-8,-36,.95,-6,-16,9],
  wisp:[0,-55,.85,0,-11,10],starcat:[-7,-42,1,-7,-19,10],ghost:[-2,-48,1,-2,-24,14],raven:[-2,-43,.95,-2,-21,9],golem:[-2,-45,1.1,-2,-27,14],kitsune:[-8,-38,1,-8,-16,10],otter:[-2,-46,.95,-2,-26,9],moose:[-8,-45,.95,-8,-22,9]};
-const ACC={none:_t('Nothing|pet accessory'),santa:_t('Santa hat'),antlers:_t('Reindeer antlers'),scarf:_t('Christmas scarf'),crown:_t('Crown'),bow:_t('Bow'),bandana:_t('Bandana')},NECK=['scarf','bandana'];
+const ACC={none:_t('Nothing|pet accessory'),santa:_t('Santa hat'),antlers:_t('Reindeer antlers'),scarf:_t('Christmas scarf'),crown:_t('Crown'),bow:_t('Bow'),bandana:_t('Bandana'),party:_t('Party hat'),round:_t('Round glasses'),flower:_t('Flower by the ear'),bell:_t('Collar with a bell'),bowtie:_t('Bow tie'),cape:_t('Hero cape'),icecrown:_t('Ice crown'),stars:_t('Ring of stars')},NECK=['scarf','bandana'];
 const HAT={santa:()=>D('M-13 0Q-11-16-1-19Q9-21 15-7Q10-10 7-7L4 0z','#d8343a')+O(15,-7,3.6,'#fff')+R(-15,-3,30,7,'#fff',3.5),
  antlers:()=>L('M-12 2q-3-4-1-6M-13-4q-5-6-3-13M-15-12l-5-3M-14-9l4-4M12 2q3-4 1-6M13-4q5-6 3-13M15-12l5-3M14-9l-4-4','#8a5a32',3)+D('M-14 3Q0-4 14 3','none','stroke="#d8343a" stroke-width="2.6" stroke-linecap="round"'),
  crown:()=>D('M-10 1L-11-10-5-5 0-13 5-5 11-10 10 1Q0-1-10 1z','#ffc629')+O(0,-4,1.8,'#e2476f')+O(-6,-2,1.3,'#4fc0ad')+O(6,-2,1.3,'#4fc0ad'),
  bow:()=>D('M8-2l-9-6q-3 0-3 6t3 6zM8-2l9-6q3 0 3 6t-3 6z','#ff6f9b')+O(8,-2,2.6,'#e2476f')};
 const NK={scarf:w=>R(-w-1,-3,2*w+2,7,'#d8343a',3.5)+[-.5,.2].map(t=>R(w*t-1,-3,3,7,'#fff')).join('')+R(w*.35,1,6,12,'#d8343a',2.5)+R(w*.35,9,6,2.5,'#fff'),
  bandana:w=>D(`M${-w-1} -2Q0 3 ${w+1} -2L2 12z`,'#3d7fd6')+[[-4,1],[3,1],[0,6]].map(([a,b])=>O(a,b,1.1,'#fff')).join('')};
-const wear=(k,a)=>{const p=SPOT[k];if(!p||!a||a=='none')return'';if(NECK.includes(a))return NK[a]?`<g transform="translate(${p[3]} ${p[4]})">${NK[a](p[5])}</g>`:'';return HAT[a]?`<g transform="translate(${p[0]} ${p[1]})rotate(-8)scale(${p[2]})">${HAT[a]()}</g>`:''};
-const draw=(k,s,c,f,a)=>{PL=f=='hand'?1:0;ST=f=='sticker'?1:0;try{return PETS[ok(k)].f(s||undefined,c||undefined)+wear(ok(k),a)}finally{PL=ST=0}};
+// Things for your pet from the shop (extras.js): on the head, at the neck, and some with a part behind
+const XA=a=>window.Extras?.PA?.[a],XS=k=>SPOT[k]||window.Extras?.SPOT?.[k];
+const xat=(p,x)=>x.at=='head'?`translate(${p[0]} ${p[1]})rotate(-8)scale(${p[2]})`:`translate(${p[3]} ${p[4]})`;
+const behind=(k,a)=>{const p=XS(k),x=XA(a);return p&&x?.b?`<g transform="${xat(p,x)}">${x.b(p[5])}</g>`:''};
+const wear=(k,a)=>{const p=XS(k);if(!p||!a||a=='none')return'';const x=XA(a);if(x)return x.f?`<g transform="${xat(p,x)}">${x.f(p[5])}</g>`:'';if(NECK.includes(a))return NK[a]?`<g transform="translate(${p[3]} ${p[4]})">${NK[a](p[5])}</g>`:'';return HAT[a]?`<g transform="translate(${p[0]} ${p[1]})rotate(-8)scale(${p[2]})">${HAT[a]()}</g>`:''};
+const draw=(k,s,c,f,a)=>{PL=f=='hand'?1:0;ST=f=='sticker'?1:0;try{return behind(ok(k),a)+PETS[ok(k)].f(s||undefined,c||undefined)+wear(ok(k),a)}finally{PL=ST=0}};
 return{PETS,ACC,ok,draw}})();

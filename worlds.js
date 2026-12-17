@@ -23,6 +23,7 @@ const PC=[['w',_t('Water'),'ground'],['s',_t('Sand'),'ground'],['n',_t('Snow'),'
  ['h',_t('Little house'),'town'],['q',_t('Park'),'town'],['v',_t('Fence'),'town'],['l',_t('Street lamp'),'town'],['b',_t('Bench'),'town'],
  ['P',_t('Penguin'),'animals'],['Q',_t('Emperor penguin'),'animals'],['R',_t('Baby penguin'),'animals'],['d',_t('Duck'),'animals'],['u',_t('Bunny'),'animals'],['o',_t('Fox'),'animals'],
  ['K',_t('Statue'),'town'],['W',_t('Well'),'town'],['I',_t('Ice-cream cart'),'town'],
+ ['B',_t('Wooden bench'),'town'],['M',_t('Letterbox'),'town'],['p',_t('Flower pot'),'nature'],['F',_t('Picket fence'),'town'],['H',_t('Bonfire'),'town'],['L',_t('Log pile'),'nature'],['A',_t('Birdhouse'),'nature'],['S',_t('Giant mushroom'),'nature'],['C',_t('Swing'),'town'],['O',_t('Duck pond'),'nature'],['U',_t('Crystal fountain'),'town'],['V',_t('Tree of life'),'nature'],['N',_t('Aurora street lamp'),'town'],
  ['X',_t('Christmas tree'),'xmas'],['Y',_t('Snowman'),'xmas'],['J',_t('Presents'),'xmas'],['Z',_t('Fairy lights'),'xmas']];
 const GR={ground:_t('Terrain'),bridges:_t('Bridges'),nature:_t('Nature'),town:_t('Town'),animals:_t('Animals'),xmas:_t('Christmas')};
 const isW=k=>k=='w'||k=='d',isS=k=>k=='s',isN=k=>'nPQR'.includes(k),SOFT='.tTfg';
@@ -109,7 +110,7 @@ function thing(k,x,y,i,f,M,t,night,be){const tr=(a,b,s)=>f=='islands'?palm(a,b,s
  case'K':return G(x,y+14,1,O(0,2,20,v('shadow'),5)+R(-15,-14,30,14,'#b9b4cc',2)+R(-17,-18,34,5,'#d6d2e4',2)+O(0,-42,8,'#e0b52f',8)+D('M-9-19q0-16 9-16t9 16z','#e0b52f')+D('M8-30l9-12','none','stroke="#e0b52f" stroke-width="4.5" stroke-linecap="round"')+D('M17-42l2-6 2 6 6 0-5 3 2 6-5-4-5 4 2-6-5-3z','#ffd34d')+O(-3,-45,2.4,'#fff3c4',2.4,'opacity=".7"'))
  case'W':return G(x,y+14,1,O(0,2,20,v('shadow'),5)+O(0,-8,17,'#8d86a6',7)+R(-17,-18,34,10,'#a7a0bf')+O(0,-18,17,'#c3bdd6',7)+O(0,-18,12,'#3a4a8a',4.5)+R(-16,-46,4,30,'#7a4a2c',1.5)+R(12,-46,4,30,'#7a4a2c',1.5)+D('M-21-44L0-58L21-44z','#d8452b')+R(-2,-44,4,14,'#c9c3d9')+R(-3,-32,6,6,'#7a4a2c',1))
  case'I':return G(x,y+14,1,O(0,2,24,v('shadow'),5)+O(-12,-2,6,'#3a3050',6)+O(12,-2,6,'#3a3050',6)+R(-20,-24,40,20,'#fff',4)+R(-20,-14,40,4,'#ff8dc1')+R(-2,-50,3,26,'#8d86a6')+D('M-20-50Q0-64 20-50z','#ff8dc1')+D('M-12-52Q-6-60 0-52M0-52Q6-60 12-52','none','stroke="#fff" stroke-width="2"')+O(-10,-28,4.5,'#ffd34d',4)+O(-4,-29,4.5,'#ff8dc1',4)+O(2,-28,4.5,'#9be0c0',4))
- default:return ANI[k]?G(x,y0-4,1,bob(ANI[k]())):''}}
+ default:{const X=window.Extras;if(X&&Object.values(X.DL).includes(k)){const d=Object.keys(X.DL).find(n=>X.DL[n]==k);return G(x,y+14,X.DS[d]||.8,X.deco(k,night))}return ANI[k]?G(x,y0-4,1,bob(ANI[k]())):''}}}
 
 // A tile with its outer corners rounded: a corner is round when neither neighbour on that side is of the same kind
 function tileP(t,same,q=24){const c=t%CN,r=t/CN|0,x=c*T,y=r*T,n=(a,b)=>{const u=tile(c+a,r+b);return u>=0&&same(u)},tl=!n(-1,0)&&!n(0,-1),tr=!n(1,0)&&!n(0,-1),br=!n(1,0)&&!n(0,1),bl=!n(-1,0)&&!n(0,1),k=s=>s?q:0;
@@ -152,7 +153,7 @@ function bridges(M,Rd,brg={}){let g='';const done=new Set;for(const t of Rd){if(
 const brIcon=br=>`<svg viewBox="-38 -50 76 76" aria-hidden="true"><rect x="-34" y="-30" width="68" height="52" rx="12" fill="var(--water)"/><g transform="translate(0 -4)scale(.62)">${piece(br,0,0,1,1)}</g></svg>`;
 // The objects, each with the y it stands on, to be mixed and sorted with the buildings
 // A decoration where a street passes steps aside: smaller, on the free edge of its tile
-const ASIDE=new Set('hqvlbtfguoPQRKWIXYJZ'),aside=(Rd,t)=>{const c=t%CN,h=c>0&&Rd.has(t-1)||c<CN-1&&Rd.has(t+1),v=Rd.has(t-CN)||Rd.has(t+CN);
+const ASIDE=new Set('hqvlbtfguoPQRKWIXYJZBMpFHLASCOUVN'),aside=(Rd,t)=>{const c=t%CN,h=c>0&&Rd.has(t-1)||c<CN-1&&Rd.has(t+1),v=Rd.has(t-CN)||Rd.has(t+CN);
  const sx=c<CN-1&&Rd.has(t+1)&&!(c>0&&Rd.has(t-1))?-1:1,sy=Rd.has(t-CN)&&!Rd.has(t+CN)?1:-1;return[h&&!v?0:26*sx,v&&!h?0:26*sy]};
 function things(o,M,night,be,Rd){const{f}=norm(o);M??=fresh();const l=[];for(let t=0;t<N;t++){const k=M[t];if('.wsnr'.includes(k))continue;const[x,y]=cxy(t);
  if(Rd?.has(t)&&ASIDE.has(k)){const[dx,dy]=aside(Rd,t);l.push([y+20+dy,`<g transform="translate(${x+dx} ${y+dy})scale(.55)translate(${-x} ${-y})">${thing(k,x,y,t,f,M,t,night,be)}</g>`]);continue}

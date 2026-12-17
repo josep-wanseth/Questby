@@ -82,14 +82,16 @@ var run=(e,L,c,feet)=>{const t=v=>v=='c'?c:v=='w'?CR:v=='d'?dk(c):v=='l'?lt(c):v
  const S=SS[e]||SS.jelly,door=L.some(a=>a[0]=='door');
  return Z.map(([k,...a])=>k=='face'?(S.face?S.face(a[0],a[1],a[2],a[3],door,c):''):k=='door'?S.door(a[0],a[1],a[2],c):['awn','umb'].includes(k)?S[k](...a,c):k=='sign'?S.sign(...a,c):S[k](...a)).join('')}}
 let YE='#ffd966';
-const MOD={house:_t('House'),cabin:_t('Cabin'),apartments:_t('Apartments'),castle:_t('Castle'),tower:_t('Tower'),bank:_t('Bank'),school:_t('School'),office:_t('Office'),shop:_t('Shop'),market:_t('Supermarket|model'),post:_t('Post office'),library:_t('Library'),clinic:_t('Clinic'),square:_t('Square'),park:_t('Park')};
+const MOD={house:_t('House'),cabin:_t('Cabin'),apartments:_t('Apartments'),castle:_t('Castle'),tower:_t('Tower'),bank:_t('Bank'),school:_t('School'),office:_t('Office'),shop:_t('Shop'),market:_t('Supermarket|model'),post:_t('Post office'),library:_t('Library'),clinic:_t('Clinic'),square:_t('Square'),park:_t('Park'),logcabin:_t('Log cabin'),coop:_t('Hen house'),garden:_t('Vegetable garden'),stand:_t('Fruit stand'),barn:_t('Barn'),windmill:_t('Windmill'),greenhouse:_t('Greenhouse'),bakery:_t('Bakery'),observatory:_t('Observatory'),magetower:_t('Wizard tower'),lighthouse:_t('Aurora lighthouse'),icecastle:_t('Ice castle')};
+// Models from the shop (extras.js): drawn as they are, in any style
+const PREM=Object.keys(MOD).slice(15);
 const ES={iso:[_t('Miniature'),_t('With volume, like a city-building game.')],jelly:[_t('Jelly'),_t('Chunky round shapes, no lines.')],storybook:[_t('Storybook'),_t('Wonky, with ink lines.')]};
 const COL=['#d8452b','#e8643c','#f0b400','#3f9a5a','#2f8f9d','#1765c4','#6b5bd2','#e2476f'],PAR=['#fff4df','#ffffff','#ffd9cf','#d5ebf7','#d8efd2','#dcd3f0'],AD={none:_t('None'),flowers:_t('Flowers'),fence:_t('Fence'),lamp:_t('Street lamp'),mailbox:_t('Mailbox'),bushes:_t('Bushes')};
 const ok=(t,k,d)=>Object.hasOwn(t,k)?k:d;
-function draw(b,night){const m=ok(MOD,b.m,'house'),e=ok(ES,b.e,'iso'),x=ok(AD,b.x,'none');let c=/^#[0-9a-f]{6}$/i.test(b.c)?b.c:COL[0];
+function draw(b,night){const m=ok(MOD,b.m,'house'),e=ok(ES,b.e,'iso'),x=ok(AD,b.x,'none');if(PREM.includes(m)&&window.Extras)return G(0,0,1.45,Extras.bld(m,night));let c=/^#[0-9a-f]{6}$/i.test(b.c)?b.c:COL[0];
  CR=PAR[b.w]||PAR[0];GL='#79d0f2';YE='#ffd966';if(night){CR=mx(CR,'#4a4380',.4);c=mx(c,'#1b1838',.16);GL='#ffd970';YE='#ffe48a'}SC=c;
  const own=['house','apartments','bank','castle'].includes(m),open=m=='square'||m=='park',sh=own||open||e=='iso'?'':O(4,1,m=='tower'?34:60,'#1a104026',9);
  const body=e=='iso'||own?H[e](m,c):run(e,SPEC[m],c,true);
  return sh+body+(x=='none'?'':G(0,6,1,run(e=='iso'?'jelly':e,XT[x],c)))}
 const svg=(b,night)=>`<svg viewBox="-80 -136 160 152" style="overflow:visible" aria-hidden="true">${draw(b,night)}</svg>`;
-return{draw,svg,MOD,ES,COL,PAR,AD}})();
+return{draw,svg,MOD,ES,COL,PAR,AD,PREM}})();
