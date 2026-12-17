@@ -1,6 +1,15 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Demolish {n}?":"¿Derribar {n}?",
+"There is something here:":"Aquí hay cosas:",
+"A step of a boss":"Un paso de un jefe",
+"Steps of {n} bosses":"Pasos de {n} jefes",
+"person|townsperson":"persona",
+"people|townspeople":"personas",
+"They will move to your house. Nothing is lost.":"Se irán a tu casa. No se pierde nada.",
+"There is nothing in it.":"No hay nada dentro.",
+"Move":"Mover",
 "By the real date":"Según la fecha real",
 "Cheered today":"Ya le has animado hoy",
 "Could not send it. Check your connection.":"No se ha podido enviar. Revisa la conexión.",
