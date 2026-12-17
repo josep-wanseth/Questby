@@ -425,7 +425,7 @@ const rpv=()=>document.querySelector('[name=rp]:checked').value;
 const when=()=>{const k=kind(),w=rpv()=='w';$('when').hidden=k!='main';$('fd').required=k=='main';$('rep').hidden=k!='daily';$('every').hidden=w;$('wds').hidden=!w;$('dlw').hidden=k=='daily';
  $('frm').hidden=k=='side'&&!$('fdl').value;$('fnd').textContent=+$('fn').value==1?_t('day'):_t('days')};
 function fill(o){$('fp').innerHTML=opts(o.v);$({side:'ks',main:'km',daily:'kd'}[o.k]).checked=true;$('fd').value=o.k=='main'?o.day:'';$('fh').value=o.k=='main'?o.time:'';$(o.rp=='w'?'rpw':'rpn').checked=true;$('wds').innerHTML=wdUI(o.wd||[]);$('frt').value=o.k=='daily'?o.time||'':'';$('fdl').value=o.dl||'';$('fdlt').value=o.dlt||'';$('frms').innerHTML=remUI(o.rem||[]);$('fn').value=o.n||1;$('fi').value=o.items.map(i=>i.t||i).join('\n');when();fxA()}
-function open(q){edit=q||null;auto=!q;$('dt').textContent=q?_t('Edit task'):_t('New task');$('hint').hidden=!!q;$('del').hidden=!q;$('tpb').hidden=!!q;$('tps').hidden=!q||!!q.g;$('ft').value=q?q.t:'';
+function openQ(q){edit=q||null;auto=!q;$('dt').textContent=q?_t('Edit task'):_t('New task');$('hint').hidden=!!q;$('del').hidden=!q;$('tpb').hidden=!!q;$('tps').hidden=!q||!!q.g;$('ft').value=q?q.t:'';
  fxT=!!q;if(q)$('fx').value=xpOf(q);
  fill(q?{...q,v:val(q)}:{v:openP?'p:'+openP:'b:'+(sel&&!isZone()?sel:S.at),k:'side',day:'',time:'',items:[]});
  BS.fat=bsOf(q);barUI('fat');$('fab').hidden=!!q?.g;$('flr').checked=!!q?.learn;lrnV();$('dlg').showModal();$('ft').focus()}
@@ -781,11 +781,11 @@ plnew(){const p={id:uid(),n:_t('Plan')+' '+(S.pl.length+1),d:'',it:[]};act(()=>S
 pldel(){const id=openPl;openPl=null;act(()=>{S.pl=S.pl.filter(p=>p.id!=id)},_t('Plan deleted'))},plpick:()=>pickQ(),pkno(){$('pkd').close()},
 plup(v){const l=plan().it;act(()=>{[l[v-1],l[v]]=[l[v],l[v-1]]})},pldown(v){const l=plan().it;act(()=>{[l[+v+1],l[v]]=[l[v],l[+v+1]]})},plrm(v){act(()=>plan().it.splice(v,1))},
 plgo(){const nx=pq(plan()).find(q=>!isDone(q));if(!nx||walking)return;sel=nx.p;walk()},
-hide(){shown=false;openP=null;openPl=null;plans=false;nextSel=null;if(!walking)sel=null;draw()},zone(v){sel=v;draw();$('panel').scrollTop=0},cancel(){if(openP)openP=null;else sel=null;draw()},walk,new(){open()},close(){for(const d of document.querySelectorAll('dialog[open]'))d.close()},
-edit(v){open(S.q.find(q=>q.id==v))},
+hide(){shown=false;openP=null;openPl=null;plans=false;nextSel=null;if(!walking)sel=null;draw()},zone(v){sel=v;draw();$('panel').scrollTop=0},cancel(){if(openP)openP=null;else sel=null;draw()},walk,new(){openQ()},close(){for(const d of document.querySelectorAll('dialog[open]'))d.close()},
+edit(v){openQ(S.q.find(q=>q.id==v))},
 // Postpone: dated quests and deadlines move to tomorrow, keeping their time
 tmrw(v){const q=S.q.find(q=>q.id==v);act(()=>{if(q.k=='main')q.day=plus(1);if(q.dl)q.dl=plus(1)},_t('Moved to tomorrow'))},
-oday(v){const q=S.q.find(q=>q.id==v);open(q);const f=$(q.k=='main'?'fd':'fdl');f?.focus();try{f?.showPicker()}catch{}},day(v){day=v;draw()},
+oday(v){const q=S.q.find(q=>q.id==v);openQ(q);const f=$(q.k=='main'?'fd':'fdl');f?.focus();try{f?.showPicker()}catch{}},day(v){day=v;draw()},
 del(){const id=edit.id;$('dlg').close();act(()=>{const g=goal(S.q.find(q=>q.id==id));S.q=S.q.filter(q=>q.id!=id);settle(g)},_t('Task deleted'))},
 undo(){if(prev){S=JSON.parse(prev);prev=null;fix();if(!P[S.at])S.at='house';save();draw()}$('toast').hidden=true},
 done(v){const q=S.q.find(q=>q.id==v),d=isDone(q),x=xpOf(q),l0=level(S.xp),l1=level(S.xp+x);
