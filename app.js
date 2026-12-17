@@ -881,7 +881,7 @@ nsave(v){const t=$('ntx').value.trim(),[k,...r]=v.split(':'),id=r.join(':');if(k
  async loutok(){if(getL(DK))await push();const t=getL(PK);try{if(t)await Cloud.untoken(t);await Cloud.out()}catch{}wipe()},
  ldel(){const g=me1()?.google;acDraw(`<h2>${_t('Delete your account?')}</h2><p class="warn">${_t('Your Questby game is deleted: quests, bosses, town, characters and achievements.')} <b>${_t('This cannot be undone.')}</b></p><ul class="chk">${drv()?chk('y','folder','<b>'+_t('Your photos and videos are not deleted.')+'</b> '+_t('They stay in your Google Drive, in the «Questby» folder. If you want to remove them, delete them from Drive.'))+chk('','phone',_t('The copies on this phone are deleted.')):chk('','phone',_t('Your photos and videos on this phone are deleted too.'))}</ul>${g?`<p class="muted">${_t('Google will ask you to confirm it’s you.')}</p>`:`<label>${_t('Write your password to confirm')}<input id="dpw" type="password" autocomplete="current-password"></label>`}<p id="derr" class="err" role="alert" hidden></p>
   <div class="row"><button type="button" class="alt" data-a="acx">${_t('Cancel')}</button><button type="button" class="go danger" data-a="ldelok">${_t('Delete for ever')}</button></div>`)},
- async ldelok(){const p=$('dpw')?.value,e=$('derr');try{await Cloud.remove(p);wipe()}catch(x){const m=authErr(x);if(m){e.textContent=m;e.hidden=false}}}});
+ async ldelok(){const p=$('dpw')?.value,e=$('derr');try{await Cloud.remove(p,frWipe);wipe()}catch(x){const m=authErr(x);if(m){e.textContent=m;e.hidden=false}}}});
 // --- Reminders: worked out from the dates, shown while the app is open and sent by push when it is closed ---
 const dur=m=>({10:'10 min',30:'30 min',60:_t('1 hour'),1440:_t('1 day'),2880:_t('2 days'),10080:_t('1 week')})[m];
 // Every reminder that falls between two moments: quests (their day and deadline), repeating quests, bosses and plans
@@ -1205,6 +1205,13 @@ const wkKey=()=>{const d=toD(plus(0));return plus(-((d.getDay()+6)%7))},COOP={x:
 const nick=u=>frS().nick[u]||FR.f.find(f=>f.u==u)?.n||FR.gnames[u]||'?',fLook=f=>People.ready(f?.look||People.PRE[0].o,fin());
 const rnd=(n,a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789')=>[...crypto.getRandomValues(new Uint32Array(n))].map(x=>a[x%a.length]).join('');
 const myUid=()=>Cloud.user?.uid;
+// Everything that comes from other players is cleaned before it is drawn: no characters that could break out of the
+// HTML or the drawings, sizes kept small, and only known kinds of things together. The rules check it too
+const clean=(v,d=0)=>d>8?null:typeof v=='string'?v.replace(/[<>"'`\\&]/g,'').slice(0,300):typeof v=='number'?(Number.isFinite(v)?v:0):typeof v=='boolean'?v
+ :Array.isArray(v)?v.slice(0,3000).map(x=>clean(x,d+1)):v&&typeof v=='object'?Object.fromEntries(Object.entries(v).slice(0,3000).map(([k,x])=>[clean(k),clean(x,d+1)])):null;
+const nm=(v,a,b,z)=>{v=Math.round(+v);return Number.isFinite(v)?Math.max(a,Math.min(b,v)):z};
+const cleanG=g=>{g=clean(g);if(!GK[g.kind])return null;g.mem=(g.mem||[]).filter(u=>typeof u=='string');g.inv=(g.inv||[]).filter(u=>typeof u=='string');g.x=[20,40,80].includes(g.x)?g.x:40;
+ if(g.kind=='wk')g.n=nm(g.n,1,14,3);if(g.kind.includes('boss')){g.max=nm(g.max,2,60,10);g.hp=nm(g.hp,0,g.max,g.max)}if(g.kind=='str')g.days=nm(g.days,3,60,7);return g};
 // Rewards from things done together: their own weekly cap, apart from playing alone
 function coopGive(x,c){const w=wkKey();if(S.cw?.w!=w)S.cw={w,x:0,c:0};x=Math.max(0,Math.min(x,COOP.x-S.cw.x));c=Math.max(0,Math.min(c,COOP.c-S.cw.c));S.cw.x+=x;S.xp+=x;c=coin(c);S.cw.c+=c;return{x,c}}
 // What friends may see. Private quests and bosses never go in
@@ -1223,16 +1230,16 @@ let frT=0;const frPubSoon=()=>{if(!linked()||visit)return;clearTimeout(frT);frT=
 async function frLoad(quiet){if(!linked()||FR.busy||visit)return;FR.busy=1;FR.err='';if(!quiet)draw();
  try{const{F,db,uid}=await Cloud.fs(),s=frS();await frPub();
   const ids=(await F.getDocs(F.collection(db,'friends',uid,'list'))).docs.map(d=>d.id);
-  FR.f=await Promise.all(ids.map(async u=>{try{return{u,...(await F.getDoc(F.doc(db,'card',u))).data()}}catch{return{u,n:'?'}}}));
-  await Promise.all(ids.map(async u=>{try{const p=await F.getDoc(F.doc(db,'pub',u));FR.pub[u]=p.exists()?p.data():null}catch{FR.pub[u]=null}}));
-  FR.rin=(await F.getDocs(F.collection(db,'req',uid,'in'))).docs.map(d=>({u:d.id,...d.data()}));
+  FR.f=await Promise.all(ids.map(async u=>{try{return{...clean((await F.getDoc(F.doc(db,'card',u))).data()||{}),u}}catch{return{u,n:'?'}}}));
+  await Promise.all(ids.map(async u=>{try{const p=await F.getDoc(F.doc(db,'pub',u));FR.pub[u]=p.exists()?clean(p.data()):null}catch{FR.pub[u]=null}}));
+  FR.rin=(await F.getDocs(F.collection(db,'req',uid,'in'))).docs.map(d=>({...clean(d.data()),u:d.id}));
   s.out=(s.out||[]).filter(o=>!ids.includes(o.u)&&Date.now()-o.at<30*864e5);
   const q=k=>F.getDocs(F.query(F.collection(db,'groups'),F.where(k,'array-contains',uid)));
-  FR.grp=(await q('mem')).docs.map(d=>({id:d.id,...d.data()}));FR.gin=(await q('inv')).docs.map(d=>({id:d.id,...d.data()}));
+  const gl=r=>r.docs.map(d=>{const g=cleanG(d.data());return g&&{...g,id:d.id}}).filter(Boolean);FR.grp=gl(await q('mem'));FR.gin=gl(await q('inv'));
   FR.gnames=Object.assign({},...FR.grp.map(g=>g.names||{}),...FR.gin.map(g=>g.names||{}));
   // Gifts go into your things; cheers and friends' news are shown once
-  for(const d of(await F.getDocs(F.collection(db,'gifts',uid,'in'))).docs){const x=d.data(),it=IT[x.item];if(it&&!has(x.item))own().i[x.item]=plus(0);else if(it)coin(Math.round(price(it)/2));if(it)flash('🎁 '+nick(x.from)+' '+_t('sent you a gift:')+' '+nameOf(it));await F.deleteDoc(d.ref)}
-  const ch=(await F.getDocs(F.collection(db,'cheers',uid,'in'))).docs;s.cheers=[...ch.map(d=>({...d.data(),id:d.id})),...(s.cheers||[])].slice(0,20);
+  for(const d of(await F.getDocs(F.collection(db,'gifts',uid,'in'))).docs){const x=clean(d.data()),it=IT[x.item];if(it&&!has(x.item))own().i[x.item]=plus(0);else if(it)coin(Math.round(price(it)/2));if(it)flash('🎁 '+nick(x.from)+' '+_t('sent you a gift:')+' '+nameOf(it));await F.deleteDoc(d.ref)}
+  const ch=(await F.getDocs(F.collection(db,'cheers',uid,'in'))).docs.filter(d=>CHE[d.data().k]);s.cheers=[...ch.map(d=>({...clean(d.data()),id:d.id})),...(s.cheers||[])].slice(0,20);
   for(const d of ch)await F.deleteDoc(d.ref);if(ch.length&&s.notif){const c=ch[0].data();if(CHE[c.k])flash(CHE[c.k][0]+' '+nick(c.from)+' '+CHE[c.k][1])}
   for(const f of FR.f){const ev=FR.pub[f.u]?.ev||[],nw=ev.filter(e=>e.at>(s.seen[f.u]||0));if(nw.length&&s.seen[f.u]&&s.notif)flash('👥 '+nick(f.u)+' '+evTxt(nw.at(-1)));s.seen[f.u]=Math.max(s.seen[f.u]||1,...ev.map(e=>e.at))}
   for(const g of FR.grp)grpCheck(g);FR.at=Date.now();save()}
@@ -1342,12 +1349,22 @@ async function gnewSave(){const d=$('xd').dataset,K=d.gk,t=$('gt2').value.trim()
  if(K.includes('boss')){const m=cl(n,2,60);Object.assign(g,{max:m,hp:m,mode:d.gm||'coop',hits:[],wk0:wkKey(),o:{s:Bosses.SHAPES[Math.random()*Bosses.SHAPES.length|0],th:Bosses.theme(t),c:Bosses.oldColour(t),f:fin(),tier:Bosses.tierOf(m)}})}
  if(K=='str')Object.assign(g,{days:cl(n,3,60),dd:{}});
  try{await F.addDoc(F.collection(db,'groups'),JSON.parse(JSON.stringify(g)));$('xd').close();frS().tab='tog';toast(_t('Invitation sent'));frLoad()}catch{toast(_t('Could not save it. Try again.'))}}
+// Deleting the account: every trace of the player in friends goes first. Each part is tried on its own
+async function frWipe({F,db,uid}){const s=S.fr||{},del=r=>F.deleteDoc(r).catch(()=>{}),all=async c=>(await F.getDocs(c).catch(()=>({docs:[]}))).docs;
+ if(s.code)await del(F.doc(db,'codes',s.code));for(const i of s.inv||[])await del(F.doc(db,'invites',i.t));
+ for(const d of await all(F.collection(db,'friends',uid,'list'))){await del(F.doc(db,'friends',d.id,'list',uid));await del(d.ref)}
+ for(const o of s.out||[])await del(F.doc(db,'req',o.u,'in',uid));
+ for(const c of['req','cheers','gifts'])for(const d of await all(F.collection(db,c,uid,'in')))await del(d.ref);
+ for(const d of await all(F.collection(db,'blocks',uid,'list')))await del(d.ref);
+ for(const k of['mem','inv'])for(const d of await all(F.query(F.collection(db,'groups'),F.where(k,'array-contains',uid)))){const g=d.data();
+  if(g.owner==uid)await del(d.ref);else await F.updateDoc(d.ref,k=='mem'?{mem:F.arrayRemove(uid)}:{inv:F.arrayRemove(uid)}).catch(()=>{})}
+ await del(F.doc(db,'pub',uid));await del(F.doc(db,'card',uid))}
 const fq=async f=>{try{return await f(await Cloud.fs())}catch(e){toast(_t('Could not reach your friends. Check your connection.'));throw e}};
 const ask=(t,go)=>xOpen(`<h2 class="mkh">${t}</h2><div class="row"><button class="alt" data-a="xclose">${_t('Cancel')}</button><button class="go danger" data-a="fok">${_t('Yes')}</button></div>`,okFn=go);let okFn=null;
 Object.assign(A,{fok(){$('xd').close();okFn?.();okFn=null},ftab(v){frS().tab=v;save();draw();$('panel').scrollTop=0},
  fcopy(){navigator.clipboard?.writeText(frS().code).then(()=>toast(_t('Code copied')),()=>{})},
  async fnewc(){const s=frS(),old=s.code;await fq(async({F,db})=>{s.code='';await frPub();if(old)await F.deleteDoc(F.doc(db,'codes',old)).catch(()=>{})});save();toast(_t('New code. The old one no longer works.'));draw()},
- async finv(){const tok=rnd(20,'abcdefghijkmnpqrstuvwxyz23456789');await fq(({F,db,uid})=>F.setDoc(F.doc(db,'invites',tok),{u:uid,n:selfN().slice(0,40),exp:F.Timestamp.fromMillis(Date.now()+864e5)}));
+ async finv(){const tok=rnd(20,'abcdefghijkmnpqrstuvwxyz23456789');await fq(({F,db,uid})=>F.setDoc(F.doc(db,'invites',tok),{u:uid,n:selfN().slice(0,40),exp:F.Timestamp.fromMillis(Date.now()+864e5)}));const s=frS();s.inv=[...(s.inv||[]).filter(i=>i.at>Date.now()-864e5),{t:tok,at:Date.now()}];save();
   const url=location.origin+location.pathname+'?inv='+tok;xOpen(`<h2 class="mkh">${_t('Invite link')}</h2><p class="muted" style="text-align:center">${_t('Whoever opens it becomes your friend. It works for 24 hours.')}</p><div class="qr" id="qr"></div><input class="lnk" readonly value="${esc(url)}" aria-label="${_t('Invite link')}"><div class="row"><button class="go" data-a="fshare" data-v="${esc(url)}">${_t('Share')}</button><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);qrDraw(url)},
  fshare(v){if(navigator.share)navigator.share({title:'Questby',text:_t('Be my friend in Questby'),url:v}).catch(()=>{});else navigator.clipboard?.writeText(v).then(()=>toast(_t('Link copied')),()=>{})},
  async facc(u){await fq(async({F,db,uid})=>{const b=F.writeBatch(db);b.set(F.doc(db,'friends',uid,'list',u),{at:Date.now()});b.set(F.doc(db,'friends',u,'list',uid),{at:Date.now()});await b.commit();await F.deleteDoc(F.doc(db,'req',uid,'in',u))});toast(_t('You are now friends'));frLoad()},
@@ -1383,7 +1400,7 @@ function qrDraw(url){const go=()=>{try{const q=qrcode(0,'M');q.addData(url);q.ma
  if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.integrity='sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';s.crossOrigin='anonymous';s.onload=go;document.head.append(s)}
 // Opening an invite link: become friends with whoever made it
 async function invCheck(){const tok=new URLSearchParams(location.search).get('inv');if(!tok||!/^[a-z0-9]{20}$/.test(tok))return;if(!linked()){sessionStorage.setItem('qb-inv',tok);return}history.replaceState(null,'',location.pathname);
- await fq(async({F,db,uid})=>{const d=await F.getDoc(F.doc(db,'invites',tok)).catch(()=>null);const i=d?.exists()&&d.data();if(!i)return toast(_t('This invite link has expired'));if(i.u==uid)return toast(_t('That is your own link'));
+ await fq(async({F,db,uid})=>{const d=await F.getDoc(F.doc(db,'invites',tok)).catch(()=>null);const i=d?.exists()&&clean(d.data());if(!i)return toast(_t('This invite link has expired'));if(i.u==uid)return toast(_t('That is your own link'));
   ask(_t('Become friends with')+' '+esc(i.n)+'?',()=>fq(async({F,db,uid})=>{const b=F.writeBatch(db);b.set(F.doc(db,'friends',uid,'list',i.u),{at:Date.now(),inv:tok});b.set(F.doc(db,'friends',i.u,'list',uid),{at:Date.now(),inv:tok});await b.commit();frS().tab='f';toast(_t('You are now friends with')+' '+i.n);A.tab('fr');frLoad()}))})}
 setTimeout(()=>{const p=sessionStorage.getItem('qb-inv');if(p&&linked()){history.replaceState(null,'','?inv='+p);sessionStorage.removeItem('qb-inv')}invCheck().catch(()=>{});if(linked()&&S.fr)frLoad(1)},2500);
 addEventListener('visibilitychange',()=>{if(!document.hidden&&linked()&&S.fr&&Date.now()-FR.at>5*6e4)frLoad(1)});

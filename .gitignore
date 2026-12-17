@@ -1,1 +1,21 @@
+# Firebase emulator logs
 *-debug.log
+
+# Private keys and secrets: never commit them. The service account goes only in the GitHub secret FIREBASE_SERVICE_ACCOUNT
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+*.pem
+*.key
+*.p12
+.env
+.env.*
+
+# Firebase CLI local state
+.firebase/
+.firebaserc.local
+
+# Tools and system files
+node_modules/
+.DS_Store
+Thumbs.db

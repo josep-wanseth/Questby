@@ -31,5 +31,6 @@ return{ready,init,
  token:(reg,vapidKey)=>go(async()=>{const m=await import(U('messaging'));const t=await m.getToken(m.getMessaging(fb),{vapidKey,serviceWorkerRegistration:reg});if(t)await F.setDoc(ref(),{tok:{[t]:Date.now()}},{merge:true});return t}),
  untoken:t=>go(()=>F.updateDoc(ref(),new F.FieldPath('tok',t),F.deleteField())),
  // Deleting asks who you are again first: Google in a window, email with the password. Then the game and the account go
- remove:pw=>go(async()=>{const u=auth.currentUser;if(isG(u))await A.reauthenticateWithPopup(u,new A.GoogleAuthProvider());else await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,pw));
-  await F.deleteDoc(ref());await A.deleteUser(u);user=null})}})();
+ remove:(pw,pre)=>go(async()=>{const u=auth.currentUser;if(isG(u))await A.reauthenticateWithPopup(u,new A.GoogleAuthProvider());else await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,pw));
+  // Before the game: everything about friends (code, profile, lists, requests, groups), so nothing of the player is left
+  if(pre)await pre({F,db,uid:u.uid});await F.deleteDoc(ref());await A.deleteUser(u);user=null})}})();
