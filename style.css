@@ -549,3 +549,11 @@ body.moving #world{margin-bottom:55vh}
 #pal .pmin svg{width:18px;height:18px}
 #pal.min{padding-bottom:4px}
 #pal.min>:not(.pmin){display:none}
+
+/* New version bar */
+#upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:8px 8px 8px 14px;border-radius:16px;background:var(--sur);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 8px 24px #0005;font-weight:700;font-size:14px}
+#upd button{min-height:36px;padding:0 12px}#upd .alt{width:36px;padding:0;display:grid;place-items:center}#upd svg{width:16px;height:16px}
+
+.fsh .fpl{margin-left:auto;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}.fsh .fpl svg{width:20px;height:20px}
+
+.clm{min-height:32px;padding:0 10px;font-size:13px;white-space:nowrap;animation:clmP 1.6s ease-in-out infinite}@keyframes clmP{50%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){.clm{animation:none}}

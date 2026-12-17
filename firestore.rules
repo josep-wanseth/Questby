@@ -92,8 +92,8 @@ service cloud.firestore {
     }
     match /gifts/{to}/in/{id} {
       allow read, delete: if me() == to;
-      allow create: if d().from == me() && friendOf(to) && only(['from', 'n', 'item', 'at'])
-        && str(d().item, 20) && str(d().n, 40);
+      allow create: if d().from == me() && friendOf(to) && only(['from', 'n', 'item', 'at', 'm'])
+        && str(d().item, 20) && str(d().n, 40) && (!('m' in d()) || str(d().m, 140));
     }
 
     // Suggestions: anyone can send one, signed in (in their own name) or not (with no name); no one can read them

@@ -1,6 +1,23 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Collect it in Tasks":"Recógelo en Tareas",
+"to collect":"por recoger",
+"Give a gift to":"Hacer un regalo a",
+"You pay it and it appears in their things. Then you can add a message.":"Lo pagas tú y le aparece en sus cosas. Después puedes añadir un mensaje.",
+"Message (optional)":"Mensaje (opcional)",
+"Write something to":"Escribe algo a",
+"Send gift":"Enviar regalo",
+"Add a friend":"Añadir un amigo",
+"No friends yet. Tap + to add one with a code or a link.":"Aún no tienes amigos. Toca + para añadir uno con un código o un enlace.",
+"Update Questby":"Actualiza Questby",
+"There is an important new version. Your game is saved: it only takes a second.":"Hay una versión nueva importante. Tu partida está guardada: solo tarda un segundo.",
+"Update":"Actualizar",
+"There is a new version of Questby":"Hay una versión nueva de Questby",
+"Shall we notify you?":"¿Te avisamos?",
+"Reminders for your tasks, cheers from friends and gifts, even with the app closed. You can change it in Settings.":"Recordatorios de tus tareas, ánimos de amigos y regalos, aunque la app esté cerrada. Puedes cambiarlo en Ajustes.",
+"Turn off notifications on this phone":"Apagar los avisos en este móvil",
+"Notifications are off on this phone":"Avisos apagados en este móvil",
 "Maker":"Solo para ti",
 "Every day this browser keeps a copy of your game as it was when the day began, the last 7. Go back to one if something went wrong.":"Cada día este navegador guarda una copia de tu partida tal como estaba al empezar el día; se quedan las 7 últimas. Vuelve a una si algo ha salido mal.",
 "No copies yet.":"Aún no hay copias.",
