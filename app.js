@@ -28,11 +28,11 @@ const dark=matchMedia('(prefers-color-scheme:dark)'),setAp=()=>{const r=document
 // Draws buildings, people and plots. Only when the town changes
 function sync(){P={};ids=Object.keys(S.b);for(const i of ids){const b=S.b[i],r=b.s/C|0;P[i]={...b,x:SL[b.s][0],y:SL[b.s][1],z:ZN[r<3?0:r<6?1:2]}}
  const occ=ids.map(i=>P[i].s),cl=Worlds.clear(S.map,occ);if(cl!=S.map)S.map=cl;RD=Worlds.roads(S.map,occ,S.b.house?.s);
- const k=JSON.stringify([S.b,S.pp,S.fi,S.be,wxLook(),S.map,S.brg,Worlds.light(wxLook(),isDark()),placing]);if(k==drawn)return;drawn=k;paint();const by=[...ids].sort((a,b)=>P[a].y-P[b].y);
+ const hd=dmReady?hidAt():null,k=JSON.stringify([S.b,S.pp,S.fi,S.be,wxLook(),S.map,S.brg,Worlds.light(wxLook(),isDark()),placing,hd]);if(k==drawn)return;drawn=k;paint();const by=[...ids].sort((a,b)=>P[a].y-P[b].y);
  $('blds').innerHTML=[...Worlds.things(wxLook(),S.map,night(),S.be,RD),...by.map(i=>[P[i].y,`<g transform="translate(${P[i].x} ${P[i].y-19})scale(.8)">${Buildings.draw(houseOf(P[i]),night())}</g>`]),...(placing!=null?[[SL[placing][1],ghost(SL[placing])]]:[])].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
  $('folk').innerHTML=by.map(i=>S.pp.filter(p=>p.b==i).slice(0,4).map((p,n)=>`<g transform="translate(${P[i].x+[-50,50,-78,78][n]} ${P[i].y+8})scale(.56)">${People.g(People.ready(lookOf(p),fin()),true)}</g>`).join('')).join('');
  const pos=([x,y],dy)=>`left:${x/W*100}%;top:${(y+dy)/H*100}%`;
- $('pins').innerHTML=by.map(i=>`<button class="pin" id="pin-${i}" data-a="pick" data-v="${i}" style="${pos(SL[P[i].s],28)}"></button>`).join('')+free().filter(s=>s!=placing).map(s=>`<button class="plot" data-a="plot" data-v="${s}" aria-label="${_t('Free plot')}" style="${pos(SL[s],-32)}"><i>${I('plus')}</i></button>`).join('')}
+ $('pins').innerHTML=by.map(i=>`<button class="pin" id="pin-${i}" data-a="pick" data-v="${i}" style="${pos(SL[P[i].s],28)}"></button>`).join('')+free().filter(s=>s!=placing).map(s=>`<button class="plot" data-a="plot" data-v="${s}" aria-label="${_t('Free plot')}" style="${pos(SL[s],-32)}"><i>${I('plus')}</i></button>`).join('')+(hd&&P[hd.b]?`<button class="hid" data-a="hid" aria-label="${_t('Something is hiding here')}" style="${pos([P[hd.b].x+62,P[hd.b].y],-2)}">${People.svg(People.ready({pet:hd.k},fin()))}</button>`:'')}
 $('world').innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><g id="bg"></g><g id="grid"></g><path id="way" fill="none" stroke="var(--way)" stroke-width="8" stroke-dasharray="18 14"/><g id="blds"></g><g id="folk"></g><g id="me"></g><g id="tint"></g></svg><div id="pins"></div>`;$('world').style.aspectRatio=W+'/'+H;
 // Applies the chosen design (S.ui): map world, font, colour, buttons, markers and icons
 let world='';
@@ -204,7 +204,7 @@ const ACH=[{n:_t('First step'),d:_t('Complete a quest'),m:1,f:total},{n:_t('On t
 function dayName(s){const d=Math.round((toD(s)-toD(plus(0)))/864e5);return d==0?_t('Today'):d==1?_t('Tomorrow'):d==-1?_t('Yesterday'):toD(s).toLocaleDateString(I18n.lang,{weekday:'short',day:'numeric',month:'short'})}
 let noteQ=null;
 function toast(m,undo){clearTimeout(tt);const t=$('toast'),n=noteQ;noteQ=null;t.innerHTML=`<span>${esc(m)}</span>`+(n?`<button data-a="note" data-v="q:${n}">${_t('Add a note')}</button>`:'')+(undo?('<button data-a="undo">'+_t('Undo')+'</button>'):'<span></span>');t.hidden=false;tt=setTimeout(()=>t.hidden=true,n?8000:undo?6000:3500)}
-function act(fn,msg){prev=JSON.stringify(S);const w0=S.wc||0;fn();fix();if(typeof msg=='function')msg=msg();if((S.wc||0)>w0&&msg)msg+=_t('. You earn a streak freeze');const nw=ACH.filter(a=>!S.ach.includes(a.n)&&a.f()>=a.m).map(a=>a.n);S.ach.push(...nw);if(nw.length)coin(nw.length*CO.medal);save();draw();if(msg)toast(msg+(nw.length?(_t('. Achievement:')+' ')+nw.join(', '):''),true)}
+function act(fn,msg){prev=JSON.stringify(S);const w0=S.wc||0;fn();fix();if(dmReady&&S.dm)dmCount();if(typeof msg=='function')msg=msg();if((S.wc||0)>w0&&msg)msg+=_t('. You earn a streak freeze');const nw=ACH.filter(a=>!S.ach.includes(a.n)&&a.f()>=a.m).map(a=>a.n);S.ach.push(...nw);if(nw.length)coin(nw.length*CO.medal);save();draw();if(msg)toast(msg+(nw.length?(_t('. Achievement:')+' ')+nw.join(', '):''),true)}
 // Closes a challenge when no steps are left
 function settle(g){if(!g||g.done)return;const l=steps(g);if(!l.length){S.g=S.g.filter(x=>x!=g);openG=null;return}
  if(l.every(isDone)){const l0=level(S.xp);g.done=plus(0);g.won=g.x??200;g.wa=share(g.won,atsOf(g),g.sp);S.xp+=g.won;give(g.wa);
@@ -281,7 +281,7 @@ who(){const x=S.pp.find(p=>p.id==openP),l=S.q.filter(q=>q.who==x.id&&!isDone(q)&
  return`<div class="top"><button class="alt" data-a="cancel">${_t('Back|return')}</button><button class="alt" data-a="editp" data-v="${x.id}">${_t('Edit person')}</button></div><div class="who">${svgP(x)}<div><h2>${esc(x.n)}</h2><p class="muted">${x.r?esc(x.r)+'. ':''}${_t('Lives in')} ${esc(P[x.b].n)}.${bdOk(x.bd)?`<br>🎂 ${new Date(2000,x.bd.m-1,x.bd.d).toLocaleDateString(I18n.lang,{day:'numeric',month:'long'})}${ageIn(x,new Date().getFullYear())?' · '+ageIn(x,new Date().getFullYear())+' '+_t('years old this year'):''}`:''}</p></div></div>${l.length?l.map(q=>card(q,true,false)).join(''):`<p class="muted" style="margin-top:14px">${_t('You have nothing pending with')} ${esc(x.n)}.</p>`}<div class="row"><button class="go" data-a="new">${_t('New quest with')} ${esc(x.n)}</button></div>`},
 zone(){const z=sel,l=ids.filter(i=>P[i].z==z);return`<div class="top"><div><h2>${_t('Going to:')} ${z}</h2><p class="muted">${mis(l.flatMap(at).length)} ${_t('in this area. Choose the first stop.')}</p></div><button class="alt" data-a="cancel">${_t('Back|return')}</button></div>`+l.filter(i=>at(i).length).map(i=>`<div class="top"><h3>${esc(P[i].n)}</h3><button class="alt" data-a="pick" data-v="${i}">${_t('See route')}</button></div>${at(i).map(q=>card(q,false,false)).join('')}`).join('')},
 list(){const o=S.q.filter(q=>!isDone(q)&&!locked(q));
- return`<h2>${_t('Quests')}</h2><p class="muted">${o.length?mis(o.length)+(' '+_t('to do')):_t('All done. Create another with the + button.')}</p><div class="fsel"><label class="msr">${I('search')}<input id="qs" type="search" autocomplete="off" placeholder="${_t('Search…')}" aria-label="${_t('Search quests')}" value="${esc(FQ.s)}"></label><button class="alt" data-a="qf" aria-haspopup="dialog">${I('filter')}${fOn()?_t('Filters')+' · '+fOn():_t('All|filter')}</button></div><div id="qres">${qres()}</div>`},
+ return`${dmCard()}<h2>${_t('Quests')}</h2><p class="muted">${o.length?mis(o.length)+(' '+_t('to do')):_t('All done. Create another with the + button.')}</p><div class="fsel"><label class="msr">${I('search')}<input id="qs" type="search" autocomplete="off" placeholder="${_t('Search…')}" aria-label="${_t('Search quests')}" value="${esc(FQ.s)}"></label><button class="alt" data-a="qf" aria-haspopup="dialog">${I('filter')}${fOn()?_t('Filters')+' · '+fOn():_t('All|filter')}</button></div><div id="qres">${qres()}</div>`},
 cal(){const b=toD(day),mon=-((b.getDay()+6)%7),w=[...Array(7)].map((_,i)=>plus(mon+i,b)),on=d=>S.q.filter(q=>q.k=='main'&&q.day==d||q.dl==d||wkly(q)&&q.wd.includes(toD(d).getDay())).sort(ord),l=on(day);
  return`<div class="top"><h2 style="text-transform:capitalize">${b.toLocaleDateString(I18n.lang,{month:'long',year:'numeric'})}</h2><div><button class="alt" data-a="day" data-v="${plus(-7,b)}" aria-label="${_t('Previous week')}">‹</button> <button class="alt" data-a="day" data-v="${plus(7,b)}" aria-label="${_t('Next week')}">›</button></div></div>
  <div class="week">${w.map(d=>`<button data-a="day" data-v="${d}" aria-pressed="${d==day}" aria-label="${dayName(d)}, ${mis(on(d).length)}">${(ES?'LMXJVSD':'MTWTFSS')[(toD(d).getDay()+6)%7]}<b>${toD(d).getDate()}</b>${on(d).slice(0,3).map(()=>'<i></i>').join('')}</button>`).join('')}</div>
@@ -292,7 +292,7 @@ hero(){if(hset)return`<div class="sth"><button class="alt" data-a="setb" aria-la
  <h3>${_t('Map size')}</h3><p class="muted">${_t('A smaller map runs better on slow phones.')}</p><div class="cho">${Worlds.SZ.map((r,i)=>`<button type="button" data-a="msz" data-v="${r}" aria-pressed="${r==Worlds.SR}">${[_t('Small'),_t('Medium size'),_t('Large')][i]} <small>${r*C} ${_t('plots')}</small></button>`).join('')}</div>
  ${apSet()}${wxBox()}${langs()}${acct()}${photoBox()}${ntfBox()}<h3>${_t('Your birthday')}</h3><p class="muted">${_t('It shows in your streak calendar.')}</p>${bdIn('s',S.bd)}<h3>${_t('Data')}</h3><p class="muted">${_t('Save a copy of your game in a file, to keep it safe or take it to another phone.')}</p><div class="row"><button class="alt" data-a="bkup">${_t('Save a copy')}</button><label class="alt" for="bkf">${_t('Load a copy')}</label><input type="file" id="bkf" accept=".json,application/json" hidden></div>${S.ex?`<p class="muted" style="margin-top:12px">${_t('You are seeing sample quests and progress.')}</p>`:''}<div class="row"><button class="alt" data-a="zero">${_t('Start from scratch')}</button><button class="alt" data-a="demo">${_t('Load sample')}</button></div>`;
  const L=level(S.xp),K=S.g.filter(g=>g.learn&&!g.done),W=learned(),dt=d=>toD(d).toLocaleDateString(I18n.lang,{day:'numeric',month:'short',year:'numeric'});
- return`<div class="mA"><div class="stg"><i class="gr"></i>${svgH(L,{p:'wave',m:'happy'})}${S.pet?`<span class="spet">${People.svg(petO())}</span>`:''}<button class="av" data-a="av" aria-label="${_t('Change avatar')}">${svgA()}</button><button class="alt tag" data-a="sett">${I('sets')}${_t('Settings')}</button></div>
+ return`<div class="mA"><div class="stg"><i class="gr"></i>${svgH(L,{p:'wave',m:'happy'})}${S.pet?`<button type="button" class="spet" data-a="pat" aria-label="${_t('Pet your pet')}">${People.svg(petO())}</button>`:''}<button class="av" data-a="av" aria-label="${_t('Change avatar')}">${svgA()}</button><button class="alt tag" data-a="sett">${I('sets')}${_t('Settings')}</button></div>
  <div class="info"><h2>${esc(selfN())}</h2><p>${_t('Level')} ${L} · ${200-S.xp%200} ${_t('XP to level up')}</p><div class="bar"><i style="width:${S.xp%200/2}%"></i></div></div>
  <div class="chips"><div><b>${S.xp}</b>${_t('total XP')}</div><div><b>${beat()}</b>${beat()==1?_t('boss defeated'):_t('bosses defeated')}</div><div><b>${total()}</b>${_t('completed')}</div><div><b>${wcs()}</b>${_t('Streak freezes')}</div></div>
  <div class="rw"><button class="alt" data-a="av">${_t('Change avatar')}</button><button class="alt" data-a="self">${_t('Change character')}</button><button class="alt" data-a="pet">${S.pet?_t('Change pet'):_t('Choose a pet')}</button><button class="alt" data-a="collo">🎒 ${_t('Collection')} · ${ITEMS.filter(x=>has(x.id)).length}/${ITEMS.length}</button></div></div>
@@ -415,7 +415,7 @@ $('f').onsubmit=e=>{e.preventDefault();const raw=$('ft').value.trim();if(!raw)re
  const rp=k=='daily'?rpv():'n',wd=[...$('wds').querySelectorAll('[aria-pressed=true]')].map(b=>+b.dataset.v),dl=k!='daily'?$('fdl').value:'';
  if(!edit?.g&&!spOk(BS.fat))return spBad('fat');
  const o={t:auto?parse(raw).t:raw,...(edit?.g?{}:{ats:BS.fat.ats,sp:spOut(BS.fat),learn:k!='daily'&&$('flr').checked?1:0}),...unval($('fp').value),x:num($('fx').value,5,500,30),k,n:k=='daily'?num($('fn').value,1,30,1):1,rp,wd:rp=='w'?(wd.length?wd:[new Date().getDay()]):[],day:k=='main'?$('fd').value:'',time:k=='main'?$('fh').value:k=='daily'?$('frt').value:'',dl,dlt:dl?$('fdlt').value:'',rem:remOf($('frm')),items:lines().map(t=>({t,d:!!old.find(i=>i.t==t)?.d}))};
- const id=edit?.id;$('dlg').close();act(()=>{id?Object.assign(S.q.find(q=>q.id==id),o):S.q.push({id:uid(),done:'',...o})},id?_t('Quest updated'):(_t('New quest at')+' ')+P[o.p].n)};
+ const id=edit?.id;$('dlg').close();act(()=>{id?Object.assign(S.q.find(q=>q.id==id),o):(S.q.push({id:uid(),done:'',...o}),setTimeout(()=>dmHit('newq')))},id?_t('Quest updated'):(_t('New quest at')+' ')+P[o.p].n)};
 
 // --- Your own quest templates: saved from a quest, used to fill a new one ---
 const TPF=['t','p','who','k','n','rp','wd','time','dlt','x','ats','sp','learn','rem'];
@@ -983,7 +983,7 @@ function shopDraw(keep){const P=shopPages(),d=$('shp'),sc=d.querySelector('.pgs'
  <div class="pgs">${P.map(([k,n,h])=>`<section class="pg" aria-label="${n}">${h}</section>`).join('')}</div>`;
  const pg=d.querySelector('.pgs');if(keep){pg.scrollLeft=sc;d.querySelectorAll('.pg').forEach((p,i)=>p.scrollTop=tops[i]||0)}else requestAnimationFrame(()=>pg.scrollLeft=shopPg*pg.clientWidth);
  pg.onscroll=()=>{const i=Math.round(pg.scrollLeft/pg.clientWidth);if(i!=shopPg){shopPg=i;d.querySelectorAll('.stb button').forEach((b,j)=>{b.setAttribute('aria-selected',j==i);if(j==i)b.scrollIntoView({block:'nearest',inline:'center'})})}}}
-const shopOpen=pg=>{if(pg!=null)shopPg=pg;S.seen??={};S.seen.shop=plus(0);save();shopDraw();if(!$('shp').open)$('shp').showModal()};
+let shopOpen=pg=>{if(pg!=null)shopPg=pg;S.seen??={};S.seen.shop=plus(0);save();shopDraw();if(!$('shp').open)$('shp').showModal()};
 // The buy window: the thing in big, its rarity and price. A pet asks for its drawing style
 function buyOpen(id,st){const x=IT[id];if(!x)return;const sp=SURP.has(id)&&!has(id),hv=has(id),e=EARN[id];
  if(x.k=='pet'&&hv&&st==null)st=Object.keys(STT).find(f=>!hasSt(x.pet,f));
@@ -1027,6 +1027,27 @@ function collUse(id){const x=IT[id];if(!x||!has(id))return;const on=isOn(x);
   x.k=='deco'?_t('Place it in Decorate'):on?_t('Taken off'):_t('Now wearing:')+' '+nameOf(x));collOpen(1)}
 Object.assign(A,{coll(v){collUse(v)},collo(){collOpen()},coff(){act(()=>{S.ws=null;if(S.pet?.sk){delete S.pet.sk;if(!S.pet.k)S.pet=null}},_t('Skin taken off'));collOpen(1)},
  tiop(v){const[k,c]=v.split(/:(.*)/);act(()=>{S.pet.so={...(S.pet.so||{}),[k]:c}});collOpen(1)}});
+var dmReady=false;
+// --- Daily missions: 5 small app tasks a day, chosen the same way all day. They are ticked by themselves (no notes), pay 5 coins each
+// outside the daily cap, and doing all five pays 15 more and, in the season, a star ---
+const DM={q1:_t('Complete a quest'),q3:_t('Complete 3 quests'),visit:_t('Visit any building on the map'),pet:_t('Pet your pet in Character'),animal:_t('Find the animal hiding in your town'),
+ gift:_t('Open the gift of the day'),shop:_t('Have a look at the shop'),newq:_t('Create a new quest'),deco:_t('Decorate your town'),coll:_t('Look at your collection')};
+const DMC={each:5,all:15};
+function dmDay(){const t=plus(0);if(S.dm?.d!=t){const l=Object.keys(DM).filter(k=>k!='pet'||S.pet);S.dm={d:t,ids:pickN(l,5,'dm'+t),done:{}}}return S.dm}
+function flash(t){let e=$('dmf');if(!e){e=document.createElement('div');e.id='dmf';e.className='dmf';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),2800)}
+function dmHit(id){const m=dmDay();if(!m.ids.includes(id)||m.done[id])return;m.done[id]=1;coin(DMC.each);let t='☀️ '+DM[id]+' · +'+DMC.each+' 🪙';
+ if(m.ids.every(i=>m.done[i])){coin(DMC.all);if(inSea())S.ss=(S.ss||0)+1;t='☀️ '+_t('All daily missions done!')+' +'+DMC.all+' 🪙'+(inSea()?' · +1 ⭐':'')}
+ save();flash(t);setTimeout(()=>{sync();draw()})}
+function dmCount(){const n=(S.dh?.[plus(0)]||[]).length;if(n>=1)dmHit('q1');if(n>=3)dmHit('q3')}
+// Where the hidden animal is today: next to one of your buildings, a different pet each day
+function hidAt(){const m=dmDay();if(!m.ids.includes('animal')||m.done.animal||!ids.length)return null;const h=hsh('h'+m.d),b=ids[h%ids.length],pk=Object.keys(Pets.PETS);return{b,k:pk[(h>>>4)%pk.length]}}
+function dmCard(){const m=dmDay(),n=m.ids.filter(i=>m.done[i]).length,all=n==m.ids.length,go={pet:['tab','hero'],shop:['shop',''],coll:['collo',''],deco:['deco','']};
+ return`<div class="dmc"><div class="dmh"><b>☀️ ${_t('Daily missions')}</b><span>${n}/${m.ids.length}</span></div><div class="bar"><i style="width:${n/m.ids.length*100}%"></i></div>
+ <ul>${m.ids.map(i=>`<li class="${m.done[i]?'ok':''}"><i>${m.done[i]?'✓':''}</i><span>${DM[i]}</span>${m.done[i]?`<small>+${DMC.each} 🪙</small>`:i=='gift'?`<button class="go" data-a="gift">🎁 ${_t('Open')}</button>`:go[i]?`<button class="alt" data-a="${go[i][0]}" data-v="${go[i][1]}">${_t('Go')}</button>`:`<small>+${DMC.each} 🪙</small>`}</li>`).join('')}</ul>
+ <p class="muted">${all?_t('All done! Come back tomorrow for new ones.'):`${_t('All five:')} +${DMC.all} 🪙${inSea()?' · +1 ⭐':''}`}</p></div>`}
+Object.assign(A,{gift(){const m=dmDay();if(m.done.gift)return;const g=3+hsh('g'+m.d)%8;coin(g);flash('🎁 +'+g+' 🪙');setTimeout(()=>dmHit('gift'),900)},
+ pat(){flash('❤️ '+_t('Your pet is happy'));dmHit('pet')},hid(){const h=hidAt();if(!h)return;dmHit('animal');toast(_t('You found it!')+' '+Pets.PETS[h.k].n)}});
+{const pk=A.pick;A.pick=v=>{pk(v);dmHit('visit')};dmReady=true;sync();const so=shopOpen;shopOpen=p=>{so(p);dmHit('shop')};const co=A.collo;A.collo=()=>{co();dmHit('coll')};const dd=A.ddone;A.ddone=()=>{const u=undo.length;dd();if(u)dmHit('deco')}}
 draw();look(P[S.at].x,P[S.at].y);start();
 const repaint=()=>{sync();draw()};setInterval(sync,300000);dark.addEventListener('change',repaint);new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }
