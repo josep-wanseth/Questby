@@ -13,7 +13,7 @@
 <script>{let a='dark';try{a=JSON.parse(localStorage.getItem('sidequest'))?.ap||a}catch{}if(a!='auto')document.documentElement.dataset.theme=a}</script>
 </head>
 <body data-tab="map">
-<header><button id="avh" data-a="tab" data-v="hero" aria-label="My character"></button><h1>SideQuest</h1><div class="lv"><div><span id="lvt"></span><span id="lvx"></span></div><div class="bar"><i id="lvb"></i></div></div></header>
+<header><button id="avh" data-a="tab" data-v="hero" aria-label="My character"></button><h1>SideQuest</h1><div class="lv"><div><span id="lvt"></span><span id="lvx"></span></div><div class="bar"><i id="lvb"></i></div></div><button id="coh" class="coh" data-a="shop" aria-label="Coins: open the shop"></button></header>
 <main>
 <div id="mw"><div id="map" aria-label="Town map"><div id="world"></div></div>
 <div id="tbar"><button id="plb" data-a="plans"></button><button id="dcb" data-a="deco"></button><button data-a="menu" id="mk" aria-expanded="false" aria-controls="menu"></button></div><div id="wxl" aria-hidden="true"></div><button id="wxb" data-a="wx" hidden></button><div id="zm"><button data-a="zin" id="zin"></button><button data-a="zout" id="zout"></button></div>
@@ -102,6 +102,7 @@
 <dialog id="ld" class="login" aria-label="Sign in"></dialog>
 <dialog id="ad" class="acd" aria-label="Account"></dialog>
 <dialog id="xd" class="xsh" aria-label="Notice"></dialog>
+<dialog id="shp" aria-label="Shop"></dialog>
 <dialog id="bard" aria-labelledby="bart"><form id="barf"><h2 id="bart">Your attributes</h2><p class="muted">Each one is a bar that goes up with the quests and challenges you choose. Tap the colour to change it.</p>
 <div id="barl"></div><button type="button" class="alt" id="badd" data-a="badd">Add attribute</button><p class="warn" id="bgone" hidden></p>
 <div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button class="go">Save</button></div></form></dialog>
@@ -112,7 +113,7 @@
 <script src="buildings.js"></script>
 <script src="worlds.js"></script>
 <script src="theme.js"></script>
-<script src="pets.js"></script>
+<script src="pets.js"></script><script src="skins.js"></script>
 <script src="people.js"></script>
 <script src="avatar.js"></script>
 <script src="bosses.js"></script>

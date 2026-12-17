@@ -21,8 +21,10 @@ const old2new=s=>(2+(s/4|0))*C+1+s%4;
 const PC=[['w',_t('Water'),'ground'],['s',_t('Sand'),'ground'],['n',_t('Snow'),'ground'],['r',_t('Path'),'ground'],['m',_t('Mountain'),'ground'],['T',_t('Forest'),'ground'],
  ['t',_t('Tree'),'nature'],['f',_t('Flowers'),'nature'],['g',_t('Vegetable patch'),'nature'],
  ['h',_t('Little house'),'town'],['q',_t('Park'),'town'],['v',_t('Fence'),'town'],['l',_t('Street lamp'),'town'],['b',_t('Bench'),'town'],
- ['P',_t('Penguin'),'animals'],['Q',_t('Emperor penguin'),'animals'],['R',_t('Baby penguin'),'animals'],['d',_t('Duck'),'animals'],['u',_t('Bunny'),'animals'],['o',_t('Fox'),'animals']];
-const GR={ground:_t('Terrain'),bridges:_t('Bridges'),nature:_t('Nature'),town:_t('Town'),animals:_t('Animals')};
+ ['P',_t('Penguin'),'animals'],['Q',_t('Emperor penguin'),'animals'],['R',_t('Baby penguin'),'animals'],['d',_t('Duck'),'animals'],['u',_t('Bunny'),'animals'],['o',_t('Fox'),'animals'],
+ ['K',_t('Statue'),'town'],['W',_t('Well'),'town'],['I',_t('Ice-cream cart'),'town'],
+ ['X',_t('Christmas tree'),'xmas'],['Y',_t('Snowman'),'xmas'],['J',_t('Presents'),'xmas'],['Z',_t('Fairy lights'),'xmas']];
+const GR={ground:_t('Terrain'),bridges:_t('Bridges'),nature:_t('Nature'),town:_t('Town'),animals:_t('Animals'),xmas:_t('Christmas')};
 const isW=k=>k=='w'||k=='d',isS=k=>k=='s',isN=k=>'nPQR'.includes(k),SOFT='.tTfg';
 const buildable=(M,s)=>siteT(s).every(t=>SOFT.includes(M[t]));
 // Buildings sit on bare ground: soft things under them go away
@@ -97,6 +99,16 @@ function thing(k,x,y,i,f,M,t,night,be){const tr=(a,b,s)=>f=='islands'?palm(a,b,s
   return G(x,y+12,1,(l?rl(-35,0,0,0):'')+(a?rl(0,0,35,0):'')+(up?rl(0,-35,0,0):'')+(dn?rl(0,0,0,35):'')+(!l&&!a&&!up&&!dn?rl(-22,0,22,0)+pt(-22,0)+pt(22,0):'')+pt(0,0))}
  case'l':return G(x,y+16,1,O(0,2,9,v('shadow'),3)+R(-2.5,-50,5,52,'#3d4256',2)+R(-8,-58,16,10,'#3d4256',3)+R(-5,-55,10,6,night?'#ffe07a':'#fff4c4',2)+(night?O(0,-52,22,'#ffe07a',22,'opacity=".25"'):''));
  case'b':return G(x,y+12,1,O(0,2,20,v('shadow'),4)+R(-18,-14,36,6,v('wood'),2)+R(-18,-24,36,6,v('wood'),2)+R(-15,-9,4,10,v('wood2'))+R(11,-9,4,10,v('wood2')));
+ // From the shop. Christmas: tree, snowman, presents and fairy lights (they glow at night). Town: statue, well, ice-cream cart
+ case'X':{const b=['#ffd34d','#e2476f','#7db8ff','#fff'],gl=night?' opacity=".95"':'';return G(x,y+14,1,O(0,2,22,v('shadow'),5)+R(-4,-10,8,12,'#7a4a2c',2)+D('M-24-8L0-30L24-8z','#2f8a4a')+D('M-20-24L0-46L20-24z','#37a05a')+D('M-15-40L0-60L15-40z','#45b56a')+D('M0-60L15-40H6z','#2f8a4a')
+  +[[-12,-12],[8,-14],[-6,-28],[9,-30],[-3,-44],[15,-12]].map(([a,b2],j)=>O(a,b2,2.4,b[j%4],2.4,gl)+(night?O(a,b2,5,b[j%4],5,'opacity=".25"'):'')).join('')+D('M0-69l2.4 5 5.4.6-4 3.6 1.1 5.3L0-57.4l-4.9 2.9 1.1-5.3-4-3.6 5.4-.6z','#ffd34d'))}
+ case'Y':return G(x,y+14,1,O(0,2,16,v('shadow'),4)+O(0,-10,15,'#f4f7ff',12)+O(0,-30,11,'#fff',10)+O(-4,-33,1.6,'#2a2140')+O(4,-33,1.6,'#2a2140')+D('M0-29l9 2-9 2z','#ff8a3d')+R(-11,-22,22,5,'#d8343a',2.5)+R(4,-20,5,10,'#d8343a',2)+R(-8,-44,16,5,'#2a2140',1)+R(-5,-55,10,12,'#2a2140',2)+[-12,-6].map(b2=>O(0,b2,1.7,'#2a2140')).join('')+ln('M-12-14l-12-9M12-14l12-9','#7a4a2c',2.4))
+ case'J':return G(x,y+14,1,O(0,2,22,v('shadow'),5)+[[-11,-14,16,14,'#d8343a','#ffd34d'],[6,-20,14,20,'#2f8a4a','#fff'],[-3,-28,12,11,'#7db8ff','#e2476f']].map(([a,b2,w,h,c,r])=>R(a-w/2,b2,w,h,c,2)+R(a-1.5,b2,3,h,r)+R(a-w/2,b2+h/2-1.5,w,3,r)+D(`M${a} ${b2}q-6-6-6 0zM${a} ${b2}q6-6 6 0z`,r)).join(''))
+ case'Z':{const c=['#ffd34d','#e2476f','#7db8ff','#5bd17a','#ff8a3d'];return G(x,y+14,1,O(-24,2,5,v('shadow'),2)+O(24,2,5,v('shadow'),2)+R(-26,-40,4,42,'#5a4a6e',2)+R(22,-40,4,42,'#5a4a6e',2)+ln('M-24-37Q0-22 24-37','#3a3050',1.6)
+  +[...Array(7)].map((_,j)=>{const t=(j+1)/8,a=-24+48*t,b2=-37+30*t*(1-t)*2;return O(a,b2+3,2.6,c[j%5],3.2)+(night?O(a,b2+3,6,c[j%5],6,'opacity=".3"'):'')}).join(''))}
+ case'K':return G(x,y+14,1,O(0,2,20,v('shadow'),5)+R(-15,-14,30,14,'#b9b4cc',2)+R(-17,-18,34,5,'#d6d2e4',2)+O(0,-42,8,'#e0b52f',8)+D('M-9-19q0-16 9-16t9 16z','#e0b52f')+D('M8-30l9-12','none','stroke="#e0b52f" stroke-width="4.5" stroke-linecap="round"')+D('M17-42l2-6 2 6 6 0-5 3 2 6-5-4-5 4 2-6-5-3z','#ffd34d')+O(-3,-45,2.4,'#fff3c4',2.4,'opacity=".7"'))
+ case'W':return G(x,y+14,1,O(0,2,20,v('shadow'),5)+O(0,-8,17,'#8d86a6',7)+R(-17,-18,34,10,'#a7a0bf')+O(0,-18,17,'#c3bdd6',7)+O(0,-18,12,'#3a4a8a',4.5)+R(-16,-46,4,30,'#7a4a2c',1.5)+R(12,-46,4,30,'#7a4a2c',1.5)+D('M-21-44L0-58L21-44z','#d8452b')+R(-2,-44,4,14,'#c9c3d9')+R(-3,-32,6,6,'#7a4a2c',1))
+ case'I':return G(x,y+14,1,O(0,2,24,v('shadow'),5)+O(-12,-2,6,'#3a3050',6)+O(12,-2,6,'#3a3050',6)+R(-20,-24,40,20,'#fff',4)+R(-20,-14,40,4,'#ff8dc1')+R(-2,-50,3,26,'#8d86a6')+D('M-20-50Q0-64 20-50z','#ff8dc1')+D('M-12-52Q-6-60 0-52M0-52Q6-60 12-52','none','stroke="#fff" stroke-width="2"')+O(-10,-28,4.5,'#ffd34d',4)+O(-4,-29,4.5,'#ff8dc1',4)+O(2,-28,4.5,'#9be0c0',4))
  default:return ANI[k]?G(x,y0-4,1,bob(ANI[k]())):''}}
 
 // A tile with its outer corners rounded: a corner is round when neither neighbour on that side is of the same kind
@@ -140,7 +152,7 @@ function bridges(M,Rd,brg={}){let g='';const done=new Set;for(const t of Rd){if(
 const brIcon=br=>`<svg viewBox="-38 -50 76 76" aria-hidden="true"><rect x="-34" y="-30" width="68" height="52" rx="12" fill="var(--water)"/><g transform="translate(0 -4)scale(.62)">${piece(br,0,0,1,1)}</g></svg>`;
 // The objects, each with the y it stands on, to be mixed and sorted with the buildings
 // A decoration where a street passes steps aside: smaller, on the free edge of its tile
-const ASIDE=new Set('hqvlbtfguoPQR'),aside=(Rd,t)=>{const c=t%CN,h=c>0&&Rd.has(t-1)||c<CN-1&&Rd.has(t+1),v=Rd.has(t-CN)||Rd.has(t+CN);
+const ASIDE=new Set('hqvlbtfguoPQRKWIXYJZ'),aside=(Rd,t)=>{const c=t%CN,h=c>0&&Rd.has(t-1)||c<CN-1&&Rd.has(t+1),v=Rd.has(t-CN)||Rd.has(t+CN);
  const sx=c<CN-1&&Rd.has(t+1)&&!(c>0&&Rd.has(t-1))?-1:1,sy=Rd.has(t-CN)&&!Rd.has(t+CN)?1:-1;return[h&&!v?0:26*sx,v&&!h?0:26*sy]};
 function things(o,M,night,be,Rd){const{f}=norm(o);M??=fresh();const l=[];for(let t=0;t<N;t++){const k=M[t];if('.wsnr'.includes(k))continue;const[x,y]=cxy(t);
  if(Rd?.has(t)&&ASIDE.has(k)){const[dx,dy]=aside(Rd,t);l.push([y+20+dy,`<g transform="translate(${x+dx} ${y+dy})scale(.55)translate(${-x} ${-y})">${thing(k,x,y,t,f,M,t,night,be)}</g>`]);continue}

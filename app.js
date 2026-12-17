@@ -40,11 +40,11 @@ function paint(){const u=wxLook(),d=document.body.dataset;Theme.put(document.doc
  $('map').style.setProperty('--way',u.f=='treasure'?'var(--route)':'var(--acc)');$('map').style.background=u.f=='islands'?'var(--water)':u.f=='treasure'?'var(--paper)':'';$('tint').innerHTML=Worlds.tint(Worlds.light(u,isDark()));const wk=u.f+S.map+[...RD]+JSON.stringify(S.brg);if(world!=wk){world=wk;$('bg').innerHTML=Worlds.draw(u,S.map,RD,S.brg)}if(deco)palDraw()}
 
 // Your pet: it walks behind you on the map, stands beside you in Character and peeks out in the header
-const petO=()=>People.ready({pet:S.pet.k},S.pet.f),petMap=()=>S.pet?`<g transform="translate(-50 3)scale(-1.06 1.06)">${People.g(petO(),true)}</g>`:'';
-const selfO=(l,x)=>People.ready(S.self||People.PRE[0].o,fin(),x),selfN=()=>S.self?.n||_t('My character');
+const petO=()=>S.pet.sk?People.ready({sk:S.pet.sk,v:S.pet.v,so:S.pet.so},S.pet.f):People.ready({pet:S.pet.k,pa:S.pet.pa},S.pet.f),petMap=()=>S.pet?`<g transform="translate(-50 3)scale(-1.06 1.06)">${People.g(petO(),true)}</g>`:'';
+const selfO=(l,x)=>People.ready(S.ws||S.self||People.PRE[0].o,fin(),x),selfN=()=>S.self?.n||_t('My character');
 // A boss has a shape, a theme and a colour, and its size follows its number of steps
 const boOf=g=>g.bo||{s:'drop',th:'std',c:Bosses.oldColour(g.t)},bossO=(g,dead)=>({...boOf(g),tier:Bosses.tierOf(steps(g).length),dead});
-const svgB=(g,d,fit)=>Bosses.svg({...bossO(g,d),fit}),svgH=(l,x)=>People.svg(selfO(l,x)),meO=()=>S.self||People.PRE[0].o,svgA=a=>Avatar.svg(a||S.av,meO(),fin());
+const svgB=(g,d,fit)=>Bosses.svg({...bossO(g,d),fit}),svgH=(l,x)=>People.svg(selfO(l,x)),meO=()=>S.ws||S.self||People.PRE[0].o,svgA=a=>Avatar.svg(a||S.av,meO(),fin());
 
 // --- Challenge templates: [text, how, place, previous steps by index] ---
 const TPL=[
@@ -89,7 +89,7 @@ const bOf=m=>S.b[m]?m:ids.find(i=>P[i].m==m)||'house';
 const toSteps=a=>{const id=a.map(()=>uid());return a.map((x,i)=>({id:id[i],t:x[0],how:x[1],p:bOf(x[2]),who:'',x:x[4]||(i==a.length-1?50:30),after:x[3].map(j=>id[j])}))};
 const fromT=d=>({...d,s:toSteps(d.s)}),stepQ=(x,g)=>({...Q(x.t,x.p,x.day?'main':'side',x.day,x.day&&x.time),id:x.id,g,how:x.how||'',who:x.who||'',x:x.x,after:x.after});
 // A challenge is a set of normal quests joined by q.g (challenge id) and q.after (previous quests)
-function addGoal(d,doneN=0){const g={id:uid(),type:'boss',t:d.t,ats:d.ats||(d.cat?[d.cat]:[]),sp:d.sp||'eq',learn:d.learn?1:0,w:d.w||'',x:d.x??200,done:'',won:0},qs=d.s.map(x=>stepQ(x,g.id));
+function addGoal(d,doneN=0){const g={id:uid(),type:'boss',t:d.t,ats:d.ats||(d.cat?[d.cat]:[]),sp:d.sp||'eq',learn:d.learn?1:0,w:d.w||'',x:d.x??200,done:'',won:0,c:plus(0)},qs=d.s.map(x=>stepQ(x,g.id));
  qs.forEach((q,i)=>{q.fin=i==qs.length-1;if(i<doneN){q.done=plus(-1);q.won=30}});S.g.push(g);S.q.push(...qs);return g}
 // Fills in whatever a new or imported save is missing
 const fix=()=>{S.st??={};if(S.pet&&!(Pets.PETS[S.pet.k]&&People.FI[S.pet.f]))S.pet=null;S.brg??={};if(!['dark','light','auto'].includes(S.ap))S.ap='dark';S.fz??=[];S.wc??=0;cover();earn();S.ach??=[];S.bars??=BAR0.map(([id,c])=>({id,n:'',c}));
@@ -134,6 +134,13 @@ const at=p=>S.q.filter(q=>q.p==p&&!isDone(q)&&!locked(q)).sort(ord);
 const whoOf=q=>q.who&&S.pp.find(p=>p.id==q.who),barSrc=q=>goal(q)||q,awardOf=(q,x)=>{const o=barSrc(q);return share(x,atsOf(o),o.sp)};
 const xpOf=q=>q.x??({main:50,side:30,daily:20})[q.k]+q.items.length*5;
 const level=x=>Math.floor(x/200)+1;
+// Coins, for the shop. Quests pay by difficulty, not by XP, and playing pays at most CO.day a day, so made-up quests can't make anyone rich.
+// Bosses pay only if they are CO.age days old, at most CO.wk a week. The piggy bank holds CO.max at most
+const CO={max:3000,day:70,boss:50,wk:2,age:3,medal:10,lvl:25,dif:{1:2,2:3,3:5,4:8}};
+function coin(n,play){if(n<=0)return 0;if(play){const t=plus(0);if(S.cd?.d!=t)S.cd={d:t,n:0};n=Math.min(n,CO.day-S.cd.n);if(n<=0)return 0}
+ n=Math.min(n,CO.max-(S.co||0));if(n<=0)return 0;S.co=(S.co||0)+n;if(play)S.cd.n+=n;return n}
+function uncoin(n,day){if(!n)return;S.co=Math.max(0,(S.co||0)-n);if(S.cd?.d==day)S.cd.n=Math.max(0,S.cd.n-n)}
+const bossPays=g=>{const wk=(S.bw||[]).filter(d=>d>plus(-7)).length;return wk<CO.wk&&(!g.c||g.c<=plus(-CO.age))};
 // A day counts for the streak if you finished something that day or a streak freeze covered it
 const onDay=d=>S.log.includes(d)||S.fz?.includes(d),streak=()=>{let n=0,i=onDay(plus(0))?0:-1;while(onDay(plus(i))){n++;i--}return n};
 // Streak freezes: you earn one for every 7 days in a row (3 at most). They cover missed days by themselves,
@@ -197,11 +204,12 @@ const ACH=[{n:_t('First step'),d:_t('Complete a quest'),m:1,f:total},{n:_t('On t
 function dayName(s){const d=Math.round((toD(s)-toD(plus(0)))/864e5);return d==0?_t('Today'):d==1?_t('Tomorrow'):d==-1?_t('Yesterday'):toD(s).toLocaleDateString(I18n.lang,{weekday:'short',day:'numeric',month:'short'})}
 let noteQ=null;
 function toast(m,undo){clearTimeout(tt);const t=$('toast'),n=noteQ;noteQ=null;t.innerHTML=`<span>${esc(m)}</span>`+(n?`<button data-a="note" data-v="q:${n}">${_t('Add a note')}</button>`:'')+(undo?('<button data-a="undo">'+_t('Undo')+'</button>'):'<span></span>');t.hidden=false;tt=setTimeout(()=>t.hidden=true,n?8000:undo?6000:3500)}
-function act(fn,msg){prev=JSON.stringify(S);const w0=S.wc||0;fn();fix();if((S.wc||0)>w0&&msg)msg+=_t('. You earn a streak freeze');const nw=ACH.filter(a=>!S.ach.includes(a.n)&&a.f()>=a.m).map(a=>a.n);S.ach.push(...nw);save();draw();if(msg)toast(msg+(nw.length?(_t('. Achievement:')+' ')+nw.join(', '):''),true)}
+function act(fn,msg){prev=JSON.stringify(S);const w0=S.wc||0;fn();fix();if(typeof msg=='function')msg=msg();if((S.wc||0)>w0&&msg)msg+=_t('. You earn a streak freeze');const nw=ACH.filter(a=>!S.ach.includes(a.n)&&a.f()>=a.m).map(a=>a.n);S.ach.push(...nw);if(nw.length)coin(nw.length*CO.medal);save();draw();if(msg)toast(msg+(nw.length?(_t('. Achievement:')+' ')+nw.join(', '):''),true)}
 // Closes a challenge when no steps are left
 function settle(g){if(!g||g.done)return;const l=steps(g);if(!l.length){S.g=S.g.filter(x=>x!=g);openG=null;return}
- if(l.every(isDone)){g.done=plus(0);g.won=g.x??200;g.wa=share(g.won,atsOf(g),g.sp);S.xp+=g.won;give(g.wa);
- $('wb').innerHTML=svgB(g,true)+`<h2>${_t('Boss defeated!')}</h2><p>${esc(g.t)}<br>+${g.won} ${_t('bonus XP')}${waTxt(g.wa)}</p>${g.learn?`<p class="wl">${_t('Added to what you have learned, in Character.')}</p>`:''}`;$('win').showModal()}}
+ if(l.every(isDone)){const l0=level(S.xp);g.done=plus(0);g.won=g.x??200;g.wa=share(g.won,atsOf(g),g.sp);S.xp+=g.won;give(g.wa);
+ g.co=coin((level(S.xp)-l0)*CO.lvl,1);if(bossPays(g)){g.co+=coin(CO.boss);(S.bw??=[]).push(plus(0))}
+ $('wb').innerHTML=svgB(g,true)+`<h2>${_t('Boss defeated!')}</h2><p>${esc(g.t)}<br>+${g.won} ${_t('bonus XP')}${waTxt(g.wa)}${g.co?` · +${g.co} 🪙`:''}</p>${g.learn?`<p class="wl">${_t('Added to what you have learned, in Character.')}</p>`:''}`;$('win').showModal()}}
 const waTxt=wa=>{const t=Object.entries(wa||{}).filter(([id,v])=>v&&barOf(id)).map(([id,v])=>`${esc(barN(barOf(id)))} +${v}`).join(', ');return t?': '+t:''},barsT=o=>atsOf(o).map(id=>esc(barN(barOf(id)))).join(', ');
 
 // --- Views ---
@@ -301,7 +309,7 @@ function draw(){
  document.body.dataset.tab=tab;const zone=isZone(),pv=tab=='map'&&!sel&&!openP&&(openPl?'plan':plans?'plans':'');document.body.classList.toggle('clean',tab=='map'&&!shown&&!openP&&!pv&&!S.g.some(g=>g.id==openG));
  $('panel').innerHTML=V[S.g.some(g=>g.id==openG)?'goal':tab=='map'&&openP?'who':pv||(tab=='map'&&zone?'zone':tab)]();
  $('plb').innerHTML=I('list')+_t('Plans');$('plb').setAttribute('aria-pressed',!!pv);
- $('avh').innerHTML=svgA()+(S.pet?`<i class="hpet">${People.svg(petO())}</i>`:'');$('lvt').textContent=(_t('Level')+' ')+level(S.xp);$('lvx').innerHTML=esc((_t('Streak:')+' ')+days(streak()))+wcs();$('lvb').style.width=S.xp%200/2+'%';
+ $('avh').innerHTML=svgA()+(S.pet?`<i class="hpet">${People.svg(petO())}</i>`:'');$('lvt').textContent=(_t('Level')+' ')+level(S.xp);$('lvx').innerHTML=esc((_t('Streak:')+' ')+days(streak()))+wcs();$('lvb').style.width=S.xp%200/2+'%';$('coh').innerHTML=`🪙 <b>${S.co||0}</b>`;$('coh').setAttribute('aria-label',_t('Coins: open the shop'));$('coh').classList.toggle('full',(S.co||0)>=CO.max);
  $('nav').innerHTML=[['map',_t('Map'),'map'],['list',_t('Quests'),'list'],0,['cal',_t('Calendar'),'cal'],['hero',_t('Character'),'hero']].map(n=>n?`<button data-a="tab" data-v="${n[0]}" ${n[0]==tab?'aria-current="page"':''}>${I(n[2])}${n[1]}</button>`:`<button class="new" data-a="new" aria-label="${_t('New quest')}">${I('plus')}${_t('Quest')}</button>`).join('');
  for(const i of ids){const l=at(i),b=$('pin-'+i);b.setAttribute('aria-pressed',zone?P[i].z==sel:i==(sel||S.at));b.setAttribute('aria-label',P[i].n+', '+mis(l.length));
   // Small marks over the building: your boss's face if a boss step is here, a tick for other missions (red when late)
@@ -326,7 +334,7 @@ $('map').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();co
 // --- Decorate: pick a piece and paint tiles. Tapping a tile that already has it takes it away ---
 let deco=false,brush='t',pg='nature',stroke=false,mode='.',lastT=-1,undo=[];
 function palDraw(){const st=`style="${Worlds.vars(wxLook(),isDark())}" `,pb=(k,svg,n)=>`<button type="button" data-a="brush" data-v="${k}" aria-pressed="${brush==k}">${svg.replace('<svg ','<svg '+st)}<span>${n}</span></button>`;
- $('pal').innerHTML=`<div class="ptabs">${Object.entries(Worlds.GR).map(([g,n])=>`<button type="button" data-a="pgrp" data-v="${g}" aria-pressed="${g==pg}">${n}</button>`).join('')}</div><p class="phint">${pg=='ground'?_t('Terrain changes where the streets go.'):pg=='bridges'?_t('Pick one and tap a bridge on the map. Streets get a bridge wherever they cross water.'):_t('Decorations never move the streets.')}</p><div class="pgrid">${pg=='bridges'?Object.entries(Worlds.BRG).map(([k,n])=>pb('B'+k,Worlds.brIcon(k),n)).join(''):Worlds.PC.filter(p=>p[2]==pg).map(([k,n])=>pb(k,Worlds.icon(S.ui,k),n)).join('')+`<button type="button" data-a="brush" data-v="x" aria-pressed="${brush=='x'}"><svg viewBox="-38 -50 76 76" aria-hidden="true"><rect x="-34" y="-30" width="68" height="52" rx="12" fill="var(--grass)"/><g transform="translate(0 -4)rotate(-30)"><rect x="-20" y="-11" width="40" height="22" rx="5" fill="#f48fb0"/><rect x="-20" y="-11" width="15" height="22" rx="5" fill="#6aa6e8"/></g></svg><span>${_t('Erase')}</span></button>`}</div>`;$('dundo').disabled=!undo.length}
+ $('pal').innerHTML=`<div class="ptabs">${Object.entries(Worlds.GR).map(([g,n])=>`<button type="button" data-a="pgrp" data-v="${g}" aria-pressed="${g==pg}">${n}</button>`).join('')}</div><p class="phint">${pg=='ground'?_t('Terrain changes where the streets go.'):pg=='bridges'?_t('Pick one and tap a bridge on the map. Streets get a bridge wherever they cross water.'):_t('Decorations never move the streets.')}</p><div class="pgrid">${pg=='bridges'?Object.entries(Worlds.BRG).map(([k,n])=>pb('B'+k,Worlds.brIcon(k),n)).join(''):Worlds.PC.filter(p=>p[2]==pg).map(([k,n])=>DECO_SHOP.has(k)&&!has('d:'+k)?`<button type="button" class="lk" data-a="buy" data-v="d:${k}">${Worlds.icon(S.ui,k).replace('<svg ','<svg '+st)}<span>🔒 ${n}</span></button>`:pb(k,Worlds.icon(S.ui,k),n)).join('')+`<button type="button" data-a="brush" data-v="x" aria-pressed="${brush=='x'}"><svg viewBox="-38 -50 76 76" aria-hidden="true"><rect x="-34" y="-30" width="68" height="52" rx="12" fill="var(--grass)"/><g transform="translate(0 -4)rotate(-30)"><rect x="-20" y="-11" width="40" height="22" rx="5" fill="#f48fb0"/><rect x="-20" y="-11" width="15" height="22" rx="5" fill="#6aa6e8"/></g></svg><span>${_t('Erase')}</span></button>`}</div>`;$('dundo').disabled=!undo.length}
 function setDeco(v){deco=v;document.body.classList.toggle('deco',v);$('dbar').hidden=$('pal').hidden=!v;if(v){sel=null;shown=false;openP=openG=openPl=null;plans=false;$('grid').innerHTML=`<path d="${Array.from({length:Worlds.CN+1},(_,i)=>`M${i*Worlds.T} 0V${H}`).join('')+Array.from({length:Worlds.RN+1},(_,i)=>`M0 ${i*Worlds.T}H${W}`).join('')}" stroke="#ffffff" stroke-opacity=".35" stroke-width="2" fill="none"/>`;palDraw()}else $('grid').innerHTML='';draw()}
 // Where the finger is, in map units. A fast drag skips tiles, so the stroke is filled in between
 let lastU=null;const uAt=e=>{const r=$('world').getBoundingClientRect(),k=r.width/W;return[(e.clientX-r.left)/k,(e.clientY-r.top)/k]},tAt=e=>Worlds.at(...uAt(e));
@@ -743,8 +751,8 @@ oday(v){const q=S.q.find(q=>q.id==v);open(q);const f=$(q.k=='main'?'fd':'fdl');f
 del(){const id=edit.id;$('dlg').close();act(()=>{const g=goal(S.q.find(q=>q.id==id));S.q=S.q.filter(q=>q.id!=id);settle(g)},_t('Quest deleted'))},
 undo(){if(prev){S=JSON.parse(prev);prev=null;fix();if(!P[S.at])S.at='house';save();draw()}$('toast').hidden=true},
 done(v){const q=S.q.find(q=>q.id==v),d=isDone(q),x=xpOf(q),l0=level(S.xp),l1=level(S.xp+x);
- if(d)act(()=>{q.done='';const g=goal(q);if(g?.done)reopen(g);const m=q.won||x;S.xp=Math.max(0,S.xp-m);give(q.wa,-1);q.wa=null;S.cnt[q.p]=Math.max(0,(S.cnt[q.p]||0)-1)},_t('Quest reopened'));
- else noteQ=q.id,act(()=>{q.done=plus(0);q.won=x;q.wa=awardOf(q,x);S.xp+=x;give(q.wa);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));(S.dh??={})[plus(0)]=[...(S.dh[plus(0)]||[]),{t:q.t,x}];if(q.k=='daily')q.items.forEach(i=>i.d=false);settle(goal(q))},l1>l0?`${_t('You reached level')} ${l1}! +${x} XP`:`${_t('Quest complete, +')}${x} XP`)},
+ if(d)act(()=>{const dd=q.done;q.done='';const g=goal(q);if(g?.done)reopen(g);const m=q.won||x;S.xp=Math.max(0,S.xp-m);give(q.wa,-1);q.wa=null;uncoin(q.co,dd);q.co=0;S.cnt[q.p]=Math.max(0,(S.cnt[q.p]||0)-1)},_t('Quest reopened'));
+ else noteQ=q.id,act(()=>{q.done=plus(0);q.won=x;q.wa=awardOf(q,x);S.xp+=x;give(q.wa);q.co=coin(CO.dif[dif(q)]+(l1-l0)*CO.lvl,1);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));(S.dh??={})[plus(0)]=[...(S.dh[plus(0)]||[]),{t:q.t,x}];if(q.k=='daily')q.items.forEach(i=>i.d=false);settle(goal(q))},()=>(l1>l0?`${_t('You reached level')} ${l1}! +${x} XP`:`${_t('Quest complete, +')}${x} XP`)+(q.co?` · +${q.co} 🪙`:''))},
 zero(){act(()=>{S={at:'house',xp:0,log:[],cnt:{},q:[],g:[],tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av,em:S.em};openG=null},_t('New game'));sel=null;draw()},demo(){act(()=>{S={...seed(),tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av};openG=null},_t('Sample loaded'));sel=null;draw()}};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('menu').hidden){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false);$('mk').focus()}});document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?.id!='mk'&&!(e.target.closest('#menu .sh')&&!e.target.closest('button'))){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false)}if(b)A[b.dataset.a](b.dataset.v,b)});
 $('panel').addEventListener('change',e=>{const c=e.target;if(c.id=='ics'&&c.files[0])ics(c.files[0]);else if(c.id=='bkf'&&c.files[0]){restore(c.files[0]);c.value=''}else if(c.dataset.c){const q=S.q.find(q=>q.id==c.dataset.c);q.items[c.dataset.j].d=c.checked;save();const s=c.closest('.q').querySelector('small');s.lastChild.textContent=s.lastChild.textContent.replace(/\d+ de/,q.items.filter(i=>i.d).length+(' '+_t('of')))}});
@@ -904,6 +912,94 @@ function ring(){const now=Date.now(),last=+getL(NK)||now;setL(NK,now);if(now-las
  if(old)setTimeout(()=>toast(old==1?_t('You missed a reminder:')+' '+l[0].t:`${_t('You missed')} ${old} ${_t('reminders')}`),fresh.length?4500:0)}
 setInterval(ring,30000);
 const ntfBox=()=>{const p=canN()?Notification.permission:'no';return`<h3>${_t('Reminders')}</h3><p class="muted">${p=='granted'?(getL(PK)?_t('Reminders arrive even with the app closed.'):_t('Reminders show while the app is open. With an account they will also arrive with the app closed.')):p=='denied'?_t('Notifications are blocked. Allow them in the browser settings.'):p=='no'?_t('This browser cannot show notifications.'):_t('Choose “Remind me” in a quest, boss or plan, and turn on notifications here.')}</p>${p=='default'?`<div class="row"><button class="alt" data-a="ntf">${_t('Turn on notifications')}</button></div>`:''}`};
+// --- Shop: coins buy skins, pets, styles, clothes and decorations. The season's things never mix with the rest ---
+// Pages slide sideways (scroll snap); each page only scrolls down when it is long
+const RAR={br:_t('Bronze'),sl:_t('Silver'),go:_t('Gold'),di:_t('Diamond'),my:_t('Mythic')},RO=['my','di','go','sl','br'];
+// Price by rarity: [things, pets and skins]
+const PRI={br:[60,200],sl:[120,350],go:[250,600],di:[500,1000],my:[1500,1500]};
+const PTR={br:'dog cat bunny hamster duck frog turtle hedgehog',sl:'fox raccoon redpanda capybara penguin owl parrot axolotl',go:'unicorn ghost slime mushroom golem',di:'dragon phoenix kitsune'};
+const petT=k=>Object.keys(PTR).find(t=>PTR[t].split(' ').includes(k))||'br';
+// Drawing styles for a pet: plain comes with it, the rest are bought for each pet
+const STT={ink:'br',sticker:'sl',clay:'go',hand:'di'};
+const SEA={n:_t('Winter season'),from:'2026-12-01',to:'2027-01-31'},inSea=()=>plus(0)>=SEA.from&&plus(0)<=SEA.to;
+// Things that are only earned: how to get them. A surprise shows as a black shape until you have it
+const EARN={'sk:rudolf:2':_t('Step 10 of the snow path'),'sk:snowman:1':_t('Step 20 of the snow path'),'sk:elf:2':_t('At the end of the snow path…'),'sk:gnome:2':_t('A 30-day streak'),'sk:santa:2':_t('Complete every season mission'),'sk:tio:0':_t('Something happens on 24 December…')};
+const SURP=new Set(['sk:elf:2','sk:tio:0']);
+const ITEMS=[
+ ...['elf','snowman','gnome','santa','rudolf'].flatMap(k=>[0,1,2].map(v=>({id:`sk:${k}:${v}`,k:'skin',sk:k,v,t:Skins.SK[k].t,s:1}))),
+ {id:'sk:tio:0',k:'skin',sk:'tio',v:0,t:'my',s:1},
+ {id:'w:jumper',k:'wear',w:'jumper',t:'go',s:1},{id:'h:santa',k:'hat',h:'santa',t:'go',s:1},{id:'h:elf',k:'hat',h:'elf',t:'go',s:1},{id:'h:wizard',k:'hat',h:'wizard',t:'go'},{id:'h:crown',k:'hat',h:'crown',t:'di'},
+ {id:'pa:santa',k:'pa',pa:'santa',t:'sl',s:1},{id:'pa:antlers',k:'pa',pa:'antlers',t:'sl',s:1},{id:'pa:scarf',k:'pa',pa:'scarf',t:'sl',s:1},{id:'pa:crown',k:'pa',pa:'crown',t:'go'},{id:'pa:bow',k:'pa',pa:'bow',t:'br'},{id:'pa:bandana',k:'pa',pa:'bandana',t:'br'},
+ {id:'d:X',k:'deco',d:'X',t:'go',s:1},{id:'d:Y',k:'deco',d:'Y',t:'sl',s:1},{id:'d:Z',k:'deco',d:'Z',t:'sl',s:1},{id:'d:J',k:'deco',d:'J',t:'br',s:1},{id:'d:K',k:'deco',d:'K',t:'go'},{id:'d:W',k:'deco',d:'W',t:'sl'},{id:'d:I',k:'deco',d:'I',t:'sl'},
+ ...Object.keys(Pets.PETS).map(k=>({id:'p:'+k,k:'pet',pet:k,t:petT(k)}))];
+const IT=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
+// Shop decorations are locked in the palette until bought
+const DECO_SHOP=new Set(ITEMS.filter(x=>x.k=='deco').map(x=>x.d));
+// The pet you already had counts as yours, with its style
+const own=()=>S.own??={i:{},p:S.pet?.k?{[S.pet.k]:[...new Set(['flat',S.pet.f||'flat'])]}:{}};
+const has=id=>{const x=IT[id];if(!x)return true;return x.k=='pet'?!!own().p[x.pet]:!!own().i[id]};
+const hasSt=(pet,f)=>f=='flat'||!!own().p[pet]?.includes(f);
+const firstPet=()=>!Object.keys(own().p).length;
+const price=x=>x.k=='pet'&&x.t=='br'&&firstPet()?0:PRI[x.t][['skin','pet'].includes(x.k)?1:0];
+const nameOf=x=>x.k=='skin'?Skins.SK[x.sk].M[x.v]:x.k=='pet'?Pets.PETS[x.pet].n:x.k=='hat'?People.HT[x.h]:x.k=='wear'?_t('Christmas jumper'):x.k=='pa'?Pets.ACC[x.pa]:Worlds.PC.find(p=>p[0]==x.d)?.[1]||'';
+const meL=()=>S.self||People.PRE[0].o;
+function artOf(x){const R=(l,f='flat')=>People.svg(People.ready(l,f));
+ return x.k=='skin'?R({sk:x.sk,v:x.v}):x.k=='pet'?R({pet:x.pet}):x.k=='hat'?R({...meL(),t:x.h}):x.k=='wear'?R({...meL(),w:x.w,c:0}):x.k=='pa'?R({pet:S.pet?.k||'dog',pa:x.pa}):Worlds.icon(S.ui,x.d).replace('<svg ',`<svg style="${Worlds.vars(wxLook(),isDark())}" `)}
+// A number from a text, to pick the day's things the same way all day
+const hsh=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const pickN=(l,n,seed)=>{const a=[...l],o=[];let h=hsh(seed);while(a.length&&o.length<n){h=(h*1103515245+12345)>>>0;o.push(a.splice(h%a.length,1)[0])}return o};
+const buyable=x=>!EARN[x.id];
+function tile(x,o={}){const sp=SURP.has(x.id)&&!has(x.id),hv=has(x.id),e=EARN[x.id],p=price(x);
+ return`<button type="button" class="tl ${sp?'se sil':x.t}${o.big?' big':''}" data-a="buy" data-v="${x.id}">${o.tag?`<span class="tag">${o.tag}</span>`:''}<span class="rk">${RAR[x.t]}</span>${hv?'<span class="ok">✓</span>':''}${sp?'<span class="q">?</span>':''}${artOf(x)}<span class="nm">${sp?'???':esc(nameOf(x))}<i>${hv?_t('Yours'):e?(sp?_t('Surprise'):'🔒 '+_t('Earned only')):p?'🪙 '+p:_t('Free')}</i></span></button>`}
+const cnt=l=>{const n=l.filter(x=>has(x.id)).length;return`<span class="cnt">${n} ${_t('of')} ${l.length}</span>`};
+const sec=(t,l,o={})=>l.length?`<div class="sh"><b>${t}</b>${o.r||cnt(l)}</div><div class="${o.two?'g2':'g3'}">${l.map(x=>tile(x,o)).join('')}</div>`:'';
+const byR=l=>RO.map(t=>sec(RAR[t],l.filter(x=>x.t==t))).join('');
+function bundle(ids,off,name,bg){const l=ids.map(i=>IT[i]),left=l.filter(x=>!has(x.id));if(!left.length)return'';const full=left.reduce((a,x)=>a+price(x),0),p=Math.round(full*(1-off));
+ return`<div class="bun"${bg?` style="background:${bg}"`:''}><span class="off">-${Math.round(off*100)}%</span><b>${name}</b><small>${l.map(x=>esc(nameOf(x))).join(' + ')}</small><div class="brow">${l.map(artOf).join('')}</div><button type="button" class="btn" data-a="bun" data-v="${ids.join(',')}|${off}"><s>${full}</s>🪙 ${p}</button></div>`}
+const left=d=>{const n=Math.ceil((toD(d)-toD(plus(0)))/864e5)+1;return n>1?`${n} ${_t('days')}`:_t('today')};
+function shopPages(){const t=plus(0),wk=Math.floor((toD(t)-toD('2026-01-05'))/(7*864e5));
+ const sea=ITEMS.filter(x=>x.s),all=ITEMS.filter(x=>!x.s),P=[];
+ if(inSea()){const sb=sea.filter(buyable);
+  P.push(['sea','🎄 '+_t('Christmas'),`<div class="season"><div class="sh"><b>${_t('Featured')}</b><span class="tm">⏱ ${_t('until')} ${toD(SEA.to).toLocaleDateString(I18n.lang,{day:'numeric',month:'short'})}</span></div><div class="g2">${['sk:santa:0','sk:rudolf:0'].map(i=>tile(IT[i],{big:1,tag:_t('NEW')})).join('')}</div>
+   ${bundle(['sk:gnome:0','sk:rudolf:1','d:X'],.3,_t('Christmas bundle'),'#120e2688')}
+   <div class="sh"><b>${_t('Today')}</b><span class="tm">⏱ ${_t('changes tomorrow')}</span></div><div class="g3">${pickN(sb.filter(x=>!has(x.id)&&x.k!='skin'||x.k=='skin'&&!has(x.id)),3,t).map(x=>tile(x)).join('')}</div>
+   ${sec(_t('Skins'),sea.filter(x=>x.k=='skin'))}${sec(_t('Clothes'),sea.filter(x=>x.k=='wear'||x.k=='hat'))}${sec(_t('For your pet'),sea.filter(x=>x.k=='pa'))}${sec(_t('Town'),sea.filter(x=>x.k=='deco'))}</div>`])}
+ const ab=all.filter(x=>!has(x.id)),f3=Math.floor((toD(t)-toD('2026-01-01'))/(3*864e5));
+ const feat=pickN(ab.filter(x=>['di','go'].includes(x.t)),2,'f'+f3),day=pickN(ab.filter(x=>!feat.includes(x)),3,'d'+t),bl=pickN(all.filter(x=>x.k!='pet'),3,'b'+wk).map(x=>x.id);
+ P.push(['all','⭐ '+_t('Always'),`<div class="sh"><b>${_t('Featured')}</b><span class="tm">⏱ ${_t('changes every 3 days')}</span></div><div class="g2">${feat.map(x=>tile(x,{big:1})).join('')}</div>
+  ${bundle(bl,.25,_t('Bundle of the week'),'linear-gradient(120deg,#3a2f8a,#7a3fb0)')}<div class="sh"><b>${_t('Shop of the day')}</b><span class="tm">⏱ ${_t('changes tomorrow')}</span></div><div class="g3">${day.map(x=>tile(x)).join('')||`<p class="muted">${_t('You have everything!')}</p>`}</div>${chestSec?chestSec():''}`]);
+ P.push(['char','🧑 '+_t('Character'),`<p class="muted">${_t('Hairstyles, faces, colours and drawing styles are free in Character. Here: hats and clothes.')}</p>${byR(all.filter(x=>x.k=='hat'||x.k=='wear'))}`]);
+ P.push(['pet','🐾 '+_t('Pets'),`<p class="muted">${firstPet()?_t('Your first bronze pet is free.'):_t('Each pet comes with a drawing style of your choice.')}</p>${byR(all.filter(x=>x.k=='pet'))}${sec(_t('For your pet'),all.filter(x=>x.k=='pa'))}`]);
+ P.push(['town','🏠 '+_t('Town'),byR(all.filter(x=>x.k=='deco'))]);
+ return P}
+let shopPg=0;
+function shopDraw(keep){const P=shopPages(),d=$('shp'),sc=d.querySelector('.pgs')?.scrollLeft||0,tops=[...d.querySelectorAll('.pg')].map(p=>p.scrollTop);shopPg=Math.min(shopPg,P.length-1);
+ d.innerHTML=`<div class="shd"><b>${_t('Shop')}</b><span class="coh">🪙 <b>${S.co||0}</b><small> / ${CO.max}</small></span><button type="button" class="alt" data-a="shopx" aria-label="${_t('Close')}">✕</button></div>
+ <div class="stb" role="tablist">${P.map(([k,n],i)=>`<button type="button" role="tab" data-a="shopg" data-v="${i}" aria-selected="${i==shopPg}">${n}</button>`).join('')}</div>
+ <div class="pgs">${P.map(([k,n,h])=>`<section class="pg" aria-label="${n}">${h}</section>`).join('')}</div>`;
+ const pg=d.querySelector('.pgs');if(keep){pg.scrollLeft=sc;d.querySelectorAll('.pg').forEach((p,i)=>p.scrollTop=tops[i]||0)}else requestAnimationFrame(()=>pg.scrollLeft=shopPg*pg.clientWidth);
+ pg.onscroll=()=>{const i=Math.round(pg.scrollLeft/pg.clientWidth);if(i!=shopPg){shopPg=i;d.querySelectorAll('.stb button').forEach((b,j)=>{b.setAttribute('aria-selected',j==i);if(j==i)b.scrollIntoView({block:'nearest',inline:'center'})})}}}
+const shopOpen=pg=>{if(pg!=null)shopPg=pg;S.seen??={};S.seen.shop=plus(0);save();shopDraw();if(!$('shp').open)$('shp').showModal()};
+// The buy window: the thing in big, its rarity and price. A pet asks for its drawing style
+function buyOpen(id,st){const x=IT[id];if(!x)return;const sp=SURP.has(id)&&!has(id),hv=has(id),e=EARN[id];
+ if(x.k=='pet'&&hv&&st==null)st=Object.keys(STT).find(f=>!hasSt(x.pet,f));
+ const sty=x.k=='pet'?(st||'flat'):null,stP=x.k=='pet'&&hv&&sty!='flat'?PRI[STT[sty]][0]:null,p=stP??price(x),can=(S.co||0)>=p;
+ const art=x.k=='pet'?People.svg(People.ready({pet:x.pet},sty),true):artOf(x);
+ const styRow=x.k=='pet'?`<h3>${hv?_t('Buy another style'):_t('Comes with this style')}</h3><div class="row sty">${['flat',...Object.keys(STT)].map(f=>`<button type="button" class="alt xh" data-a="buy" data-v="${id}|${f}" aria-pressed="${f==sty}"${hasSt(x.pet,f)&&hv?' disabled':''}>${People.FI[f][0]}${hv&&f!='flat'&&!hasSt(x.pet,f)?` · 🪙 ${PRI[STT[f]][0]}`:hasSt(x.pet,f)&&hv?' ✓':''}</button>`).join('')}</div>`:'';
+ const done=hv&&(x.k!='pet'||!st||hasSt(x.pet,sty));
+ xOpen(`<div class="buy ${sp?'se sil':x.t}"><span class="rk">${RAR[x.t]}</span>${sp?'<span class="q">?</span>':''}${art}</div><h2 class="mkh">${sp?'???':esc(nameOf(x))}</h2>
+  <p class="muted" style="text-align:center">${x.s?'❄ '+SEA.n+' · ':''}${x.k=='skin'?(Skins.SK[x.sk].k=='pet'?_t('Pet skin'):_t('Character skin'))+'. '+_t('A closed skin: it takes no clothes, only the drawing style.'):x.k=='pa'?_t('For any of your pets.'):x.k=='deco'?_t('Buy it once and place as many as you like.'):''}</p>${styRow}
+  ${e?`<p class="earn">🔒 ${_t('Not for sale.')} ${esc(e)}</p>`:done?`<p class="earn">✓ ${_t('It is yours.')} ${x.k=='skin'?_t('Put it on in Character › Collection.'):x.k=='deco'?_t('You will find it in Decorate.'):x.k=='pet'?'':_t('Choose it in Character.')}</p>`
+  :`<div class="row"><button class="go" data-a="buyok" data-v="${id}|${sty||''}"${can?'':' disabled'}>${p?_t('Buy')+' · 🪙 '+p:_t('Take it, it is free')}</button></div>${can?'':`<p class="muted" style="text-align:center">${_t('You need')} ${p-(S.co||0)} ${_t('more coins. Complete quests and the daily missions.')}</p>`}`}
+  <div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
+function buyOk(v){const[id,sty]=v.split('|'),x=IT[id];if(!x||EARN[id])return;const hv=has(id),p=x.k=='pet'&&hv?PRI[STT[sty]]?.[0]:price(x);if(p==null||(S.co||0)<p)return;
+ act(()=>{S.co-=p;if(x.k=='pet'){const l=own().p[x.pet]??=['flat'];if(sty&&!l.includes(sty))l.push(sty);S.pet={...(S.pet?.k==x.pet?S.pet:{}),k:x.pet,f:sty||'flat'};delete S.pet.sk}else own().i[id]=plus(0)},
+  x.k=='pet'?(hv?_t('New style for your pet'):_t('New pet!')+' '+nameOf(x)):_t('Bought:')+' '+nameOf(x));$('xd').close();shopDraw(true)}
+function bunOk(v){const[ids,off]=v.split('|'),l=ids.split(',').map(i=>IT[i]).filter(x=>x&&!has(x.id)),p=Math.round(l.reduce((a,x)=>a+price(x),0)*(1-off));if(!l.length||(S.co||0)<p)return toast(_t('You need')+' '+(p-(S.co||0))+' '+_t('more coins'));
+ act(()=>{S.co-=p;l.forEach(x=>{if(x.k=='pet')own().p[x.pet]=['flat'];else own().i[x.id]=plus(0)})},_t('Bundle bought'));shopDraw(true)}
+let chestSec=null;
+Object.assign(A,{shop(){shopOpen()},shopx(){$('shp').close();draw()},shopg(v){shopPg=+v;const pg=$('shp').querySelector('.pgs');pg.scrollTo({left:shopPg*pg.clientWidth,behavior:'smooth'})},
+ buy(v){const[id,f]=v.split('|');buyOpen(id,f)},buyok(v){buyOk(v)},bun(v){if(confirm(_t('Buy the whole bundle?')))bunOk(v)}});
 draw();look(P[S.at].x,P[S.at].y);start();
 const repaint=()=>{sync();draw()};setInterval(sync,300000);dark.addEventListener('change',repaint);new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }

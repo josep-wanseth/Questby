@@ -30,6 +30,8 @@ Turn your to-dos and calendar into side quests in an illustrated town you build 
 - **Progress:** levels, streaks with streak freezes (one for every 7 days in a row, up to 3, that save a missed day), achievements and place mastery, on a Character screen with your character on stage. Settings have their own page.
 - **Streak calendar:** a month in Character with the days you did something, the days a streak freeze saved, and birthdays. Tap a day to see what you did. Townspeople and you can have a birthday (the year is optional, then the age shows), with a notice that morning.
 - **Real weather:** write your city in Settings and the town follows it: season by date (in your hemisphere), rain, snow, fog, cloud or storm over the map, the temperature next to the zoom buttons, and day and night by the clock. Each part can be turned off, or all of it. Weather data from [Open-Meteo](https://open-meteo.com/).
+- **Coins and shop:** quests pay coins by difficulty (2, 3, 5 or 8), level-ups pay 25 and medals 10. Playing pays at most 70 coins a day, a boss pays 50 if it is at least 3 days old (twice a week at most), and the piggy bank holds 3000. Tap the coins in the header to open the shop: pages that slide sideways (Christmas, Always, Character, Pets, Town), featured things, a shop of the day, bundles, and five rarities from bronze to mythic. Pets come with one drawing style; more styles are bought for each pet. Some skins can only be earned, and surprises show as a black shape.
+- **Christmas skins:** closed drawings for your character or pet (elf, snowman, gnome, Father Christmas, Rudolf and the Tió de Nadal), three models each, plus a jumper, hats, pet accessories and Christmas decorations.
 - **Backup file:** save your whole game in a file and load it again, on this phone or another.
 - **Accounts:** sign in with Google or with email and password to keep your game in the cloud and open it on any device, or play without an account in this browser only. Log out and delete the account from Settings.
 - **Clear notices:** before signing in, a screen explains what is saved where with Google, with email and without an account, and that the app is in testing. Parts that are not built yet show «Coming soon» with what is missing.
@@ -91,6 +93,7 @@ Every 10 minutes, `.github/workflows/reminders.yml` runs `tools/send-reminders.m
 | `worlds.js` | The tile map, streets, decoration pieces, worlds, seasons and light |
 | `theme.js` | Fonts, colours, buttons and icons |
 | `weather.js` | Real weather for the town, from Open-Meteo |
+| `skins.js` | Closed skins: drawings that replace a character or a pet |
 | `i18n.js` | Interface language and the Spanish texts |
 | `cloud.js`, `firebase-config.js`, `firestore.rules` | Accounts and cloud saves |
 | `sw.js` | Copy of the app for offline use, and reminders that arrive with the app closed |
