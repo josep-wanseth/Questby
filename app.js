@@ -1458,8 +1458,10 @@ setTimeout(()=>{bell();const u=unread();if(nwOn()&&u.length)flash(u[0].t+(u.leng
   b.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang=I18n.lang=='es'?'es-ES':'en-GB';rec.interimResults=true;rec.maxAlternatives=1;const was=ft.value;
    b.classList.add('on');if(!getL('sq-mic')){setL('sq-mic','1');toast(_t('Your browser listens and writes it. In Chrome the sound goes to Google to do it.'))}
    rec.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join('');ft.value=(was?was+' ':'')+t;ft.dispatchEvent(new Event('input',{bubbles:true}))};
-   rec.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed')toast(_t('The microphone is blocked. Allow it in the browser settings.'));else if(e.error!='aborted'&&e.error!='no-speech')toast(_t('Could not listen. Try again.'))};
-   rec.onend=()=>{rec=null;b.classList.remove('on')};try{rec.start()}catch{rec=null;b.classList.remove('on')}}}}
+   rec.onerror=e=>{off();if(e.error=='not-allowed'||e.error=='service-not-allowed')toast(_t('The microphone is blocked. Allow it in the browser settings.'));else if(e.error!='aborted'&&e.error!='no-speech')toast(_t('Could not listen. Try again.'))};
+   const off=()=>{clearTimeout(wd);try{rec?.abort()}catch{}rec=null;b.classList.remove('on')};rec.onstart=()=>clearTimeout(wd);const wd=setTimeout(off,6000);
+   rec.onend=off;try{rec.start()}catch{off()}};
+  navigator.permissions?.query({name:'microphone'}).then(p=>{const f=()=>{if(p.state=='denied'&&rec){rec.onend=null;try{rec.abort()}catch{}rec=null;b.classList.remove('on')}};p.onchange=f}).catch(()=>{})}}
 // --- Morning summary: a reminder at the hour you choose with what you have that day ---
 const morn=()=>({on:1,h:'08:00',...S.mo});
 function dayPlan(d){const dw=toD(d).getDay(),q=S.q.filter(q=>{if(q.k=='daily')return wkly(q)?q.wd.includes(dw):!(d==plus(0)&&isDone(q));return!isDone(q)&&(q.k=='main'&&q.day==d||q.dl==d)}),g=S.g.filter(g=>!g.done&&g.dl==d);return{q,g}}
