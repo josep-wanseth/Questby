@@ -387,7 +387,7 @@ const hop=(a,b)=>new Promise(ok=>{const p=document.createElementNS('http://www.w
  const f=t=>{if(end)return;const k=Math.min(1,Math.max(0,(t-t0)/(T||1))),q=p.getPointAtLength(L*k);put(q.x,q.y-Math.abs(Math.sin(k*L/14))*5);look(q.x,q.y);k<1?requestAnimationFrame(f):fin()};requestAnimationFrame(f)});
 let nextSel=null;
 async function walk(){if(walking||!sel||isZone())return;const to=sel,a=P[S.at].s,z=P[to].s,r=[a,z];walking=true;draw();if(S.mv=='tp'&&a!=z){put(...SL[z]);look(...SL[z]);await new Promise(o=>setTimeout(o,150))}else
- for(let i=1;i<r.length;i++){await hop(r[i-1],r[i]);const b=on(r[i]);if(!b)continue;S.at=b;const l=at(b);if(l.length)toast((b==to?(_t('You arrived at')+' '):(_t('Passing by')+' '))+P[b].n+': '+l[0].t+(l.length>1?(' '+_t('and')+' ')+(l.length-1)+(' '+_t('more')):''))}
+ for(let i=1;i<r.length;i++){await hop(r[i-1],r[i]);const b=on(r[i]);if(!b)continue;S.at=b;}
  walking=false;if(P[to])S.at=to;sel=null;save();if(nextSel&&P[nextSel]){const n=nextSel;nextSel=null;return A.pick(n)}draw()}
 
 // --- Free-text input ---
@@ -1426,7 +1426,7 @@ Object.assign(A,{season(){seaOpen()},step(v){const i=+v;if(i!=seaN()||stars()<(i
   grant('sk:tio:0');coin(50);save();flash('🎁 '+_t('The Tió left you presents!'));setTimeout(()=>{sync();draw();collOpen()},900)}});
 // --- News: a bell in the header with the number of unread news. Tapping one opens it or takes you there.
 // The number and the notice on opening the app can be turned off in Settings ---
-const NEWS=[{id:'v104',d:'2026-12-19',i:'✨',t:_t('Bigger update'),s:_t('Create no longer opens the keyboard by itself, the back button asks before leaving, the create button works in every tab and the challenge form is tidier.'),hot:1},
+const NEWS=[{id:'v104',d:'2026-12-19',i:'✨',t:_t('What is new in version 1.0.4'),s:_t('Create no longer opens the keyboard by itself, the back button asks before leaving, the create button works in every tab and the challenge form is tidier.'),hot:1},
  {id:'v11',d:'2026-12-18',i:'🛒',t:_t('Big update'),s:_t('Shopping list at the supermarket, 16 ready-made characters, photos and a diary, walk straight or teleport, and goals that look like their building.'),hot:1},
  {id:'xmas',d:'2026-12-17',i:'🎄',t:_t('Christmas is here!'),s:_t('Winter season, 16 skins, the Tió, chests and daily challenges. Tap to see it all.'),hot:1},
  {id:'shop',d:'2026-12-17',i:'🛍️',t:_t('The shop opens'),s:_t('Earn coins by playing and spend them on skins, pets and decorations.'),hot:1,go:()=>shopOpen()},
@@ -1458,7 +1458,7 @@ function xmasOpen(){const sk=ITEMS.filter(x=>x.k=='skin'&&x.s),bs=sk.filter(x=>!
  `<div class="row"><button class="go" data-a="season">${_t('Go to the season')}</button><button class="alt" data-a="shop" data-v="0">${_t('Go to the shop')}</button><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);$('xd').classList.add('coll')}
 Object.assign(A,{news(){newsOpen()},nw(v){const n=NEWS.find(x=>x.id==v);if(!n)return;(S.nw??={}).r={...S.nw.r,[v]:1};save();bell();if(v=='xmas')return xmasOpen();$('xd').close();n.go?.()}});
 addEventListener('change',e=>{const t=e.target;if(t.id=='moon'||t.id=='moh'){S.mo={...morn(),[t.id=='moon'?'on':'h']:t.id=='moon'?(t.checked?1:0):t.value||'08:00'};save();if(typeof push=='function')push();draw();return}if(e.target.id!='nwon')return;S.nw={...S.nw,off:e.target.checked?0:1};save();bell()});
-setTimeout(()=>{bell();const u=unread();if(nwOn()&&u.length)flash(u[0].t+(u.length>1?` +${u.length-1}`:''))},1500);
+setTimeout(()=>{bell();const u=unread();if(nwOn()&&u.length)flash(u[0].t+(u.length>1?` ${_t('and {n} more').replace('{n}',u.length-1)}`:''))},1500);
 // --- Dictation: a microphone in the quest title. What you say is written in the field, and the field already
 // understands dates, times, places and lists. The browser does the listening (Chrome sends the sound to Google to do it) ---
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition,ft=$('ft');

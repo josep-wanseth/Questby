@@ -1,6 +1,8 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"What is new in version 1.0.4":"Novedades de la versión 1.0.4",
+"and {n} more":"y {n} más",
 "Right":"Derecha",
 "Left":"Izquierda",
 "Down":"Abajo",
