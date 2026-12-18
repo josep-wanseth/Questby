@@ -425,7 +425,7 @@ let fxT=false;const fxA=()=>{if(!fxT)$('fx').value=({main:50,side:30,daily:20})[
 const kind=()=>document.querySelector('[name=k]:checked').value;
 const rpv=()=>document.querySelector('[name=rp]:checked').value;
 const when=()=>{setTimeout(remVis);const k=kind(),w=rpv()=='w';$('when').hidden=k!='main';$('fd').required=k=='main';$('rep').hidden=k!='daily';$('every').hidden=w;$('wds').hidden=!w;$('dlw').hidden=k=='daily';
- $('frm').hidden=k=='side'&&!$('fdl').value;$('fnd').textContent=+$('fn').value==1?_t('day'):_t('days')};
+ $('frm').hidden=k=='side';$('fnd').textContent=+$('fn').value==1?_t('day'):_t('days')};
 function fill(o){$('fp').innerHTML=opts(o.v);$({side:'ks',main:'km',daily:'kd'}[o.k]).checked=true;$('fd').value=o.k=='main'?o.day:'';$('fh').value=o.k=='main'?o.time:'';$(o.rp=='w'?'rpw':'rpn').checked=true;$('wds').innerHTML=wdUI(o.wd||[]);$('frt').value=o.k=='daily'?o.time||'':'';$('fdl').value=o.dl||'';$('fdlt').value=o.dlt||'';$('frms').innerHTML=remUI(o.rem||[]);$('fn').value=o.n||1;$('fi').value=o.items.map(i=>i.t||i).join('\n');when();fxA()}
 function openQ(q){edit=q||null;auto=!q;$('dt').textContent=q?_t('Edit task'):_t('New task');$('hint').hidden=!!q;$('del').hidden=!q;$('tpb').hidden=!!q;$('tps').hidden=!q||!!q.g;$('ft').value=q?q.t:'';
  fxT=!!q;if(q)$('fx').value=xpOf(q);
@@ -737,9 +737,9 @@ calm(v){cm=Math.max(-120,Math.min(24,cm+ +v));draw()},
 cday(v){cdayOpen(v)},
 bkup,
 tpl(){tplDraw()},
-tps(){const q=edit;if(!q)return;const o={id:uid(),items:q.items.map(i=>i.t)};for(const k of TPF)if(q[k]!=null)o[k]=q[k];o.x=xpOf(q);act(()=>{S.tp=[...(S.tp||[]).filter(x=>x.t!=o.t),o]},_t('Saved as a template'))},
+tps(){const q=edit;if(!q)return;const o={id:uid(),items:q.items.map(i=>i.t)};for(const k of TPF)if(q[k]!=null)o[k]=q[k];o.x=xpOf(q);act(()=>{S.tp=[...(S.tp||[]).filter(x=>x.t!=o.t),o]},_t('Template saved'));const b=$('tps');b.textContent='✅ '+_t('Template saved');b.disabled=true;setTimeout(()=>{b.textContent=_t('Save as a template');b.disabled=false},2200)},
 tpd(v){act(()=>{S.tp=(S.tp||[]).filter(x=>x.id!=v)},_t('Template deleted'));tplDraw()},
-tpu(v){const o=S.tp.find(x=>x.id==v),v2=o.who&&S.pp.some(p=>p.id==o.who)?'p:'+o.who:'b:'+(P[o.p]?o.p:S.at);$('xd').close();auto=false;fxT=true;$('ft').value=o.t;$('fx').value=o.x||30;
+tpu(v,o0){const o=o0||S.tp.find(x=>x.id==v),v2=o.who&&S.pp.some(p=>p.id==o.who)?'p:'+o.who:'b:'+(P[o.p]?o.p:S.at);$('xd').close();auto=false;fxT=true;$('ft').value=o.t;$('fx').value=o.x||30;
  fill({...o,v:v2,day:o.k=='main'?plus(0):'',items:o.items||[]});BS.fat=bsOf(o);barUI('fat');$('flr').checked=!!o.learn;lrnV();kbOk()&&$('ft').focus()},
 qf(){qfDraw()},qfs(v){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);FQ[k]=FQ[k]==x?'':x;qfDraw();draw()},qfc(){FQ={s:FQ.s,w:'',p:'',a:'',k:'',x:''};if($('xd').open)qfDraw();draw()},
 tu(){S.self??={...People.PRE[0].o};TU={i:0,go:'demo',max:0};draw();$('td').showModal();$('tt').focus()},tbk(){tStep(TU.i-1)},tskip(){if(named())$('skd').showModal()},skno(){$('skd').close()},skgo(){$('skd').close();surprise();$('td').close()},
@@ -764,8 +764,8 @@ plot(v){if(walking)return;if(placing!=null)return setPlace(+v);moving?moveTo(+v)
  bmove(v){eb=v;A.move()},
  bdel(){const id=eb;$('bd').open&&$('bd').close();act(()=>{S.q.forEach(q=>{if(q.p==id)q.p='house'});S.pp.forEach(p=>{if(p.b==id)p.b='house'});if(S.at==id)S.at='house';delete S.b[id];sel=null},_t('Demolished. Its tasks and people move to your house'))},
 pdel(){const id=ep;$('pd').close();act(()=>{S.pp=S.pp.filter(p=>p.id!=id);S.q.forEach(q=>{if(q.who==id)q.who=''});openP=null},_t('Person deleted'))},
-who(v){openP=v;draw();$('panel').scrollTop=0},dif(v){$('fx').value=v;fxT=true},gedit(v){const g=S.g.find(g=>g.id==v);openGoal(g.t,g)},mprop,
-sup(v){shift(v,-1)},sdown(v){shift(v,1)},gall(v){$('ga').value=v;allXp(+v)},gprev(){page(1);rows()},sdel(v){D.s=D.s.filter(x=>x.id!=v);rows()},sadd(){addS();rows();$('st-'+D.s.at(-1).id).focus()},gback(){const o=D.old;D.old=null;D.s=o.s;D.w=o.w;say('');rows()},
+who(v){openP=v;draw();$('panel').scrollTop=0},dif(v){$('fx').value=v;fxT=true;difMark()},gedit(v){const g=S.g.find(g=>g.id==v);openGoal(g.t,g)},mprop,
+sup(v){shift(v,-1)},sdown(v){shift(v,1)},gall(v){$('ga').value=v;allXp(+v);difMark()},gprev(){page(1);rows()},sdel(v){D.s=D.s.filter(x=>x.id!=v);rows()},sadd(){addS();rows();$('st-'+D.s.at(-1).id).focus()},gback(){const o=D.old;D.old=null;D.s=o.s;D.w=o.w;say('');rows()},
 goal(v){openG=v;draw();$('panel').scrollTop=0},back(){openG=null;draw()},newgoal(){openGoal()},addm(){const m=$('menu');if(m.parentNode!=document.body)document.body.append(m);m.innerHTML=addM();m.hidden=false;m.querySelector('button').focus()},fav(v){const[k,id]=v.split(':'),x=(k=='q'?S.q:S.g).find(o=>o.id==id);if(!x)return;const on=!x.fav;act(()=>{x.fav=on},on?_t('Added to favorites: it shows first and in Plans'):_t('Removed from favorites'))},newlearn(){openGoal();$('glr').checked=true},bars:barsOpen,bk,bnew,bnadd,bcol,bdel,badd,sett(){hset=true;draw();$('panel').scrollTop=0},setb(){hset=false;draw();$('panel').scrollTop=0},lang(v){setLang(v)},
 ap(v){act(()=>{S.ap=v});setAp()},idea,template,node,
 
@@ -1055,7 +1055,7 @@ const boB=()=>{const s=D?.s?.find(x=>x.p&&P[x.p]);return s?.p||(sel&&P[sel]?sel:
 Object.assign(A,{bornd(){if(!D?.bo)return;const o=D.bo.s;do D.bo.s=boRnd();while(D.bo.s==o&&Bosses.SHAPES.length>1);D.bo.c=Math.random()<.5?'':Bosses.PALETTE[Math.random()*Bosses.PALETTE.length|0];boDraw()},
  boedit(){const g=$('gbo'),c=g.classList.toggle('cl');$('gbe').setAttribute('aria-expanded',String(!c))}});
 // «Remind me» only makes sense with a date: the day of an appointment or a deadline
-const remVis=()=>{$('frm').hidden=!($('dlw')&&!$('dlw').hidden&&$('fdl').value);$('grm').hidden=!$('gdl').value};
+const remVis=()=>{$('frm').hidden=kind()=='side';$('grm').hidden=!$('gdl').value};
 ['fd','fdl','gdl'].forEach(i=>$(i).addEventListener('input',remVis));['fd','fdl','gdl'].forEach(i=>$(i).addEventListener('change',remVis));
 new MutationObserver(remVis).observe($('gd')||document.body,{attributes:true,attributeFilter:['open'],subtree:!$('gd')});
 // On phones, opening a form does not pop the keyboard up by itself
@@ -1077,6 +1077,30 @@ difSync();
 A.ideasm=()=>{$('menu').hidden=true;A.newgoal();setTimeout(ideasOpen,60)};
 // On phones no dialog pops up the keyboard when it opens: only a tap on a text box does
 if(!kbOk()){const so=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){so.call(this);const a=document.activeElement;if(a&&a.matches('input:not([type=checkbox]):not([type=radio]),textarea'))a.blur()}}
+// The chosen difficulty stays pressed
+const difMark=()=>document.querySelectorAll('.dif').forEach(d=>{const v=d.querySelector('input')?.value;d.querySelectorAll('button[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==v)))});
+['fx','ga'].forEach(i=>$(i)?.addEventListener('input',difMark));
+new MutationObserver(()=>setTimeout(difMark,30)).observe(document.body,{attributes:true,attributeFilter:['open'],subtree:true});
+// Goals: «When» with No date / With date, like tasks. Remind me shows with a date
+(()=>{const two=$('gdl').closest('.two');const f=document.createElement('fieldset');f.className='seg';f.id='gwh';
+ f.innerHTML=`<legend>${_t('When')}</legend><label><input type="radio" name="gk" id="gk0" value="0">${_t('No date')}</label><label><input type="radio" name="gk" id="gk1" value="1">${_t('With date')}</label>`;two.before(f);
+ const lb=$('gdl').closest('label');lb.firstChild.textContent=_t('Day');
+ const sync=()=>{const on=$('gk1').checked;two.hidden=!on;if(!on){$('gdl').value='';$('gdlt').value=''}remVis()};
+ f.addEventListener('change',sync);
+ new MutationObserver(()=>{if($('gd').open){$(($('gdl').value?'gk1':'gk0')).checked=true;two.hidden=!$('gdl').value;remVis()}}).observe($('gd'),{attributes:true,attributeFilter:['open']})})();
+// While typing a name: your templates, past tasks and goals, and ready-made ideas with that name. Tap one to load it
+const sgN=t=>norm(t||'').trim();
+function sgBox(inp,list){let b=inp.parentNode.querySelector('.sgb');if(!b){b=document.createElement('div');b.className='sgb';inp.after(b)}
+ b.innerHTML=list.length?list.map((x,i)=>`<button type="button" class="alt sm" data-a="sgo" data-v="${i}">${x.i} ${esc(x.t)}</button>`).join(''):'';b.hidden=!list.length;SG=list}
+let SG=[];
+function sgFind(goal){const v=sgN(goal?$('gn').value:$('ft').value);if(v.length<2)return[];const m=t=>sgN(t).includes(v),out=[],seen=new Set(),add=(t,i,go)=>{const k=sgN(t);if(seen.has(k)||!m(t))return;seen.add(k);out.push({t,i,go})};
+ if(goal){TPL.forEach((o,i)=>add(o.t,'💡',()=>idea(i)));S.g.forEach(g=>add(g.t,'🏆',()=>{let pv=null;put2({t:g.t,w:g.w||'',s:steps(g).map(q=>{const id=uid(),o={id,t:q.t,how:q.how,p:q.p,who:q.who,x:xpOf(q),day:'',time:'',after:pv?[pv]:[],ok:false};pv=id;return o})},_t('Steps loaded from')+' «'+g.t+'»')}))}
+ else{(S.tp||[]).forEach(o=>add(o.t,'📋',()=>A.tpu(o.id)));S.q.filter(q=>!q.g&&!q.shop).slice().reverse().forEach(q=>add(q.t,'✔️',()=>{const o={items:(q.items||[]).map(i=>i.t)};for(const k of TPF)if(q[k]!=null)o[k]=q[k];o.x=xpOf(q);A.tpu(null,o)}))}
+ return out.slice(0,6)}
+const sgRun=goal=>{if(goal?D?.id:edit)return sgBox(goal?$('gn'):$('ft'),[]);sgBox(goal?$('gn'):$('ft'),sgFind(goal))};
+$('ft').addEventListener('input',()=>sgRun(false));$('gn').addEventListener('input',()=>sgRun(true));
+A.sgo=v=>{const x=SG[+v];document.querySelectorAll('.sgb').forEach(b=>{b.hidden=true;b.innerHTML=''});x?.go()};
+new MutationObserver(()=>document.querySelectorAll('.sgb').forEach(b=>{b.hidden=true;b.innerHTML=''})).observe(document.body,{attributes:true,attributeFilter:['open'],subtree:true});
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(v){$('xd').close();A.recedit(v)},
@@ -1394,7 +1418,7 @@ Object.assign(A,{season(){seaOpen()},step(v){const i=+v;if(i!=seaN()||stars()<(i
   grant('sk:tio:0');coin(50);save();flash('🎁 '+_t('The Tió left you presents!'));setTimeout(()=>{sync();draw();collOpen()},900)}});
 // --- News: a bell in the header with the number of unread news. Tapping one opens it or takes you there.
 // The number and the notice on opening the app can be turned off in Settings ---
-const NEWS=[{id:'v103',d:'2026-12-18',i:'✨',t:_t('Bigger update'),s:_t('Create no longer opens the keyboard by itself, the back button asks before leaving, the create button works in every tab and the challenge form is tidier.'),hot:1},
+const NEWS=[{id:'v104',d:'2026-12-19',i:'✨',t:_t('Bigger update'),s:_t('Create no longer opens the keyboard by itself, the back button asks before leaving, the create button works in every tab and the challenge form is tidier.'),hot:1},
  {id:'v11',d:'2026-12-18',i:'🛒',t:_t('Big update'),s:_t('Shopping list at the supermarket, 16 ready-made characters, photos and a diary, walk straight or teleport, and goals that look like their building.'),hot:1},
  {id:'xmas',d:'2026-12-17',i:'🎄',t:_t('Christmas is here!'),s:_t('Winter season, 16 skins, the Tió, chests and daily challenges. Tap to see it all.'),hot:1},
  {id:'shop',d:'2026-12-17',i:'🛍️',t:_t('The shop opens'),s:_t('Earn coins by playing and spend them on skins, pets and decorations.'),hot:1,go:()=>shopOpen()},

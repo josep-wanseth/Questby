@@ -1,6 +1,8 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Steps loaded from":"Pasos cargados de",
+"Template saved":"Plantilla guardada",
 "Ready-made challenges with their steps":"Retos ya hechos con sus pasos",
 "More options":"Más opciones",
 "When you finish it, it goes to What I have learned.":"Al terminarlo, pasa a «Lo que he aprendido».",
@@ -1582,7 +1584,7 @@ const ES={
 "Town map":"Mapa del pueblo",
 "What do you have to do?":"¿Qué tienes que hacer?",
 "Buy tomorrow at 6pm: milk, bread":"Comprar mañana a las 18: leche, pan",
-"Write it your way: the place, date and list fill themselves in.":"Escríbelo como te salga: relleno yo el lugar, la fecha y la lista.",
+"Write it your way: the place, date and list fill themselves in.":"Escríbelo como te salga: relleno yo el lugar y la fecha.",
 "Place or person":"Lugar o persona",
 "When":"Cuándo",
 "No date":"Sin fecha",
