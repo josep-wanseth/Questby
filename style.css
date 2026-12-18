@@ -606,3 +606,5 @@ fieldset.h3l>legend.x,dialog fieldset.h3l>legend,.h3l>legend{font-family:var(--f
 .ib,.mic,.shut,.seab{aspect-ratio:1;min-height:0!important;min-width:0!important;flex:none;padding:0!important;box-sizing:border-box}
 .ib,.shut{width:40px!important;height:40px!important}.mic{width:38px!important;height:38px!important}.seab{width:38px!important;height:38px!important}.seab span{width:32px;height:32px;flex:none}
 .gtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.gtop .gacts{display:flex;gap:8px}.gtop .ib.fav[aria-pressed=true]{background:#ffd34d;color:#1a1630}.gtop .ib.red{color:#ff6b81}
+.gtop .gacts{align-items:center}.gtop .gacts>.ib,.gtop>.ib{margin:0!important;width:40px!important;height:40px!important;display:grid!important;place-items:center;overflow:visible;vertical-align:middle;align-self:center}
+.gtop .ib svg,.gtop .ib.fav svg{width:20px!important;height:20px!important;margin:0!important;display:block}
