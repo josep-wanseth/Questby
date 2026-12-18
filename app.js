@@ -1069,7 +1069,7 @@ const kbOk=()=>!matchMedia('(pointer:coarse)').matches;
  A.byebye=()=>{bye=true;$('xd').close();history.go(-2);setTimeout(()=>{try{window.close()}catch{}},300)}})();
 // Difficulty: Easy, Normal, Hard by default; «+» opens Epic, the exact XP and (in challenges) step by step
 document.querySelectorAll('.dif').forEach(d=>{const b=document.createElement('button');b.type='button';b.className='difp';b.dataset.a='difmore';b.textContent='+';b.setAttribute('aria-label',_t('More options'));b.setAttribute('aria-expanded','false');d.querySelector('.xpi')?.before(b)});
-const difSync=()=>document.querySelectorAll('.dif').forEach(d=>{const i=d.querySelector('input'),v=+i?.value,o=d.classList.contains('op');d.classList.toggle('op',o);d.querySelector('.difp')?.setAttribute('aria-expanded',String(o));if(d.querySelector('[data-a=gall]'))$('gxl').closest('fieldset').hidden=!o});
+const difSync=()=>document.querySelectorAll('.dif').forEach(d=>{const i=d.querySelector('input'),v=+i?.value,o=d.classList.contains('op');d.classList.toggle('op',o);{const p=d.querySelector('.difp');if(p){p.setAttribute('aria-expanded',String(o));p.textContent=o?'−':'+'}}if(d.querySelector('[data-a=gall]'))$('gxl').closest('fieldset').hidden=!o});
 A.difmore=()=>{const d=event?.target?.closest('.dif');if(!d)return;d.classList.toggle('op');difSync()};
 new MutationObserver(()=>{document.querySelectorAll('.dif').forEach(d=>{if(!d.closest('dialog[open]'))d.classList.remove('op')});difSync()}).observe(document.body,{attributes:true,attributeFilter:['open'],subtree:true});
 difSync();
@@ -1101,6 +1101,14 @@ const sgRun=goal=>{if(goal?D?.id:edit)return sgBox(goal?$('gn'):$('ft'),[]);sgBo
 $('ft').addEventListener('input',()=>sgRun(false));$('gn').addEventListener('input',()=>sgRun(true));
 A.sgo=v=>{const x=SG[+v];document.querySelectorAll('.sgb').forEach(b=>{b.hidden=true;b.innerHTML=''});x?.go()};
 new MutationObserver(()=>document.querySelectorAll('.sgb').forEach(b=>{b.hidden=true;b.innerHTML=''})).observe(document.body,{attributes:true,attributeFilter:['open'],subtree:true});
+// While decorating, arrows move around the map, so you do not place things by mistake while dragging
+(()=>{const a=document.createElement('div');a.className='darr';a.hidden=true;a.setAttribute('role','group');a.setAttribute('aria-label',_t('Move around the map'));
+ a.innerHTML=[['u','↑',0,-1,'Up'],['l','←',-1,0,'Left'],['r','→',1,0,'Right'],['d','↓',0,1,'Down']].map(([c,t,x,y,n])=>`<button type="button" class="${c}" data-x="${x}" data-y="${y}" aria-label="${_t(n)}">${t}</button>`).join('');document.body.append(a);
+ let iv=null;const stop=()=>{clearInterval(iv);iv=null},step=b=>$('map').scrollBy({left:+b.dataset.x*90,top:+b.dataset.y*90,behavior:'smooth'});
+ a.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();step(b);stop();iv=setInterval(()=>step(b),220)});['pointerup','pointerleave','pointercancel'].forEach(t=>a.addEventListener(t,stop));
+ a.addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('button');if(b)step(b)}});
+ const pos=()=>{if(a.hidden)return;const p=$('pal'),t=p&&!p.hidden?p.getBoundingClientRect().top:innerHeight-90;a.style.bottom=(innerHeight-t+10)+'px'};setInterval(pos,400);
+ new MutationObserver(()=>{a.hidden=$('dbar').hidden;pos()}).observe($('dbar'),{attributes:true,attributeFilter:['hidden']})})();
 Object.assign(A,{ideasopen:ideasOpen,idc(v){idQ.c=v;idDraw()},ideax(v){$('xd').close();idea(+v)},palmin(){palMin=!palMin;palDraw()}});
 Object.assign(A,{
  gperm(){lgVals();gperm()},gpok(v){setL(DRK,v);$('xd').close();A.lgoogle()},soon,xclose(){$('xd').close()},mem:memOpen,addmem(v){$('xd').close();A.recedit(v)},

@@ -1,6 +1,11 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Right":"Derecha",
+"Left":"Izquierda",
+"Down":"Abajo",
+"Up":"Arriba",
+"Move around the map":"Moverse por el mapa",
 "Steps loaded from":"Pasos cargados de",
 "Template saved":"Plantilla guardada",
 "Ready-made challenges with their steps":"Retos ya hechos con sus pasos",

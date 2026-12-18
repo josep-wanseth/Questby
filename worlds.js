@@ -26,7 +26,7 @@ const PC=[['w',_t('Water'),'ground'],['s',_t('Sand'),'ground'],['n',_t('Snow'),'
  ['B',_t('Wooden bench'),'town'],['M',_t('Letterbox'),'town'],['p',_t('Flower pot'),'nature'],['F',_t('Picket fence'),'town'],['H',_t('Bonfire'),'town'],['L',_t('Log pile'),'nature'],['A',_t('Birdhouse'),'nature'],['S',_t('Giant mushroom'),'nature'],['C',_t('Swing'),'town'],['O',_t('Duck pond'),'nature'],['U',_t('Crystal fountain'),'town'],['V',_t('Tree of life'),'nature'],['N',_t('Aurora street lamp'),'town'],
  ['X',_t('Christmas tree'),'xmas'],['Y',_t('Snowman'),'xmas'],['J',_t('Presents'),'xmas'],['Z',_t('Fairy lights'),'xmas']];
 const GR={ground:_t('Terrain'),bridges:_t('Bridges'),nature:_t('Nature'),town:_t('Town'),animals:_t('Animals'),xmas:_t('Christmas')};
-const isW=k=>k=='w'||k=='d',isS=k=>k=='s',isN=k=>'nPQR'.includes(k),SOFT='.tTfg';
+const isW=k=>k=='w'||k=='d',isS=k=>k=='s',isN=k=>k=='n',SOFT='.tTfg';
 const buildable=(M,s)=>siteT(s).every(t=>SOFT.includes(M[t]));
 // Buildings sit on bare ground: soft things under them go away
 const clear=(M,sites)=>{const a=[...M];for(const s of sites)for(const t of siteT(s))if(SOFT.includes(a[t]))a[t]='.';return a.join('')};
