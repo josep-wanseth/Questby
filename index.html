@@ -17,7 +17,7 @@
 <script src="boot.js"></script>
 </head>
 <body data-tab="map">
-<header><button id="avh" data-a="tab" data-v="hero" aria-label="My character"></button><h1 class="brand"><img src="icons/icon.svg" alt="">Questby</h1><div class="lv"><div><span id="lvt"></span><span id="lvx"></span></div><div class="bar"><i id="lvb"></i></div></div><button id="coh" class="coh" data-a="shop" aria-label="Coins: open the shop"></button></header>
+<header><button id="avh" data-a="tab" data-v="hero" aria-label="My character"></button><h1 class="brand"><img src="icons/icon.svg" alt="">Questby</h1><div class="lv"><div><span id="lvt"></span><span id="lvx"></span></div><div class="bar"><i id="lvb"></i></div></div><button id="coh" class="coh" data-a="shop" aria-label="Coins: open the shop"></button><button id="hmb" class="ib" data-a="hmenu" aria-label="Menu">☰</button></header>
 <main>
 <div id="mw"><div id="map" aria-label="Town map"><div id="world"></div></div>
 <div id="tbar"><button id="plb" data-a="plans"></button><button id="dcb" data-a="deco"></button><button data-a="menu" id="mk" aria-expanded="false" aria-controls="menu"></button></div><div id="wxl" aria-hidden="true"></div><button id="wxb" data-a="wx" hidden></button><div id="zm"><button data-a="zin" id="zin"></button><button data-a="zout" id="zout"></button></div>
@@ -32,6 +32,7 @@
 <label>What do you have to do?<input id="ft" required autocomplete="off" placeholder="Call mum tomorrow at 6pm"></label>
 <p class="muted" id="hint">Write it your way: the day and the time fill themselves in.</p>
 <label>Place or person<select id="fp"></select></label>
+<fieldset class="pl0"><legend>Tags</legend><div id="ftg"></div></fieldset>
 <fieldset class="seg"><legend>When</legend>
 <label><input type="radio" name="k" id="ks" value="side" checked>No date</label>
 <label><input type="radio" name="k" id="km" value="main">With date</label>
@@ -56,6 +57,7 @@
 <div id="g1">
 <label>What do you want to achieve?<input id="gn" required maxlength="120" autocomplete="off" placeholder="I want to do a backflip"></label>
 <label>Building<select id="gpl"></select></label>
+<fieldset class="pl0"><legend>Tags</legend><div id="gtg"></div></fieldset>
 <div id="gen"><h3>Ideas to get you started</h3><p class="muted">Tap one to load its steps. You can change everything.</p><div id="gi" class="gi"></div>
 <p class="muted">Or write your own goal. If there is a template for it, this button fills in the steps.</p><button type="button" class="alt" data-a="template" style="justify-content:center">Use a template</button></div>
 <label class="lrc"><input type="checkbox" id="glr"><span><b>It’s something I’m learning</b><small>When you finish it, it goes to What I have learned.</small></span></label>
