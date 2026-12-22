@@ -122,7 +122,7 @@ const g=(o,map)=>map&&(['clay','sticker','hand'].includes(o.f)||(o.pet||o.sk)&&o
 // The same finishes for other drawings (bosses): f is a key of FI
 const finish=(src,f,box,map)=>map&&['clay','sticker','hand'].includes(f)?ras(fin(src,f),box,src):fin(src,f);
 const svg=(o,wide)=>{if(o.pet||o.sk&&skP(o)){const[x,y,w,h]=wide?[-58,-112,120,121]:[-50,-91,110,100];return`<svg viewBox="${x} ${y} ${w} ${h}" aria-hidden="true">${g(o)}</svg>`}const t=tall(o),w=wide?106:92;return`<svg viewBox="${-w/2} ${-t} ${w} ${t+9}" aria-hidden="true">${g(o)}</svg>`};
-const random=()=>{const r=t=>{const k=Object.keys(t);return k[Math.random()*k.length|0]};return{b:r(BD),e:r(EY),h:r(HS),hc:+r(HC),s:Math.random()<.7?Math.random()*5|0:+r(SK),w:r(WE),c:+r(CC),a:r(AC),g:'adult'}};
+const random=()=>{const r=t=>{const k=Object.keys(t);return k[Math.random()*k.length|0]};return{b:r(BD),e:r(EY),h:r(HS),hc:+r(HC),s:Math.random()<.7?Math.random()*5|0:+r(SK),w:r((({jumper,...w})=>w)(WE)),c:+r(CC),a:r(AC),g:'adult'}};
 // Centre and radius of the head, to crop the face in avatars
 const head=o=>{if(o.sk){const h=Skins.SK[o.sk].head,k=skP(o)?1.25:1.06;return{x:h[0]*k,y:h[1]*k,r:h[2]*k}}if(o.pet)return{x:-9,y:-41,r:19};const q=BD[o.b],t=-(q.l+q.b);return{x:0,y:t-q.y*(q.one?.1:.84),r:q.r}};
 return{HT,finish,BD,FI,EY,HS,WE,AC,AG,SK,SN,HC,CC,FUR,PRE,ready,g,svg,random,head,tall}})();

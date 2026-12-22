@@ -141,4 +141,21 @@ icecastle:()=>{const ic='#bfefff',dd='#8fd8f0',rf='#4a9cc0';const tw=(x,h)=>R(x-
  +[-24,-12,0,12].map(x=>R(x+1,-54,8,6,ic,1)).join('')+spark([[-44,-96,3],[44,-90,2.6],[0,-116,2.4]],'#ffffff')}};
 // At night their windows glow a little
 const bld=(m,night)=>BLD[m]?(night?`<g style="filter:brightness(.72) saturate(.9)">${BLD[m]()}</g>`:BLD[m]()):'';
-return{HAT,COVER,CAPE,FX,fx,PA,PET,SPOT,DECO,DL,DS,deco,BLD,bld}})();
+// --- For the wardrobe: things on their own, without a person. Clothes hang from a hanger in the colour you wear them ---
+const hang=b=>L('M0-7a3.4 3.4 0 1 1 2.6 3.3Q0-2 0 2','#e6e1f5',1.8)+L('M-14 10L0 2l14 8','#c98a52',2.6)+b;
+const slv=(c,l)=>D(`M-11 9L-19 ${l}l6.5 2L-8 20zM11 9L19 ${l}l-6.5 2L8 20z`,c);
+const GAR={
+tshirt:c=>D('M-10 7L-21 14l4.500 9 5-2.500V48q11.500 3 23 0V20.500l5 2.500L21 14 10 7Q0 15-10 7z',c)+D('M-11.500 27q11.500 3 23 0v7q-11.500 3-23 0z',lt(c,.6)),
+hoodie:c=>slv(dk(c,.12),44)+D('M-11 8Q-14 9-13 20V48q13 3 26 0V20q1-11-2-12Q0 18-11 8z',c)+D('M-10 9Q0-1 10 9Q0 20-10 9z',dk(c,.24))+D('M-7 34h14l3 9h-20z',dk(c,.14))+L('M-3 17v7M3 17v6','#fff',1.4),
+dress:c=>D('M-7 7l-5 4 3 13-9 27q18 6 36 0L9 24l3-13-5-4Q0 13-7 7z',c)+D('M-9.500 23q9.500 3 19 0l1.300 4q-10.800 3-21.600 0z',lt(c,.6))+L('M-16 49q16 5 32 0',lt(c,.6),2),
+coat:c=>slv(dk(c,.14),46)+D('M-11 8Q-15 9-14 20L-16 56q16 4 32 0L14 20q1-11-3-12Q0 14-11 8z',c)+L('M0 14V57',dk(c,.35),1.6)+[22,31,40].map(y=>O(4,y,1.5,'#ffd34d')).join('')+D('M-10 8Q0 17 10 8l-2 6Q0 22-8 14z',lt(c,.62)),
+adventure:c=>D('M-10 9Q-22 30-19 54Q0 60 19 54Q22 30 10 9z',c=='#f39b1d'?'#1c7ed6':'#f7b928')+D('M-10 7Q-14 9-13 20V46q13 3 26 0V20q1-11-3-13Q0 15-10 7z',c)+D('M-6 7L0 17l6-10Q0 12-6 7z','#fff')+R(-13.5,30,27,5.5,'#7a4526',1)+R(-3,29.5,6,6.5,'#ffd34d',1),
+jumper:c=>slv(dk(c,.16),44)+D('M-11 8Q-14 9-13 20V48q13 3 26 0V20q1-11-2-12Q0 16-11 8z',c)+L('M-12 24l4 4 4-4 4 4 4-4 4 4 4-4','#fff',2)+L('M0 33v8M-3.500 35l7 4M3.500 35l-7 4','#fff',1.5)+L('M-11.500 47q11.500 3 23 0',dk(c,.3),2.5)};
+const box=(b,g)=>`<svg viewBox="${b}" aria-hidden="true">${g}</svg>`;
+const gar=(k,c)=>GAR[k]?box('-25 -12 50 72',hang(GAR[k](c))):'';
+const capeA=k=>CAPE[k]?box('-46 -74 92 82',CAPE[k].b(-92,20,100)+CAPE[k].f(-92,20)):'';
+const step=(x,y,o)=>`<g transform="translate(${x} ${y})rotate(45)" opacity="${o}">${O(0,-2.4,3.4,'#fff',5)+O(0,5.4,2.5,'#fff',2.2)}</g>`;
+// Each trail close up: [what the box shows, drawing]
+const TRA={steps:['-22 -22 44 44',()=>[[-7.7,13.3,.5],[-6.3,.7,.7],[6.3,-.7,.88],[7.7,-13.3,1]].map(a=>step(...a)).join('')],dust:['14 -20 38 24'],grass:['13 -16 44 20'],flowers:['-46 -15 36 22'],stars:['7 -70 54 74']};
+const trail=k=>{const t=TRA[k];return t?box(t[0],t[1]?t[1]():(FX[k].b?.(100)||'')+(FX[k].f?.(100)||'')):''};
+return{HAT,COVER,CAPE,FX,fx,gar,capeA,trail,PA,PET,SPOT,DECO,DL,DS,deco,BLD,bld}})();

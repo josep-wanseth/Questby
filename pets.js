@@ -338,4 +338,7 @@ const xat=(p,x)=>x.at=='head'?`translate(${p[0]} ${p[1]})rotate(-8)scale(${p[2]}
 const behind=(k,a)=>{const p=XS(k),x=XA(a);return p&&x?.b?`<g transform="${xat(p,x)}">${x.b(p[5])}</g>`:''};
 const wear=(k,a)=>{const p=XS(k);if(!p||!a||a=='none')return'';const x=XA(a);if(x)return x.f?`<g transform="${xat(p,x)}">${x.f(p[5])}</g>`:'';if(NECK.includes(a))return NK[a]?`<g transform="translate(${p[3]} ${p[4]})">${NK[a](p[5])}</g>`:'';return HAT[a]?`<g transform="translate(${p[0]} ${p[1]})rotate(-8)scale(${p[2]})">${HAT[a]()}</g>`:''};
 const draw=(k,s,c,f,a)=>{PL=f=='hand'?1:0;ST=f=='sticker'?1:0;try{return behind(ok(k),a)+PETS[ok(k)].f(s||undefined,c||undefined)+wear(ok(k),a)}finally{PL=ST=0}};
-return{PETS,ACC,ok,draw}})();
+// An accessory on its own, for the wardrobe. The box frames each one
+const BOX={antlers:'-22 -29 44 44',bandana:'-15.5 -10.5 31 31',bell:'-13 -12 26 26',bow:'-6.5 -16.5 29 29',bowtie:'-10 -10 20 20',cape:'-12 -22 54 54',crown:'-13.5 -19.5 27 27',flower:'-17.25 -9.5 15 15',icecrown:'-22.5 -29.5 43 43',party:'-12.5 -20.5 25 25',round:'-13 -5 26 26',santa:'-17 -26.5 38 38',scarf:'-15.5 -10.5 31 31',stars:'-28 -42 69 69'};
+const one=a=>{const x=XA(a);return`<svg viewBox="${BOX[a]||'-24 -24 48 48'}" aria-hidden="true">${x?(x.b?.(12)||'')+(x.f?.(12)||''):NECK.includes(a)?NK[a](12):HAT[a]?.()||''}</svg>`};
+return{PETS,ACC,ok,draw,one}})();
