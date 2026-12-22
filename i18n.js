@@ -28,7 +28,7 @@ const ES={
 "Tags":"Etiquetas",
 "Tag":"Etiqueta",
 "TODAY|tag":"HOY",
-"Look after it by your home and hit it on the 24th. Also: lists in every building, comments in tasks, goals in any building and memories joined with the diary.":"Cuídalo al lado de tu casa y golpéalo el 24. Además: listas en todos los edificios, comentarios en las tareas, objetivos en cualquier edificio y recuerdos unidos al diario.",
+"Look after it by your home and hit it on the 24th. Also: tags to keep each building tidy, mark things as TODAY, lists in every building and comments in tasks. News, season, plans and decorating are now in the ☰ button at the top.":"Cuídalo al lado de tu casa y golpéalo el 24. Además: etiquetas para ordenar cada edificio, marcar cosas como HOY, listas en todos los edificios y comentarios en las tareas. Novedades, Temporada, Planes y Decorar están ahora en el botón ☰ de arriba.",
 "Version 1.0.5: the Tió is here!":"Versión 1.0.5: ¡ha llegado el Tió!",
 "It is next to your home. On the 22nd and 23rd feed it and cover it with its blanket; on the 24th and 25th hit it with the stick. The more you look after it, the better the presents.":"Está al lado de tu casa. El 22 y el 23 dale de comer y tápalo con su manta; el 24 y el 25 golpéalo con el bastón. Cuanto más lo cuides, mejores regalos.",
 "The Tió · 22 to 25 December":"El Tió · del 22 al 25 de diciembre",
