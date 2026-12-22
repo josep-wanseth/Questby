@@ -380,9 +380,9 @@ document.addEventListener('submit',e=>{if(e.target.id!='plf')return;e.preventDef
  act(()=>{let q;if(g){const f=steps(g).find(x=>x.fin)||steps(g).at(-1);q=stepQ({id:uid(),t:o.t,how:'',p:v.p,who:v.who,x:30,after:[]},g.id);S.q.push(q);if(f)f.after=[...(f.after||[]),q.id]}
   else{q={id:uid(),done:'',t:o.t,...v,x:({main:50,side:30,daily:20})[o.k],k:o.k,n:o.n||1,day:o.day,time:o.time,items:o.items.map(t=>({t,d:false}))};S.q.push(q)}p.it.push(q.id)},_t('Added to the plan'));$('plt').focus()});
 const put=(x,y)=>$('me').setAttribute('transform',`translate(${x} ${y+6})scale(.68)`);
-// Tapping your character on the map opens Character (the body only, so the building behind stays tappable)
+// Your character is not a button: a tap on it goes to the building it stands at (its profile opens from the picture in the header)
 document.addEventListener('click',e=>{if(tab!='map'||!e.target.closest?.('#world')||document.body.classList.contains('visit'))return;const r=$('meb')?.getBoundingClientRect();if(!r?.width)return;
- if(e.clientX>r.left+r.width*.2&&e.clientX<r.right-r.width*.2&&e.clientY>r.top+r.height*.1&&e.clientY<r.bottom){e.stopPropagation();e.preventDefault();A.tab('hero')}},true);
+ if(e.clientX>r.left+r.width*.2&&e.clientX<r.right-r.width*.2&&e.clientY>r.top+r.height*.1&&e.clientY<r.bottom){if(e.target.closest('[data-a],button')||walking||deco||moving||placing!=null)return;e.stopPropagation();e.preventDefault();A.pick(S.at)}},true);
 function look(x,y,smooth){const m=$('map'),w=$('world'),k=w.clientWidth/W;m.scrollTo({left:x*k-m.clientWidth/2,top:(y-50)*k+w.offsetTop-m.clientHeight/2,behavior:smooth&&!calm()?'smooth':'auto'})}
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const hop=(a,b)=>new Promise(ok=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',seg(a,b));
