@@ -110,7 +110,7 @@ function setLang(l){if(l==I18n.lang)return;const m=I18n.map(l),f=x=>Object.hasOw
  S.q.forEach(q=>{q.t=long(q.t);q.how=long(q.how);q.items.forEach(i=>i.t=long(i.t))});if(TU)S.tu=0;save();I18n.set(l);location.reload()}
 const APP={dark:_t('Dark|appearance'),light:_t('Light|appearance'),auto:_t('Like the phone')},apSet=()=>`<h3>${_t('Appearance')}</h3><div class="cho">${Object.entries(APP).map(([k,n])=>`<button type="button" data-a="ap" data-v="${k}" aria-pressed="${k==S.ap}">${n}</button>`).join('')}</div>`,langs=()=>`<h3>${_t('Language')}</h3><div class="cho">${[['en','English'],['es','Español']].map(([k,n])=>`<button type="button" data-a="lang" data-v="${k}" lang="${k}" aria-pressed="${k==I18n.lang}">${n}</button>`).join('')}</div>`;
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch{} if(!S?.q)S={at:'house',xp:0,log:[],cnt:{},q:[]};
-let hset=false,placing=null,shown=false,openPl=null,plans=false,openG=null,openP=null,moving=null,D=null,tab='map',sel=null,day=plus(0),walking=false,prev=null,edit=null,auto=false,tt;
+let hset=false,placing=null,shown=false,openG=null,openP=null,moving=null,D=null,tab='map',sel=null,day=plus(0),walking=false,prev=null,edit=null,auto=false,tt;
 let onSave=()=>{};// Daily copies in this browser: the first save of each day keeps a copy, the last 7 stay, so a bad day can be undone
 const BK='questby-copies',bkList=()=>{try{return JSON.parse(localStorage.getItem(BK))||[]}catch{return[]}},
  bkDay=j=>{const l=bkList();if(l[0]?.d==plus(0))return;l.unshift({d:plus(0),s:j});try{localStorage.setItem(BK,JSON.stringify(l.slice(0,7)))}catch{try{localStorage.setItem(BK,JSON.stringify(l.slice(0,2)))}catch{}}};
@@ -291,11 +291,11 @@ function fMatch(q){const s=fold(FQ.s.trim()),G=goal(q),w=FQ.w,inW=d=>d&&d>=plus(
  return!FQ.x||dif(q)==+FQ.x}
 function qres(){if(FQ.s.trim()||fOn()){const l=S.q.filter(q=>!isDone(q)&&!locked(q)&&fMatch(q)).sort(ordF),f1=fold(FQ.s.trim()),gl='wpakx'.split('').some(k=>FQ[k])?[]:S.g.filter(g=>!g.done&&(!FQ.g||(g.tg||[]).includes(FQ.g))&&(!f1||fold([g.t,...tagsOf(g).map(t=>t.n)].join(' ')).includes(f1)));
   return`<p class="muted" role="status">${l.length+gl.length==1?_t('1 result'):l.length+gl.length+' '+_t('results')}</p>${gl.map(gc).join('')+l.map(q=>anyRow(q,1)).join('')||`<p class="muted">${_t('Nothing matches. Try other words or filters.')}</p>`}`+(fOn()?`<div class="row"><button class="alt" data-a="qfc">${_t('Clear filters')}</button></div>`:'')}
- // Today first (what you marked, what is due, what is late), then the dates of the next 7 days; the rest is folded
+ // Today first (what you marked, what is due, what is late), your favourites, then the dates of the next 7 days; the rest is folded
  const o=S.q.filter(q=>!q.shop&&!isDone(q)&&!locked(q)).sort(ord),G=S.g.filter(g=>g.type=='boss'&&!g.done),L=lists(),gT=g=>g.hoy||g.dl&&g.dl<=plus(0),
   T=[...o.filter(isToday),...L.filter(q=>q.hoy),...G.filter(gT)],N=[...o.filter(q=>!isToday(q)&&isSoon(q)),...G.filter(g=>!gT(g)&&isSoon(g))].sort((a,b)=>dueOf(a).localeCompare(dueOf(b))),R=o.filter(q=>!isToday(q)&&!isSoon(q)).sort(ordF),
-  d=[...S.g.filter(g=>g.type=='boss'&&g.done),...S.q.filter(q=>isDone(q)&&!q.g)];
- return`<h3>☀️ ${_t('TODAY|tag')}</h3>${T.map(x=>anyRow(x,1)).join('')||`<p class="muted">${_t('Nothing for today. Tap a task and mark it with ☀️ TODAY.')}</p>`}`+(N.length?`<h3>${_t('Next 7 days')}</h3>`+N.map(x=>anyRow(x,1)).join(''):'')+'<div class="fols">'
+  d=[...S.g.filter(g=>g.type=='boss'&&g.done),...S.q.filter(q=>isDone(q)&&!q.g)],fv=[...S.g.filter(g=>g.fav&&!g.done),...S.q.filter(q=>q.fav&&!isDone(q)&&!locked(q)).sort(ord)];
+ return`<h3>☀️ ${_t('TODAY|tag')}</h3>${T.map(x=>anyRow(x,1)).join('')||`<p class="muted">${_t('Nothing for today. Tap a task and mark it with ☀️ TODAY.')}</p>`}`+(fv.length?`<div class="fols">${grp('fav','⭐',_t('Favorites'),fv)}</div>`:'')+(N.length?`<h3>${_t('Next 7 days')}</h3>`+N.map(x=>anyRow(x,1)).join(''):'')+'<div class="fols">'
   +grp('later','📆',_t('Later on'),R.filter(dueOf))+grp('none','🌙',_t('No date'),R.filter(q=>q.k=='side'&&!q.dl&&!q.g))+grp('rep','🔁',_t('Repeating'),R.filter(q=>q.k=='daily'))+grp('lists','📋',_t('Lists'),L)+grp('goals','🏆',_t('Goals'),G)+grp('done','✅',_t('Completed'),d)+'</div>'}
 // Completed quests stay hidden until you ask for them; the app's own missions have their own page
 let qView='mine';
@@ -315,18 +315,6 @@ map(){const p=sel||S.at,fk=S.pp.filter(x=>x.b==p),gs=goalsAt(p),ts=at(p).filter(
  +all.filter(o=>!tagsOf(o).length).map(o=>anyRow(o)).join('')+'<div class="fols">'
  +(S.tg||[]).filter(t=>t.b?.[p]||has(t).length).map(t=>{const l=has(t),k=p+':'+t.id,on=grpO.has(k);return`<section class="fol"><button type="button" class="folh" data-a="tgop" data-v="${k}" aria-expanded="${on}"><i>${t.i}</i><span>${esc(t.n)}</span>${l.some(o=>o.hoy||!o.type&&!o.shop&&o.k=='main'&&o.day<=plus(0)||o.dl&&o.dl<=plus(0))?'<em></em>':''}<small>${l.length}</small>${I('next')}</button>${on?`<div class="folb">${l.map(o=>anyRow(o,0,t.id)).join('')}<div class="folx"><button type="button" data-a="tgadd" data-v="${t.id}">＋ ${_t('Add here')}</button><button type="button" data-a="tgedit" data-v="${t.id}">${_t('Edit tag')}</button></div></div>`:''}</section>`}).join('')
  +`<button type="button" class="fnew" data-a="tgnew" data-v="${p}">＋ ${_t('New tag')}</button></div><button class="go wide" data-a="addm">${I('plus')}${_t('Create at')} ${esc(P[p].n)}</button>`},
-plans(){const fg=S.g.filter(g=>g.fav&&!g.done),fq=S.q.filter(q=>q.fav&&!isDone(q)&&!locked(q)).sort(ord);
- return`<button class="shut" data-a="hide" aria-label="${_t('Close')}">${I('x')}</button><div class="top"><div><h2>${_t('Plans')}</h2><p class="muted">${_t('What you want to keep in mind. Tap the star of a task or a goal to put it here.')}</p></div></div>`
- +fg.map(gc).join('')+fq.map(q=>card(q,true)).join('')+(fg.length+fq.length?'':`<p class="muted">${_t('Nothing here yet.')}</p>`)},
-plan(){const p=plan(),l=pq(p),nx=l.find(q=>!isDone(q)),B=S.g.filter(g=>!g.done);
- return`<button class="shut" data-a="hide" aria-label="${_t('Close')}">${I('x')}</button><div class="top"><button class="alt" data-a="plback">${_t('All plans')}</button></div>
- <div class="two"><label>${_t('Name')}<input id="pln" maxlength="40" autocomplete="off" value="${esc(p.n)}"></label><label>${_t('Day (optional)')}<input type="date" id="pld" value="${p.d||''}"></label></div><div class="two"><label>${_t('Deadline (optional)')}<input type="date" id="pldl" value="${p.dl||''}"></label><label>${_t('Time')}<input type="time" id="pldlt" value="${p.dlt||''}"></label></div><fieldset class="pl0" id="plrm"><legend>${_t('Remind me')}</legend><div class="rms">${remUI(p.rem||[])}</div></fieldset>
- ${nx?(nx.p==S.at?`<p class="muted" style="margin:12px 0 0">${_t('You are at')} ${esc(P[S.at].n)}: ${esc(nx.t)}</p>`:`<div class="row"><button class="go" data-a="plgo" ${walking?'disabled':''}>${_t('Go to the next one:')} ${esc(P[nx.p].n)}</button></div>`):l.length?`<p class="muted" style="margin:12px 0 0">${_t('Plan complete!')}</p>`:''}
- <ol class="plst">${l.map((q,i)=>`<li><b>${i+1}</b><div>${card(q,false)}<div class="sb"><button data-a="plup" data-v="${i}" aria-label="${_t('Move up')}" ${i?'':'disabled'}>${I('up')}</button><button data-a="pldown" data-v="${i}" aria-label="${_t('Move down')}" ${i<l.length-1?'':'disabled'}>${I('down')}</button><button data-a="plrm" data-v="${i}" aria-label="${_t('Take out of the plan')}">${I('x')}</button></div></div></li>`).join('')}</ol>
- ${l.length?'':`<p class="muted">${_t('Empty plan. Choose tasks you already have or write a new one.')}</p>`}
- <div class="row"><button class="alt" data-a="plpick">${_t('Choose tasks')}</button></div>
- <form id="plf" class="plf"><label>${_t('Or write a new one')}<input id="plt" maxlength="90" autocomplete="off" placeholder="${_t('Buy flowers at the market')}"></label><label>${_t('Part of a challenge')}<select id="plg"><option value="">${_t('No, a loose task')}</option>${B.map(g=>`<option value="${g.id}">${esc((g.type=='boss'?_t('Goal:'):_t('Skill:'))+' '+g.t)}</option>`).join('')}</select></label><button class="alt">${_t('Add to the plan')}</button></form>
- <div class="row"><button class="alt" data-a="pldel">${_t('Delete plan')}</button></div>`},
 who(){const x=S.pp.find(p=>p.id==openP),l=S.q.filter(q=>q.who==x.id&&!isDone(q)&&!locked(q)).sort(ord);
  return`<div class="top"><button class="alt" data-a="cancel">${_t('Back|return')}</button><button class="alt" data-a="editp" data-v="${x.id}">${_t('Edit person')}</button></div><div class="who">${svgP(x)}<div><h2>${esc(x.n)}</h2><p class="muted">${x.r?esc(x.r)+'. ':''}${_t('Lives in')} ${esc(P[x.b].n)}.${bdOk(x.bd)?`<br>🎂 ${new Date(2000,x.bd.m-1,x.bd.d).toLocaleDateString(I18n.lang,{day:'numeric',month:'long'})}${ageIn(x,new Date().getFullYear())?' · '+ageIn(x,new Date().getFullYear())+' '+_t('years old this year'):''}`:''}</p>${lkPill(x)}</div></div><div class="ftb qvs" role="tablist">${[['p',_t('Pending')],['m','📷 '+_t('Memories')+(recOfP(x.id).length?' · '+recOfP(x.id).length:'')]].map(([k,n])=>`<button type="button" role="tab" data-a="ptab" data-v="${k}" aria-selected="${pTab==k}">${n}</button>`).join('')}</div>${pTab=='m'?recGrid(recOfP(x.id),x.n):l.length?l.map(q=>card(q,true,false)).join(''):`<p class="muted" style="margin-top:14px">${_t('You have nothing pending with')} ${esc(x.n)}.</p>`}<div class="row"><button class="go" data-a="new">${_t('New task with')} ${esc(x.n)}</button></div>`},
 zone(){const z=sel,l=ids.filter(i=>P[i].z==z);return`<div class="top"><div><h2>${_t('Going to:')} ${z}</h2><p class="muted">${mis(l.flatMap(at).length)} ${_t('in this area. Choose the first stop.')}</p></div><button class="alt" data-a="cancel">${_t('Back|return')}</button></div>`+l.filter(i=>at(i).length).map(i=>`<div class="top"><h3>${esc(P[i].n)}</h3><button class="alt" data-a="pick" data-v="${i}">${_t('See route')}</button></div>${at(i).map(q=>card(q,false,false)).join('')}`).join('')},
@@ -358,10 +346,8 @@ hero(){if(hset)return`<div class="sth"><button class="alt" data-a="setb" aria-la
 const isZone=()=>ZN.includes(sel);
 function draw(){
  if(sel&&!isZone()&&!P[sel])sel=null;if(!S.pp.some(p=>p.id==openP))openP=null;
- S.pl??=[];if(!S.pl.some(p=>p.id==openPl))openPl=null;
- document.body.dataset.tab=tab;const zone=isZone(),pv=tab=='map'&&!sel&&!openP&&(openPl?'plan':plans?'plans':'');document.body.classList.toggle('clean',tab=='map'&&!shown&&!openP&&!pv&&!S.g.some(g=>g.id==openG));
- $('panel').innerHTML=V[S.g.some(g=>g.id==openG)?'goal':tab=='map'&&openP?'who':pv||(tab=='map'&&zone?'zone':tab)]();
- $('plb').innerHTML=I('list')+_t('Plans');$('plb').setAttribute('aria-pressed',!!pv);
+ document.body.dataset.tab=tab;const zone=isZone();document.body.classList.toggle('clean',tab=='map'&&!shown&&!openP&&!S.g.some(g=>g.id==openG));
+ $('panel').innerHTML=V[S.g.some(g=>g.id==openG)?'goal':tab=='map'&&openP?'who':tab=='map'&&zone?'zone':tab]();
  $('avh').innerHTML=svgA()+(S.pet?`<i class="hpet">${People.svg(petO())}</i>`:'');$('lvt').textContent=(_t('Level')+' ')+level(S.xp);$('lvx').textContent=`${S.xp%200} / 200 XP`;$('lvb').style.width=S.xp%200/2+'%';$('coh').innerHTML=`🪙 <b>${S.co||0}</b>`;$('coh').setAttribute('aria-label',_t('Coins: open the shop'));if(dmReady){seaBtn();bell()}$('coh').classList.toggle('full',(S.co||0)>=CO.max);
  $('nav').innerHTML=[['map',_t('Map'),'map'],['list',_t('Tasks'),'list'],0,['fr',_t('Friends'),'fr'],['shop',_t('Shop'),'bag']].map(n=>n?`<button data-a="${n[0]=='shop'?'shop':'tab'}" data-v="${n[0]}" ${n[0]==tab||n[0]=='list'&&tab=='cal'?'aria-current="page"':''}>${I(n[2])}${n[1]}${n[0]=='list'&&claimN()?`<i class="nbd" aria-label="${_t('to collect')}">${claimN()}</i>`:''}${n[0]=='fr'&&dmReady&&FR.rin.length+FR.gin.length+(FR.lin||[]).length?`<i class="nbd" aria-label="${_t('new')}">${FR.rin.length+FR.gin.length+(FR.lin||[]).length}</i>`:''}</button>`:`<button class="new" data-a="addm" aria-haspopup="dialog" aria-label="${_t('Create a task or a goal')}">${I('plus')}${_t('Create|new')}</button>`).join('');
  for(const i of ids){const l=at(i),b=$('pin-'+i);b.setAttribute('aria-pressed',zone?P[i].z==sel:i==(sel||S.at));b.setAttribute('aria-label',P[i].n+', '+mis(l.length));
@@ -391,7 +377,7 @@ let deco=false,brush='t',pg='nature',stroke=false,mode='.',lastT=-1,undo=[];
 let palMin=false;
 function palDraw(){const st=`style="${Worlds.vars(wxLook(),isDark())}" `,pb=(k,svg,n)=>`<button type="button" data-a="brush" data-v="${k}" aria-pressed="${brush==k}">${svg.replace('<svg ','<svg '+st)}<span>${n}</span></button>`;
  $('pal').classList.toggle('min',palMin);$('pal').innerHTML=`<button type="button" class="pmin" data-a="palmin" aria-expanded="${!palMin}">${I(palMin?'up':'down')}${palMin?_t('Show decorations'):_t('Lower the bar')}</button><div class="ptabs">${Object.entries(Worlds.GR).map(([g,n])=>`<button type="button" data-a="pgrp" data-v="${g}" aria-pressed="${g==pg}">${n}</button>`).join('')}</div><p class="phint">${pg=='ground'?_t('Terrain changes where the streets go.'):pg=='bridges'?_t('Pick one and tap a bridge on the map. Streets get a bridge wherever they cross water.'):_t('Decorations never move the streets.')}</p><div class="pgrid">${pg=='bridges'?Object.entries(Worlds.BRG).map(([k,n])=>pb('B'+k,Worlds.brIcon(k),n)).join(''):Worlds.PC.filter(p=>p[2]==pg).map(([k,n])=>DECO_SHOP.has(k)&&!has('d:'+k)?`<button type="button" class="lk" data-a="buy" data-v="d:${k}">${Worlds.icon(S.ui,k).replace('<svg ','<svg '+st)}<span>🔒 ${n}</span></button>`:pb(k,Worlds.icon(S.ui,k),n)).join('')+`<button type="button" data-a="brush" data-v="x" aria-pressed="${brush=='x'}"><svg viewBox="-38 -50 76 76" aria-hidden="true"><rect x="-34" y="-30" width="68" height="52" rx="12" fill="var(--grass)"/><g transform="translate(0 -4)rotate(-30)"><rect x="-20" y="-11" width="40" height="22" rx="5" fill="#f48fb0"/><rect x="-20" y="-11" width="15" height="22" rx="5" fill="#6aa6e8"/></g></svg><span>${_t('Erase')}</span></button>`}</div>`;$('dundo').disabled=!undo.length}
-function setDeco(v){deco=v;document.body.classList.toggle('deco',v);$('dbar').hidden=$('pal').hidden=!v;if(v){sel=null;shown=false;openP=openG=openPl=null;plans=false;$('grid').innerHTML=`<path d="${Array.from({length:Worlds.CN+1},(_,i)=>`M${i*Worlds.T} 0V${H}`).join('')+Array.from({length:Worlds.RN+1},(_,i)=>`M0 ${i*Worlds.T}H${W}`).join('')}" stroke="#ffffff" stroke-opacity=".35" stroke-width="2" fill="none"/>`;palDraw()}else $('grid').innerHTML='';draw()}
+function setDeco(v){deco=v;document.body.classList.toggle('deco',v);$('dbar').hidden=$('pal').hidden=!v;if(v){sel=null;shown=false;openP=openG=null;$('grid').innerHTML=`<path d="${Array.from({length:Worlds.CN+1},(_,i)=>`M${i*Worlds.T} 0V${H}`).join('')+Array.from({length:Worlds.RN+1},(_,i)=>`M0 ${i*Worlds.T}H${W}`).join('')}" stroke="#ffffff" stroke-opacity=".35" stroke-width="2" fill="none"/>`;palDraw()}else $('grid').innerHTML='';draw()}
 // Where the finger is, in map units. A fast drag skips tiles, so the stroke is filled in between
 let lastU=null;const uAt=e=>{const r=$('world').getBoundingClientRect(),k=r.width/W;return[(e.clientX-r.left)/k,(e.clientY-r.top)/k]},tAt=e=>Worlds.at(...uAt(e));
 function paintT(t){lastT=t;if(t<0)return;const s=Worlds.siteOf(t);if(s>=0&&on(s)!=null||S.map[t]==mode)return;S.map=Worlds.put(S.map,t,mode);if(!rq){rq=1;requestAnimationFrame(()=>{rq=0;repaint()})}}let rq=0;
@@ -399,18 +385,8 @@ $('world').addEventListener('pointerdown',e=>{if(!deco||pz||e.button>0)return;co
 $('world').addEventListener('pointermove',e=>{if(!stroke||pz)return;const u=uAt(e),[a,b]=lastU,n=Math.ceil(Math.hypot(u[0]-a,u[1]-b)/20);for(let i=1;i<=n;i++){const t=Worlds.at(a+(u[0]-a)*i/n,b+(u[1]-b)*i/n);if(t!=lastT)paintT(t)}lastU=u});
 const endStroke=()=>{if(!stroke)return;stroke=false;lastT=-1;if(undo.at(-1)==S.map)undo.pop();save();palDraw()};
 $('world').addEventListener('pointerup',endStroke);$('world').addEventListener('pointercancel',endStroke);
-// --- Plans: lists in the order you want to do things, with their route on the map ---
-const plan=()=>S.pl.find(p=>p.id==openPl),pq=p=>p.it.map(id=>S.q.find(q=>q.id==id)).filter(Boolean),
- planStops=()=>{const l=pq(plan()).filter(q=>!isDone(q)).map(q=>q.p);return l.filter((b,n)=>b!=(n?l[n-1]:S.at))};
-function pickQ(){const p=plan(),l=S.q.filter(q=>!isDone(q)||p.it.includes(q.id)),by=ids.filter(i=>l.some(q=>q.p==i));
- $('pkl').innerHTML=by.length?by.map(i=>`<h3>${esc(P[i].n)}</h3>`+l.filter(q=>q.p==i).sort(ord).map(q=>{const G=goal(q);return`<label class="pkr"><input type="checkbox" value="${q.id}" ${p.it.includes(q.id)?'checked':''}><span><strong>${esc(q.t)}</strong><small>${G?esc((G.type=='boss'?_t('Goal:'):_t('Skill:'))+' '+G.t):q.k=='daily'?every(q.n):q.k=='main'?dayName(q.day):_t('No date')}${locked(q)?', '+_t('after the previous step'):''}</small></span></label>`}).join('')).join(''):`<p class="muted">${_t('You have nothing pending. Write a new one in the plan.')}</p>`;$('pkd').showModal()}
-$('pkf').onsubmit=e=>{e.preventDefault();const p=plan(),c=[...$('pkl').querySelectorAll('input:checked')].map(x=>x.value);$('pkd').close();act(()=>{p.it=[...p.it.filter(id=>c.includes(id)),...c.filter(id=>!p.it.includes(id))]},_t('Plan updated'))};
-$('panel').addEventListener('input',e=>{if(e.target.id=='qs'){FQ.s=e.target.value;$('qres').innerHTML=qres();return}const p=plan();if(!p)return;if(e.target.id=='pln')p.n=e.target.value;if(e.target.id=='pld')p.d=e.target.value;if(e.target.id=='pldl')p.dl=e.target.value;if(e.target.id=='pldlt')p.dlt=e.target.value;save()});
-$('panel').addEventListener('change',e=>{if(e.target.id=='pld')draw()});
-// A new quest written in the plan: free, or as a step of a challenge before its goal
-document.addEventListener('submit',e=>{if(e.target.id!='plf')return;e.preventDefault();const raw=$('plt').value.trim(),p=plan();if(!raw||!p)return;const o=parse(raw[0].toUpperCase()+raw.slice(1)),v=unval(o.v),g=S.g.find(x=>x.id==$('plg').value);
- act(()=>{let q;if(g){const f=steps(g).find(x=>x.fin)||steps(g).at(-1);q=stepQ({id:uid(),t:o.t,how:'',p:v.p,who:v.who,x:30,after:[]},g.id);S.q.push(q);if(f)f.after=[...(f.after||[]),q.id]}
-  else{q={id:uid(),done:'',t:o.t,...v,x:({main:50,side:30,daily:20})[o.k],k:o.k,n:o.n||1,day:o.day,time:o.time,items:o.items.map(t=>({t,d:false}))};S.q.push(q)}p.it.push(q.id)},_t('Added to the plan'));$('plt').focus()});
+// Tasks are filtered as you type in the search box
+$('panel').addEventListener('input',e=>{if(e.target.id=='qs'){FQ.s=e.target.value;$('qres').innerHTML=qres()}});
 const put=(x,y)=>$('me').setAttribute('transform',`translate(${x} ${y+6})scale(.68)`);
 // Your character is not a button: a tap on it goes to the building it stands at (its profile opens from the picture in the header)
 document.addEventListener('click',e=>{if(tab!='map'||!e.target.closest?.('#world')||document.body.classList.contains('visit'))return;const r=$('meb')?.getBoundingClientRect();if(!r?.width)return;
@@ -796,7 +772,7 @@ self:openSelf,pet:openPet,xt(v){X.t=v;xDraw();$('cb').scrollTop=0;$('cn').queryS
 xs(v){const[k,x]=v.split(':'),o=X.o;if(k=='pre')X.o={...People.PRE[x].o,g:o.g||'adult',...(o.pr?{pr:o.pr}:{})};else if(k=='pet')X.o=x=='none'?{pet:''}:{pet:x,...(o.pet&&o.c>=0?{c:o.c}:{}),...(X.mine?{pa:o.pa}:{})};else if(k=='pa')o.pa=x;else if(k=='f')X.f=x;else o[k]=['s','hc','c'].includes(k)?+x:x;xDraw();$('cb').querySelector(`[data-v="${v}"]`)?.focus({preventScroll:true})},
 xr(){if(X.mine){const k=Object.keys(Pets.PETS);X.o={pet:k[Math.random()*k.length|0]};X.t='pk';xDraw();return}X.o={...People.random(),g:X.o.g||'adult',...(X.o.pr?{pr:X.o.pr}:{})};if(X.t=='per')X.t='b';xDraw()},xc(){$('ch').close()},
 plook(){openLook(false,pLook,(o,f)=>{pLook=o;if(f!=fin()){S.fi=f;save();sync();draw()}pShow()})},
-menu(){const m=$('menu'),o=m.hidden;if(o)m.innerHTML=mkM();m.hidden=!o;$('mk').setAttribute('aria-expanded',o);if(o)m.querySelector('button').focus()},newb(){if(deco)setDeco(false);$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false);const s=near();if(s==null)return toast(_t('No free plots left. Move or demolish a building.'));if(moving)setMove(null);tab='map';sel=null;openP=openG=openPl=null;plans=shown=false;setPlace(s)},mvok(){const s=placing;setPlace(null);openB(null,s)},newp(v){openPd(null,v)},editb(v){openB(v)},editp(v){openPd(v)},
+menu(){const m=$('menu'),o=m.hidden;if(o)m.innerHTML=mkM();m.hidden=!o;$('mk').setAttribute('aria-expanded',o);if(o)m.querySelector('button').focus()},newb(){if(deco)setDeco(false);$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false);const s=near();if(s==null)return toast(_t('No free plots left. Move or demolish a building.'));if(moving)setMove(null);tab='map';sel=null;openP=openG=null;shown=false;setPlace(s)},mvok(){const s=placing;setPlace(null);openB(null,s)},newp(v){openPd(null,v)},editb(v){openB(v)},editp(v){openPd(v)},
 plot(v){if(walking)return;if(placing!=null)return setPlace(+v);moving?moveTo(+v):openB(null,+v)},move(){const id=eb;$('bd').close();tab='map';openP=null;draw();setMove(id)},nomove(){if(placing!=null)setPlace(null);setMove(null)},
 // Any building but your house can be demolished; first a warning with what is there
  bdemo(v){const id=v||eb;if(!id||id=='house'||!S.b[id])return;const qs=S.q.filter(q=>q.p==id&&!isDone(q)),gs=new Set(qs.filter(q=>q.g).map(q=>q.g)),pp=S.pp.filter(p=>p.b==id).length;
@@ -806,18 +782,17 @@ plot(v){if(walking)return;if(placing!=null)return setPlace(+v);moving?moveTo(+v)
 pdel(){const id=ep;$('pd').close();act(()=>{S.pp=S.pp.filter(p=>p.id!=id);S.q.forEach(q=>{if(q.who==id)q.who=''});openP=null},_t('Person deleted'))},
 who(v){openP=v;draw();$('panel').scrollTop=0},dif(v){$('fx').value=v;fxT=true;difMark()},gedit(v){const g=S.g.find(g=>g.id==v);openGoal(g.t,g)},mprop,
 sup(v){shift(v,-1)},sdown(v){shift(v,1)},gall(v){$('ga').value=v;allXp(+v);difMark()},gprev(){page(1);rows()},sdel(v){D.s=D.s.filter(x=>x.id!=v);rows()},sadd(){addS();rows();$('st-'+D.s.at(-1).id).focus()},gback(){const o=D.old;D.old=null;D.s=o.s;D.w=o.w;say('');rows()},
-goal(v){openG=v;draw();$('panel').scrollTop=0},back(){openG=null;draw()},newgoal(){openGoal()},addm(){const m=$('menu');if(m.parentNode!=document.body)document.body.append(m);m.innerHTML=addM();m.hidden=false;NT=null;m.querySelector('button').focus()},fav(v){const[k,id]=v.split(':'),x=(k=='q'?S.q:S.g).find(o=>o.id==id);if(!x)return;const on=!x.fav;act(()=>{x.fav=on},on?_t('Added to favorites: it shows first and in Plans'):_t('Removed from favorites'))},newlearn(){openGoal();$('glr').checked=true},bars:barsOpen,bk,bnew,bnadd,bcol,bdel,badd,sett(){hset=true;draw();$('panel').scrollTop=0},setb(){hset=false;draw();$('panel').scrollTop=0},lang(v){setLang(v)},
+goal(v){openG=v;draw();$('panel').scrollTop=0},back(){openG=null;draw()},newgoal(){openGoal()},addm(){const m=$('menu');if(m.parentNode!=document.body)document.body.append(m);m.innerHTML=addM();m.hidden=false;NT=null;m.querySelector('button').focus()},fav(v){const[k,id]=v.split(':'),x=(k=='q'?S.q:S.g).find(o=>o.id==id);if(!x)return;const on=!x.fav;act(()=>{x.fav=on},on?_t('Added to favorites: you have it in Tasks › Favorites'):_t('Removed from favorites'))},newlearn(){openGoal();$('glr').checked=true},bars:barsOpen,bk,bnew,bnadd,bcol,bdel,badd,sett(){hset=true;draw();$('panel').scrollTop=0},setb(){hset=false;draw();$('panel').scrollTop=0},lang(v){setLang(v)},
 ap(v){act(()=>{S.ap=v});setAp()},idea,template,node,
 
 ndone(v){$('nd').close();A.done(v)},
  // A locked step done in one go: the steps it waits for are done first, in order
  nmany(v){$('nd').close();for(const id of before(S.q.find(q=>q.id==v)))A.done(id);A.done(v)},nmap(v){$('nd').close();openG=null;v==S.at?A.tab('map'):A.pick(v)},nedit(v){$('nd').close();A.edit(v)},
 delgoal(v){act(()=>{S.g=S.g.filter(g=>g.id!=v);S.q=S.q.filter(q=>q.g!=v);openG=null},_t('Challenge deleted'))},
-tab(v){hset=false;if(deco)setDeco(false);openG=openP=openPl=null;plans=false;if(moving)setMove(null);if(placing!=null)setPlace(null);if(v=='map'){shown=false;if(!walking)sel=null}tab=v;draw();$('panel').scrollTop=0;if(v=='map')look(P[S.at].x,P[S.at].y)},
-pick(v){if(placing!=null)return;if(moving)return moveTo(P[v].s);if(walking){nextSel=v;return}openG=openP=openPl=null;plans=false;tab='map';shown=true;sel=v==S.at?null:v;draw();$('panel').scrollTop=0;look(P[v].x,P[v].y,true);if(sel)walk()},
+tab(v){hset=false;if(deco)setDeco(false);openG=openP=null;if(moving)setMove(null);if(placing!=null)setPlace(null);if(v=='map'){shown=false;if(!walking)sel=null}tab=v;draw();$('panel').scrollTop=0;if(v=='map')look(P[S.at].x,P[S.at].y)},
+pick(v){if(placing!=null)return;if(moving)return moveTo(P[v].s);if(walking){nextSel=v;return}openG=openP=null;tab='map';shown=true;sel=v==S.at?null:v;draw();$('panel').scrollTop=0;look(P[v].x,P[v].y,true);if(sel)walk()},
 zin(){zoom(kNow()*1.35)},zout(){zoom(kNow()/1.35)},deco(){if(walking)return;if(moving)setMove(null);if(placing!=null)setPlace(null);tab='map';setDeco(!deco)},ddone(){setDeco(false)},dundo(){if(!undo.length)return;S.map=undo.pop();save();repaint();palDraw()},pgrp(v){pg=v;palDraw()},brush(v){brush=v;palDraw()},
-plans(){if(walking)return;sel=null;openP=null;openPl=null;plans=!plans||!!openPl;tab='map';shown=plans;draw();$('panel').scrollTop=0},plan(v){openPl=v;plans=true;shown=true;draw();$('panel').scrollTop=0},plback(){openPl=null;draw()},
-rem(v,b){const on=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',on);const p=b.closest('#plrm')&&plan();if(p){p.rem=remOf($('plrm'));save()}if(on)askNotify()},
+rem(v,b){const on=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',on);if(on)askNotify()},
 wd(v,b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true')},ntf(){askNotify(true)},
 // Map size: a bigger map is changed at once; a smaller one only if every building still fits in the plots that stay
 msz(v){v=+v;if(v==Worlds.SR)return;if(v>Worlds.SR)return reSize(v);const cap=v*C,n=ids.length,out=ids.filter(i=>P[i].s>=cap).length,room=SL.map((_,i)=>i).filter(i=>i<cap&&on(i)==null&&Worlds.buildable(S.map,i)).length;
@@ -825,11 +800,7 @@ msz(v){v=+v;if(v==Worlds.SR)return;if(v>Worlds.SR)return reSize(v);const cap=v*C
  if(out>room)return acDraw(`<h2>${_t('Your buildings do not fit')}</h2><p>${_t('There are not enough free plots at the top of the map for the buildings at the bottom. Clear water, mountains or little houses there with Decorate, or remove some buildings.')}</p><div class="row"><button type="button" class="go" data-a="acx">${_t('OK')}</button></div>`);
  mszV=v;acDraw(`<h2>${_t('Make the map smaller?')}</h2><p>${_t('The bottom of the map goes, with what you painted there.')}${out?' '+_t('The buildings there move to the nearest free plots.'):''}</p><div class="row"><button type="button" class="alt" data-a="acx">${_t('Cancel')}</button><button type="button" class="go" data-a="mszok">${_t('Shrink the map')}</button></div>`)},
 mszok(){reSize(mszV)},
-plnew(){const p={id:uid(),n:_t('Plan')+' '+(S.pl.length+1),d:'',it:[]};act(()=>S.pl.push(p));openPl=p.id;plans=shown=true;draw();$('pln').select()},
-pldel(){const id=openPl;openPl=null;act(()=>{S.pl=S.pl.filter(p=>p.id!=id)},_t('Plan deleted'))},plpick:()=>pickQ(),pkno(){$('pkd').close()},
-plup(v){const l=plan().it;act(()=>{[l[v-1],l[v]]=[l[v],l[v-1]]})},pldown(v){const l=plan().it;act(()=>{[l[+v+1],l[v]]=[l[v],l[+v+1]]})},plrm(v){act(()=>plan().it.splice(v,1))},
-plgo(){const nx=pq(plan()).find(q=>!isDone(q));if(!nx||walking)return;sel=nx.p;walk()},
-hide(){shown=false;openP=null;openPl=null;plans=false;nextSel=null;if(!walking)sel=null;draw()},zone(v){sel=v;draw();$('panel').scrollTop=0},cancel(){if(openP)openP=null;else sel=null;draw()},walk,new(){openQ()},close(){for(const d of document.querySelectorAll('dialog[open]'))d.close()},
+hide(){shown=false;openP=null;nextSel=null;if(!walking)sel=null;draw()},zone(v){sel=v;draw();$('panel').scrollTop=0},cancel(){if(openP)openP=null;else sel=null;draw()},walk,new(){openQ()},close(){for(const d of document.querySelectorAll('dialog[open]'))d.close()},
 edit(v){openQ(S.q.find(q=>q.id==v))},
 // Postpone: dated quests and deadlines move to tomorrow, keeping their time
 tmrw(v){const q=S.q.find(q=>q.id==v);act(()=>{if(q.k=='side'&&!q.dl)q.k='main';if(q.k=='main')q.day=plus(1);if(q.dl)q.dl=plus(1);q.hoy=0},_t('Moved to tomorrow'))},
@@ -1112,8 +1083,8 @@ Object.assign(A,{tgop(v){grpO.has(v)?grpO.delete(v):grpO.add(v);draw()},tgnew(v)
  qsh(){qSrch=!(qSrch||FQ.s||fOn());if(!qSrch)FQ={s:'',w:'',p:'',a:'',k:'',x:'',g:''};draw();if(qSrch)$('qs')?.focus()},
  xgo(v){const i=v.indexOf(':');$('xd').close();A[v.slice(0,i)](v.slice(i+1))},
  bmenu(p){xOpen(`<h2 class="mkh">${esc(P[p].n)}</h2>${mrow('editb:'+p,'✏️',_t('Edit building'))}${mrow('bmove:'+p,'📍',_t('Move'))}${mrow('newp:'+p,'🙂',_t('Add person'))}${p=='house'?'':mrow('bdemo:'+p,'🧨',_t('Demolish'))}${way(p)}<div class="xb"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)},
- hmenu(){xOpen(`<h2 class="mkh">${_t('Menu')}</h2>${mrow('news:','✉️',_t('News'),nwOn()?unread().length:0)}${inSea()?mrow('season:','🎄',SEA.n,$('seab')?.querySelector('i')?.textContent):''}${mrow('hplans:','⭐',_t('Plans'))}${mrow('hdeco:','🖌️',_t('Decorate'))}<div class="xb"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)},
- hplans(){if(tab!='map')A.tab('map');A.plans()},hdeco(){if(!deco)A.deco()}});
+ hmenu(){xOpen(`<h2 class="mkh">${_t('Menu')}</h2>${mrow('news:','✉️',_t('News'),nwOn()?unread().length:0)}${inSea()?mrow('season:','🎄',SEA.n,$('seab')?.querySelector('i')?.textContent):''}${mrow('hdeco:','🖌️',_t('Decorate'))}<div class="xb"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)},
+ hdeco(){if(!deco)A.deco()}});
 {const nb=A.newb;A.newb=v=>{if(tab!='map')A.tab('map');nb(v)}}
 {const ed=A.edit;A.edit=v=>lsOf(v)&&!lsOf(v).done?listaOpen(v):ed(v)}
 // A new goal starts as a random creature dressed like the building it belongs to (the words of the goal win if they say more)
@@ -1138,7 +1109,7 @@ const kbOk=()=>!matchMedia('(pointer:coarse)').matches&&!/Android|iPhone|iPad/i.
   if(placing!=null||moving)return A.nomove();
   if(deco)return A.ddone();
   if(tab!='map')return A.tab('map');
-  if(shown||openP||openPl||plans)return A.hide();
+  if(shown||openP)return A.hide();
   xOpen(`<h2>${_t('Leave Questby?')}</h2><p class="muted">${_t('Your game is saved.')}</p><div class="xb"><button class="go" data-a="xclose">${_t('Stay')}</button><button class="alt" data-a="byebye">${_t('Leave')}</button></div>`)});
  A.byebye=()=>{bye=true;$('xd').close();history.go(-2);setTimeout(()=>{try{window.close()}catch{}},300)}})();
 // Difficulty: Easy, Normal, Hard by default; «+» opens Epic, the exact XP and (in challenges) step by step
@@ -1203,7 +1174,7 @@ nsave(v){const t=$('ntx').value.trim(),[k,...r]=v.split(':'),id=r.join(':');if(k
  async ldelok(){const p=$('dpw')?.value,e=$('derr');try{await Cloud.remove(p,frWipe);wipe()}catch(x){const m=authErr(x);if(m){e.textContent=m;e.hidden=false}}}});
 // --- Reminders: worked out from the dates, shown while the app is open and sent by push when it is closed ---
 const dur=m=>({10:'10 min',30:'30 min',60:_t('1 hour'),1440:_t('1 day'),2880:_t('2 days'),10080:_t('1 week')})[m];
-// Every reminder that falls between two moments: quests (their day and deadline), repeating quests, bosses and plans
+// Every reminder that falls between two moments: quests (their day and deadline), repeating quests and bosses
 function alarms(a,b){const out=[],far=b+7*864e5;
  const add=(id,t,when,dl,rem)=>{for(const m of rem||[]){const at=when-m*6e4;if(at>a&&at<=b){const d=new Date(when),hm=d.toTimeString().slice(0,5);
   out.push({k:`${id}-${when}-${m}`,at,t,b:(dl?_t('Deadline')+(m?' '+_t('in')+' '+dur(m):' '+_t('now')):m?_t('In')+' '+dur(m):_t('Now'))+' · '+dayName(iso(d)).toLowerCase()+' '+hm})}}};
@@ -1216,7 +1187,6 @@ function alarms(a,b){const out=[],far=b+7*864e5;
  for(const g of S.g)if(!g.done&&g.dl)add(g.id,g.t,atT(g.dl,g.dlt),true,g.rem);
  // birthdays: at 9 in the morning of the day
  {const B=bdays();for(const k of days(a-864e5,b)){const d=toD(k),at=atT(k,'09:00');if(at<=a||at>b)continue;for(const x of bdOn(B,d.getFullYear(),d.getMonth()+1,d.getDate()))out.push({k:'bd-'+(x.me?'me':x.n)+'-'+k,at,t:'🎂 '+bdTxt(x,d.getFullYear()),b:x.me?_t('Happy birthday!'):_t('Today is their birthday')})}}
- for(const p of S.pl||[]){const l=pq(p);if(l.length&&l.every(isDone))continue;const n=p.n||_t('Plan');if(p.d)add(p.id,n,atT(p.d,''),false,p.rem);if(p.dl)add(p.id+'d',n,atT(p.dl,p.dlt),true,p.rem)}
  // morning summary: what the day holds, at the hour chosen in Settings
  {const m=morn();if(m.on)for(const k of days(a-864e5,b)){const at=atT(k,m.h);if(at>a&&at<=b)out.push({k:'mo-'+k,at,t:'☀️ '+_t('Good morning!'),b:mornTxt(k)})}}
  return out.sort((x,y)=>x.at-y.at)}
@@ -1236,7 +1206,7 @@ function ring(){const now=Date.now(),last=+getL(NK)||now;setL(NK,now);if(now-las
  else if(fresh.length)toast(fresh[0].t+' · '+fresh[0].b);
  if(old)setTimeout(()=>toast(old==1?_t('You missed a reminder:')+' '+l[0].t:`${_t('You missed')} ${old} ${_t('reminders')}`),fresh.length?4500:0)}
 setInterval(ring,30000);
-const ntfBox=()=>{const p=canN()?Notification.permission:'no';return`<h3>${_t('Reminders')}</h3><p class="muted">${p=='granted'?(getL(PK)?_t('Reminders arrive even with the app closed.'):_t('Reminders show while the app is open. With an account they will also arrive with the app closed.')):p=='denied'?_t('Notifications are blocked. Allow them in the browser settings.'):p=='no'?_t('This browser cannot show notifications.'):_t('Choose “Remind me” in a task, goal or plan, and turn on notifications here.')}</p>${p=='default'||p=='granted'&&!getL(PK)&&linked()?`<div class="row"><button class="alt" data-a="ntf">${_t('Turn on notifications')}</button></div>`:p=='granted'&&getL(PK)?`<div class="row"><button class="alt" data-a="ntfoff">${_t('Turn off notifications on this phone')}</button></div>`:''}`};
+const ntfBox=()=>{const p=canN()?Notification.permission:'no';return`<h3>${_t('Reminders')}</h3><p class="muted">${p=='granted'?(getL(PK)?_t('Reminders arrive even with the app closed.'):_t('Reminders show while the app is open. With an account they will also arrive with the app closed.')):p=='denied'?_t('Notifications are blocked. Allow them in the browser settings.'):p=='no'?_t('This browser cannot show notifications.'):_t('Choose “Remind me” in a task or goal, and turn on notifications here.')}</p>${p=='default'||p=='granted'&&!getL(PK)&&linked()?`<div class="row"><button class="alt" data-a="ntf">${_t('Turn on notifications')}</button></div>`:p=='granted'&&getL(PK)?`<div class="row"><button class="alt" data-a="ntfoff">${_t('Turn off notifications on this phone')}</button></div>`:''}`};
 // --- Shop: coins buy skins, pets, styles, clothes and decorations. The season's things never mix with the rest ---
 // Pages slide sideways (scroll snap); each page only scrolls down when it is long
 const RAR={br:_t('Bronze'),sl:_t('Silver'),go:_t('Gold'),di:_t('Diamond'),my:_t('Mythic')},RO=['my','di','go','sl','br'];
