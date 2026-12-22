@@ -1,6 +1,14 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"For example: print it in A3, in colour":"Por ejemplo: imprimir en A3 y a color",
+"Comment (optional)":"Comentario (opcional)",
+"Add a memory":"Añadir recuerdo",
+"Photos, videos and notes of this goal and its steps show here and in your diary.":"Aquí salen las fotos, los vídeos y las notas de este objetivo y de sus pasos. Son los mismos que en tu diario.",
+"Write it your way: the day and the time fill themselves in.":"Escríbelo como te salga: relleno yo el día y la hora.",
+"Call mum tomorrow at 6pm":"Llamar a mamá mañana a las 18",
+"Options":"Opciones",
+"Building":"Edificio",
 "What is new in version 1.0.4":"Novedades de la versión 1.0.4",
 "and {n} more":"y {n} más",
 "Right":"Derecha",
@@ -1696,7 +1704,7 @@ const ES={
 "Every how many days":"Cada cuántos días",
 "1 of 2: steps":"1 de 2: pasos",
 "2 of 2: experience, place and day":"2 de 2: experiencia, lugar y día",
-"Choose the experience of each step. Tap a step to change where it appears or give it a day. Beating the whole challenge gives an extra reward.":"Elige la experiencia de cada paso. Pulsa un paso para cambiar dónde aparece o darle un día. Superar el reto entero da un premio extra.",
+"Choose the experience of each step. Tap a step to give it a day. Beating the whole challenge gives an extra reward.":"Elige la experiencia de cada paso. Pulsa un paso para ponerle día. Superar el objetivo entero da una recompensa extra.",
 "Where":"Dónde",
 "The same for every step":"Lo mismo para todos los pasos",
 "Experience for every step":"Experiencia de cada paso",

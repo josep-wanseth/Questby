@@ -29,8 +29,8 @@
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="f">
 <div class="dth"><h2 id="dt">New task</h2><button type="button" class="alt" id="tpb" data-a="tpl">Use a template</button></div>
-<label>What do you have to do?<input id="ft" required autocomplete="off" placeholder="Buy tomorrow at 6pm: milk, bread"></label>
-<p class="muted" id="hint">Write it your way: the place, date and list fill themselves in.</p>
+<label>What do you have to do?<input id="ft" required autocomplete="off" placeholder="Call mum tomorrow at 6pm"></label>
+<p class="muted" id="hint">Write it your way: the day and the time fill themselves in.</p>
 <label>Place or person<select id="fp"></select></label>
 <fieldset class="seg"><legend>When</legend>
 <label><input type="radio" name="k" id="ks" value="side" checked>No date</label>
@@ -43,6 +43,7 @@
 <div class="two" id="when"><label>Day<input type="date" id="fd"></label><label>Time<input type="time" id="fh"></label></div>
 <div id="dlw"><div class="two"><label>Deadline (optional)<input type="date" id="fdl"></label><label>Time<input type="time" id="fdlt"></label></div><p class="muted">For appointments and work: by when it has to be done.</p></div>
 <fieldset class="pl0" id="frm"><legend>Remind me</legend><div class="rms" id="frms"></div></fieldset>
+<label>Comment (optional)<textarea id="fc" rows="2" maxlength="500" placeholder="For example: print it in A3, in colour"></textarea></label>
 <label>List (one item per line)<textarea id="fi" rows="3"></textarea></label>
 <fieldset class="pl0"><legend>How hard is it for you?</legend><div class="dif"><button type="button" data-a="dif" data-v="20">Easy</button><button type="button" data-a="dif" data-v="40">Normal</button><button type="button" data-a="dif" data-v="80">Hard</button><button type="button" data-a="dif" data-v="150">Epic</button><span class="xpi"><input type="number" id="fx" min="5" max="500" required inputmode="numeric" aria-label="Experience it gives"></span></div></fieldset>
 <fieldset class="pl0" id="fab"><legend>Attributes it raises</legend><div class="bars" id="fat"></div></fieldset>
@@ -54,6 +55,7 @@
 <h2 id="gt">New challenge</h2><p class="muted gpg" id="gpg"></p>
 <div id="g1">
 <label>What do you want to achieve?<input id="gn" required maxlength="120" autocomplete="off" placeholder="I want to do a backflip"></label>
+<label>Building<select id="gpl"></select></label>
 <div id="gen"><h3>Ideas to get you started</h3><p class="muted">Tap one to load its steps. You can change everything.</p><div id="gi" class="gi"></div>
 <p class="muted">Or write your own goal. If there is a template for it, this button fills in the steps.</p><button type="button" class="alt" data-a="template" style="justify-content:center">Use a template</button></div>
 <label class="lrc"><input type="checkbox" id="glr"><span><b>It’s something I’m learning</b><small>When you finish it, it goes to What I have learned.</small></span></label>
@@ -69,7 +71,7 @@
 <fieldset class="pl0" id="grm"><legend>Remind me</legend><div class="rms" id="grms"></div></fieldset>
 <fieldset class="pl0"><legend>Attributes it raises</legend><div class="bars" id="gat"></div></fieldset>
 <div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button class="go" id="gnx">Next</button></div></div>
-<div id="g2" hidden><p class="muted">Choose the experience of each step. Tap a step to change where it appears or give it a day. Beating the whole challenge gives an extra reward.</p>
+<div id="g2" hidden><p class="muted">Choose the experience of each step. Tap a step to give it a day. Beating the whole challenge gives an extra reward.</p>
 <fieldset class="pl0"><legend>The same for every step</legend><div class="dif"><button type="button" data-a="gall" data-v="20">Easy</button><button type="button" data-a="gall" data-v="40">Normal</button><button type="button" data-a="gall" data-v="80">Hard</button><button type="button" data-a="gall" data-v="150">Epic</button><span class="xpi"><input type="number" id="ga" min="5" max="500" inputmode="numeric" aria-label="Experience for every step"></span></div></fieldset>
 <fieldset class="pl0"><legend>Or step by step</legend><ol id="gxl"></ol></fieldset>
 <label>Reward for finishing<span class="xpi"><input type="number" id="gx" min="0" max="1000" required inputmode="numeric"></span></label>

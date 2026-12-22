@@ -608,3 +608,8 @@ fieldset.h3l>legend.x,dialog fieldset.h3l>legend,.h3l>legend{font-family:var(--f
 .gtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.gtop .gacts{display:flex;gap:8px}.gtop .ib.fav[aria-pressed=true]{background:#ffd34d;color:#1a1630}.gtop .ib.red{color:#ff6b81}
 .gtop .gacts{align-items:center}.gtop .gacts>.ib,.gtop>.ib{margin:0!important;width:40px!important;height:40px!important;display:grid!important;place-items:center;overflow:visible;vertical-align:middle;align-self:center}
 .gtop .ib svg,.gtop .ib.fav svg{width:20px!important;height:20px!important;margin:0!important;display:block}
+#pins .pin{height:calc(var(--h,150)*var(--k,.8)*1px + 26px);width:calc(110px*var(--k,.8) + 40px)}#pins .pin span.mki{margin-top:0}
+body.far #pins .pin{transform:translate(-50%,-100%)}body.far #pins .mki{transform:scale(.62);transform-origin:50% 100%}
+.dyst{margin-left:18px}dialog:focus,dialog:focus-visible{outline:none}
+.qcm{margin:0;padding:0 14px 10px 52px;font-size:14px;color:var(--soft);white-space:pre-line;overflow-wrap:anywhere}
+dialog h2:focus,dialog h1:focus{outline:none}

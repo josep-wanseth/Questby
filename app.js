@@ -29,7 +29,7 @@ const dark=matchMedia('(prefers-color-scheme:dark)'),setAp=()=>{const r=document
 function sync(){P={};ids=Object.keys(S.b);for(const i of ids){const b=S.b[i],r=b.s/C|0;P[i]={...b,x:SL[b.s][0],y:SL[b.s][1],z:ZN[r<3?0:r<6?1:2]}}
  const occ=ids.map(i=>P[i].s),cl=Worlds.clear(S.map,occ);if(cl!=S.map)S.map=cl;RD=Worlds.roads(S.map,occ,S.b.house?.s);
  const hd=dmReady?hidAt():null,k=JSON.stringify([S.b,S.pp,S.fi,S.be,wxLook(),S.map,S.brg,Worlds.light(wxLook(),isDark()),placing,hd,dmReady&&tioOn()]);if(k==drawn)return;drawn=k;paint();const by=[...ids].sort((a,b)=>P[a].y-P[b].y);
- $('blds').innerHTML=[...Worlds.things(wxLook(),S.map,night(),S.be,RD),...by.map(i=>[P[i].y,`<g transform="translate(${P[i].x} ${P[i].y-19})scale(.8)">${Buildings.draw(houseOf(P[i]),night())}</g>`]),...(placing!=null?[[SL[placing][1],ghost(SL[placing])]]:[])].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
+ $('blds').innerHTML=[...Worlds.things(wxLook(),S.map,night(),S.be,RD),...by.map(i=>[P[i].y,`<g data-bl="${i}" transform="translate(${P[i].x} ${P[i].y-19})scale(.8)">${Buildings.draw(houseOf(P[i]),night())}</g>`]),...(placing!=null?[[SL[placing][1],ghost(SL[placing])]]:[])].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
  $('folk').innerHTML=by.map(i=>S.pp.filter(p=>p.b==i).slice(0,4).map((p,n)=>`<g transform="translate(${P[i].x+[-50,50,-78,78][n]} ${P[i].y+8})scale(.56)">${People.g(People.ready(lookOf(p),fin()),true)}</g>`).join('')).join('');
  const pos=([x,y],dy)=>`left:${x/W*100}%;top:${(y+dy)/H*100}%`;
  $('pins').innerHTML=by.map(i=>`<button class="pin" id="pin-${i}" data-a="pick" data-v="${i}" style="${pos(SL[P[i].s],28)}"></button>`).join('')+free().filter(s=>s!=placing).map(s=>`<button class="plot" data-a="plot" data-v="${s}" aria-label="${_t('Free plot')}" style="${pos(SL[s],-32)}"><i>${I('plus')}</i></button>`).join('')+(hd&&P[hd.b]?`${''}<button class="hid" data-a="hid" aria-label="${_t('Something is hiding here')}" style="${pos([P[hd.b].x+62,P[hd.b].y],-2)}">${People.svg(People.ready({pet:hd.k},fin()))}</button>`:'')+(dmReady&&tioOn()&&P[S.at]?`<button class="tio" data-a="tio" aria-label="${_t('The Tió de Nadal is here! Hit it with the stick')}" style="${pos([P[S.at].x-70,P[S.at].y],4)}"><svg viewBox="-40 -46 80 52">${Skins.draw('tio',0)}</svg><i>🪵</i></button>`:'')}
@@ -233,7 +233,7 @@ const card=(q,open,where=true)=>{const d=isDone(q),n=q.items.filter(i=>i.d).leng
  const G=goal(q),w=(late(q)?(_t('Overdue,')+' '):'')+(G&&q.k=='side'?(G.type=='boss'?(_t('Goal:')+' '):(_t('Skill:')+' '))+G.t:q.k=='daily'?rpTxt(q):q.k=='side'?_t('No date'):dayName(q.day)+(q.time?' '+q.time:''))+(q.dl?' · '+dlTxt(q):'');
  return`<article class="q ${G?G.type:q.k} ${d?'done':''}"><div class="qh"><button class="tick" data-a="done" data-v="${q.id}" aria-label="${d?_t('Reopen'):_t('Complete')}: ${esc(q.t)}"><i>${I('ok')}</i></button>
  <button class="qt" data-a="edit" data-v="${q.id}"><strong>${esc(q.t)}</strong><small><em>${esc(w)}</em>${whoOf(q)?(' '+_t('with')+' ')+esc(whoOf(q).n):where?(' '+_t('in')+' ')+esc(P[q.p].n):''}${q.items.length?`, ${n} ${_t('of')} ${q.items.length} ${_t('on the list')}`:''}</small></button><span class="xp">+${xpOf(q)} XP</span>${d?'':`<button class="fav" data-a="fav" data-v="q:${q.id}" aria-pressed="${!!q.fav}" aria-label="${q.fav?_t('Remove from favorites'):_t('Add to favorites')}: ${esc(q.t)}">${I('star')}</button>`}</div>`+(!d&&(late(q)||q.k=='main'&&q.day==plus(0)||q.dl==plus(0))?`<div class="tmr"><button class="alt" data-a="tmrw" data-v="${q.id}">${_t('Move to tomorrow')}</button><button class="alt" data-a="oday" data-v="${q.id}">${_t('Pick another day')}</button></div>`:'')+
- (d&&q.note?`<p class="qn">${esc(q.note)}</p>`:'')+(open&&!d&&q.items.length?`<ul>${q.items.map((i,j)=>`<li><label><input type="checkbox" data-c="${q.id}" data-j="${j}" ${i.d?'checked':''}><span>${esc(i.t)}</span></label></li>`).join('')}</ul><form class="add" data-add="${q.id}"><input id="add-${q.id}" aria-label="${_t('Add to the list')}" placeholder="${_t('Add something')}" autocomplete="off"><button class="alt">${_t('Add')}</button></form>`:'')+'</article>'};
+ (!d&&q.how?`<p class="qcm">💬 ${esc(q.how)}</p>`:'')+(d&&q.note?`<p class="qn">${esc(q.note)}</p>`:'')+(open&&!d&&q.items.length?`<ul>${q.items.map((i,j)=>`<li><label><input type="checkbox" data-c="${q.id}" data-j="${j}" ${i.d?'checked':''}><span>${esc(i.t)}</span></label></li>`).join('')}</ul><form class="add" data-add="${q.id}"><input id="add-${q.id}" aria-label="${_t('Add to the list')}" placeholder="${_t('Add something')}" autocomplete="off"><button class="alt">${_t('Add')}</button></form>`:'')+'</article>'};
 const sect=(h,l,open)=>l.length?`<h3>${h}</h3>`+l.map(q=>card(q,open)).join(''):'';
 // Health in pieces, one for each step left
 const hp=(n,of)=>`<span class="hp" aria-hidden="true">${[...Array(of)].map((_,i)=>`<i${i<n?'':' class="off"'}></i>`).join('')}</span>`;
@@ -263,7 +263,7 @@ function fMatch(q){const s=fold(FQ.s.trim()),G=goal(q),w=FQ.w,inW=d=>d&&d>=plus(
 function qres(){if(FQ.s.trim()||fOn()){const l=S.q.filter(q=>!isDone(q)&&!locked(q)&&fMatch(q)).sort(ordF);
   return`<p class="muted" role="status">${l.length==1?_t('1 task found'):l.length+' '+_t('tasks found')}</p>${l.map(q=>card(q,false)).join('')||`<p class="muted">${_t('Nothing matches. Try other words or filters.')}</p>`}`+(fOn()?`<div class="row"><button class="alt" data-a="qfc">${_t('Clear filters')}</button></div>`:'')}
  const o=S.q.filter(q=>!isDone(q)&&!locked(q)).sort(ord),k=x=>o.filter(q=>!q.fav&&q.k==x&&!(q.g&&x=='side')),FG=S.g.filter(g=>g.type=='boss'&&!g.done&&g.fav),FQ1=o.filter(q=>q.fav),B=S.g.filter(g=>g.type=='boss'&&!g.done&&!g.fav),BD=S.g.filter(g=>g.type=='boss'&&g.done),d=S.q.filter(isDone),nd=d.length+BD.length;
- return(FG.length+FQ1.length?`<h3>⭐ ${_t('Favorites')}</h3>`+FG.map(gc).join('')+FQ1.map(q=>card(q,true)).join(''):'')+`<h3>${_t('Goals')}</h3>${B.length||FG.length?B.map(gc).join(''):('<p class="muted">'+_t('A goal is something big, split into tasks.')+'</p>')}<div class="row"><button class="alt" data-a="newgoal" data-v="boss">${_t('Create goal')}</button></div>`+sect(_t('With a date'),k('main'))+sect(_t('No date, whenever it suits you'),k('side'))+sect(_t('Repeating'),k('daily'))
+ return(FG.length+FQ1.length?`<h3>⭐ ${_t('Favorites')}</h3>`+FG.map(gc).join('')+FQ1.map(q=>card(q,true)).join(''):'')+sect(_t('With a date'),k('main'))+sect(_t('No date, whenever it suits you'),k('side'))+sect(_t('Repeating'),k('daily'))+`<h3>${_t('Goals')}</h3>${B.length||FG.length?B.map(gc).join(''):('<p class="muted">'+_t('A goal is something big, split into tasks.')+'</p>')}<div class="row"><button class="alt" data-a="newgoal" data-v="boss">${_t('Create goal')}</button></div>`
   +(nd?`<div class="row"><button class="alt" data-a="qdn" aria-expanded="${qDone}">${qDone?_t('Hide completed'):_t('Completed')+' · '+nd}</button></div>`+(qDone?(BD.length?`<h3>${_t('Goals reached')}</h3>`+BD.map(gc).join(''):'')+sect(_t('Completed'),d):''):'')}
 // Completed quests stay hidden until you ask for them; the app's own missions have their own page
 let qDone=false,qView='mine';
@@ -276,7 +276,7 @@ function qfDraw(){const o=S.q.filter(q=>!isDone(q)&&!locked(q)),ch=(k,v,n)=>`<bu
 const qsw=()=>`<div class="qsw" role="group" aria-label="${_t('View|tasks')}">${[['list',_t('List'),'list'],['cal',_t('Calendar'),'cal']].map(([k,n,i])=>`<button data-a="tab" data-v="${k}" aria-pressed="${tab==k}">${I(i)}${n}</button>`).join('')}</div>`;
 const V={
 goal(){const g=S.g.find(g=>g.id==openG),l=steps(g),n=l.filter(isDone).length,b=g.type=='boss';
- return`<div class="top gtop"><button class="ib" data-a="back" aria-label="${_t('Back|return')}" title="${_t('Back|return')}">${I('prev')}</button><div class="gacts">${g.done?'':`<button class="ib fav" data-a="fav" data-v="g:${g.id}" aria-pressed="${!!g.fav}" aria-label="${g.fav?_t('Favorite'):_t('Add to favorites')}" title="${g.fav?_t('Favorite'):_t('Add to favorites')}">${I('star')}</button>`}<button class="ib" data-a="gedit" data-v="${g.id}" aria-label="${_t('Edit steps')}" title="${_t('Edit steps')}">${I('pen')}</button><button class="ib red" data-a="delgoal" data-v="${g.id}" aria-label="${_t('Delete')}" title="${_t('Delete')}">${I('x')}</button></div></div>${b?arena(g,l,n):`<div class="arena skill">${svgH(level(S.xp))}<h2>${esc(g.t)}</h2><p>${CAT[g.cat]}. ${g.done?_t('Mastered'):`${n} ${_t('of')} ${l.length} ${_t('done')}`}</p><div class="bar"><i style="width:${n/(l.length||1)*100}%"></i></div></div>`}${g.w?`<p class="warn">${esc(g.w)}</p>`:''}${goalTree(g)}${g.learn?`<h3>${_t('Memories')}</h3><p class="muted">${_t('No photos or videos yet. Add some to see your progress.')}</p><div class="row"><button class="alt" data-a="addmem">${_t('Add a photo or video')}</button></div>`:''}`},
+ return`<div class="top gtop"><button class="ib" data-a="back" aria-label="${_t('Back|return')}" title="${_t('Back|return')}">${I('prev')}</button><div class="gacts">${g.done?'':`<button class="ib fav" data-a="fav" data-v="g:${g.id}" aria-pressed="${!!g.fav}" aria-label="${g.fav?_t('Favorite'):_t('Add to favorites')}" title="${g.fav?_t('Favorite'):_t('Add to favorites')}">${I('star')}</button>`}<button class="ib" data-a="gedit" data-v="${g.id}" aria-label="${_t('Edit steps')}" title="${_t('Edit steps')}">${I('pen')}</button><button class="ib red" data-a="delgoal" data-v="${g.id}" aria-label="${_t('Delete')}" title="${_t('Delete')}">${I('x')}</button></div></div>${b?arena(g,l,n):`<div class="arena skill">${svgH(level(S.xp))}<h2>${esc(g.t)}</h2><p>${CAT[g.cat]}. ${g.done?_t('Mastered'):`${n} ${_t('of')} ${l.length} ${_t('done')}`}</p><div class="bar"><i style="width:${n/(l.length||1)*100}%"></i></div></div>`}${g.w?`<p class="warn">${esc(g.w)}</p>`:''}${goalTree(g)}${goalRec(g)}`},
 map(){const p=sel||S.at,l=at(p),fk=S.pp.filter(x=>x.b==p),h=p=='house';
  return`<div class="bph"><h2>${esc(P[p].n)}</h2><button class="ib" data-a="editb" data-v="${p}" aria-label="${_t('Edit building')}" title="${_t('Edit building')}">${I('pen')}</button>${h?`<button class="ib" data-a="bmove" data-v="${p}" aria-label="${_t('Move')}" title="${_t('Move')}">${I('move')}</button>`:`<button class="ib red" data-a="bdemo" data-v="${p}" aria-label="${_t('Demolish')}" title="${_t('Demolish')}">${I('x')}</button>`}<button class="ib cls" data-a="hide" aria-label="${_t('Close')}">${I('x')}</button></div><p class="muted bpn">${l.length?mis(l.length):_t('Nothing pending')}${walking&&p!=S.at?' · '+_t('On the way'):''}</p>`
  +(h?`<button class="me" data-a="tab" data-v="hero">${svgA()}<span><strong>${esc(selfN())}</strong>${_t('Level')} ${level(S.xp)}${_t(', skills and achievements')}</span></button>`:'')
@@ -344,8 +344,11 @@ function draw(){
 $('map').addEventListener('click',e=>{if(!e.target.closest('[data-a],button')&&!deco&&inSea()){const t=tAt(e);if([t,t+Worlds.CN].some(i=>(S.map||'')[i]=='X'))return A.season()}if(!e.target.closest('[data-a],button')&&tab=='map'&&shown&&!walking&&!moving&&!deco)A.hide()});
 // --- Zoom: + and − buttons, two fingers like a maps app, or Ctrl and the wheel ---
 const kNow=()=>$('world').clientWidth/W,kMin=()=>{const m=$('map');return Math.min(m.clientWidth/W,(m.clientHeight-80)/H)};
+// The marks sit on each building's roof and its name under it, at any zoom: the button is as tall as the drawing
+function pinH(){const w=$('world');w.style.setProperty('--k',w.clientWidth/W);document.querySelectorAll('#blds>[data-bl]').forEach(g=>{const p=$('pin-'+g.dataset.bl);if(!p)return;const b=g.getBBox();if(b.height)p.style.setProperty('--h',Math.round(47-.8*b.y))})}
+new ResizeObserver(pinH).observe($('world'));
 function zoom(k,cx,cy){const m=$('map'),w=$('world'),o=kNow();cx??=m.clientWidth/2;cy??=m.clientHeight/2;k=Math.min(1.6,Math.max(kMin(),k));
- const ux=(m.scrollLeft+cx-w.offsetLeft)/o,uy=(m.scrollTop+cy-w.offsetTop)/o;w.style.width=W*k+'px';m.scrollLeft=ux*k+w.offsetLeft-cx;m.scrollTop=uy*k+w.offsetTop-cy;document.body.classList.toggle('far',k<.5)}
+ const ux=(m.scrollLeft+cx-w.offsetLeft)/o,uy=(m.scrollTop+cy-w.offsetTop)/o;w.style.width=W*k+'px';w.style.setProperty('--k',k);m.scrollLeft=ux*k+w.offsetLeft-cx;m.scrollTop=uy*k+w.offsetTop-cy;document.body.classList.toggle('far',k<.5)}
 let pz=null;const mid=e=>{const[a,b]=e.touches;return[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)]};
 $('map').addEventListener('touchstart',e=>{if(e.touches.length!=2)return;e.preventDefault();if(stroke){S.map=undo.pop();stroke=false;repaint()}const[x,y,d]=mid(e);pz={x,y,d,k:kNow()}},{passive:false});
 $('map').addEventListener('touchmove',e=>{if(!pz||e.touches.length!=2)return;e.preventDefault();const[x,y,d]=mid(e),m=$('map'),r=m.getBoundingClientRect();m.scrollLeft-=x-pz.x;m.scrollTop-=y-pz.y;pz.x=x;pz.y=y;zoom(pz.k*d/pz.d,x-r.left,y-r.top)},{passive:false});
@@ -412,7 +415,9 @@ function parse(raw){let s=raw.normalize('NFC'),o={k:'side',day:'',time:'',items:
  }
  if(o.k!='daily'&&o.time&&!o.day)o.day=plus(0);if(o.day)o.k='main';
  if(m=s.match(/:\s*(.+)$/)){o.items=m[1].split(/,| y | and /).map(x=>x.trim()).filter(Boolean);s=s.slice(0,m.index)}
- o.t=s.replace(/\s+/g,' ').replace(/[\s,:]+$/,'').trim()||raw.trim();o.v=val(guess(raw));return o}
+ o.t=s.replace(/\s+/g,' ').replace(/[\s,:]+$/,'').trim()||raw.trim();o.v=hereV();return o}
+// The building (or person) you are looking at; the text you write never changes it
+const hereV=()=>openP?'p:'+openP:'b:'+(sel&&!isZone()&&P[sel]?sel:P[S.at]?S.at:'house');
 // Looks for a person, a building by name or a building type in the text
 function guess(s){const n=norm(s),has=w=>w.length>1&&(' '+n.replace(/[^a-z0-9]+/g,' ')+' ').includes(' '+w.replace(/[^a-z0-9]+/g,' ').trim()+' ');
  const w=S.pp.find(x=>has(norm(x.n))||has(norm(x.r||'').replace(/^(mi|el|la|my|the) /,'')));if(w)return{p:w.b,who:w.id};
@@ -427,23 +432,23 @@ const rpv=()=>document.querySelector('[name=rp]:checked').value;
 const when=()=>{setTimeout(remVis);const k=kind(),w=rpv()=='w';$('when').hidden=k!='main';$('fd').required=k=='main';$('rep').hidden=k!='daily';$('every').hidden=w;$('wds').hidden=!w;$('dlw').hidden=k=='daily';
  $('frm').hidden=k=='side';$('fnd').textContent=+$('fn').value==1?_t('day'):_t('days')};
 function fill(o){$('fp').innerHTML=opts(o.v);$({side:'ks',main:'km',daily:'kd'}[o.k]).checked=true;$('fd').value=o.k=='main'?o.day:'';$('fh').value=o.k=='main'?o.time:'';$(o.rp=='w'?'rpw':'rpn').checked=true;$('wds').innerHTML=wdUI(o.wd||[]);$('frt').value=o.k=='daily'?o.time||'':'';$('fdl').value=o.dl||'';$('fdlt').value=o.dlt||'';$('frms').innerHTML=remUI(o.rem||[]);$('fn').value=o.n||1;$('fi').value=o.items.map(i=>i.t||i).join('\n');when();fxA()}
-function openQ(q){edit=q||null;auto=!q;$('dt').textContent=q?_t('Edit task'):_t('New task');$('hint').hidden=!!q;$('del').hidden=!q;$('tpb').hidden=!!q;$('tps').hidden=!q||!!q.g;$('ft').value=q?q.t:'';
+function openQ(q){edit=q||null;auto=!q;$('dt').textContent=q?_t('Edit task'):_t('New task');$('hint').hidden=!!q;$('del').hidden=!q;$('tpb').hidden=!!q;$('tps').hidden=!q||!!q.g;$('ft').value=q?q.t:'';$('fc').value=q?.how||'';
  fxT=!!q;if(q)$('fx').value=xpOf(q);
- fill(q?{...q,v:val(q)}:{v:openP?'p:'+openP:'b:'+(sel&&!isZone()?sel:S.at),k:'side',day:'',time:'',items:[]});
+ fill(q?{...q,v:val(q)}:{v:hereV(),k:'side',day:'',time:'',items:[]});
  BS.fat=bsOf(q);barUI('fat');$('fab').hidden=!!q?.g;$('flr').checked=!!q?.learn;lrnV();$('dlg').showModal();kbOk()&&$('ft').focus()}
 // A quest that is a step of a challenge takes its attributes from the challenge; repeating quests cannot be learned
 const lrnV=()=>{$('flr').closest('label').hidden=!!edit?.g||kind()=='daily'};
 $('fx').oninput=()=>fxT=true;$('fn').oninput=when;
-$('ft').oninput=e=>{if(auto&&e.target.value.trim())fill(parse(e.target.value))};
-$('f').onchange=e=>{if(e.target.id=='fx'||e.target.closest('.bars'))return;lrnV();if(e.target.id!='ft'){if(auto)$('ft').value=parse($('ft').value||' ').t;auto=false}when();fxA();if(kind()=='main'&&!$('fd').value)$('fd').value=plus(0)};
+$('ft').oninput=e=>{if(auto&&e.target.value.trim())fill({...parse(e.target.value),v:$('fp').value})};
+$('f').onchange=e=>{if(e.target.id=='fx'||e.target.id=='fc'||e.target.closest('.bars'))return;lrnV();if(e.target.id!='ft'){if(auto)$('ft').value=parse($('ft').value||' ').t;auto=false}when();fxA();if(kind()=='main'&&!$('fd').value)$('fd').value=plus(0)};
 $('f').onsubmit=e=>{e.preventDefault();const raw=$('ft').value.trim();if(!raw)return;const k=kind(),old=edit?.items||[];
  const rp=k=='daily'?rpv():'n',wd=[...$('wds').querySelectorAll('[aria-pressed=true]')].map(b=>+b.dataset.v),dl=k!='daily'?$('fdl').value:'';
  if(!edit?.g&&!spOk(BS.fat))return spBad('fat');
- const o={t:auto?parse(raw).t:raw,...(edit?.g?{}:{ats:BS.fat.ats,sp:spOut(BS.fat),learn:k!='daily'&&$('flr').checked?1:0}),...unval($('fp').value),x:num($('fx').value,5,500,30),k,n:k=='daily'?num($('fn').value,1,30,1):1,rp,wd:rp=='w'?(wd.length?wd:[new Date().getDay()]):[],day:k=='main'?$('fd').value:'',time:k=='main'?$('fh').value:k=='daily'?$('frt').value:'',dl,dlt:dl?$('fdlt').value:'',rem:remOf($('frm')),items:lines().map(t=>({t,d:!!old.find(i=>i.t==t)?.d}))};
+ const o={t:auto?parse(raw).t:raw,how:$('fc').value.trim(),...(edit?.g?{}:{ats:BS.fat.ats,sp:spOut(BS.fat),learn:k!='daily'&&$('flr').checked?1:0}),...unval($('fp').value),x:num($('fx').value,5,500,30),k,n:k=='daily'?num($('fn').value,1,30,1):1,rp,wd:rp=='w'?(wd.length?wd:[new Date().getDay()]):[],day:k=='main'?$('fd').value:'',time:k=='main'?$('fh').value:k=='daily'?$('frt').value:'',dl,dlt:dl?$('fdlt').value:'',rem:remOf($('frm')),items:lines().map(t=>({t,d:!!old.find(i=>i.t==t)?.d}))};
  const id=edit?.id;$('dlg').close();act(()=>{id?Object.assign(S.q.find(q=>q.id==id),o):(S.q.push({id:uid(),done:'',...o}),setTimeout(()=>dmHit('newq')))},id?_t('Task updated'):(_t('New task at')+' ')+P[o.p].n)};
 
 // --- Your own quest templates: saved from a quest, used to fill a new one ---
-const TPF=['t','p','who','k','n','rp','wd','time','dlt','x','ats','sp','learn','rem'];
+const TPF=['t','p','who','k','n','rp','wd','time','dlt','x','ats','sp','learn','rem','how'];
 function tplDraw(){const l=S.tp||[];xOpen(`<h2 class="mkh">${_t('Your templates')}</h2>`+(l.length?`<div class="tpl">${l.map(o=>`<div class="tpr"><button type="button" class="alt" data-a="tpu" data-v="${o.id}"><b>${esc(o.t)}</b><small>${esc(whoOf(o)?.n||P[o.p]?.n||'')}${o.items.length?' · '+o.items.length+' '+_t('on the list'):''}</small></button><button type="button" class="alt" data-a="tpd" data-v="${o.id}" aria-label="${_t('Delete template')}: ${esc(o.t)}">${I('x')}</button></div>`).join('')}</div>`
  :`<p class="muted">${_t('You have no templates yet. Open a task, tap Edit and then «Save as a template».')}</p>`)+`<div class="top"><span></span><button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
 
@@ -481,36 +486,37 @@ const badd=()=>{BD.push({id:'a'+uid(),n:'',nm:'',c:freeC()});barsDraw();[...$('b
 $('barf').onsubmit=e=>{e.preventDefault();const nb=BD.map((b,i)=>{const nm=b.nm.trim()||CAT[b.id]||`${_t('Attribute')} ${i+1}`;return{id:b.id,n:nm==CAT[b.id]?'':nm,c:b.c}});$('bard').close();
  act(()=>{S.bars=nb;for(const b of BD.gone)delete S.st[b.id]},_t('Attributes saved'))};
 // D is the editor draft:{t,cat,w,s:[steps],id?,old?}
-function openGoal(t='',g){D={id:g?.id,w:g?.w||'',s:g?steps(g).map(q=>({id:q.id,t:q.t,how:q.how,p:q.p,who:q.who,x:xpOf(q),day:q.day||'',time:q.time||'',after:q.after||[],ok:isDone(q)})):[]};
+function openGoal(t='',g){const s0=g&&steps(g)[0];D={pl:s0?val(s0):hereV(),id:g?.id,w:g?.w||'',s:g?steps(g).map(q=>({id:q.id,t:q.t,how:q.how,p:q.p,who:q.who,x:xpOf(q),day:q.day||'',time:q.time||'',after:q.after||[],ok:isDone(q)})):[]};
  D.bo=g?{f:'flat',...boOf(g),man:1}:{s:boRnd(),th:boTh(t),c:'',f:fin(),man:0};$('gbo').classList.add('cl');$('gbe').setAttribute('aria-expanded','false');$('gbe').textContent='✏️ '+_t('Edit look');$('gbe').previousElementSibling.textContent='🎲 '+_t('Another one');boDraw();BS.gat=bsOf(g);barUI('gat');$('glr').checked=!!g?.learn;
- $('gt').textContent=g?_t('Edit challenge'):_t('New challenge');$('gok').textContent=g?_t('Save'):_t('Create challenge');$('gen').hidden=!!g;$('gn').value=g?g.t:t;$('gx').value=g?.x??200;
+ $('gpl').innerHTML=opts(D.pl);$('gt').textContent=g?_t('Edit challenge'):_t('New challenge');$('gok').textContent=g?_t('Save'):_t('Create challenge');$('gen').hidden=!!g;$('gn').value=g?g.t:t;$('gx').value=g?.x??200;
  $('gdl').value=g?.dl||'';$('gdlt').value=g?.dlt||'';$('grms').innerHTML=remUI(g?.rem||[]);say('');if(!g){slots();ideas()}rows();page(1);$('gd').showModal();$('gd').scrollTop=0;if(!g)kbOk()&&$('gn').focus()}
 // The challenge is made in two pages: first the steps, then the experience each one gives
 function page(n){$('g1').hidden=n==2;$('g2').hidden=n!=2;$('gpg').textContent=n==2?_t('2 of 2: experience, place and day'):_t('1 of 2: steps');if(n==2)xpRows();$('gd').scrollTop=0}
-const when2=x=>`${about(x)}, ${x.day?dayName(x.day)+(x.time?' '+x.time:''):_t('No date').toLowerCase()}`;
-function xpRows(){const n=D.s.length;$('gxl').innerHTML=D.s.map((x,i)=>`<li data-i="${i}"><div class="xt"><strong>${esc(x.t)}</strong>${i==n-1&&n>1?`<small class="gl2">${_t('Goal')}</small>`:''}<details><summary id="xw-${i}">${when2(x)}</summary><div class="xw"><label>${_t('Where')}<select data-f="w">${opts(val(x))}</select></label><div class="two"><label>${_t('Day')}<input type="date" data-f="d" value="${x.day}"></label><label>${_t('Time')}<input type="time" data-f="h" value="${x.time}"></label></div></div></details></div><span class="xpi"><input type="number" min="5" max="500" inputmode="numeric" data-f="x" aria-label="${_t('Experience for')} ${esc(x.t)}" value="${x.x}"></span></li>`).join('');same(true);sum()}
+const when2=x=>x.day?dayName(x.day)+(x.time?' '+x.time:''):_t('No date');
+function xpRows(){const n=D.s.length;$('gxl').innerHTML=D.s.map((x,i)=>`<li data-i="${i}"><div class="xt"><strong>${esc(x.t)}</strong>${i==n-1&&n>1?`<small class="gl2">${_t('Goal')}</small>`:''}<details><summary id="xw-${i}">${when2(x)}</summary><div class="xw"><div class="two"><label>${_t('Day')}<input type="date" data-f="d" value="${x.day}"></label><label>${_t('Time')}<input type="time" data-f="h" value="${x.time}"></label></div></div></details></div><span class="xpi"><input type="number" min="5" max="500" inputmode="numeric" data-f="x" aria-label="${_t('Experience for')} ${esc(x.t)}" value="${x.x}"></span></li>`).join('');same(true);sum()}
 const same=(set)=>{const v=D.s[0]?.x,eq=D.s.every(x=>x.x==v);if(set)$('ga').value=eq?v:'';document.querySelectorAll('[data-a=gall]').forEach(b=>b.setAttribute('aria-pressed',eq&&v==b.dataset.v))};
 const sum=()=>{const a=D.s.reduce((t,x)=>t+x.x,0),w=num($('gx').value,0,1000,0);$('gsum').textContent=`${_t('In total:')} ${a+w} XP (${a} ${_t('for the steps')} + ${w} ${_t('reward')})`};
 function allXp(v){D.s.forEach(x=>x.x=v);document.querySelectorAll('#gxl input').forEach(e=>e.value=v);same();sum()}
 $('ga').oninput=e=>{if(e.target.value!=='')allXp(num(e.target.value,5,500,30))};$('ga').onchange=e=>{if(e.target.value!=='')e.target.value=num(e.target.value,5,500,30)};
 $('gxl').oninput=e=>{const i=e.target.closest('li').dataset.i,x=D.s[i],v=e.target.value,f=e.target.dataset.f;
  if(f=='x'){x.x=num(v,5,500,30);same(true);sum();return}
- if(f=='w'){Object.assign(x,unval(v));x.gp=false}if(f=='d')x.day=v;if(f=='h')x.time=v;$('xw-'+i).textContent=when2(x)};$('gx').oninput=sum;
+ if(f=='d')x.day=v;if(f=='h')x.time=v;$('xw-'+i).textContent=when2(x)};$('gx').oninput=sum;
 const say=m=>{$('gm').textContent=m;$('gm').hidden=!m;$('gback').hidden=!D.old};
-const addS=()=>D.s.push({id:uid(),t:'',how:'',p:'house',who:'',x:30,day:'',time:'',after:[],nu:true,gp:true});
+const addS=()=>D.s.push(inPl({id:uid(),t:'',how:'',x:30,day:'',time:'',after:[],nu:true}));
+$('gpl').onchange=()=>{D.pl=$('gpl').value;D.s.forEach(inPl);autoTh();boDraw();rows()};
 // Two ways to write the steps: one box each, or a text where every comma (or new line) is a step
-const asText=()=>S.em=='text',about=x=>esc(whoOf(x)?.n||P[x.p].n);
+const asText=()=>S.em=='text';
 function rows(){const n=D.s.length,tx=asText();bview();$(tx?'mt2':'mb2').checked=true;$('gl').hidden=tx;$('gq').hidden=!tx;$('sadd').hidden=tx||n>=MAXS;
  if(tx){D.base=D.s.map(x=>({...x,after:[...x.after]}));$('gw').value=D.s.map(x=>x.t).filter(Boolean).join(', ');return preview()}
- $('gl').innerHTML=D.s.map((x,i)=>`<div class="st ${i==n-1?'end':''}" data-s="${x.id}"><div class="s1"><b>${i+1}</b><input id="st-${x.id}" data-f="t" maxlength="90" enterkeyhint="next" autocomplete="off" aria-label="${_t('Step')} ${i+1}" placeholder="${i==n-1&&n>1?_t('The goal'):_t('Write a step')}" value="${esc(x.t)}"></div><details ${x.op?'open':''}><summary><span><span id="sa-${x.id}">${about(x)}</span>${i==n-1?', '+_t('Goal').toLowerCase():''}${x.ok?_t(', done'):''}</span></summary><div class="sr"><select id="sw-${x.id}" data-f="w" aria-label="${_t('Where or with whom')}">${opts(val(x))}</select></div><div class="sb"><button type="button" data-a="sup" data-v="${x.id}" aria-label="${_t('Move up')}" ${i?'':'disabled'}>${I('up')}</button><button type="button" data-a="sdown" data-v="${x.id}" aria-label="${_t('Move down')}" ${i<n-1?'':'disabled'}>${I('down')}</button><button type="button" data-a="sdel" data-v="${x.id}" aria-label="${_t('Remove')}" ${n>1?'':'disabled'}>${I('x')}</button></div></details></div>`).join('')}
+ $('gl').innerHTML=D.s.map((x,i)=>`<div class="st ${i==n-1?'end':''}" data-s="${x.id}"><div class="s1"><b>${i+1}</b><input id="st-${x.id}" data-f="t" maxlength="90" enterkeyhint="next" autocomplete="off" aria-label="${_t('Step')} ${i+1}" placeholder="${i==n-1&&n>1?_t('The goal'):_t('Write a step')}" value="${esc(x.t)}"></div><details ${x.op?'open':''}><summary><span><span>${_t('Options')}</span>${i==n-1?', '+_t('Goal').toLowerCase():''}${x.ok?_t(', done'):''}</span></summary><div class="sb"><button type="button" data-a="sup" data-v="${x.id}" aria-label="${_t('Move up')}" ${i?'':'disabled'}>${I('up')}</button><button type="button" data-a="sdown" data-v="${x.id}" aria-label="${_t('Move down')}" ${i<n-1?'':'disabled'}>${I('down')}</button><button type="button" data-a="sdel" data-v="${x.id}" aria-label="${_t('Remove')}" ${n>1?'':'disabled'}>${I('x')}</button></div></details></div>`).join('')}
 // Splits a text into step titles. Keeps decimals such as 1,5 and the commas of steps that already had them
 function split(s,known=[]){known=known.filter(t=>/[,;]/.test(t)).sort((x,y)=>y.length-x.length);known.forEach((t,i)=>s=s.split(t).join(`\u0001${i}\u0002`));
  return s.split(/[\n;]|,(?!\d)|(?<!\d),/).map(x=>x.replace(/\u0001(\d+)\u0002/g,(m,i)=>known[i]).replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replace(/\s+/g,' ').trim().replace(/\.$/,'').slice(0,90)).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1))}
 function fromText(){const l=split($('gw').value,D.base.map(x=>x.t)),b=D.base.filter(x=>x.t),left=new Set(b),s=l.slice(0,MAXS);D.over=l.length>MAXS;
  if(s.length==b.length&&s.every((t,i)=>t==b[i].t)){D.s=b.map(x=>({...x,after:[...x.after]}));return preview()}
  const hit=s.map(t=>{const x=b.find(x=>left.has(x)&&x.t==t);left.delete(x);return x});
- D.s=s.map((t,i)=>{const x=hit[i]||(D.id&&s.length==b.length&&left.has(b[i])&&b[i]);const y=x?{...x,t}:{id:uid(),t,how:'',p:'house',who:'',x:30,gp:true};if(y.gp)Object.assign(y,guess(t));return{...y,nu:true,after:[]}});preview()}
-function preview(){const l=D.s.filter(x=>x.t);bview();$('gr').innerHTML=l.map(x=>`<li><strong>${esc(x.t)}</strong><small>${about(x)}</small></li>`).join('');$('gk2').textContent=D.over?_t('The limit is 15 steps: the rest will not be saved.'):l.length?l.length+' '+(l.length==1?_t('step'):_t('steps')):_t('Your steps will appear here.')}
+ D.s=s.map((t,i)=>{const x=hit[i]||(D.id&&s.length==b.length&&left.has(b[i])&&b[i]);const y=x?{...x,t}:inPl({id:uid(),t,how:'',x:30});return{...y,nu:true,after:[]}});preview()}
+function preview(){const l=D.s.filter(x=>x.t);bview();$('gr').innerHTML=l.map(x=>`<li><strong>${esc(x.t)}</strong></li>`).join('');$('gk2').textContent=D.over?_t('The limit is 15 steps: the rest will not be saved.'):l.length?l.length+' '+(l.length==1?_t('step'):_t('steps')):_t('Your steps will appear here.')}
 $('gw').oninput=fromText;
 document.querySelectorAll('[name=sm]').forEach(e=>e.onchange=()=>{S.em=e.value;save();D.over=false;if(!D.s.length)slots();rows()});
 const slots=()=>{while(D.s.length<3)addS()};
@@ -519,7 +525,7 @@ $('gl').addEventListener('toggle',e=>{const x=D.s.find(x=>x.id==e.target.closest
 $('gl').addEventListener('keydown',e=>{if(e.key!='Enter'||e.target.dataset.f!='t'||e.isComposing)return;e.preventDefault();const i=D.s.findIndex(x=>'st-'+x.id==e.target.id),n=D.s[i+1];if(n)$('st-'+n.id).focus();else if(D.s[i].t.trim()&&D.s.length<MAXS)A.sadd()});
 const MAXS=15;
 $('gl').addEventListener('input',e=>{const x=D.s.find(x=>x.id==e.target.closest('[data-s]').dataset.s),f=e.target.dataset.f,v=e.target.value;
- if(f=='t'){x.t=v;bview();if(x.gp){Object.assign(x,guess(v));$('sw-'+x.id).value=val(x)}}if(f=='w'){Object.assign(x,unval(v));x.gp=false}if(f=='x')x.x=num(v,5,500,30);$('sa-'+x.id).innerHTML=about(x)});
+ if(f=='t'){x.t=v;bview();}if(f=='x')x.x=num(v,5,500,30)});
 function shift(id,d){if(D.s.every((x,i)=>x.nu||(i?x.after.length==1&&x.after[0]==D.s[i-1].id:!x.after.length)))D.s.forEach(x=>{x.nu=true;x.after=[]}); // plain list: the visible order wins
  const i=D.s.findIndex(x=>x.id==id),[x]=D.s.splice(i,1);D.s.splice(i+d,0,x);x.nu=true;x.after=[];rows();$('st-'+id).focus()}
 // Fixes dependencies: moved or new steps go in sequence and loose ones lead to the goal
@@ -527,7 +533,9 @@ function tidy(s){const z=s.length-1,pos=new Map(s.map((x,i)=>[x.id,i]));
  s.forEach((x,i)=>{const had=x.after.length;x.after=x.after.filter(j=>pos.get(j)<i);if(i&&!x.after.length&&(had||x.nu))x.after=[s[i-1].id];
   const n=s[i+1];if(x.nu&&n&&!n.nu&&(i?n.after.length==1&&n.after[0]==s[i-1].id:!n.after.length))n.after=[x.id]});
  const used=new Set(s.flatMap(x=>x.after));s.forEach((x,i)=>{if(i<z&&!used.has(x.id))s[z].after.push(x.id)});return s}
-function put2(d,m){if(D.s.some(x=>x.t))D.old={w:D.w,s:D.s};D.w=d.w||'';D.s=d.s;if(d.t)$('gn').value=d.t;autoTh();say(m);rows()}
+// Every step goes where the goal is
+const inPl=x=>Object.assign(x,unval(D.pl),{gp:false});
+function put2(d,m){d.s.forEach(inPl);if(D.s.some(x=>x.t))D.old={w:D.w,s:D.s};D.w=d.w||'';D.s=d.s;if(d.t)$('gn').value=d.t;autoTh();say(m);rows()}
 // --- Boss look: shape, theme and colour, with a preview. The size follows the number of steps ---
 const bN=()=>D.s.filter(x=>x.t.trim()).length;
 function bview(){if(!D.bo)return;const n=bN(),t=Bosses.tierOf(n);$('gbv').innerHTML=tileS+Bosses.svg({...D.bo,tier:t})+`<span class="sz">${[_t('Small|goal'),_t('Medium|goal'),_t('Big|goal')][t]}${n?` · ${n} ${n==1?_t('step'):_t('steps')}`:''}</span>`}
@@ -614,7 +622,7 @@ $('td').addEventListener('input',e=>{if(e.target.id=='tname'){S.self.n=e.target.
 $('td').addEventListener('close',()=>{if(!S.self.n||!S.self.pr){$('td').showModal();return void named()}TU=null;S.tu=1;save();draw();toast(byPr(_t('Welcome, |m'),_t('Welcome, |f'),_t('Welcome, |n'))+S.self.n+'!')});
 let Z=null;const ZT={m:_t('Model'),e:_t('Style'),c:_t('Colour'),x:_t('Decoration'),o:_t('More')};
 function openB(id,s){eb=id||null;slot=s??near();if(!id&&slot==null)return toast(_t('No free plots left. Move or demolish a building.'));
- const b=id?S.b[id]:{n:'',m:'house',c:COL[Math.random()*COL.length|0],a:''};Z={o:houseOf(b),n:b.n,a:b.a||'',t:'m',all:false};$('bt').textContent=id?_t('Edit building'):_t('Create building');$('bok').textContent=id?_t('Save'):_t('Create');$('bn').value=b.n;zDraw();$('bd').showModal();if(!id)$('bn').focus()}
+ const b=id?S.b[id]:{n:'',m:'house',c:COL[Math.random()*COL.length|0],a:''};Z={o:houseOf(b),n:b.n,a:b.a||'',t:'m',all:false};$('bt').textContent=id?_t('Edit building'):_t('Create building');$('bok').textContent=id?_t('Save'):_t('Create');$('bn').value=b.n;zDraw();$('bd').showModal();if(!id&&kbOk())$('bn').focus()}
 function zDraw(){const{o,t}=Z,K=Buildings,card=(k,v,n,d='')=>`<button type="button" class="xo" data-a="zs" data-v="${k}:${v}" aria-pressed="${o[k]==v}">${svgM({...o,[k]:v})}<span>${n}</span>${d}</button>`,sw=(k,n,l,f)=>`<h3>${n}</h3><div class="xc">${l.map((c,i)=>`<button type="button" data-a="zs" data-v="${k}:${f?i:c}" aria-label="${n} ${i+1}" aria-pressed="${o[k]==(f?i:c)}"><i style="background:${c}"></i></button>`).join('')}</div>`;
  $('zv').innerHTML=svgM(o);$('zn').innerHTML=Object.entries(ZT).map(([k,n])=>`<button type="button" data-a="zt" data-v="${k}" aria-pressed="${k==t}">${n}</button>`).join('');
  $('zb').innerHTML=t=='m'?`<div class="xg t3">${Object.entries(K.MOD).map(([k,n])=>K.PREM.includes(k)&&!has('b:'+k)?`<button type="button" class="xo lk" data-a="buy" data-v="b:${k}">${svgM({...o,m:k})}<span>🔒 ${n}</span></button>`:card('m',k,n)).join('')}</div>`
@@ -626,7 +634,7 @@ $('bf').onsubmit=e=>{e.preventDefault();const n=$('bn').value.trim();if(!n)retur
  act(()=>{S.b[id]={...(S.b[id]||{s:slot}),...o};if(all){S.be=o.e;for(const i in S.b)S.b[i].e=o.e}},all?_t('The whole town changes style'):eb?_t('Building updated'):n+(' '+_t('is now in your town')));if(!eb)A.pick(id)};
 let pLook=null;const pShow=()=>$('pm').innerHTML=svgP({o:pLook});
 function openPd(id,b){ep=id||null;const x=id?S.pp.find(p=>p.id==id):{n:'',r:'',o:People.PRE[Math.random()*People.PRE.length|0].o,b:b||(free().length?'new':'house')};pLook={...lookOf(x)};$('pt').textContent=id?_t('Edit person'):_t('Create person');$('pok').textContent=id?_t('Save'):_t('Create');$('pdel').hidden=!id;$('pn').value=x.n;$('pr').value=x.r||'';$('pbdw').innerHTML=bdIn('p',x.bd);pShow();
- $('pb').innerHTML=(free().length?('<option value="new">'+_t('Build them a new house')+'</option>'):'')+ids.map(i=>`<option value="${i}">${esc(P[i].n)}</option>`).join('');$('pb').value=x.b;const fl=FR.f;$('pfrw').hidden=!fl.length&&!x.fr;$('pfr').innerHTML=`<option value="">${_t('No one')}</option>`+fl.map(f=>`<option value="${f.u}">${esc(nick(f.u))}</option>`).join('')+(x.fr&&!fl.some(f=>f.u==x.fr)?`<option value="${esc(x.fr)}">?</option>`:'');$('pfr').value=x.fr||'';$('pd').showModal();$('pd').scrollTop=0;if(!id)$('pn').focus()}
+ $('pb').innerHTML=(free().length?('<option value="new">'+_t('Build them a new house')+'</option>'):'')+ids.map(i=>`<option value="${i}">${esc(P[i].n)}</option>`).join('');$('pb').value=x.b;const fl=FR.f;$('pfrw').hidden=!fl.length&&!x.fr;$('pfr').innerHTML=`<option value="">${_t('No one')}</option>`+fl.map(f=>`<option value="${f.u}">${esc(nick(f.u))}</option>`).join('')+(x.fr&&!fl.some(f=>f.u==x.fr)?`<option value="${esc(x.fr)}">?</option>`:'');$('pfr').value=x.fr||'';$('pd').showModal();$('pd').scrollTop=0;if(!id&&kbOk())$('pn').focus()}
 // --- Character editor: your own (me) or a townsperson ---
 let X=null;
 const XT={per:_t('Ready-made'),b:_t('Body'),e:_t('Face'),h:_t('Hair'),w:_t('Clothes'),f:_t('Paint')};
@@ -739,7 +747,7 @@ bkup,
 tpl(){tplDraw()},
 tps(){const q=edit;if(!q)return;const o={id:uid(),items:q.items.map(i=>i.t)};for(const k of TPF)if(q[k]!=null)o[k]=q[k];o.x=xpOf(q);act(()=>{S.tp=[...(S.tp||[]).filter(x=>x.t!=o.t),o]},_t('Template saved'));const b=$('tps');b.textContent='✅ '+_t('Template saved');b.disabled=true;setTimeout(()=>{b.textContent=_t('Save as a template');b.disabled=false},2200)},
 tpd(v){act(()=>{S.tp=(S.tp||[]).filter(x=>x.id!=v)},_t('Template deleted'));tplDraw()},
-tpu(v,o0){const o=o0||S.tp.find(x=>x.id==v),v2=o.who&&S.pp.some(p=>p.id==o.who)?'p:'+o.who:'b:'+(P[o.p]?o.p:S.at);$('xd').close();auto=false;fxT=true;$('ft').value=o.t;$('fx').value=o.x||30;
+tpu(v,o0){const o=o0||S.tp.find(x=>x.id==v),v2=o.who&&S.pp.some(p=>p.id==o.who)?'p:'+o.who:'b:'+(P[o.p]?o.p:S.at);$('xd').close();auto=false;fxT=true;$('ft').value=o.t;$('fx').value=o.x||30;$('fc').value=o.how||'';
  fill({...o,v:v2,day:o.k=='main'?plus(0):'',items:o.items||[]});BS.fat=bsOf(o);barUI('fat');$('flr').checked=!!o.learn;lrnV();kbOk()&&$('ft').focus()},
 qf(){qfDraw()},qfs(v){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);FQ[k]=FQ[k]==x?'':x;qfDraw();draw()},qfc(){FQ={s:FQ.s,w:'',p:'',a:'',k:'',x:''};if($('xd').open)qfDraw();draw()},
 tu(){S.self??={...People.PRE[0].o};TU={i:0,go:'demo',max:0};draw();$('td').showModal();$('tt').focus()},tbk(){tStep(TU.i-1)},tskip(){if(named())$('skd').showModal()},skno(){$('skd').close()},skgo(){$('skd').close();surprise();$('td').close()},
@@ -954,6 +962,10 @@ let pTab='p',recT=null,recM=[],recBusy=0;const RECMAX=12;
 const recObj=(k,id)=>k=='g'?(S.g||[]).find(x=>x.id==id):S.q.find(x=>x.id==id);
 const recOfP=pid=>S.q.filter(q=>q.who==pid&&q.md?.length).flatMap(q=>q.md.map(m=>({...m,q})));
 const hasRec=o=>!!(o.note||o.md?.length);
+// The diary and a goal's memories are the same thing: what the goal has plus what each of its steps has
+const recsOf=g=>[g,...steps(g)].filter(hasRec),recDay=o=>o.done||o.nd||plus(0);
+const recCard=(o,k)=>`<article class="dye"><small>${toD(recDay(o)).toLocaleDateString(I18n.lang,{day:'numeric',month:'short',year:'numeric'})}</small><h3>${esc(o.t)}</h3>${o.note?`<p>${esc(o.note)}</p>`:''}${o.md?.length?`<div class="rgr">${o.md.map(m=>mThumb(m)).join('')}</div>`:''}<button type="button" class="alt sm" data-a="recedit" data-v="${k}:${o.id}">✍️ ${hasRec(o)?_t('Edit'):_t('Write in the diary')}</button></article>`;
+const goalRec=g=>{const l=recsOf(g);return`<h3>📖 ${_t('Memories')}</h3>${l.length?l.map(o=>recCard(o,o==g?'g':'q')).join(''):`<p class="muted">${_t('Photos, videos and notes of this goal and its steps show here and in your diary.')}</p>`}${hasRec(g)?'':`<div class="row"><button class="alt" data-a="recedit" data-v="g:${g.id}">📷 ${_t('Add a memory')}</button></div>`}`};
 // Shows thumbnails once they are read from the phone or from Drive
 const thumbs=()=>document.querySelectorAll('[data-mid]:not([data-ok])').forEach(async e=>{e.dataset.ok=1;const m={id:e.dataset.mid,did:e.dataset.did||''};const u=await Media.url(m).catch(()=>null);
  if(!u){e.classList.add('gone');return}if(e.dataset.v2=='1'){const v=document.createElement('video');v.src=u;v.muted=true;v.playsInline=true;v.preload='metadata';e.prepend(v)}else e.style.backgroundImage=`url(${u})`});
@@ -961,7 +973,7 @@ const mThumb=(m,cap='')=>`<button type="button" class="rph${m.v?' v':''}" data-a
 const recGrid=(l,n)=>l.length?`<div class="rgr">${l.map(m=>mThumb(m,toD(m.q.done||plus(0)).toLocaleDateString(I18n.lang,{day:'numeric',month:'short'}))).join('')}</div><p class="muted">${_t('Press one to see it big.')}</p>`
  :emp('📷🌙',_t('No memories yet'),_t('When you finish a task with them, you can save one.'));
 // The sheet after finishing: photo, gallery, video, a note and «Keep in the diary»
-function recAsk(k,id){const o=recObj(k,id);if(!o||!o.done)return;recT={k,id};recM=[];
+function recAsk(k,id){const o=recObj(k,id);if(!o)return;recT={k,id};recM=[];
  xOpen(`<div class="ok1">🎉</div><h2 class="mkh">${_t('Keep a memory?')}</h2><p class="muted mkp">${esc(o.t)}</p>
  <div class="rgr" id="rcm"></div>
  <div class="rbt"><label class="go">📷 ${_t('Take a photo')}<input type="file" accept="image/*" capture="environment" hidden data-rec="1"></label><label class="alt">🖼️ ${_t('From the gallery')}<input type="file" accept="image/*,video/*" multiple hidden data-rec="1"></label><label class="alt">🎬 ${_t('Video (30 s)')}<input type="file" accept="video/*" capture="environment" hidden data-rec="1"></label></div>
@@ -982,11 +994,12 @@ addEventListener('online',()=>upAll());let thT;new MutationObserver(()=>{clearTi
 const recLocal=()=>[...S.q,...(S.g||[])].reduce((n,o)=>n+(o.md||[]).filter(m=>!m.did).length,0);
 // The diary: finished tasks and goals, the ones with something written or a photo first
 let diaK='q';
-function diaView(){const l=(diaK=='g'?(S.g||[]):S.q).filter(o=>o.done&&(o.dy||hasRec(o)||diaK=='g'));
- l.sort((a,b)=>(hasRec(b)-hasRec(a))||(a.done<b.done?1:-1));const loc=recLocal();
+const rec1=o=>+(o.type?recsOf(o).length>0:hasRec(o));
+function diaView(){const l=(diaK=='g'?(S.g||[]).filter(g=>g.done||g.dy||recsOf(g).length):S.q.filter(o=>o.dy||hasRec(o)));
+ l.sort((a,b)=>(rec1(b)-rec1(a))||(recDay(a)<recDay(b)?1:-1));const loc=recLocal();
  return`<div class="ftb qvs" role="tablist">${[['q',_t('Tasks')],['g',_t('Goals')]].map(([k,n])=>`<button type="button" role="tab" data-a="diak" data-v="${k}" aria-selected="${diaK==k}">${n}</button>`).join('')}</div>
  ${loc&&!Media.on()?`<div class="dwarn">⚠️ ${_t('Photos or videos only on this phone:')} ${loc}. ${_t('If you clear the browser’s data they will be lost.')} <button type="button" class="alt" data-a="drvon">${_t('Save in Google Drive')}</button></div>`:''}
- ${l.length?l.map(o=>`<article class="dye"><small>${toD(o.done).toLocaleDateString(I18n.lang,{day:'numeric',month:'short',year:'numeric'})}</small><h3>${esc(o.t)}</h3>${o.note?`<p>${esc(o.note)}</p>`:''}${o.md?.length?`<div class="rgr">${o.md.map(m=>mThumb(m)).join('')}</div>`:''}<button type="button" class="alt sm" data-a="recedit" data-v="${diaK}:${o.id}">✍️ ${hasRec(o)?_t('Edit'):_t('Write in the diary')}</button></article>`).join('')
+ ${l.length?l.map(o=>recCard(o,diaK)+(diaK=='g'?steps(o).filter(hasRec).map(q=>`<div class="dyst">${recCard(q,'q')}</div>`).join(''):'')).join('')
  :emp('📖🌙',_t('Your diary is empty'),_t('When you finish a task, tick «Keep in the diary» or add a photo.'))}`}
 // Settings: where your photos are
 const photoBox=()=>{const on=Media.on(),loc=recLocal(),n=[...S.q,...(S.g||[])].reduce((a,o)=>a+(o.md||[]).length,0);
@@ -997,9 +1010,9 @@ const photoBox=()=>{const on=Media.on(),loc=recLocal(),n=[...S.q,...(S.g||[])].r
 Object.assign(A,{
  ptab(v){pTab=v=='m'?'m':'p';draw();setTimeout(thumbs,50)},
  diak(v){diaK=v=='g'?'g':'q';draw();setTimeout(thumbs,50)},
- recedit(v){const[k,...r]=v.split(':');recAsk(k,r.join(':'));setTimeout(()=>{recM=[...(recObj(k,r.join(':')).md||[])];$('rcm').innerHTML=recM.map(m=>mThumb(m)).join('');thumbs()},30)},
+ recedit(v){const[k,...r]=v.split(':');recAsk(k,r.join(':'));setTimeout(()=>{recM=[...(recObj(k,r.join(':'))?.md||[])];$('rcm').innerHTML=recM.map(m=>mThumb(m)).join('');thumbs()},30)},
  async recok(){if(recBusy)return toast(_t('Wait a moment, still saving…'));const o=recObj(recT.k,recT.id);if(!o)return;const t=$('rtx').value.trim(),dy=$('rdy').checked;
-  act(()=>{o.note=t;o.nd=t?(o.nd||plus(0)):'';o.md=recM.length?recM:undefined;if(!o.md)delete o.md;o.dy=dy||undefined;if(!dy)delete o.dy},dy?_t('Saved in your diary'):_t('Saved'));$('xd').close();upAll()},
+  act(()=>{o.note=t;o.nd=t||recM.length?(o.nd||plus(0)):'';o.md=recM.length?recM:undefined;if(!o.md)delete o.md;o.dy=dy||undefined;if(!dy)delete o.dy},dy?_t('Saved in your diary'):_t('Saved'));$('xd').close();upAll()},
  async recview(v){const all=[...S.q,...(S.g||[])].flatMap(o=>(o.md||[]).map(m=>({m,o}))),x=all.find(e=>e.m.id==v)||{m:recM.find(m=>m.id==v),o:null};if(!x.m)return;
   const u=await Media.url(x.m);if(!u)return toast(_t('This photo is no longer here.'));
   xOpen(`${x.m.v?`<video class="rbig" src="${u}" controls playsinline autoplay></video>`:`<img class="rbig" src="${u}" alt="">`}${x.o?`<h2 class="mkh">${esc(x.o.t)}</h2><p class="muted mkp">${toD(x.o.done||plus(0)).toLocaleDateString(I18n.lang,{day:'numeric',month:'long',year:'numeric'})}${x.o.note?'<br>'+esc(x.o.note):''}</p>`:''}<div class="xb"><button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`)},
@@ -1039,7 +1052,7 @@ function listaOpen(b){let q=shopQ(b);if(!q){q={id:uid(),t:_t('Do the shopping'),
  <div class="xb">${q.items.length?`<button type="button" class="go" data-a="shdone">✅ ${_t('Shopping done')}</button>`:''}<button type="button" class="alt" data-a="shclose">${_t('Close')}</button></div>`);
  shB=b;$('shf').onsubmit=e=>{e.preventDefault();const v=$('shi').value.trim();if(v)shAdd(v);setTimeout(()=>$('shi')?.focus(),30)};
  $('xd').querySelector('.shl').onchange=e=>{const j=e.target.dataset.shj;if(j==null)return;shopQ(shB).items[j].d=e.target.checked;save();listaOpen(shB)};
- if(!matchMedia('(pointer:coarse)').matches||!q.items.length)setTimeout(()=>$('shi')?.focus(),50)}
+ if(kbOk())setTimeout(()=>$('shi')?.focus(),50)}
 let shB=null;
 function shAdd(v){const q=shopQ(shB);v.split(/,\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!q.items.some(i=>i.t.toLowerCase()==x.toLowerCase()&&!i.d))q.items.push({t:x.slice(0,60),d:false});const k=x.toLowerCase().slice(0,40);(S.shf??={})[k]=(S.shf[k]||0)+1});
  const e=Object.entries(S.shf);if(e.length>80)S.shf=Object.fromEntries(e.sort((a,b)=>b[1]-a[1]).slice(0,60));save();listaOpen(shB)}
@@ -1049,7 +1062,7 @@ Object.assign(A,{shopl(b){listaOpen(b)},shadd(v){shAdd(v)},shdel(j){const q=shop
  mvset(v){S.mv=v=='tp'?'tp':'walk';save();draw()}});
 // A new goal starts as a random creature dressed like the building it belongs to (the words of the goal win if they say more)
 const MTH={house:'home',cabin:'home',apartments:'home',castle:'home',logcabin:'home',icecastle:'home',bank:'money',school:'study',library:'study',observatory:'study',magetower:'study',office:'work',tower:'work',shop:'shop',stand:'shop',market:'shop',post:'paper',clinic:'health',square:'sport',park:'garden',coop:'garden',garden:'garden',greenhouse:'garden',barn:'pet',windmill:'garden',bakery:'cook',lighthouse:'travel'};
-const boB=()=>{const s=D?.s?.find(x=>x.p&&P[x.p]);return s?.p||(sel&&P[sel]?sel:S.at)},
+const boB=()=>D?.pl?unval(D.pl).p:S.at,
  boTh=t=>{const w=Bosses.theme(t||'');if(w!='std')return w;const b=P[boB()];if(!b)return'std';const n=Bosses.theme(b.n);return n!='std'?n:MTH[b.m]||'std'},
  boRnd=()=>Bosses.SHAPES[Math.random()*Bosses.SHAPES.length|0];
 Object.assign(A,{bornd(){if(!D?.bo)return;const o=D.bo.s;do D.bo.s=boRnd();while(D.bo.s==o&&Bosses.SHAPES.length>1);D.bo.c=Math.random()<.5?'':Bosses.PALETTE[Math.random()*Bosses.PALETTE.length|0];boDraw()},
@@ -1059,13 +1072,18 @@ const remVis=()=>{$('frm').hidden=kind()=='side';$('grm').hidden=!$('gdl').value
 ['fd','fdl','gdl'].forEach(i=>$(i).addEventListener('input',remVis));['fd','fdl','gdl'].forEach(i=>$(i).addEventListener('change',remVis));
 new MutationObserver(remVis).observe($('gd')||document.body,{attributes:true,attributeFilter:['open'],subtree:!$('gd')});
 // On phones, opening a form does not pop the keyboard up by itself
-const kbOk=()=>!matchMedia('(pointer:coarse)').matches;
+const kbOk=()=>!matchMedia('(pointer:coarse)').matches&&!/Android|iPhone|iPad/i.test(navigator.userAgent);
 // Back button: close what is open; on the main screen, ask before leaving the app
 (()=>{const arm=()=>history.pushState({qb:1},'');arm();let bye=false;
  addEventListener('popstate',()=>{if(bye)return;const d=[...document.querySelectorAll('dialog[open]')].pop(),m=$('menu');
   if(d){d.close();arm();return}if(m&&!m.hidden){m.hidden=true;arm();return}
-  if(tab!='map'){A.tab('map');arm();return}
-  arm();xOpen(`<h2>${_t('Leave Questby?')}</h2><p class="muted">${_t('Your game is saved.')}</p><div class="xb"><button class="go" data-a="xc">${_t('Stay')}</button><button class="alt" data-a="byebye">${_t('Leave')}</button></div>`)});
+  arm();
+  if(S.g.some(g=>g.id==openG))return A.back();
+  if(placing!=null||moving)return A.nomove();
+  if(deco)return A.ddone();
+  if(tab!='map')return A.tab('map');
+  if(shown||openP||openPl||plans)return A.hide();
+  xOpen(`<h2>${_t('Leave Questby?')}</h2><p class="muted">${_t('Your game is saved.')}</p><div class="xb"><button class="go" data-a="xclose">${_t('Stay')}</button><button class="alt" data-a="byebye">${_t('Leave')}</button></div>`)});
  A.byebye=()=>{bye=true;$('xd').close();history.go(-2);setTimeout(()=>{try{window.close()}catch{}},300)}})();
 // Difficulty: Easy, Normal, Hard by default; «+» opens Epic, the exact XP and (in challenges) step by step
 document.querySelectorAll('.dif').forEach(d=>{const b=document.createElement('button');b.type='button';b.className='difp';b.dataset.a='difmore';b.textContent='+';b.setAttribute('aria-label',_t('More options'));b.setAttribute('aria-expanded','false');d.querySelector('.xpi')?.before(b)});
@@ -1076,7 +1094,7 @@ difSync();
 // Ideas live in the Create menu; the challenge form stays clean
 A.ideasm=()=>{$('menu').hidden=true;A.newgoal();setTimeout(ideasOpen,60)};
 // On phones no dialog pops up the keyboard when it opens: only a tap on a text box does
-if(!kbOk()){const so=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){so.call(this);const a=document.activeElement;if(a&&a.matches('input:not([type=checkbox]):not([type=radio]),textarea'))a.blur()}}
+if(!kbOk()){const so=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){const h=this.querySelector('h1,h2');if(h){h.tabIndex=-1;h.setAttribute('autofocus','')}so.call(this);const a=document.activeElement;if(a&&a.matches('input:not([type=checkbox]):not([type=radio]),textarea'))a.blur()}}
 // The chosen difficulty stays pressed
 const difMark=()=>document.querySelectorAll('.dif').forEach(d=>{const v=d.querySelector('input')?.value;d.querySelectorAll('button[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==v)))});
 ['fx','ga'].forEach(i=>$(i)?.addEventListener('input',difMark));
@@ -1280,7 +1298,7 @@ function collBody(){const G=[[_t('Character skins'),x=>x.k=='skin'&&Skins.SK[x.s
 `}
 // The collection is a page of the shop: what you have, to wear or take off
 const collOpen=()=>shopOpen(shopPages().findIndex(p=>p[0]=='coll')),collRe=()=>$('shp').open?shopDraw(1):collOpen();
-$('xd').addEventListener('close',()=>$('xd').classList.remove('coll','full'));
+$('xd').addEventListener('close',()=>{$('xd').classList.remove('coll','full');if(S.q.some(q=>q.shop&&!q.done&&!q.items.length)){S.q=S.q.filter(q=>!(q.shop&&!q.done&&!q.items.length));save();draw()}});
 function collUse(id){const x=IT[id];if(!x||!has(id))return;const on=isOn(x);
  act(()=>{if(x.k=='skin'){const pet=Skins.SK[x.sk].k=='pet';if(pet){if(on)delete S.pet.sk;else S.pet={...(S.pet||{k:'',f:fin()}),sk:x.sk,v:x.v,so:S.pet?.so||{}};if(S.pet&&!S.pet.k&&!S.pet.sk)S.pet=null}else S.ws=on?null:{sk:x.sk,v:x.v}}
   else if(x.k=='hat')S.self={...(S.self||People.PRE[0].o),t:on?'none':x.h};
@@ -1315,7 +1333,7 @@ function dmCard(){const m=dmDay(),n=m.ids.filter(i=>m.done[i]).length,all=n==m.i
  <ul>${m.ids.map(i=>`<li class="${m.done[i]?'ok':''}"><i>${m.done[i]?'✓':''}</i><span>${DM[i]}</span>${m.pend?.[i]?`<button class="go clm" data-a="dmclaim" data-v="${i}">${_t('Collect')} +${DMC.each} 🪙</button>`:m.done[i]?`<small>+${DMC.each} 🪙</small>`:i=='gift'?`<button class="go" data-a="gift">🎁 ${_t('Open')}</button>`:go[i]?`<button class="alt" data-a="${go[i][0]}" data-v="${go[i][1]}">${_t('Go')}</button>`:`<small>+${DMC.each} 🪙</small>`}</li>`).join('')}</ul>
  <p class="muted">${all?_t('All done! Come back tomorrow for new ones.'):`${_t('All five:')} +${DMC.all} 🪙${inSea()?' · +1 ⭐':''}`}</p></div>`}
 Object.assign(A,{gift(){const m=dmDay();if(m.done.gift)return;const g=3+hsh('g'+m.d)%8;coin(g);flash('🎁 +'+g+' 🪙');setTimeout(()=>dmHit('gift'),900)},
- pat(){flash('❤️ '+_t('Your pet is happy'));dmHit('pet')},hid(){const h=hidAt();if(!h)return;dmHit('animal');toast(_t('You found it!')+' '+Pets.PETS[h.k].n)}});
+ pat(){flash('❤️ '+_t('Your pet is happy'));dmHit('pet')},hid(){const h=hidAt();if(!h)return;dmHit('animal');sync();draw();toast(_t('You found it!')+' '+Pets.PETS[h.k].n)}});
 {const pk=A.pick;A.pick=v=>{pk(v);dmHit('visit')};const so=shopOpen;shopOpen=p=>{so(p);dmHit('shop')};const co=A.collo;A.collo=()=>{co();dmHit('coll')};const dd=A.ddone;A.ddone=()=>{const u=undo.length;dd();if(u)dmHit('deco')}}
 // --- Chests: the same chest grows and gets finer (wood, silver, gold, mythic). Odds are shown, coins are less than the price, and a thing you have
 // becomes half its price in coins) and after 15 gold or diamond chests without a diamond, the next one brings one. Mythic things never come
