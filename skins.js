@@ -129,7 +129,7 @@ function tio(v,o={}){
  const pt=pat=='checks'?[...Array(7)].map((_,i)=>[...Array(7)].map((_,j)=>(i+j)%2?R(i*3,-35+j*3.2,3,3.2,bb):'').join('')).join('')
   :pat=='cross'?R(9,-36,3,24,bb)+R(0,-24.5,21,3,bb)
   :[1,3,5].map(i=>R(i*3,-36,3,24,bb)).join('');
- g+=`<clipPath id="${id}"><path d="${bk}"/></clipPath>`+D(bk,ba)+`<g clip-path="url(#${id})">${pt}</g>`+L('M0-31.5Q10.5-35.5 21-31.5','#00000030',.8);
+ if(!o.nb)g+=`<clipPath id="${id}"><path d="${bk}"/></clipPath>`+D(bk,ba)+`<g clip-path="url(#${id})">${pt}</g>`+L('M0-31.5Q10.5-35.5 21-31.5','#00000030',.8);
  if(v==2)g+=D('M-.5-31.6Q10.5-39 21.5-31.6Q10.5-33.6-.5-31.6z','#fff')+D('M8-35l2.5-6 2 6zM13-35l-.5-6 4.5 5z','#2f9a52')+O(10.5,-35,1.6,'#d8343a');
  // the front end with its face
  g+=O(-18,-19,11,cut,11)+L('M-18-30a11 11 0 1 1-.1 0','#c9a070',1.2);
