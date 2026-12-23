@@ -1,6 +1,9 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Notices, notes and glowing nights":"Avisos, notas y noches con luz",
+"Presents from friends now wait in Friends, under Notices, until you open them. Stick private notes on people and buildings. Your town grows with your tasks and its windows light up at night. You can also write a task in one line, focus with a timer, see your week every Monday and play on several devices without losing anything.":"Los regalos de tus amigos te esperan en Amigos, en Avisos, hasta que los abras. Pega notas privadas a personas y edificios. Tu pueblo crece con tus tareas y de noche se encienden las ventanas. También puedes escribir una tarea en una línea, concentrarte con un temporizador, ver tu semana cada lunes y jugar en varios dispositivos sin perder nada.",
+
 "There is no room left on this device and your game could not be saved. Free some space.":"No queda sitio en este dispositivo y tu partida no se ha podido guardar. Libera algo de espacio.",
 "Your account already has a game, and this device has another one. Which one do you want to keep? A copy of the other one stays in Settings, in Backups.":"Tu cuenta ya tiene una partida y este dispositivo tiene otra. ¿Cuál quieres conservar? De la otra queda una copia en Ajustes, en Copias de la partida.",
 "No connection. It will be saved in your account later.":"Sin conexión. Se guardará en tu cuenta más tarde.",
