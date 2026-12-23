@@ -115,17 +115,29 @@ function thing(k,x,y,i,f,M,t,night,be){const tr=(a,b,s)=>f=='islands'?palm(a,b,s
 // A tile with its outer corners rounded: a corner is round when neither neighbour on that side is of the same kind
 function tileP(t,same,q=24){const c=t%CN,r=t/CN|0,x=c*T,y=r*T,n=(a,b)=>{const u=tile(c+a,r+b);return u>=0&&same(u)},tl=!n(-1,0)&&!n(0,-1),tr=!n(1,0)&&!n(0,-1),br=!n(1,0)&&!n(0,1),bl=!n(-1,0)&&!n(0,1),k=s=>s?q:0;
  return`M${x+k(tl)} ${y}H${x+T-k(tr)}${tr?`Q${x+T} ${y} ${x+T} ${y+q}`:''}V${y+T-k(br)}${br?`Q${x+T} ${y+T} ${x+T-q} ${y+T}`:''}H${x+k(bl)}${bl?`Q${x} ${y+T} ${x} ${y+T-q}`:''}V${y+k(tl)}${tl?`Q${x} ${y} ${x+q} ${y}`:''}z`}
+// Small things that grow by themselves on empty grass, always in the same place: tufts, daisies in spring, fallen leaves in autumn and little drifts in winter.
+// One line and one shape for the whole town, so it costs nothing to draw
+function life(M,Rd,f,e){let a='',b='';for(let t=0;t<N;t++){const h=(t*7919+(t>>3)*131)%23;if(M[t]!='.'||Rd.has(t)||h>9)continue;const[X,Y]=cxy(t),x=X+t*37%43-21,y=Y+t*53%39-19;
+  if(f=='treasure'){if(h<5)a+=`M${x-6} ${y}l2-7M${x} ${y}v-9M${x+6} ${y}l-2-7`;continue}
+  if(e=='winter'){if(h<6){b+=`M${x-13} ${y}q4-9 12-8q10 0 14 8z`;a+=`M${x-13} ${y+1}h26`}else a+=`M${x-3} ${y}l-3-8M${x} ${y}l1-10M${x+3} ${y}l5-7`;continue}
+  if(e=='autumn'&&h<6){b+=`M${x-7} ${y}l5-5 6 3-5 5zM${x+7} ${y-7}l6-2 2 6-6 1z`;continue}
+  a+=`M${x-3} ${y}q-1-6-5-8M${x} ${y}v-11M${x+3} ${y}q1-6 5-8`;if(e=='spring'&&h<4||e=='summer'&&h<2)b+=`M${x+12} ${y-5}a3 3 0 1 0 .1 0zM${x-13} ${y+3}a2.6 2.6 0 1 0 .1 0z`}
+ return(a?ln(a,f=='treasure'?v('ink'):v('tf'),f=='treasure'?1.8:2.6,f=='treasure'?'opacity=".4"':''):'')+(b?D(b,v('tf2')):'')}
+// Light on the ground around a building, at night and at sunset
+const POOL='<stop offset="0" stop-color="#ffd27d" stop-opacity=".72"/><stop offset=".45" stop-color="#ffc064" stop-opacity=".34"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/>',pool=(x,y,l,id)=>l=='day'?'':`<ellipse cx="${x}" cy="${y-8}" rx="118" ry="66" fill="url(#${id})" opacity="${l=='night'?.9:.5}"/>`;
 const shape=(M,f)=>{let d='';for(let t=0;t<N;t++)if(f(M[t]))d+=tileP(t,u=>f(M[u]));return d};
 let uid=0;
 // --- The ground of a town: grass, sand, water, snow and streets ---
-function draw(o,M,Rd,brg){const{f}=norm(o);M??=fresh();Rd??=new Set;const id='fq'+ ++uid;let g='';
+function draw(o,M,Rd,brg){const{f,e}=norm(o);M??=fresh();Rd??=new Set;const id='fq'+ ++uid;let g='';
  if(f=='treasure')g+=`<defs><radialGradient id="${id}" r=".78"><stop offset=".5" stop-color="${v('paper')}"/><stop offset="1" stop-color="${v('paper2')}"/></radialGradient></defs>`+R(0,0,W,H,`url(#${id})`)+[[200,330,90],[1010,420,110],[640,1010,120],[300,1530,80],[1090,1720,100],[500,2000,90]].map(([x,y,r])=>O(x,y,r,v('paper2'),r*.7,'opacity=".45"')).join('');
  else if(f=='miniature')g+=`<defs><pattern id="${id}" width="140" height="81" patternUnits="userSpaceOnUse">${D('M70 0L140 40.5 70 81 0 40.5z',v('grass2'))}</pattern></defs>`+R(0,0,W,H,v('grass'))+`<rect width="${W}" height="${H}" fill="url(#${id})" opacity=".42"/>`;
  else g+=R(0,0,W,H,v('grass'))+[[240,300],[930,330],[600,700],[250,1050],[960,1000],[600,1420],[250,1780],[980,1750],[620,2080]].map(([x,y],i)=>O(x,y,110+i%3*20,v('grass2'),60,'opacity=".6"')).join('');
+ g+=life(M,Rd,f,e);
  const sa=shape(M,isS),wa=shape(M,isW),sn=shape(M,isN),ink=f=='treasure';
  if(sa)g+=D(sa,v('sand'),`stroke="${ink?v('ink'):v('sand2')}" stroke-width="${ink?3.5:6}" paint-order="stroke"`);
  if(wa)g+=(f=='islands'?D(wa,v('sand'),`stroke="${v('sand')}" stroke-width="22" stroke-linejoin="round"`):'')+D(wa,v('water'),`stroke="${ink?v('ink'):f=='islands'?v('sand2'):v('bank')}" stroke-width="${ink?3.5:f=='islands'?4:9}" paint-order="stroke"`)
-  +[...M].map((k,t)=>isW(k)&&k!='d'&&t%3==0?(([x,y])=>ln(`M${x-14} ${y}q7-6 14 0t14 0`,v('water2'),3,'opacity=".8"'))(cxy(t)):'').join('');
+  +[...M].map((k,t)=>isW(k)&&k!='d'&&t%3==0?(([x,y])=>ln(`M${x-14} ${y}q7-6 14 0t14 0`,v('water2'),3,'opacity=".8"'))(cxy(t)):'').join('')
+  +(e=='winter'&&!ink?D([...M].map((k,t)=>isW(k)&&(t%12==4||t%12==11)?(([x,y])=>`M${x-15+t%7} ${y+6}l7-7 14-1 9 6-6 7-15 2z`)(cxy(t)):'').join(''),v('ice'),'opacity=".75"'):'');
  if(sn)g+=D(sn,v('snow'),`stroke="${ink?v('ink'):v('ice')}" stroke-width="${ink?3.5:6}" paint-order="stroke"`);
  // Streets: a line between each pair of neighbouring street tiles; bridges where they cross water
  let rd='';for(const t of Rd){const[x,y]=cxy(t),c=t%CN;let one=true;for(const u of[c<CN-1?t+1:-1,t+CN])if(u>=0&&u<N&&Rd.has(u)){const[a,b]=cxy(u);rd+=`M${x} ${y}L${a} ${b}`;one=false}if(one&&!Rd.has(t-1)&&!Rd.has(t-CN))rd+=`M${x} ${y}h.1`}
@@ -176,10 +188,10 @@ function icon(o,k){const{f}=norm(o),gk=isW(k)?'water':isS(k)?'sand':isN(k)?'snow
 
 // --- Colours: by day, per world and season. Light tints them afterwards ---
 const LAND={
- spring:{grass:'#a3dc8c',grass2:'#88ca78',grassb:'#b3e49c',leaf:'#5fbb6b',leaf2:'#3f9650',leafb:'#f6b3c4',leaf2b:'#dd86a0',fl0:'#ffffff',fl1:'#f79ab2',flc:'#ffd24a'},
- summer:{grass:'#8ed08b',grass2:'#76bf78',grassb:'#9bd896',leaf:'#3f9a5a',leaf2:'#2f7f4b',leafb:'#52a862',leaf2b:'#378a4f',fl0:'#ffffff',fl1:'#ffe07a',flc:'#f0a52c'},
- autumn:{grass:'#d8c582',grass2:'#c6ae67',grassb:'#e0d094',leaf:'#d98a35',leaf2:'#b3651f',leafb:'#b9502f',leaf2b:'#90381f',fl0:'#c9702f',fl1:'#e2ab45',flc:'#8f4a1f'},
- winter:{grass:'#e6eff6',grass2:'#d0dfea',grassb:'#f3f8fb',leaf:'#4f9080',leaf2:'#38705f',leafb:'#5b9a8a',leaf2b:'#427b6b',fl0:'#ffffff',fl1:'#b9d0e0',flc:'#e3edf4',cap:'#ffffff',water:'#86c3e2',water2:'#d4edf8',edge:'#b9cbd8',road:'#f5f1e8',sand:'#eef0ec',sand2:'#c3ccd0',shadow:'#a9c0cf',bank:'#a5bccb',snow:'#ffffff',ice:'#bcd3e2'}};
+ spring:{tf:'#74b868',tf2:'#ffffff',grass:'#a3dc8c',grass2:'#88ca78',grassb:'#b3e49c',leaf:'#5fbb6b',leaf2:'#3f9650',leafb:'#f6b3c4',leaf2b:'#dd86a0',fl0:'#ffffff',fl1:'#f79ab2',flc:'#ffd24a'},
+ summer:{tf:'#5fae66',tf2:'#fff3a8',grass:'#8ed08b',grass2:'#76bf78',grassb:'#9bd896',leaf:'#3f9a5a',leaf2:'#2f7f4b',leafb:'#52a862',leaf2b:'#378a4f',fl0:'#ffffff',fl1:'#ffe07a',flc:'#f0a52c'},
+ autumn:{tf:'#b3863a',tf2:'#d9762c',grass:'#d8c582',grass2:'#c6ae67',grassb:'#e0d094',leaf:'#d98a35',leaf2:'#b3651f',leafb:'#b9502f',leaf2b:'#90381f',fl0:'#c9702f',fl1:'#e2ab45',flc:'#8f4a1f'},
+ winter:{tf:'#b3cbdc',tf2:'#ffffff',grass:'#e6eff6',grass2:'#d0dfea',grassb:'#f3f8fb',leaf:'#4f9080',leaf2:'#38705f',leafb:'#5b9a8a',leaf2b:'#427b6b',fl0:'#ffffff',fl1:'#b9d0e0',flc:'#e3edf4',cap:'#ffffff',water:'#86c3e2',water2:'#d4edf8',edge:'#aab8c6',road:'#dfd9cd',sand:'#eef0ec',sand2:'#c3ccd0',shadow:'#a9c0cf',bank:'#a5bccb',snow:'#ffffff',ice:'#bcd3e2'}};
 const BASE={road:'#fbf3dd',edge:'#d9c9a0',water:'#4bb4ea',water2:'#93d8f8',shadow:'#4f9c5e',trunk:'#8a5a3b',wood:'#b87a48',wood2:'#8a5730',stone:'#d9dbe2',stone2:'#b4b8c4',stone3:'#8f94a5',bank:'#b98f5e',sand:'#ffe3a1',sand2:'#d9a95f',route:'#c8432c',paper:'#f8ebca',paper2:'#e2c48d',ink:'#6b4a34',soil:'#b9704e',soil2:'#98533f',snow:'#f4f8fb',ice:'#c9e3f0',grass:'#8ed08b',cap:'',wood3:'#c0834f',pave:'#e2dccb',pave2:'#d3cbb5',wall:'#b8b3a5',wall2:'#c4bfb2',glow:'#fff4c4',halo:''};
 const MOD={miniature:{road:'#f3efe4',edge:'#c5bda6'},valley:{road:'#f1dfb2',edge:'#d2b77e'},islands:{water:'#35bcd9',water2:'#8fe2ea',road:'#f6e6bd',edge:'#d9b977'},
  treasure:{water:'#a9cfc6',road:'#fdf6e0',sand:'#f3dfb4',grass:'#f3e4bd'}};
@@ -189,20 +201,27 @@ const EST={real:_t('By the real date'),spring:_t('Spring'),summer:_t('Summer'),a
 const ok=(t,k,d)=>Object.hasOwn(t,k)?k:d,norm=o=>({f:ok(MUN,o?.f,'miniature'),e:o?.e=='real'?window.Weather?.season(new Date(),59)||'winter':ok(EST,o?.e,'summer'),l:ok(LUZ,o?.l,'clock')});
 // auto follows light or dark mode; clock checks the time
 const light=(o,dark)=>{const l=norm(o).l;if(l!='clock')return l;const h=new Date().getHours();return h>=7&&h<18?'day':h>=18&&h<21?'dusk':'night'};
+// Night and sunset are painted, not just darkened. Each part keeps its own weight, so the town still reads: snow caps and streets are the lightest,
+// then the ground, and the water is the deepest. Every season has its own night ink, because one navy for all turned autumn grey
+const NINK={winter:'#15308f',spring:'#0f3a6e',summer:'#0b345f',autumn:'#2f1c74'},
+ NW={grass:.7,grass2:.76,grassb:.64,road:.38,edge:.76,water:.66,water2:.36,bank:.6,shadow:.74,leaf:.42,leaf2:.58,leafb:.4,leaf2b:.54,top:.3,topb:.28,cap:.16,snow:.22,ice:.46,fl0:.26,fl1:.24,flc:.3,trunk:.56,wood:.46,wood2:.56,wood3:.46,stone:.42,stone2:.54,stone3:.66,sand:.5,sand2:.66,soil:.5,soil2:.6,pave:.44,pave2:.52,wall:.5,wall2:.46,tf:.6,tf2:.34},
+ // Snow at sunset: peach where the sun touches it, lilac in the shade
+ DUSNOW={grass:['#ffb596',.24,'#e9a6ff',.05],grass2:['#c99be6',.34],grassb:['#ffc4a4',.3],road:['#ffdcae',.4],edge:['#a184cc',.5],shadow:['#7a62c8',.5],leaf:['#a2708f',.22],leaf2:['#6d5590',.3],water:['#8a7be0',.55,'#ff9a8a',.14],tf:['#a888d8',.5],tf2:['#ffe2cc',.6],ice:['#ffe0d0',.62]},
+ DUSK={water:['#8f86e6',.5,'#ff9a8a',.2],water2:['#ffd7a6',.75],shadow:['#6a55b8',.42],grass2:['#c87a9a',.2,'#ff9a4a',.1],edge:['#a9709a',.32],bank:['#c87f9a',.4],snow:['#ffd9c4',.42],top:['#ffc79a',.36],topb:['#ffc79a',.36],cap:['#ffd3b0',.4]};
 function vars(o,dark){const{f,e}=norm(o),l=light(o,dark),c={...BASE,...MOD[f],...LAND[e],...(f=='treasure'?INK[e]:{})};
  if(f=='treasure')c.grass=MOD.treasure.grass;if(f=='islands'&&e!='winter')c.shadow='#4f9c5e';if(f=='islands'&&e=='winter')c.water='#6db9d4';if(e=='autumn')c.shadow='#a88f4c';
  c.top=mx(c.leaf,'#ffffff',.22);c.topb=mx(c.leafb,'#ffffff',.22);if(e=='winter')c.top=c.topb='#ffffff';
- const t=k=>{if(k=='glow')return l=='night'?'#ffe07a':l=='dusk'?'#ffeaa6':'#fff4c4';if(k=='halo')return l=='night'?'#ffe07a40':l=='dusk'?'#ffe07a1c':'transparent';if(!c[k])return'transparent';let x=c[k];if(l=='dusk')return/water/.test(k)?mx(x,'#f48fb0',.34):mx(mx(x,'#ff9a4a',.15),'#8a3f7a',.06);
-  if(l=='night'){if(k=='route')return'#e0674f';if(k=='ink')return'#1c1a36';if(/paper|sand|grass/.test(k)&&f=='treasure')return mx(x,'#2b2348',.6);return mx(x,/water/.test(k)?'#101f5c':e=='winter'?'#16275e':'#0f1c40',/leaf|top/.test(k)?(e=='winter'?.4:.5):k=='road'||k=='edge'?.54:e=='winter'?.56:.66)}return x};
+ const t=k=>{if(k=='glow')return l=='night'?'#ffe07a':l=='dusk'?'#ffeaa6':'#fff4c4';if(k=='halo')return l=='night'?'#ffe07a40':l=='dusk'?'#ffe07a1c':'transparent';if(!c[k])return'transparent';let x=c[k];if(l=='dusk'){const d=e=='winter'&&f!='treasure'&&DUSNOW[k]||DUSK[k]||['#ff9a4a',.15,'#8a3f7a',.06];x=mx(x,d[0],d[1]);return d[2]?mx(x,d[2],d[3]):x}
+  if(l=='night'){if(k=='route')return'#e0674f';if(k=='ink')return'#1a1530';if(f=='treasure'&&/paper|sand|grass|road/.test(k))return mx(x,k=='paper2'?'#2c1a3a':'#3d2218',k=='paper2'?.68:k=='road'?.3:.6);return mx(x,/water/.test(k)?'#08206e':k=='shadow'?'#070d38':NINK[e],e=='winter'&&/top|bank/.test(k)?.2:NW[k]??.6)}return x};
  return Object.keys(c).map(k=>`--${k}:${t(k)}`).join(';')}
-const tint=l=>l=='dusk'?`<rect width="${W}" height="${H}" fill="#ff7a3c" opacity=".1" pointer-events="none"/>`:'';
+const tint=l=>l=='dusk'?`<rect width="${W}" height="${H}" fill="#ff7a3c" opacity=".07" pointer-events="none"/>`:'';
 // Thumbnail with buildings for the catalogue and the editor
 const SHOW=[['library',13,'#2f8f9d'],['square',14,'#e8643c'],['house',20,'#d8452b'],['market',21,'#1765c4'],['park',22,'#d8452b']];
 // A busy corner of a town, so each world shows its water, trees, snow and animals
 const SAMPLE=(()=>{const a=[...fresh()],site=(s,l)=>{const c=3*(s%C)+1,r=3*(s/C|0)+1;l.forEach((k,n)=>a[(r+(n>>1))*CN+c+n%2]=k)};
  site(12,['T','t','f','T']);site(15,['n','P','Q','R']);site(19,['t','f','T','t']);site(25,['T','u','t','f']);site(26,['m','T','t','m']);site(27,['f','t','g','f']);site(28,['h','t','f','h']);return a.join('')})();
-function svg(o,dark,box='260 450 800 533',extra=''){const l=light(o,dark),n=l=='night',M=SAMPLE,occ=SHOW.map(s=>s[1]);
+function svg(o,dark,box='260 450 800 533',extra=''){const l=light(o,dark),n=l=='day'?false:l,id='lg'+ ++uid,M=SAMPLE,occ=SHOW.map(s=>s[1]);
  const b=SHOW.map(([m,s,c])=>[SL[s][1],`<g transform="translate(${SL[s][0]} ${SL[s][1]-19})scale(.8)">${Buildings.draw({m,e:o.house||'iso',c,w:0,x:'none'},n)}</g>`]);
   const Rd=roads(M,occ,20);
- return`<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" style="${vars(o,dark)}" aria-hidden="true">${draw(o,clear(M,occ),Rd)}${[...things(o,clear(M,occ),n,o.house,Rd),...b].sort((a,c)=>a[0]-c[0]).map(x=>x[1]).join('')}${extra}${tint(l)}</svg>`}
-return{grown,BRG,span,brIcon,T,C,SR,SZ,fit,CN,RN,W,H,N,SL,door,siteT,siteOf,cor,at,cxy,old2new,PC,GR,fresh,buildable,clear,put,roads,way,draw,things,icon,vars,light,tint,norm,svg,MUN,EST,LUZ}})();
+ return`<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" style="${vars(o,dark)}" aria-hidden="true">${l=='day'?'':`<defs><radialGradient id="${id}">${POOL}</radialGradient></defs>`}${draw(o,clear(M,occ),Rd)}${SHOW.map(s=>pool(...SL[s[1]],l,id)).join('')}${[...things(o,clear(M,occ),n,o.house,Rd),...b].sort((a,c)=>a[0]-c[0]).map(x=>x[1]).join('')}${extra}${tint(l)}</svg>`}
+return{grown,POOL,pool,BRG,span,brIcon,T,C,SR,SZ,fit,CN,RN,W,H,N,SL,door,siteT,siteOf,cor,at,cxy,old2new,PC,GR,fresh,buildable,clear,put,roads,way,draw,things,icon,vars,light,tint,norm,svg,MUN,EST,LUZ}})();

@@ -89,9 +89,11 @@ const ES={iso:[_t('Miniature'),_t('With volume, like a city-building game.')],je
 const COL=['#d8452b','#e8643c','#f0b400','#3f9a5a','#2f8f9d','#1765c4','#6b5bd2','#e2476f'],PAR=['#fff4df','#ffffff','#ffd9cf','#d5ebf7','#d8efd2','#dcd3f0'],AD={none:_t('None'),flowers:_t('Flowers'),fence:_t('Fence'),lamp:_t('Street lamp'),mailbox:_t('Mailbox'),bushes:_t('Bushes')};
 const ok=(t,k,d)=>Object.hasOwn(t,k)?k:d;
 function draw(b,night){const m=ok(MOD,b.m,'house'),e=ok(ES,b.e,'iso'),x=ok(AD,b.x,'none');if(PREM.includes(m)&&window.Extras)return G(0,0,1.45,Extras.bld(m,night));let c=/^#[0-9a-f]{6}$/i.test(b.c)?b.c:COL[0];
- CR=PAR[b.w]||PAR[0];GL='#79d0f2';YE='#ffd966';if(night){CR=mx(CR,'#4a4380',.4);c=mx(c,'#1b1838',.16);GL='#ffd970';YE='#ffe48a'}SC=c;
+ CR=PAR[b.w]||PAR[0];GL='#79d0f2';YE='#ffd966';if(night=='dusk'){GL='#ffdc8c';YE='#ffe6a0'}else if(night){CR=mx(CR,'#4a4380',.4);c=mx(c,'#1b1838',.16);GL='#ffd970';YE='#ffe48a'}SC=c;
  const own=['house','apartments','bank','castle'].includes(m),open=m=='square'||m=='park',sh=own||open||e=='iso'?'':O(4,1,m=='tower'?34:60,'#1a104026',9);
  const body=e=='iso'||own?H[e](m,c):run(e,SPEC[m],c,true);
- return sh+body+(x=='none'?'':G(0,6,1,run(e=='iso'?'jelly':e,XT[x],c)))}
+ const all=sh+body+(x=='none'?'':G(0,6,1,run(e=='iso'?'jelly':e,XT[x],c)));
+ // Parks and squares have no walls to dim: at night the whole place gets darker, except its lights
+ return open&&night&&night!='dusk'?all.replace(/#[0-9a-f]{6}\b/gi,x=>x==GL||x==YE?x:mx(x,'#16205e',.34)):all}
 const svg=(b,night)=>`<svg viewBox="-80 -136 160 152" style="overflow:visible" aria-hidden="true">${draw(b,night)}</svg>`;
 return{draw,svg,MOD,ES,COL,PAR,AD,PREM}})();

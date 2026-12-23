@@ -1,6 +1,9 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Keep your town safe":"Pon a salvo tu pueblo",
+"With an account you can open it on any phone.":"Con una cuenta puedes abrirla en cualquier móvil.",
+
 "Lilac":"Lila",
 "New note":"Nota nueva",
 "Notes|post":"Notas",
