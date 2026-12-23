@@ -1,13 +1,30 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Version 1.1: better with friends":"Versión 1.1: mejor con amigos",
+"Share tasks, lists and goals, open your presents, stick notes and watch your town grow. Tap to see it all.":"Comparte tareas, listas y objetivos, abre tus regalos, pega notas y mira crecer tu pueblo. Pulsa para verlo todo.",
+"VERSION":"VERSIÓN",
+"Better with friends":"Mejor con amigos",
+"Share with your friends":"Comparte con tus amigos",
+"A task, a list or a goal, from its own page: as a team, or each their own and you see how the others are doing.":"Una tarea, una lista o un objetivo, desde su propia página: en equipo, o cada uno lo suyo y veis cómo va cada cual.",
+"Presents and notices":"Regalos y avisos",
+"What your friends do waits in Friends, under Notices. You open the presents there and, if you already had one, you get its coins.":"Lo que hacen tus amigos te espera en Amigos, en Avisos. Ahí abres los regalos y, si ya tenías alguno, te llevas sus monedas.",
+"Stick them on people and buildings: their size, what they like, the door code. Only you see them.":"Pégalas en personas y edificios: su talla, lo que le gusta, el código del portal. Solo las ves tú.",
+"A town that grows":"Un pueblo que crece",
+"Every 5 tasks in a building bring something new: flowers, a letterbox, a garden, lights and a fountain. At night its windows light up.":"Cada 5 tareas en un edificio llega algo nuevo: flores, buzón, jardín, luces y una fuente. De noche se encienden sus ventanas.",
+"Quicker":"Más rápido",
+"Write a task in one line, focus with a timer and see how your week went every Monday.":"Escribe una tarea en una línea, concéntrate con un temporizador y mira cada lunes cómo fue tu semana.",
+"Everything in its place":"Todo en su sitio",
+"Character has tabs, Settings fit on one screen, the snow path is in sight from start to end and the shop shows better how rare each thing is.":"Personaje tiene pestañas, los Ajustes caben en una pantalla, el camino de nieve se ve entero y la tienda enseña mejor lo raro que es cada cosa.",
+"Nothing gets lost":"No se pierde nada",
+"Play on several devices at once and your games join. Before every big change, a copy stays in Settings, under Backups.":"Juega en varios dispositivos a la vez y tus partidas se juntan. Antes de cada cambio grande queda una copia en Ajustes, en Copias de la partida.",
+"Go to Friends":"Ir a Amigos",
+
 "The winter season is over":"La temporada de invierno ha terminado",
 "You had earned this and had not collected it yet. It is yours:":"Esto te lo habías ganado y aún no lo habías recogido. Es tuyo:",
 
 "Only on sale during the winter season.":"Solo a la venta durante la temporada de invierno.",
 
-"Notices, notes and glowing nights":"Avisos, notas y noches con luz",
-"Presents from friends now wait in Friends, under Notices, until you open them. Stick private notes on people and buildings. Your town grows with your tasks and its windows light up at night. You can also write a task in one line, focus with a timer, see your week every Monday and play on several devices without losing anything.":"Los regalos de tus amigos te esperan en Amigos, en Avisos, hasta que los abras. Pega notas privadas a personas y edificios. Tu pueblo crece con tus tareas y de noche se encienden las ventanas. También puedes escribir una tarea en una línea, concentrarte con un temporizador, ver tu semana cada lunes y jugar en varios dispositivos sin perder nada.",
 
 "There is no room left on this device and your game could not be saved. Free some space.":"No queda sitio en este dispositivo y tu partida no se ha podido guardar. Libera algo de espacio.",
 "Your account already has a game, and this device has another one. Which one do you want to keep? A copy of the other one stays in Settings, in Backups.":"Tu cuenta ya tiene una partida y este dispositivo tiene otra. ¿Cuál quieres conservar? De la otra queda una copia en Ajustes, en Copias de la partida.",
@@ -955,7 +972,7 @@ const ES={
 "News":"Novedades",
 "unread":"sin leer",
 "Until 31 January":"Hasta el 31 de enero",
-"Do season and daily challenges to earn ⭐ stars. With them you climb the snow path: 18 steps with coins, decorations, chests and skins that cannot be bought.":"Haz retos de temporada y las del día para ganar ⭐ estrellas. Con ellas subes por el camino de nieve: 18 escalones con monedas, adornos, cofres y skins que no se pueden comprar.",
+"Do season and daily challenges to earn ⭐ stars. With them you climb the snow path: 18 steps with coins, decorations, chests and skins that cannot be bought.":"Haz retos de temporada y del día para ganar ⭐ estrellas. Con ellas subes por el camino de nieve: 18 escalones con monedas, adornos, cofres y skins que no se pueden comprar.",
 "starts":"empieza",
 "Tió night":"noche del Tió",
 "ends":"acaba",
