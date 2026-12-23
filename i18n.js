@@ -1,6 +1,26 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Lilac":"Lila",
+"New note":"Nota nueva",
+"Notes|post":"Notas",
+"No notes yet":"Aún no hay notas",
+"Write a note":"Escribir una nota",
+"Notes are only yours: nobody else sees them.":"Las notas son solo tuyas: nadie más las ve.",
+"Their size, what they like, ideas for a present… whatever you want to remember.":"Su talla, lo que le gusta, ideas de regalo… lo que quieras recordar.",
+"The alarm code, the Wi-Fi, opening hours… whatever you want to have at hand.":"El código de la alarma, el wifi, el horario… lo que quieras tener a mano.",
+"Pin it":"Fijarla arriba",
+"Size M, loves peonies, does not like coriander…":"Talla M, le encantan las peonías, no le gusta el cilantro…",
+"Wi-Fi: QuestbyHome, bins on Tuesday…":"Wifi: CasaQuestby, la basura el martes…",
+"Stuck on":"Pegada en",
+"Write something first":"Escribe algo primero",
+"Note stuck on {n}":"Nota pegada en {n}",
+"note":"nota",
+"notes":"notas",
+"Delete {n}?":"¿Borrar a {n}?",
+"Their note is deleted too.":"También se borra su nota.",
+"Their {n} notes are deleted too.":"También se borran sus {n} notas.",
+
 "What you share is only seen by the people you choose.":"Lo que compartes solo lo ven las personas que eliges.",
 
 "As a team":"En equipo",
