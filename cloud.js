@@ -21,6 +21,16 @@ function init(){if(!ready)return Promise.reject(Object.assign(new Error('off'),{
   try{await a.getRedirectResult(auth)}catch{}return user})().catch(e=>{started=null;throw e})}
 const go=async f=>{await init();return f()},ref=()=>F.doc(db,'users',user.uid),isG=u=>u.providerData.some(p=>p.providerId=='google.com');
 const signed=r=>(user=r.user);
+// Copies of the game inside the account, packed small, for when a device and its own copies are gone. Without CompressionStream (old browsers) there are none
+const pack=async s=>{const a=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());let b='';for(let i=0;i<a.length;i+=8192)b+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(b)},
+ unpack=z=>new Response(new Blob([Uint8Array.from(atob(z),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(),
+ sameDay=(a,b)=>new Date(+a||0).toDateString()==new Date(+b||0).toDateString();
+// o: what the account has, about to be replaced by d. The first save of each day keeps how it was (the last 5 days), and so does putting another game in place on purpose (w: the last 3).
+// meta says what a game is: x its XP, g its id, n its name, r when it was put in place
+async function copies(o,d,meta){try{const l=Array.isArray(o.cp)?o.cp:[],m=meta(o.save),w=meta(d.save).r>m.r?1:0;if(l.some(c=>w?c.w&&c.t==o.t:!c.w&&sameDay(c.at,d.t)))return null;
+ const n=[0,0],r=[{t:+o.t||0,at:d.t,w,...m,z:await pack(o.save)},...l].filter(c=>++n[c.w?1:0]<=(c.w?3:5));
+ // A document holds 1 MB at most: the oldest copies leave first
+ while(r.length&&d.save.length*1.2+r.reduce((a,c)=>a+c.z.length,0)>7e5)r.pop();return r}catch{return null}}
 return{ready,init,
  get user(){return user&&{uid:user.uid,email:user.email,google:isG(user)}},
  // Google opens a window; where windows are blocked, the whole page goes to Google and comes back
@@ -33,8 +43,10 @@ return{ready,init,
  // Saves the game only over the one this device already knows (seen: its moment). If another device saved meanwhile, nothing is written and that game comes back.
  // hs: the moments of the last saves, each one made by someone who had seen the one before
  // ok looks at the game that is there: if this one must not take its place, it comes back too
- swap:(d,seen,ok)=>go(()=>F.runTransaction(db,async t=>{const s=await t.get(ref()),o=s.exists()?s.data():null;if(o?.save&&((+o.t||0)!=seen||ok&&!ok(o.save)))return o;
-  t.set(ref(),{...d,hs:[d.t,...(o?.save?o.hs?.[0]===o.t?o.hs:[+o.t||0]:[])].slice(0,60)},{merge:true});return null})),
+ swap:(d,seen,ok,meta)=>go(()=>F.runTransaction(db,async t=>{const s=await t.get(ref()),o=s.exists()?s.data():null;if(o?.save&&((+o.t||0)!=seen||ok&&!ok(o.save)))return o;
+  const cp=meta&&o?.save?await copies(o,d,meta):null;
+  t.set(ref(),{...d,...(cp?{cp}:{}),hs:[d.t,...(o?.save?o.hs?.[0]===o.t?o.hs:[+o.t||0]:[])].slice(0,60)},{merge:true});return null})),
+ unpack,
  // Friends and things done together use Firestore directly: its functions, the database and who you are
  fs:()=>go(()=>user?{F,db,uid:user.uid}:Promise.reject(Object.assign(new Error('out'),{code:'out'}))),
  // A suggestion: it can be sent signed in or not (then without who sent it)

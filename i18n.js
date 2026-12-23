@@ -1,6 +1,11 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Your account keeps a copy of another game, with more in it than this one:":"Tu cuenta guarda una copia de otra partida, más completa que esta:",
+"That copy could not be opened.":"No se ha podido abrir esa copia.",
+"In your account":"En tu cuenta",
+"Your account keeps how your game was on the last days you played. They are there even if you lose this device.":"Tu cuenta guarda cómo estaba tu partida los últimos días que has jugado. Siguen ahí aunque pierdas este dispositivo.",
+
 "Your town, safer":"Tu pueblo, más seguro",
 "Signing in on another device could leave you with a new town at level 1. It is fixed. If it happened to you, open Questby on the device where you had your town and it comes back.":"Al entrar en otro dispositivo podías encontrarte un pueblo nuevo de nivel 1. Está arreglado. Si te ha pasado, abre Questby en el dispositivo donde tenías tu pueblo y vuelve.",
 
