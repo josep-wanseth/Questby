@@ -97,7 +97,7 @@ const fromT=d=>({...d,s:toSteps(d.s)}),stepQ=(x,g)=>({...Q(x.t,x.p,x.day?'main':
 function addGoal(d,doneN=0){const g={id:uid(),type:'boss',t:d.t,ats:d.ats||(d.cat?[d.cat]:[]),sp:d.sp||'eq',learn:d.learn?1:0,w:d.w||'',x:d.x??200,done:'',won:0,c:plus(0)},qs=d.s.map(x=>stepQ(x,g.id));
  qs.forEach((q,i)=>{q.fin=i==qs.length-1;if(i<doneN){q.done=plus(-1);q.won=30}});S.g.push(g);S.q.push(...qs);return g}
 // Fills in whatever a new or imported save is missing
-const fix=()=>{S.st??={};
+const fix=()=>{S.st??={};if(!S.gid&&S.fr?.code)S.gid=gidOf(S);
  // Pets that arrived as presents were kept with the things, where nobody could see them
  if(S.own){S.own.i??={};S.own.p??={};for(const i of Object.keys(S.own.i))if(i.startsWith('p:')&&Pets.PETS[i.slice(2)]){S.own.p[i.slice(2)]??=['flat'];(S.own.g??={})[i.slice(2)]=1;delete S.own.i[i]}}
  if(S.fr&&!S.fr.nt){S.fr.nt=(S.fr.cheers||[]).map(c=>({k:'c',u:c.from,n:c.n,c:c.k,at:c.at||0}));S.fr.ntAt=Date.now()}if(S.pet&&!((Pets.PETS[S.pet.k]||Skins.SK[S.pet.sk]?.k=='pet')&&People.FI[S.pet.f]))S.pet=null;if(S.fit&&!Array.isArray(S.fit))S.fit=[];S.brg??={};if(!['dark','light','auto'].includes(S.ap))S.ap='dark';S.fz??=[];S.wc??=0;cover();earn();S.ach??=[];S.bars??=BAR0.map(([id,c])=>({id,n:'',c}));
@@ -135,7 +135,18 @@ const BK='questby-copies',bkList=()=>{const l=jp(getL(BK));return Array.isArray(
   const k=l.filter(c=>{const x=c.w||'';return(n[x]=(n[x]||0)+1)<=(x?3:7)});while(k.length&&!wr(BK,JSON.stringify(k)))k.pop()};
 // A game that cannot be read (it should never happen): the newest copy takes its place, and the damaged one is kept apart
 if(RAW&&!S?.q){setL('questby-damaged',RAW);for(const c of bkList())if(jp(c.s)?.q){S=jp(c.s);break}}
-if(!S?.q)S={at:'house',xp:0,log:[],cnt:{},q:[]};
+const newG=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(!S?.q)S={at:'house',xp:0,log:[],cnt:{},q:[],gid:newG()};
+// Which game is it? A new game has an id of its own (gid); older ones are told apart by their friend code. rst: when the player last put another game in place on purpose
+const gidOf=g=>g?.gid||(g?.fr?.code?'c'+g.fr.code:''),lessG=(n,o)=>(o?.xp||0)>=150&&(n?.xp||0)<o.xp/2,
+ // n is not what o has become but another game (a new one, for example), and nobody chose it: it must never take its place
+ alien=(n,o)=>(+n?.rst||0)<=(+o?.rst||0)&&(gidOf(n)&&gidOf(o)?gidOf(n)!=gidOf(o):lessG(n,o)),
+ bare=g=>!(g.xp>0)&&!['q','g','pp','tg'].some(k=>g[k]?.length)&&Object.keys(g.b||{}).length<=3&&!Object.values(g.b||{}).some(b=>b.nt?.length),
+ // Two different games put together: everything from both stays, and where they differ the one with more in it (f) decides. A new game with nothing in it (o) adds nothing, not even the buildings every town starts with
+ whole=(l,c)=>{const w=(l.xp||0)>=(c.xp||0),f=w?l:c,o=w?c:l,m=bare(o)?JSON.parse(JSON.stringify(f)):Merge.join(null,l,c,w?'l':'c');
+  if(f.b&&o.b&&m.b)for(const k in BASE())if(!f.b[k]&&o.b[k]&&!o.b[k].nt?.length&&!(o.q||[]).some(q=>q.p==k)&&!(o.pp||[]).some(x=>x.b==k))delete m.b[k];
+  m.gid=gidOf(w?l:c)||gidOf(w?c:l)||newG();m.rst=Date.now();return m};
+// The page is about to start again with another game (j). From then on it writes nothing: the game it still has in memory would end up on top of the new one
+let gone=false;const leave=j=>{if(j!=null){if(!wr(KEY,j)){toast(_t('There is no room left on this device and your game could not be saved. Free some space.'));return false}lastJ=j}gone=true;location.reload();return true};
 // The coin counters (header, shop and wardrobe) follow every change at once, counting up or down. What comes out of a chest or a present waits until it opens
 let coHold=0,coV=null,coA=0;const coN=()=>Math.max(0,(S.co||0)-coHold),coB=()=>`🪙 <b>${coV??coN()}</b>`;
 function coDraw(){const to=coN(),set=v=>{coV=v;document.querySelectorAll('.coh>b').forEach(b=>b.textContent=v)};cancelAnimationFrame(coA);
@@ -143,13 +154,13 @@ function coDraw(){const to=coN(),set=v=>{coV=v;document.querySelectorAll('.coh>b
  const from=coV,t0=performance.now();document.querySelectorAll('.coh').forEach(e=>{e.classList.remove('cup','cdn');void e.offsetWidth;e.classList.add(to>from?'cup':'cdn')});
  const go=t=>{const p=Math.min(1,Math.max(0,(t-t0)/450));set(Math.round(from+(to-from)*(1-(1-p)**3)));if(p<1)coA=requestAnimationFrame(go)};coA=requestAnimationFrame(go)}
 // Every change ends here. If another window of the app saved meanwhile (the installed one and a browser tab, for example), its changes come in first
-const save=()=>{if(visit)return;if(+getL(OUK)>T0)return location.reload();catchUp();keep();coDraw();onSave()};
-let noRoom=0;const keep=()=>{const j=JSON.stringify(S);bkAdd(lastJ||j);if(wr(KEY,j))lastJ=j;else if(!noRoom++)setTimeout(()=>toast(_t('There is no room left on this device and your game could not be saved. Free some space.')),900)};
-function catchUp(){const j=getL(KEY);if(!j||j==lastJ||visit)return false;const c=jp(j),b=jp(lastJ);if(!c?.q)return false;lastJ=j;take(Merge.join(b?.q?b:null,JSON.parse(JSON.stringify(S)),c),b?.q?b:null,c);return true}
+const save=()=>{if(visit||gone)return;if(+getL(OUK)>T0)return location.reload();catchUp();keep();coDraw();onSave()};
+let noRoom=0;const keep=()=>{if(gone)return;const j=JSON.stringify(S);bkAdd(lastJ||j);if(wr(KEY,j))lastJ=j;else if(!noRoom++)setTimeout(()=>toast(_t('There is no room left on this device and your game could not be saved. Free some space.')),900)};
+function catchUp(){const j=getL(KEY);if(!j||j==lastJ||visit||gone)return false;const c=jp(j),b=jp(lastJ);if(!c?.q)return false;lastJ=j;take(Merge.join(b?.q?b:null,JSON.parse(JSON.stringify(S)),c),b?.q?b:null,c);return true}
 // The game becomes m without breaking what is open on screen. b and c are what it was joined from: what can still be undone gets the same changes
 function take(m,b,c){if(visit){visit.S=JSON.stringify(m);return}
  // Another size of town needs the app to start again
- if((m.ms||10)!=Worlds.SR){wr(KEY,JSON.stringify(m));lastJ=getL(KEY);return location.reload()}
+ if((m.ms||10)!=Worlds.SR)return leave(JSON.stringify(m));
  if(edit?.id&&S.q.some(q=>q.id==edit.id)&&!m.q.some(q=>q.id==edit.id))m.q.push(edit);
  if(prev)prev=JSON.stringify(Merge.join(b,JSON.parse(prev),c));
  Merge.into(S,m);fix();if(openG&&!S.g.some(g=>g.id==openG))openG=null;if(openP&&!S.pp.some(x=>x.id==openP))openP=null;if(sel&&!isZone()&&!P[sel])sel=null}
@@ -848,7 +859,7 @@ function bkup(){const b=new Blob([JSON.stringify({app:'questby',v:1,at:new Date(
  a.href=URL.createObjectURL(b);a.download=`questby-${plus(0)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);toast(_t('Copy saved in your downloads'))}
 async function restore(f){let d=null;try{d=JSON.parse(await f.text())}catch{}const o=(d?.app=='questby'||d?.app=='questby')&&d.S;
  if(!o||typeof o!='object'||!Array.isArray(o.q)||!Array.isArray(o.g)||typeof o.b!='object'){toast(_t('That file is not a Questby copy'));return}
- bkAdd(JSON.stringify(S),'sw');act(()=>{S=o},_t('Copy loaded'))}
+ bkAdd(JSON.stringify(S),'sw');act(()=>{S={...o,rst:Date.now()}},_t('Copy loaded'))}
 
 // --- Calendar import ---
 async function ics(file){const txt=(await file.text()).replace(/\r?\n[ \t]/g,''),un=s=>s.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').trim();let l=[],rep=0;
@@ -969,7 +980,7 @@ done(v){const q=S.q.find(q=>q.id==v),d=isDone(q),x=xpOf(q),jl=d&&q.sby&&jtOf(q);
  if(d)act(()=>{const dd=q.done,dl=S.dh?.[dd]||[],di=dl.map(e=>e.t).lastIndexOf(q.t);if(di>=0)dl.splice(di,1);q.done='';const g=goal(q);if(g?.done)reopen(g);const m=q.sby?0:q.won||x;S.xp=Math.max(0,S.xp-m);give(q.wa,-1);q.wa=null;uncoin(q.co,dd);q.co=0;if(!q.sby)S.cnt[q.p]=Math.max(0,(S.cnt[q.p]||0)-1);delete q.sby},_t('Task reopened'));
  else act(()=>{delete q.sby;q.done=plus(0);q.won=x;q.wa=awardOf(q,x);{const w=whoOf(q);if(w?.lk&&w.lks=='ok')(S.wt??={})[w.lk]=(S.wt[w.lk]||0)+1}S.xp+=x;give(q.wa);q.co=coin(CO.dif[dif(q)]+(l1-l0)*CO.lvl,1);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));(S.dh??={})[plus(0)]=[...(S.dh[plus(0)]||[]),{t:q.t,x,a:q.wa||undefined}];if(q.k=='daily')q.items.forEach(i=>{i.d=false;delete i.by});settle(goal(q))},'',nw=>{const l=level(S.xp),up=l>l0,c=up?Math.min(q.co||0,(l1-l0)*CO.lvl):0,g=$('win').open;
   afterWin(async f=>{if(up)await lvUp(l0,nw,c);if(g){const n=P[q.p]?gwOf(q.p):0;if(n>gw0)flash(`${GW[n-1][0]} ${GW[n-1][1]} · ${P[q.p].n}`,()=>growOpen(q.p));return f()}doneCard(q,{c:(q.co||0)-c,nw:up?nw.slice(1):nw,up,gw:P[q.p]&&gwOf(q.p)>gw0?gwOf(q.p):0})})})},
-zero(){if(!S.ex)bkAdd(JSON.stringify(S),'sw');act(()=>{S={at:'house',xp:0,log:[],cnt:{},q:[],g:[],tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av,em:S.em};openG=null},_t('New game'));sel=null;draw()},demo(){act(()=>{S={...seed(),tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av};openG=null},_t('Sample loaded'));sel=null;draw()}};
+zero(){if(!S.ex)bkAdd(JSON.stringify(S),'sw');act(()=>{S={at:'house',xp:0,log:[],cnt:{},q:[],g:[],gid:newG(),rst:Date.now(),tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av,em:S.em};openG=null},_t('New game'));sel=null;draw()},demo(){act(()=>{S={...seed(),gid:newG(),rst:Date.now(),tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av};openG=null},_t('Sample loaded'));sel=null;draw()}};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('menu').hidden){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false);$('mk').focus()}});document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?.id!='mk'&&!(e.target.closest('#menu .sh')&&!e.target.closest('button'))){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false)}if(b)A[b.dataset.a](b.dataset.v,b)});
 $('panel').addEventListener('change',e=>{const c=e.target;if(c.id=='ics'&&c.files[0])ics(c.files[0]);else if(c.id=='bkf'&&c.files[0]){restore(c.files[0]);c.value=''}});
 {const m=S.map;fix();if(S.map.length!=m?.length)save()}setAp();$('mk').innerHTML=I('plus')+_t('Create');$('dcb').innerHTML=I('pen')+_t('Decorate');$('zin').innerHTML=I('plus');$('zout').innerHTML=I('minus');$('zin').setAttribute('aria-label',_t('Zoom in'));$('zout').setAttribute('aria-label',_t('Zoom out'));$('dundo').innerHTML=I('undo')+_t('Undo');const TASKI='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="5" width="30" height="38" rx="6" fill="#fffaf0" stroke="#d8cfe8" stroke-width="2"/><circle cx="17" cy="16" r="4.5" fill="#4fb37d"/><path d="M15 16l1.6 1.6 3-3.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 16h9M14 26h19M14 33h13" stroke="#b9aed3" stroke-width="3" stroke-linecap="round"/></svg>',mi=(a,p,t,d)=>`<button data-a="${a}" type="button"><span class="ic">${p}</span><span class="tx"><b>${_t(t)}</b><small>${_t(d)}</small></span>${I('next')}</button>`;const mkM=()=>`<div class="sh" role="group" aria-labelledby="mkh"><i class="hd"></i><h2 id="mkh">${_t('What do you want to create?')}</h2>${mi('newb',svgM({m:'house',c:COL[0],e:S.be||'iso'}),'Create building','A new place for your tasks')}${mi('newp',svgP({o:People.PRE[6].o}),'Create person','Someone to do tasks with')}${mi('ui',Worlds.svg({...S.ui,house:S.be},isDark(),"420 640 200 190"),'Change design','Colours, fonts and the look of your town')}<button type="button" class="alt">${_t('Cancel')}</button></div>`;
@@ -978,28 +989,30 @@ $('panel').addEventListener('change',e=>{const c=e.target;if(c.id=='ics'&&c.file
 const me1=()=>Cloud.ready?Cloud.user:null,linked=()=>me1()&&getL(AK)==me1().uid;
 // The game of this device and the one in the account are the same
 const agreed=(t,save)=>{setL(SK,t);setL(PNK,null);if(!wr(BSK,save))setL(BSK,null)},mineAc=()=>{const a=getL(AK);return!!a&&a!='guest'};
-let pushT,pushing=null,pushF=0,pullAt=0,backT=0;
+let cloudD=null,pushT,pushing=null,pushF=0,pullAt=0,backT=0;
 // Sends the game up, but only over the one this device already knows: if another device saved meanwhile, both are put together first. True when everything is up there
-function push(){if(!linked()||navigator.onLine===false)return Promise.resolve(false);clearTimeout(pushT);return pushing??=(async()=>{try{for(let i=0;i<6;i++){const save=getL(KEY),seen=+getL(SK)||0,t=Math.max(Date.now(),seen+1);if(!save)return false;
+function push(){if(gone||cloudD||!linked()||navigator.onLine===false)return Promise.resolve(false);clearTimeout(pushT);return pushing??=(async()=>{try{for(let i=0;i<6;i++){const save=getL(KEY),seen=+getL(SK)||0,t=Math.max(Date.now(),seen+1),me=jp(save);if(!me?.q)return false;
   if(!wr(PNK,JSON.stringify({t,save})))setL(PNK,null);
-  const o=await Cloud.swap({save,lang:I18n.lang,t,fn:S.fr?.notif??1,al:alarms(t,t+14*864e5).slice(0,300).map(({k,at,t,b})=>({k,at,t,b}))},seen);
-  if(o){if(+o.t!=+getL(SK)){meet(o);calmDraw()}continue}
+  const o=await Cloud.swap({save,lang:I18n.lang,t,fn:S.fr?.notif??1,al:alarms(t,t+14*864e5).slice(0,300).map(({k,at,t,b})=>({k,at,t,b}))},seen,j=>!alien(me,jp(j)));
+  if(gone)return false;if(o){if(+o.t!=+getL(SK)||alien(me,jp(o.save))){meet(o);calmDraw()}continue}
   pushF=0;agreed(t,save);if(getL(KEY)==save){setL(DK,null);return true}}}
  // No connection: again later, each time a little further
  catch{clearTimeout(pushT);pushT=setTimeout(push,Math.min(3e5,15e3*2**pushF++))}return false})().finally(()=>{pushing=null})}
-function apply(d){setL(DK,null);wr(KEY,d.save);lastJ=d.save;agreed(d.t,d.save);if(d.lang)setL('questby-lang',d.lang);location.reload()}
+function apply(d){if(S.tu)bkAdd(JSON.stringify(S),'sw');if(!wr(KEY,d.save)){setL(AK,null);return toast(_t('There is no room left on this device and your game could not be saved. Free some space.'))}lastJ=d.save;setL(DK,null);agreed(d.t,d.save);if(d.lang)setL('questby-lang',d.lang);leave()}
 // Another device saved in this account: its game and this one are put together. o is what the account has
-function meet(o){const c=jp(o.save);if(!c?.q)return;const sent=jp(getL(PNK)),hs=o.hs?.[0]===o.t?o.hs:[o.t],l=JSON.parse(visit?visit.S:JSON.stringify(S));let seen=+getL(SK)||0,b=getL(BSK);
+function meet(o){if(gone)return;const c=jp(o.save);if(!c?.q)return;const sent=jp(getL(PNK)),hs=o.hs?.[0]===o.t?o.hs:[o.t],l=JSON.parse(visit?visit.S:JSON.stringify(S));let seen=+getL(SK)||0,b=getL(BSK);
  // The last thing sent from here did arrive, although the answer got lost on the way
  if(sent&&hs.includes(sent.t)){seen=sent.t;b=sent.save}
  // An old version of the app writes without looking: then there is no game in common, and nothing counts as removed
- const sure=hs.includes(seen)||hs.length>=60,B=sure?jp(b):null,clean=B?Merge.eq(l,B):!getL(DK);
- if(!clean||!sure)bkAdd(JSON.stringify(l),'sy');
- const m=clean&&sure?c:Merge.join(B,l,JSON.parse(o.save),clean?'c':'l');take(m,clean&&sure?l:B,c);
- const j=visit?visit.S:JSON.stringify(S);if(wr(KEY,j))lastJ=j;agreed(o.t,o.save);setL(DK,Merge.eq(JSON.parse(j),jp(o.save))?null:'1');coDraw();if(S.jt)jtSoon()}
-let cloudD=null;
-// After signing in: bring the cloud game here, send this one up, or ask which to keep when both have progress
-async function linkCloud(){const u=me1();let d;try{d=await Cloud.load()}catch{return}pullAt=Date.now();
+ const sure=hs.includes(seen)||hs.length>=60,B0=sure?jp(b):null,
+  // One of them is another game that got into the place of this one (a device where you had just signed in, for example): both are put together, nothing counts as removed
+  al=B0?alien(c,B0)||alien(l,B0):alien(c,l),B=al?null:B0,clean=!al&&(B?Merge.eq(l,B):!getL(DK));
+ if(!clean||!sure||lessG(c,l)||gidOf(c)!=gidOf(l))bkAdd(JSON.stringify(l),'sy');if(al)bkAdd(o.save,'sw');
+ const m=al?whole(l,c):clean&&sure?c:Merge.join(B,l,JSON.parse(o.save),clean?'c':'l');take(m,clean&&sure?l:B,c);
+ const j=gone?getL(KEY):visit?visit.S:JSON.stringify(S);if(!gone&&wr(KEY,j))lastJ=j;if(al)setTimeout(()=>toast(_t('Another game had taken the place of yours. We put them together: nothing is lost.')),1500);agreed(o.t,o.save);setL(DK,Merge.eq(JSON.parse(j),jp(o.save))?null:'1');coDraw();if(S.jt)jtSoon()}
+// After signing in: bring the cloud game here, send this one up, or ask which to keep when both have progress. 'off': the account could not be read, and nothing has changed
+let linkP=null;const linkCloud=()=>linkP??=link1().finally(()=>{linkP=null});
+async function link1(){const u=me1();let d;try{d=await Cloud.load()}catch{return'off'}if(gone)return;pullAt=Date.now();
  const mine=getL(AK)==u.uid,own=!!S.tu&&!S.ex&&(S.xp>0||S.q.length>0);if(!mine)for(const k of[SK,BSK,PNK])setL(k,null);setL(AK,u.uid);
  if(!d||!d.save)return push();if(d.save==getL(KEY)){agreed(d.t,d.save);setL(DK,null);return}
  if(mine){if(d.t==(+getL(SK)||0)){if(!getL(BSK))agreed(d.t,d.save);return getL(DK)||getL(BSK)!=getL(KEY)?push():undefined}if(own){meet(d);draw();return getL(DK)?push():undefined}}
@@ -1008,13 +1021,13 @@ async function linkCloud(){const u=me1();let d;try{d=await Cloud.load()}catch{re
  acDraw(`<h2>${_t('You have two games')}</h2><p>${_t('Your account already has a game, and this device has another one. Which one do you want to keep? A copy of the other one stays in Settings, in Backups.')}</p>
  <div class="kp"><button type="button" class="alt" data-a="kcloud"><b>${_t('The one in my account')}</b><span>${_t('Level')} ${lv(d.save)} · ${new Date(d.t).toLocaleDateString(LOC)}</span></button><button type="button" class="alt" data-a="klocal"><b>${_t('The one on this device')}</b><span>${_t('Level')} ${level(S.xp)}</span></button></div>`,false)}
 // Back on screen: what another device saved meanwhile comes in, and what is waiting here goes up. Started without connection: the account is joined as soon as there is one
-async function back(){if(document.hidden||visit||cloudD||pushing)return;if(!linked()){if(!mineAc()||me1()||!Cloud.ready||backT)return;backT=1;try{if(await Cloud.init()){await linkCloud();pushSetup();frStart();draw()}}catch{}finally{backT=0}return}
+async function back(){if(gone||document.hidden||visit||cloudD||pushing)return;if(!linked()){if(!(mineAc()||me1())||!Cloud.ready||backT||linkP||typing()||$('ld').open)return;backT=1;try{if((me1()||await Cloud.init())&&await linkCloud()!='off'&&!gone){pushSetup();frStart();draw()}}catch{}finally{backT=0}return}
  if(getL(DK))return push();if(Date.now()-pullAt<15e3)return;pullAt=Date.now();let d;try{d=await Cloud.load()}catch{return}
  if(!d?.save||pushing||!linked()||d.t==(+getL(SK)||0))return;meet(d);calmDraw();if(getL(DK))push()}
-onSave=()=>{if(!mineAc())return;setL(DK,'1');if(linked()){clearTimeout(pushT);pushT=setTimeout(push,2500);jtSoon()}};
+onSave=()=>{if(!mineAc())return;setL(DK,'1');if(linked()&&!gone){clearTimeout(pushT);pushT=setTimeout(push,2500);jtSoon()}};
 addEventListener('visibilitychange',()=>{if(document.hidden){if(getL(DK))push()}else back()});addEventListener('online',()=>back());setInterval(back,3e5);
 // Messages for what can go wrong when signing in
-const authErr=e=>({off:_t('Accounts are not set up yet.'),'auth/invalid-email':_t('That email doesn’t look right.'),'auth/missing-password':_t('Write your password.'),'auth/invalid-credential':_t('Wrong email or password.'),'auth/wrong-password':_t('Wrong password.'),'auth/user-not-found':_t('There is no account with that email.'),
+const authErr=e=>({off:_t('Accounts are not set up yet.'),load:_t('We could not bring your game from your account. Check your connection and try again.'),'auth/invalid-email':_t('That email doesn’t look right.'),'auth/missing-password':_t('Write your password.'),'auth/invalid-credential':_t('Wrong email or password.'),'auth/wrong-password':_t('Wrong password.'),'auth/user-not-found':_t('There is no account with that email.'),
  'auth/email-already-in-use':_t('There is already an account with that email. Sign in instead.'),'auth/weak-password':_t('The password needs at least 6 characters.'),'auth/too-many-requests':_t('Too many tries. Wait a moment and try again.'),'auth/network-request-failed':_t('No connection. Check your internet and try again.'),
  'auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/user-cancelled':''}[e?.code]??(e?.code=='off'||!navigator.onLine?_t('No connection. Check your internet and try again.'):_t('Something went wrong. Try again.')));
 // The sign-in page: Google, email and password, or play without an account
@@ -1072,7 +1085,7 @@ const intro=()=>{const row=(k,v,c='')=>`<dt>${k}</dt><dd${c?` class="${c}"`:''}>
  <p class="fine">${_t('«Clearing data» means clearing the browser’s data, uninstalling the app or changing phone. We never see the rest of your Drive or share your data, and you can delete your account whenever you want.')}</p>
  <button type="button" class="go wide" data-a="lintro">${_t('Got it')}</button></div>`};
 const hello=()=>{const o=ES?['en','English']:['es','Español'];return`<div class="hlo"><div class="art">${fdTown('262 440 500 587',470,812,{p:'wave',m:'happy'})}</div><button type="button" class="alt hll" data-a="lang" data-v="${o[0]}" lang="${o[0]}">🌍 ${o[1]}</button><div class="hlb"><h1>${_t('Your town awaits')}</h1><p>${_t('Write down what you have to do and watch it grow.')}</p><button type="button" class="gg" data-a="gperm">${G_ICON}${_t('Continue with Google')}</button><button type="button" class="alt" data-a="lmail">✉️ ${_t('Continue with email')}</button><button type="button" class="go wide" data-a="lguestok">${_t('Try it without an account')}</button><small>${_t('You can save your game later.')}<br><button type="button" class="lnk" data-a="linfo">${_t('What is saved and where')}</button></small></div></div>`};
-function lgDraw(msg='',ok=false){const L=$('ld'),em=esc(lg.email);
+function lgDraw(msg='',ok=false){if(msg&&lg.m=='hello')lg.m='in';const L=$('ld'),em=esc(lg.email);
  L.classList.toggle('hello',lg.m=='hello');
  L.innerHTML=lg.m=='hello'?hello():lg.m=='info'?intro():lg.m=='guest'?`<div class="lgw"><h2>${_t('Play without an account?')}</h2><p class="warn">${_t('Your game will be saved only in this browser. If you clear the browser’s data, use private browsing or change phone, you will lose it.')}</p><p class="muted">${_t('You can create an account later in Character (tap your photo, top left), and your game will go with you.')}</p>
   <div class="row"><button type="button" class="alt" data-a="lback">${_t('Back')}</button><button type="button" class="go" data-a="lguestok">${_t('Play without an account')}</button></div></div>`
@@ -1086,7 +1099,9 @@ function lgDraw(msg='',ok=false){const L=$('ld'),em=esc(lg.email);
  $('lf')?.addEventListener('submit',lgMail)}
 function lgOpen(free=false){lg={m:free?'in':'hello',free,email:lg.email};lgDraw();if(!$('ld').open){$('ld').tabIndex=-1;$('ld').showModal();$('ld').focus({preventScroll:true})}$('ld').scrollTop=0}
 const lgVals=()=>{lg.email=$('lem').value.trim();return[lg.email,$('lpw').value]};
-async function lgDone(){const u=me1();if(!u)return;$('ld').close();splOff();await linkCloud();pushSetup();draw();frStart();toast(_t('Signed in as')+' '+u.email);if(!lg.free)start2();setTimeout(ntfAsk,1200)}
+async function lgDone(){const u=me1();if(!u)return;lgDraw(_t('Bringing your town…'),true);
+ // Without the game of the account the sign-in page stays, to try again: nobody should start a new town by mistake
+ if(await linkCloud()=='off')throw{code:'load'};if(gone)return;$('ld').close();splOff();pushSetup();draw();frStart();toast(_t('Signed in as')+' '+u.email);if(!lg.free)start2();setTimeout(ntfAsk,1200)}
 // After signing in, once: a sheet offers notifications (the browser only shows its own question after a tap)
 const ntfAsk=()=>{if(!canN()||Notification.permission!='default'||getL('questby-nask'))return;setL('questby-nask','1');ask(_t('Shall we notify you?'),()=>askNotify(true),`<p>${_t('Reminders for your tasks, cheers from friends and gifts, even with the app closed. You can change it in Settings.')}</p>`,true)};
 async function lgMail(e){e.preventDefault();if(!Cloud.ready){lgVals();return soon('login')}const[em,pw]=lgVals(),b=e.target.querySelector('.go');b.disabled=true;try{await(lg.m=='up'?Cloud.signUp(em,pw):Cloud.signIn(em,pw));await lgDone()}catch(x){lgDraw(authErr(x))}}
@@ -1097,9 +1112,9 @@ $('ad').addEventListener('cancel',e=>{if(cloudD)e.preventDefault()});
 const acct=()=>{const u=me1();return`<h3>${_t('Account')}</h3>`+(u?`<p class="muted">${_t('Signed in as')} <b>${esc(u.email||'')}</b>. ${_t('Your game is saved in your account, so you can open it on any device.')}</p><div class="row"><button class="alt" data-a="lout">${_t('Log out')}</button><button class="alt danger" data-a="ldel">${_t('Delete account')}</button></div>`
  :emp(CLART,_t('Keep your town safe'),_t('Your game is saved only in this browser. If you clear the browser’s data or change phone, you will lose it.')+' '+_t('With an account you can open it on any phone.'),'login',_t('Sign in or create an account'),'go'))};
 // This device forgets the game. The copies stay for when the same person signs in again; deleting the account (all) removes them too
-function wipe(all){const u=getL(AK);if(all){const l=bkList().filter(c=>c.u&&c.u!=u);l.length?wr(BK,JSON.stringify(l)):setL(BK,null)}else if(u&&u!='guest'){const l=bkList();if(l.length){l.forEach(c=>c.u??=u);wr(BK,JSON.stringify(l))}}[KEY,AK,SK,DK,PK,FOCK,BSK,PNK].forEach(k=>setL(k,null));lastJ=null;setL(OUK,Date.now());location.reload()}
+function wipe(all){const u=getL(AK);if(all){const l=bkList().filter(c=>c.u&&c.u!=u);l.length?wr(BK,JSON.stringify(l)):setL(BK,null)}else if(u&&u!='guest'){const l=bkList();if(l.length){l.forEach(c=>c.u??=u);wr(BK,JSON.stringify(l))}}[KEY,AK,SK,DK,PK,FOCK,BSK,PNK].forEach(k=>setL(k,null));lastJ=null;setL(OUK,Date.now());leave()}
 async function start(){let u=null,up=true;if(Cloud.ready)try{u=await Cloud.init()}catch{up=false}
- if(u){await linkCloud();pushSetup();frStart();return splash()}setTimeout(frStart,50);const a=getL(AK);
+ if(u){const r=await linkCloud();if(gone)return;if(r=='off'&&!mineAc()){lgOpen();return lgDraw(authErr({code:'load'}))}pushSetup();frStart();return splash()}setTimeout(frStart,50);const a=getL(AK);
  if(a=='guest'||a&&!up)return splash();lgOpen()}
 // Start screen: your town behind, your character, who is signed in and a big Play. The event line and the version change with each release
 let verName='';fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{verName=j.name||'';const e=$('splv');if(e)e.textContent='v'+verName}).catch(()=>{});
@@ -1135,8 +1150,15 @@ function focTick(){clearTimeout(focT);const d=$('foc'),q=!visit&&focQ();if(foc&&
 function focEnd(){foc=null;focSave();focWake(0);clearTimeout(focT);if(focP)focP.hidden=true;if($('foc')?.open)$('foc').close()}
 const focBack=()=>{if(foc)setTimeout(()=>{if(foc.f&&!document.querySelector('dialog[open]')&&!$('spl'))focOpen();else focTick()},300)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&foc)focTick()});
-const start2=()=>{ring();if(!S.tu||!S.self?.n)fdOpen();focBack();wkT=setTimeout(wkTry,1500)};
-A.bkback=v=>{const c=bkList()[+v];if(!c)return;ask(_t('Go back to the copy of')+' '+dayName(c.d).toLowerCase()+'?',()=>{bkAdd(JSON.stringify(S),'bk');wr(KEY,c.s);lastJ=c.s;if(mineAc())setL(DK,'1');location.reload()},`<p>${_t('Your game becomes that copy, also in your account if you have one. How it is now stays as another copy, in case you change your mind.')}</p>`)};
+const start2=()=>{if(lostOpen())return;ring();if(!S.tu||!S.self?.n)fdOpen();focBack();wkT=setTimeout(wkTry,1500)};
+A.bkback=v=>{const c=bkList()[+v];if(!c)return;ask(_t('Go back to the copy of')+' '+dayName(c.d).toLowerCase()+'?',()=>{bkAdd(JSON.stringify(S),'bk');if(leave(JSON.stringify({...jp(c.s),rst:Date.now()}))&&mineAc())setL(DK,'1')},`<p>${_t('Your game becomes that copy, also in your account if you have one. How it is now stays as another copy, in case you change your mind.')}</p>`)};
+// A game of yours that another one took the place of may still be among the copies here. It offers to bring it back: both are put together. LFK: the ones you chose to leave
+const LFK='questby-left',leftG=g=>setL(LFK,[gidOf(g)||'?',...(getL(LFK)||'').split(',')].slice(0,20).join(','));
+const lostG=()=>{const no=(getL(LFK)||'').split(',');return bkMine().map(([c])=>({c,g:jp(c.s)})).filter(({g})=>g?.q&&(g.xp||0)>(S.xp||0)&&alien(S,g)&&!no.includes(gidOf(g)||'?')).sort((a,b)=>(b.g.xp||0)-(a.g.xp||0))[0]};
+let lostQ=0;function lostOpen(){if(lostQ||visit||gone||cloudD)return false;const f=lostG();if(!f)return false;lostQ=1;$('xd').addEventListener('close',()=>{if(!gone)start2()},{once:true});const n=f.g.self?.n;
+ xOpen(`<h2 class="mkh">${_t('We found your game')}</h2><p>${_t('This device keeps a copy of another game, with more in it than this one:')}</p><p><b>${n?esc(n)+' · ':''}${_t('Level')} ${level(f.g.xp||0)}</b> · ${dayName(f.c.d)}</p><p class="muted">${_t('If you bring it back, both are put together and nothing is deleted.')}</p><div class="row askb"><button type="button" class="alt" data-a="gmno">${_t('No, leave it')}</button><button type="button" class="go" data-a="gmok">${_t('Bring it back')}</button></div>`);return true}
+A.gmno=()=>{const f=lostG();if(f)leftG(f.g);$('xd').close()};
+A.gmok=()=>{const f=lostG();if(!f)return;bkAdd(JSON.stringify(S),'bk');if(leave(JSON.stringify(whole(f.g,JSON.parse(JSON.stringify(S)))))&&mineAc())setL(DK,'1')};
 // The copies of whoever plays now (another person may have used this device), with their place in the list
 const bkMine=()=>{const u=getL(AK);return bkList().map((c,i)=>[c,i]).filter(([c])=>!c.u||c.u==u)},BKW=()=>({up:_t('Before an update'),sw:_t('The game that was replaced'),bk:_t('Before going back to a copy'),sy:_t('Before joining two devices')});
 A.mkco=()=>{if(maker())act(()=>{S.co=(S.co||0)+1000},'+1000 🪙')};
@@ -1387,7 +1409,7 @@ nsave(v){const t=$('ntx').value.trim(),[k,...r]=v.split(':'),id=r.join(':');if(k
  lguest(){if($('lem'))lgVals();lg.m='guest';lgDraw()},lback(){lg.m=lg.free?'in':'hello';lgDraw();$('ld').scrollTop=0},lmail(){lg.m=getL(IK)?'in':'up';lgDraw();$('ld').scrollTop=0},
  linfo(){if($('lem'))lgVals();lg.m='info';lgDraw();$('ld').scrollTop=0},lintro(){lg.m=lg.free?'in':'hello';lgDraw();$('ld').scrollTop=0},
  lguestok(){setL(AK,'guest');$('ld').close();start2()},lclose(){$('ld').close()},login(){lgOpen(true)},
- kcloud(){bkAdd(JSON.stringify(S),'sw');apply(cloudD)},async klocal(){const d=cloudD;cloudD=null;$('ad').close();bkAdd(d.save,'sw');agreed(d.t,d.save);setL(DK,'1');toast(await push()?_t('Saved in your account'):_t('No connection. It will be saved in your account later.'))},acx(){if(!cloudD)$('ad').close()},
+ kcloud(){bkAdd(JSON.stringify(S),'sw');leftG(S);apply(cloudD)},async klocal(){const d=cloudD;cloudD=null;$('ad').close();bkAdd(d.save,'sw');S.rst=Date.now();keep();agreed(d.t,d.save);setL(DK,'1');toast(await push()?_t('Saved in your account'):_t('No connection. It will be saved in your account later.'))},acx(){if(!cloudD)$('ad').close()},
  lout(){acDraw(`<h2>${_t('Log out?')}</h2><p>${_t('Your game stays safe in your account. This device will forget it until you sign in again.')}</p><div class="row askb"><button type="button" class="alt" data-a="acx">${_t('Cancel')}</button><button type="button" class="go" data-a="loutok">${_t('Log out')}</button></div>`)},
  async loutok(v,b){if(v!='now'&&getL(DK)){if(b)b.disabled=true;if(!await Promise.race([push(),new Promise(r=>setTimeout(r,9e3))]))return acDraw(`<h2>${_t('Your last changes are not in your account yet')}</h2><p>${_t('There is no connection, or something went wrong. If you log out now, they stay in a copy on this device: you will find it in Settings, in Backups, when you sign in again.')}</p><div class="row askb"><button type="button" class="alt" data-a="loutok" data-v="now">${_t('Log out anyway')}</button><button type="button" class="go" data-a="acx">${_t('Stay')}</button></div>`)}
   if(getL(DK))bkAdd(getL(KEY),'sw');const t=getL(PK);try{if(t)await Cloud.untoken(t);await Cloud.out()}catch{}wipe()},
@@ -1832,7 +1854,8 @@ Object.assign(A,{week(){weekOpen()},wkget(){if(!wkDue())return;S.wk=wkLast();con
   xOpen(`<h2 class="mkh">🎁 ${_t('The Tió left you presents!')}</h2>${tioSc('🎁','<i class="tfx">🎁</i>')}${tioHp()}${got.map(g=>tioRow(g,1)).join('')}${got.length>1?`<p class="muted">${_t('Your chests are waiting in the shop.')}</p>`:''}<div class="xb">${got.length>1?`<button class="go" data-a="chest" data-v="${got.at(-1)[2]}">${_t('Open a chest')}</button>`:''}<button class="${got.length>1?'alt':'go'}" data-a="xclose">${_t('Great!')}</button></div>`)}});
 // --- News: a bell in the header with the number of unread news. Tapping one opens it or takes you there.
 // The number and the notice on opening the app can be turned off in Settings ---
-const NEWS=[{id:'v110',d:'2026-12-23',i:'🎁',t:_t('Version 1.1: better with friends'),s:_t('Share tasks, lists and goals, open your presents, stick notes and watch your town grow. Tap to see it all.'),hot:1,pg:()=>v11Open()},
+const NEWS=[{id:'safe1',d:'2026-12-23',i:'🛟',t:_t('Your town, safer'),s:_t('Signing in on another device could leave you with a new town at level 1. It is fixed. If it happened to you, open Questby on the device where you had your town and it comes back.'),hot:1},
+ {id:'v110',d:'2026-12-23',i:'🎁',t:_t('Version 1.1: better with friends'),s:_t('Share tasks, lists and goals, open your presents, stick notes and watch your town grow. Tap to see it all.'),hot:1,pg:()=>v11Open()},
  {id:'v105',d:'2026-12-22',i:'🪵',t:_t('Version 1.0.5: the Tió is here!'),s:_t('Look after it by your home and hit it on the 24th. Also: the new Wardrobe in Character, with everything you and your pet wear, how rare it is and outfits you can save. Tags to keep each building tidy, things marked as TODAY, your favourites in Tasks, lists in every building and comments in tasks. News, season and decorating are now in the ☰ button at the top.'),hot:1,go:()=>A.tio()},
  {id:'v104',d:'2026-12-19',i:'✨',t:_t('What is new in version 1.0.4'),s:_t('Create no longer opens the keyboard by itself, the back button asks before leaving, the create button works in every tab and the challenge form is tidier.'),hot:1},
  {id:'v11',d:'2026-12-18',i:'🛒',t:_t('Big update'),s:_t('Shopping list at the supermarket, 16 ready-made characters, photos and a diary, walk straight or teleport, and goals that look like their building.'),hot:1},

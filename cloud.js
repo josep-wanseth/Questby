@@ -32,7 +32,8 @@ return{ready,init,
  load:()=>go(async()=>{const s=await F.getDoc(ref());return s.exists()?s.data():null}),
  // Saves the game only over the one this device already knows (seen: its moment). If another device saved meanwhile, nothing is written and that game comes back.
  // hs: the moments of the last saves, each one made by someone who had seen the one before
- swap:(d,seen)=>go(()=>F.runTransaction(db,async t=>{const s=await t.get(ref()),o=s.exists()?s.data():null;if(o?.save&&(+o.t||0)!=seen)return o;
+ // ok looks at the game that is there: if this one must not take its place, it comes back too
+ swap:(d,seen,ok)=>go(()=>F.runTransaction(db,async t=>{const s=await t.get(ref()),o=s.exists()?s.data():null;if(o?.save&&((+o.t||0)!=seen||ok&&!ok(o.save)))return o;
   t.set(ref(),{...d,hs:[d.t,...(o?.save?o.hs?.[0]===o.t?o.hs:[+o.t||0]:[])].slice(0,60)},{merge:true});return null})),
  // Friends and things done together use Firestore directly: its functions, the database and who you are
  fs:()=>go(()=>user?{F,db,uid:user.uid}:Promise.reject(Object.assign(new Error('out'),{code:'out'}))),

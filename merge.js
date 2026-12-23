@@ -8,7 +8,7 @@ function eq(a,b){if(a===b)return true;if(Array.isArray(a))return Array.isArray(b
  const k=Object.keys(a);return k.length==Object.keys(b).length&&k.every(x=>own(b,x)&&eq(a[x],b[x]))}
 const J=x=>JSON.stringify(x,(_,v)=>isO(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 // Numbers that add up: what each side earned or spent counts. In the second list the highest one stays. Any other number is a choice, and this side's stays
-const SUM=/^(xp|co|wc|pity|ss|chO|cd\.n|cw\.[xc]|fr\.tw|(cnt|st|mc|ch|wt)\.[^.]+|lf\.[^.]+\.[^.]+)$/,TOP=/^(chN|sgAt|tc\.[hk]|fr\.ntAt)$/,
+const SUM=/^(xp|co|wc|pity|ss|chO|cd\.n|cw\.[xc]|fr\.tw|(cnt|st|mc|ch|wt)\.[^.]+|lf\.[^.]+\.[^.]+)$/,TOP=/^(chN|sgAt|rst|tc\.[hk]|fr\.ntAt)$/,
  // Counters of one day or one week start again with the next: a different day is not added
  DAY={cd:'d',cw:'w',dm:'d'},
  // Things that only make sense whole: a skin with its version, or the state of something shared

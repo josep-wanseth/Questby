@@ -1,6 +1,18 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Your town, safer":"Tu pueblo, más seguro",
+"Signing in on another device could leave you with a new town at level 1. It is fixed. If it happened to you, open Questby on the device where you had your town and it comes back.":"Al entrar en otro dispositivo podías encontrarte un pueblo nuevo de nivel 1. Está arreglado. Si te ha pasado, abre Questby en el dispositivo donde tenías tu pueblo y vuelve.",
+
+"Another game had taken the place of yours. We put them together: nothing is lost.":"Otra partida había ocupado el sitio de la tuya. Las hemos juntado: no se ha perdido nada.",
+"Bringing your town…":"Trayendo tu pueblo…",
+"We could not bring your game from your account. Check your connection and try again.":"No hemos podido traer tu partida de la cuenta. Mira tu conexión y vuelve a probar.",
+"We found your game":"Hemos encontrado tu partida",
+"This device keeps a copy of another game, with more in it than this one:":"Este dispositivo guarda una copia de otra partida, más completa que esta:",
+"If you bring it back, both are put together and nothing is deleted.":"Si la recuperas, se juntan las dos y no se borra nada.",
+"No, leave it":"No, dejarla",
+"Bring it back":"Recuperarla",
+
 "Version 1.1: better with friends":"Versión 1.1: mejor con amigos",
 "Share tasks, lists and goals, open your presents, stick notes and watch your town grow. Tap to see it all.":"Comparte tareas, listas y objetivos, abre tus regalos, pega notas y mira crecer tu pueblo. Pulsa para verlo todo.",
 "VERSION":"VERSIÓN",
