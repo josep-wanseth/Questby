@@ -158,6 +158,18 @@ const ASIDE=new Set('hqvlbtfguoPQRKWIXYJZBMpFHLASCOUVN'),aside=(Rd,t)=>{const c=
 function things(o,M,night,be,Rd){const{f}=norm(o);M??=fresh();const l=[];for(let t=0;t<N;t++){const k=M[t];if('.wsnr'.includes(k))continue;const[x,y]=cxy(t);
  if(Rd?.has(t)&&ASIDE.has(k)){const[dx,dy]=aside(Rd,t);l.push([y+20+dy,`<g transform="translate(${x+dx} ${y+dy})scale(.55)translate(${-x} ${-y})">${thing(k,x,y,t,f,M,t,night,be)}</g>`]);continue}
  l.push([y+20,thing(k,x,y,t,f,M,t,night,be)])}return l}
+// What a building earns with the tasks done in it: 1 flowers, 2 letterbox and fence, 3 garden, 4 lights, 5 fountain. Gives [depth, drawing] pairs, around (x, y)
+function grown(n,x,y,o,night,be,i=0){const{f}=norm(o),l=[],add=(z,s)=>l.push([y+z,s]),C4=['#ffd34d','#e2476f','#7db8ff','#5bd17a','#ff8a3d'];
+ const tr=(a,b,s,j)=>f=='islands'?palm(x+a,y+b,s*.85):f=='treasure'?pine(x+a,y+b,s,j):f=='valley'?tree(x+a,y+b,s*.8,j):cube(x+a,y+b,s*.78,j);
+ const bush=(a,b,s)=>G(x+a,y+b,s,O(0,2,16,v('shadow'),4)+O(-8,-5,9,v('leaf2'),8)+O(8,-5,9,v('leaf2'),8)+O(0,-9,11,v('leaf'),10));
+ const fen=(a,b)=>ln(`M${x+a} ${y-49}H${x+b}M${x+a} ${y-41}H${x+b}`,v('wood'),3.6)+[a,(a+b)/2,b].map(c=>R(x+c-2.6,y-56,5.2,21,v('wood2'),2)).join('');
+ const bulbs=(a,b)=>ln(`M${x+a} ${y-54}Q${x+(a+b)/2} ${y-42} ${x+b} ${y-54}`,'#3a3050',1.4)+[0,1,2,3,4].map(j=>{const t=(j+.5)/5,px=x+a+(b-a)*t,py=y-54+24*t*(1-t);return O(px,py+3,3,C4[(j+i)%5],3.6)+(night?O(px,py+3,8,C4[(j+i)%5],8,'opacity=".32"'):'')}).join('');
+ if(n>2){add(-62,tr(-72,-60,.72,i)+tr(72,-62,.8,i+1));add(-58,bush(-48,-52,.95)+bush(50,-54,.85))}
+ if(n>1){add(-44,fen(-80,-38)+fen(38,80));add(-9,G(x-70,y-10,.95,O(0,2,10,v('shadow'),3)+R(-2.5,-26,5,28,v('wood2'),1.5)+R(-10,-42,20,17,'#e2476f',7)+R(-10,-33,20,8,'#c43760',2)+R(9,-46,3,12,'#ffd34d',1)+O(-3,-34,1.7,'#fff')))}
+ if(n>3){add(-43,bulbs(-80,-38)+bulbs(38,80));add(17,[-88,88].map(a=>G(x+a,y+16,.72,O(0,2,9,v('shadow'),3)+R(-2.5,-50,5,52,'#3d4256',2)+R(-8,-58,16,10,'#3d4256',3)+R(-5,-55,10,6,night?'#ffe07a':'#fff4c4',2)+(night?O(0,-52,26,'#ffe07a',26,'opacity=".28"'):''))).join(''))}
+ if(n>4)add(-7,G(x+66,y-8,.86,O(0,3,27,v('shadow'),7)+O(0,-4,25,v('stone2'),9.5)+O(0,-7,21,v('water'),7)+R(-3,-27,6,20,v('stone'),2)+O(0,-26,12.5,v('stone2'),4.6)+O(0,-28,10,v('water2'),3.3)+ln('M-2-31q-10-9-13 6M2-31q10-9 13 6M0-31v-8',v('water2'),2.2)));
+ if(n>0)add(19,flow(x-54,y+15,i,.95)+flow(x+53,y+17,i+1,.95)+flow(x-80,y+1,i+1,.75)+flow(x+82,y+3,i,.75));
+ return l}
 // A piece by itself, for the palette
 function icon(o,k){const{f}=norm(o),gk=isW(k)?'water':isS(k)?'sand':isN(k)?'snow':k=='r'?'road':'grass';
  return`<svg viewBox="-42 -64 84 88" aria-hidden="true"><rect x="-36" y="-30" width="72" height="52" rx="12" fill="${v(gk)}" stroke="${gk=='road'?v('edge'):'none'}" stroke-width="4"/>${'wsnr'.includes(k)?'':thing(k,0,-16,k=='h'?0:7,f,k,-1,false)}</svg>`}
@@ -193,4 +205,4 @@ function svg(o,dark,box='260 450 800 533',extra=''){const l=light(o,dark),n=l=='
  const b=SHOW.map(([m,s,c])=>[SL[s][1],`<g transform="translate(${SL[s][0]} ${SL[s][1]-19})scale(.8)">${Buildings.draw({m,e:o.house||'iso',c,w:0,x:'none'},n)}</g>`]);
   const Rd=roads(M,occ,20);
  return`<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" style="${vars(o,dark)}" aria-hidden="true">${draw(o,clear(M,occ),Rd)}${[...things(o,clear(M,occ),n,o.house,Rd),...b].sort((a,c)=>a[0]-c[0]).map(x=>x[1]).join('')}${extra}${tint(l)}</svg>`}
-return{BRG,span,brIcon,T,C,SR,SZ,fit,CN,RN,W,H,N,SL,door,siteT,siteOf,cor,at,cxy,old2new,PC,GR,fresh,buildable,clear,put,roads,way,draw,things,icon,vars,light,tint,norm,svg,MUN,EST,LUZ}})();
+return{grown,BRG,span,brIcon,T,C,SR,SZ,fit,CN,RN,W,H,N,SL,door,siteT,siteOf,cor,at,cxy,old2new,PC,GR,fresh,buildable,clear,put,roads,way,draw,things,icon,vars,light,tint,norm,svg,MUN,EST,LUZ}})();
