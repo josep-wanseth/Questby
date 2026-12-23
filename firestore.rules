@@ -42,7 +42,8 @@ service cloud.firestore {
       allow read: if me() == uid || (friendOf(uid) && (resource.data.mode == 'all'
         || (resource.data.mode == 'some' && me() in resource.data.allow)));
       allow write: if me() == uid && d().mode in ['none', 'all', 'some']
-        && only(['mode', 'allow', 'at', 'lvl', 'xp', 'att', 'med', 'lrn', 'str', 'bos', 'town', 'ev', 'wt', 'don'])
+        && only(['mode', 'allow', 'at', 'lvl', 'xp', 'att', 'med', 'lrn', 'str', 'bos', 'town', 'ev', 'wt', 'don', 'has'])
+        && (!('has' in d()) || (d().has is list && d().has.size() <= 400))
         && (!('don' in d()) || (d().don is list && d().don.size() <= 30))
         && d().allow is list && d().allow.size() <= 200 && d().ev is list && d().ev.size() <= 20
         && (!('wt' in d()) || (d().wt is map && d().wt.size() <= 200));
@@ -147,6 +148,41 @@ service cloud.firestore {
           && (d().mem == g().mem || (d().mem == g().mem.concat([me()])
               && d().names.diff(g().names).affectedKeys().hasOnly([me()])))));
       allow delete: if g().owner == me();
+    }
+
+    // Tasks, lists and goals shared between friends. The members read them and change them; whoever shared it chooses who
+    // is invited, only from their friends; whoever is invited can join or say no; and anyone can leave
+    match /shared/{id} {
+      function g() { return resource.data; }
+      function changed() { return d().diff(g()).affectedKeys(); }
+      function pals(l) {
+        return l.size() <= 6 && (l.size() < 1 || friendOf(l[0])) && (l.size() < 2 || friendOf(l[1])) && (l.size() < 3 || friendOf(l[2]))
+          && (l.size() < 4 || friendOf(l[3])) && (l.size() < 5 || friendOf(l[4])) && (l.size() < 6 || friendOf(l[5]));
+      }
+      function shape() {
+        return only(['k', 'm', 'owner', 'mem', 'inv', 'names', 'lid', 'b', 'at', 'up', 'f', 'it', 'dn'])
+          && d().k in ['t', 'l', 'g'] && d().m in ['one', 'all'] && str(d().lid, 40) && str(d().b, 40)
+          && d().mem is list && d().mem.size() <= 13 && d().inv is list && d().inv.size() <= 6
+          && d().names is map && d().names.size() <= 20 && d().f is map && d().f.size() <= 16 && str(d().f.t, 200)
+          && d().it is map && d().it.size() <= 200 && d().dn is map && d().dn.size() <= 20;
+      }
+      allow read: if signed() && (me() in g().mem || me() in g().inv);
+      allow create: if d().owner == me() && d().mem == [me()] && shape() && d().names.keys().hasOnly([me()]) && pals(d().inv)
+        && id.matches('^[A-Za-z0-9]{8,40}$');
+      allow update: if signed() && shape() && !changed().hasAny(['k', 'm', 'owner', 'lid', 'b', 'at']) && (
+        // a member changes what is shared. When each one does their own, nobody can mark for someone else
+        (me() in g().mem && changed().hasOnly(['f', 'it', 'dn', 'up'])
+          && (g().m == 'one' || d().dn.diff(g().dn).affectedKeys().hasOnly([me()])))
+        // a member leaves, and can take their own name and marks away
+        || (me() in g().mem && changed().hasOnly(['mem', 'up', 'names', 'dn']) && d().mem == g().mem.removeAll([me()])
+          && d().names.diff(g().names).affectedKeys().hasOnly([me()]) && d().dn.diff(g().dn).affectedKeys().hasOnly([me()]))
+        // whoever shared it invites more friends or takes someone out
+        || (me() == g().owner && me() in d().mem && changed().hasOnly(['inv', 'mem', 'up']) && g().mem.hasAll(d().mem) && pals(d().inv))
+        // an invited friend joins, adding only their own name, or says no
+        || (me() in g().inv && changed().hasOnly(['mem', 'inv', 'names', 'up']) && d().inv == g().inv.removeAll([me()])
+          && ((d().mem == g().mem && d().names == g().names)
+            || (d().mem == g().mem.concat([me()]) && d().names.diff(g().names).affectedKeys().hasOnly([me()])))));
+      allow delete: if me() == g().owner || g().mem == [me()];
     }
   }
 }

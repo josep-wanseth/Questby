@@ -13,14 +13,18 @@ const db=getFirestore(),fcm=getMessaging(),now=Date.now(),LATE=60*60e3;
 const GONE=['messaging/registration-token-not-registered','messaging/invalid-registration-token','messaging/invalid-argument'];
 let n=0,m=0;
 // Presents, friend requests and cheers that arrived since the last run. Cheers go as soon as the app shows them, so only what
-// has not been seen yet is sent. fn is the setting «Notices from friends»
+// has not been seen yet is sent. fn is the setting «Notices from friends». Invitations to share something stay until they are
+// answered, so the ones already sent are remembered (shn)
 const CHEER={five:'🙌',clap:'👏',go:'💪',well:'🎉',can:'⭐',beast:'🔥'},T={
-  es:{gifts:n=>['🎁 '+n+' te ha enviado un regalo','Ábrelo en Amigos › Avisos'],req:n=>['👋 '+n+' quiere añadirte a sus amigos','Respóndele en Amigos › Avisos'],cheers:(n,k)=>[k+' '+n+' te manda ánimos','Míralo en Amigos › Avisos'],many:n=>['🔔 Tienes '+n+' avisos de tus amigos','Míralos en Amigos › Avisos']},
-  en:{gifts:n=>['🎁 '+n+' has sent you a present','Open it in Friends › Notices'],req:n=>['👋 '+n+' wants to be your friend','Answer in Friends › Notices'],cheers:(n,k)=>[k+' '+n+' is cheering you on','See it in Friends › Notices'],many:n=>['🔔 You have '+n+' notices from friends','See them in Friends › Notices']}};
-async function fromFriends(uid,u,since){
+  es:{gifts:n=>['🎁 '+n+' te ha enviado un regalo','Ábrelo en Amigos › Avisos'],req:n=>['👋 '+n+' quiere añadirte a sus amigos','Respóndele en Amigos › Avisos'],cheers:(n,k)=>[k+' '+n+' te manda ánimos','Míralo en Amigos › Avisos'],shared:(n,t)=>['🤝 '+n+' quiere compartir contigo «'+t+'»','Respóndele en Amigos › Avisos'],many:n=>['🔔 Tienes '+n+' avisos de tus amigos','Míralos en Amigos › Avisos']},
+  en:{gifts:n=>['🎁 '+n+' has sent you a present','Open it in Friends › Notices'],req:n=>['👋 '+n+' wants to be your friend','Answer in Friends › Notices'],cheers:(n,k)=>[k+' '+n+' is cheering you on','See it in Friends › Notices'],shared:(n,t)=>['🤝 '+n+' wants to share «'+t+'» with you','Answer in Friends › Notices'],many:n=>['🔔 You have '+n+' notices from friends','See them in Friends › Notices']}};
+async function fromFriends(uid,u,since,ref){
   if(u.fn===0)return[];const t=T[u.lang]||T.en,out=[];
   for(const k of ['gifts','req','cheers'])for(const d of (await db.collection(`${k}/${uid}/in`).where('at','>',since).where('at','<=',now).limit(10).get()).docs){
     const x=d.data(),name=String(x.n||'').slice(0,40)||'?';if(k!='cheers'||CHEER[x.k])out.push(t[k](name,CHEER[x.k]))}
+  const inv=(await db.collection('shared').where('inv','array-contains',uid).limit(20).get()).docs,old=u.shn||[],ids=inv.map(d=>d.id);
+  for(const d of inv)if(!old.includes(d.id)){const x=d.data();out.push(t.shared(String(x.names?.[x.owner]||'?').slice(0,40),String(x.f?.t||'').slice(0,80)))}
+  if(ids.join()!=old.join())await ref.update({shn:ids});
   return out.length>3?[t.many(out.length)]:out}
 for(const doc of (await db.collection('users').get()).docs){
   const u=doc.data(),tokens=Object.keys(u.tok||{}),sent=u.sent||now,bad=new Set();
@@ -30,7 +34,7 @@ for(const doc of (await db.collection('users').get()).docs){
     const r=await fcm.sendEachForMulticast({tokens,data:{title:String(a.t),body:String(a.b),tag:String(a.k)},webpush:{headers:{Urgency:'high',TTL:'3600'}}});
     r.responses.forEach((x,i)=>{if(x.success)n++;else if(GONE.includes(x.error?.code))bad.add(tokens[i])});
   }
-  if(tokens.length)for(const [i,[title,body]] of (await fromFriends(doc.id,u,sent).catch(()=>[])).entries()){
+  if(tokens.length)for(const [i,[title,body]] of (await fromFriends(doc.id,u,sent,doc.ref).catch(()=>[])).entries()){
     const r=await fcm.sendEachForMulticast({tokens,data:{title,body,go:'nt',tag:`fr-${now}-${i}`},webpush:{headers:{Urgency:'high',TTL:'86400'}}});
     r.responses.forEach((x,j)=>{if(x.success)m++;else if(GONE.includes(x.error?.code))bad.add(tokens[j])});
   }

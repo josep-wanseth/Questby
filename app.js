@@ -237,7 +237,7 @@ const tstE=$('toast'),TOPD=['ad','win','td','xd','nd','gd','dlg','ud','vd','ch',
 const fillD=(X,h)=>{const k=[tstE,flE].filter(n=>n&&X.contains(n));X.innerHTML=h;X.append(...k)};
 document.addEventListener('close',e=>{for(const n of[tstE,flE])if(n&&e.target.contains(n))noteBox().append(n)},true);
 // What cannot be undone (a chest, a present, a prize) takes the undo button away: going back would erase it
-const noUndo=()=>{prev=null;tstE.hidden=true};
+const noUndo=()=>{prev=null;tstE.hidden=true;rcE.querySelector('[data-a=undo]')?.remove()};
 function toast(m,undo){clearTimeout(tt);rcHide();const t=tstE,n=noteQ;noteBox().append(t);noteQ=null;t.innerHTML=`<span>${esc(m)}</span>`+(n?`<button data-a="note" data-v="q:${n}">${_t('Add a note')}</button>`:'')+(undo?`<button data-a="undo">${_t('Undo')}</button>`:'');t.hidden=false;tt=setTimeout(()=>t.hidden=true,n?8000:undo?6000:3500)}
 function act(fn,msg,show){if(visit)return toast(_t('You are visiting. Go back home to change things.'));rcHide();prev=JSON.stringify(S);const mk0=S.mk?[]:ACH.filter(a=>a.f()>=a.m).map(a=>a.k),w0=S.wc||0,l0=level(S.xp),fs0=dmReady&&S.fr?frSnap():null;fn();fix();if(dmReady){if(S.dm)dmCount();seaCheck()}if(typeof msg=='function')msg=msg();
  S.mk??=ACH.filter(a=>S.ach.includes(a.n)||mk0.includes(a.k)).map(a=>a.k);const nw=ACH.filter(a=>!S.mk.includes(a.k)&&a.f()>=a.m);S.mk.push(...nw.map(a=>a.k));S.ach.push(...nw.map(a=>a.n));if(nw.length)coin(nw.length*CO.medal);if(fs0)frAfter(fs0);if(dmReady)fdCheck();save();draw();
@@ -272,10 +272,10 @@ function settle(g){if(!g||g.done)return;const l=steps(g);if(!l.length){S.g=S.g.f
 const waTxt=wa=>{const t=Object.entries(wa||{}).filter(([id,v])=>v&&barOf(id)).map(([id,v])=>`${esc(barN(barOf(id)))} +${v}`).join(', ');return t?': '+t:''},barsT=o=>atsOf(o).map(id=>esc(barN(barOf(id)))).join(', ');
 
 // --- Views ---
-const card=(q,open,where=true,inT)=>{const d=isDone(q),n=q.items.filter(i=>i.d).length,G=goal(q),day=q.k=='main'?dayName(q.day)+(q.time?' '+q.time:''):q.dl?dlTxt(q):q.k=='daily'?rpTxt(q):'',hot=!d&&(late(q)||q.k=='main'&&q.day==plus(0)||q.dl==plus(0)),
-  tx=[day&&(hot?`<em>${esc(day)}</em>`:esc(day)),whoOf(q)?_t('with')+' '+esc(whoOf(q).n):where?esc(P[q.p].n):'',G?esc(G.t):'',q.items.length?`${n} ${_t('of')} ${q.items.length}`:'',tagsOf(q).filter(t=>t.id!=inT).map(tI).join(' ')].filter(Boolean).join(' · ');
+const card=(q,open,where=true,inT)=>{const d=isDone(q),n=q.items.filter(i=>i.d).length,G=goal(q),jl=jtOf(q),day=q.k=='main'?dayName(q.day)+(q.time?' '+q.time:''):q.dl?dlTxt(q):q.k=='daily'?rpTxt(q):'',hot=!d&&(late(q)||q.k=='main'&&q.day==plus(0)||q.dl==plus(0)),
+  tx=[day&&(hot?`<em>${esc(day)}</em>`:esc(day)),whoOf(q)?_t('with')+' '+esc(whoOf(q).n):where?esc(P[q.p].n):'',G?esc(G.t):'',q.items.length?`${n} ${_t('of')} ${q.items.length}`:'',d&&q.sby?_t('Done by')+' '+esc(jtN(q.sby,jl)):'',tagsOf(q).filter(t=>t.id!=inT).map(tI).join(' ')].filter(Boolean).join(' · ');
  return`<article class="q ${d?'done':''}"><div class="qh"><button class="tick" data-a="done" data-v="${q.id}" aria-label="${d?_t('Reopen'):_t('Complete')}: ${esc(q.t)}"><i>${I('ok')}</i></button>
- <button class="qt" data-a="${d?'edit':'tsk'}" data-v="${q.id}"><strong>${esc(q.t)}</strong>${tx?`<small>${tx}</small>`:''}${!d&&q.how?`<small class="qcm">💬 ${esc(q.how)}</small>`:''}${d&&q.note?`<small class="qcm">${esc(q.note)}</small>`:''}</button>${!d&&(q.hoy||q.fav)?`<span class="qmk">${q.hoy?'☀️':''}${q.fav?'⭐':''}</span>`:''}</div></article>`};
+ <button class="qt" data-a="${d?'edit':'tsk'}" data-v="${q.id}"><strong>${esc(q.t)}</strong>${tx?`<small>${tx}</small>`:''}${!d&&q.how?`<small class="qcm">💬 ${esc(q.how)}</small>`:''}${d&&q.note?`<small class="qcm">${esc(q.note)}</small>`:''}</button>${!d&&(q.hoy||q.fav||jl)?`<span class="qmk">${q.hoy?'☀️':''}${q.fav?'⭐':''}${jl?jtFs(jl,2):''}</span>`:''}</div></article>`};
 // --- Tags (S.tg: id, name, icon and the buildings where they were made) work like folders, and one thing can have several.
 // HOY (hoy:1) is what you want to do today: it stays until you do it or take it off ---
 const TGI=['📁','🧾','🧹','🎄','🔧','🍳','🐾','💊','📚','🎁','🚗','🎨'];
@@ -299,13 +299,13 @@ function tagForm(id,cb,b){const t=id&&S.tg.find(x=>x.id==id);let ic=t?t.i:TGI[0]
  X.querySelector('form').onsubmit=e=>{e.preventDefault();const n=X.querySelector('input').value.trim();if(!n)return;let k=t||(S.tg||[]).find(x=>fold(x.n)==fold(n));if(!k){k={id:uid(),n,i:ic,b:{}};(S.tg??=[]).push(k)}if(t){t.n=n;t.i=ic}if(b){(k.b??={})[b]=1;grpO.add(b+':'+k.id)}save();X.close();draw();cb?.(k.id)};
  if(!X.open)X.showModal()}
 // What you can do with a task: opens when you tap it
-function tskOpen(id){const q=S.q.find(q=>q.id==id);if(!q)return;if(q.shop)return listaOpen(id);tsk=id;const G=goal(q),st={tg:tagsOf(q).map(t=>t.id),hoy:q.hoy?1:0},w=q.k=='main'?dayName(q.day)+(q.time?' '+q.time:''):q.k=='daily'?rpTxt(q):_t('No date');
+function tskOpen(id){const q=S.q.find(q=>q.id==id);if(!q)return;if(q.shop)return listaOpen(id);tsk=id;const G=goal(q),jl=jtOf(q),st={tg:tagsOf(q).map(t=>t.id),hoy:q.hoy?1:0},w=q.k=='main'?dayName(q.day)+(q.time?' '+q.time:''):q.k=='daily'?rpTxt(q):_t('No date');
  xOpen(`<div class="lsh"><h2 class="mkh">${esc(q.t)}</h2><span class="tsi"><button type="button" class="ib" data-a="tskf" data-v="${id}" aria-pressed="${!!q.fav}" aria-label="${q.fav?_t('Remove from favourites'):_t('Add to favourites')}">${I('star')}</button><button type="button" class="ib" data-a="tske" data-v="${id}" aria-label="${_t('Edit task')}">${I('pen')}</button></span></div>
- <p class="muted tsw">${[esc(whoOf(q)?_t('with')+' '+whoOf(q).n:P[q.p].n),esc(w),q.dl?esc(dlTxt(q)):'',G?'🏆 '+esc(G.t):''].filter(Boolean).join(' · ')} · <b>+${xpOf(q)} XP</b></p>${q.how?`<p class="tsh">💬 ${esc(q.how)}</p>`:''}<div id="tskt"></div>
- ${q.items.length?`<ul class="shl">${q.items.map((i,j)=>`<li class="${i.d?'on':''}"><label><input type="checkbox" data-tj="${j}" ${i.d?'checked':''}><span>${esc(i.t)}</span></label></li>`).join('')}</ul>`:''}
+ <p class="muted tsw">${[esc(whoOf(q)?_t('with')+' '+whoOf(q).n:P[q.p].n),esc(w),q.dl?esc(dlTxt(q)):'',G?'🏆 '+esc(G.t):''].filter(Boolean).join(' · ')} · <b>+${xpOf(q)} XP</b></p>${q.how?`<p class="tsh">💬 ${esc(q.how)}</p>`:''}<div id="tskt"></div>${G?jl?jtChip('g',G):'':jtChip('t',q)}${jl?.m=='all'&&!G?jtList(jl,q):''}
+ ${q.items.length?`<ul class="shl">${q.items.map((i,j)=>`<li class="${i.d?'on':''}"><label><input type="checkbox" data-tj="${j}" ${i.d?'checked':''}><span>${esc(i.t)}</span></label>${i.d&&i.by&&jl?`<span class="jtb" title="${esc(jtN(i.by,jl))}">${jtF(i.by,jl)}</span>`:''}</li>`).join('')}</ul>`:''}
  <div class="xb"><button type="button" class="go" data-a="tskd" data-v="${id}">✓ ${_t('Task done')}</button></div>${focRow(q)}${q.k=='daily'?'':`<div class="ts2"><button type="button" class="alt" data-a="tskm" data-v="${id}">${_t('Tomorrow')}</button><button type="button" class="alt" data-a="tsko" data-v="${id}">${_t('Another day')}</button></div>`}<div class="xb"><button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`);
  tagRow($('tskt'),st,()=>{q.tg=st.tg;q.hoy=st.hoy;save();draw()});
- const u=$('xd').querySelector('.shl');if(u)u.onchange=e=>{const j=e.target.dataset.tj;if(j==null)return;q.items[j].d=e.target.checked;save();draw();tskOpen(id)}}
+ const u=$('xd').querySelector('.shl');if(u)u.onchange=e=>{const j=e.target.dataset.tj;if(j==null)return;q.items[j].d=e.target.checked;delete q.items[j].by;save();draw();tskOpen(id)};$('xd').dataset.v='t:'+id}
 const mrow=(a,i,n,c)=>`<button type="button" class="mrow" data-a="xgo" data-v="${a}"><i>${i}</i><span>${n}</span>${c?`<b>${c}</b>`:''}${I('next')}</button>`;
 const sect=(h,l,open)=>l.length?`<h3>${h}</h3>`+l.map(q=>card(q,open)).join(''):'';
 // Health in pieces, one for each step left
@@ -314,12 +314,12 @@ const hp=(n,of)=>`<span class="hp" aria-hidden="true">${[...Array(of)].map((_,i)
 const tileS='<svg class="tile" viewBox="-100 -40 200 124" aria-hidden="true"><path class="s" d="M-100 0L0 58L100 0V14L0 72L-100 14z"/><path class="t" d="M-100 0L0-58L100 0L0 58z"/><path d="M-60 6l8 4.6M30-20l8 4.6M50 18l8 4.6M-20 30l8 4.6" stroke="#fff5" stroke-width="3" stroke-linecap="round"/></svg>';
 const arena=(g,l,n)=>{const nx=l.find(q=>!isDone(q)&&!locked(q));return`<div class="arena boss"><i class="cl"></i><i class="cl"></i><div class="stage">${tileS}${svgB(g,g.done)}</div><span class="chip">${barsT(g)?barsT(g)+' · ':''}${l.length} ${l.length==1?_t('step'):_t('steps')}</span><h2>${esc(g.t)}</h2>${hp(l.length-n,l.length)}<p class="hpt"><span>${g.done?_t('Reached|goal'):`${_t('Health:')} ${l.length-n} ${_t('of')} ${l.length}`}</span>${nx&&!g.done?`<span>${_t('Now:')} ${esc(nx.t)}</span>`:''}</p></div>`};
 const gc=g=>{const l=steps(g),n=l.filter(isDone).length,nx=l.find(q=>!isDone(q)&&!locked(q)),b=g.type=='boss';
- return`<button class="bc ${g.type}" data-a="goal" data-v="${g.id}">${b?`<span class="pic">${svgB(g,g.done,1)}</span>`:svgH(level(S.xp))}<span><strong>${esc(g.t)}</strong><small>${g.done?(b?_t('Reached|goal'):_t('Mastered')):(_t('Now:')+' ')+esc(nx?nx.t:'')}</small>${g.dl&&!g.done?`<small class="${atT(g.dl,g.dlt,'23:59')<Date.now()?'lt':''}">${dlTxt(g)}</small>`:''}${b?hp(l.length-n,l.length):`<span class="bar"><i style="width:${n/(l.length||1)*100}%"></i></span>`}<small style="margin:5px 0 0">${b?`${_t('Health')} ${l.length-n} ${_t('of')} ${l.length}`:`${n} ${_t('of')} ${l.length} ${_t('done')}`}</small></span>${!g.done&&(g.hoy||g.fav)?`<span class="qmk">${g.hoy?'☀️':''}${g.fav?'⭐':''}</span>`:''}</button>`};
+ return`<button class="bc ${g.type}" data-a="goal" data-v="${g.id}">${b?`<span class="pic">${svgB(g,g.done,1)}</span>`:svgH(level(S.xp))}<span><strong>${esc(g.t)}</strong><small>${g.done?(b?_t('Reached|goal'):_t('Mastered')):(_t('Now:')+' ')+esc(nx?nx.t:'')}</small>${g.dl&&!g.done?`<small class="${atT(g.dl,g.dlt,'23:59')<Date.now()?'lt':''}">${dlTxt(g)}</small>`:''}${b?hp(l.length-n,l.length):`<span class="bar"><i style="width:${n/(l.length||1)*100}%"></i></span>`}<small style="margin:5px 0 0">${b?`${_t('Health')} ${l.length-n} ${_t('of')} ${l.length}`:`${n} ${_t('of')} ${l.length} ${_t('done')}`}</small></span>${!g.done&&(g.hoy||g.fav||jtOf(g))?`<span class="qmk">${g.hoy?'☀️':''}${g.fav?'⭐':''}${jtOf(g)?jtFs(jtOf(g),2):''}</span>`:''}</button>`};
 // The tree places each step by how many previous steps it needs
-function goalTree(g){const l=steps(g),dep=q=>{const a=(q.after||[]).map(i=>l.find(x=>x.id==i)).filter(Boolean);return a.length?1+Math.max(...a.map(dep)):0},R=[];l.forEach(q=>(R[dep(q)]??=[]).push(q));
+function goalTree(g){const l=steps(g),jl=jtOf(g),dp={},dep=q=>{if(q.id in dp)return dp[q.id];dp[q.id]=0;const a=(q.after||[]).map(i=>l.find(x=>x.id==i)).filter(Boolean);return dp[q.id]=a.length?1+Math.max(...a.map(dep)):0},R=[];l.forEach(q=>(R[dep(q)]??=[]).push(q));
  const pos={};R.forEach((r,y)=>r.forEach((q,x)=>pos[q.id]=[(x+.5)/r.length*100,(y+.5)/R.length*100]));
  const ln=l.flatMap(q=>(q.after||[]).filter(i=>pos[i]).map(i=>{const[a,b]=pos[i],[c,d]=pos[q.id],m=(b+d)/2;return`<path d="M${a} ${b}C${a} ${m} ${c} ${m} ${c} ${d}" fill="none" stroke="${isDone(l.find(x=>x.id==i))?'var(--k)':'var(--line)'}" stroke-width="4" vector-effect="non-scaling-stroke"/>`})).join('');
- return`<div class="tree ${g.type}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ln}</svg>${R.map(r=>`<div class="tr">${r.map(q=>`<div><button class="nd ${isDone(q)?'ok':locked(q)?'lock':''} ${q.fin?'fin':''}" data-a="node" data-v="${q.id}" aria-label="${esc(q.t)}, ${isDone(q)?_t('done|step'):locked(q)?_t('locked'):_t('available')}">${esc(q.t)}</button></div>`).join('')}</div>`).join('')}</div>`}
+ return`<div class="tree ${g.type}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ln}</svg>${R.map(r=>`<div class="tr">${r.map(q=>`<div><button class="nd ${isDone(q)?'ok':locked(q)?'lock':''} ${q.fin?'fin':''}" data-a="node" data-v="${q.id}" aria-label="${esc(q.t)}, ${isDone(q)?_t('done|step'):locked(q)?_t('locked'):_t('available')}">${esc(q.t)}</button>${jl&&q.sby&&isDone(q)?`<span class="jtb" title="${esc(jtN(q.sby,jl))}">${jtF(q.sby,jl)}</span>`:''}</div>`).join('')}</div>`).join('')}</div>`}
 const way=p=>P[p].a?`<a class="alt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(P[p].a)}">${_t('Real-world directions')}</a>`:'';
 // --- Search and filters for the Quests list ---
 let FQ={s:'',w:'',p:'',a:'',k:'',x:'',g:''},qSrch=false;
@@ -356,7 +356,7 @@ const cap1=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const thd=cal=>`<div class="thd"><h2>${cal?_t('Calendar|tasks'):_t('Tasks')}</h2>${cal?'':`<button class="ib" data-a="qsh" aria-expanded="${!!(qSrch||FQ.s||fOn())}" aria-label="${_t('Search tasks')}">${I('search')}</button>`}<div class="vsw" role="group" aria-label="${_t('View|tasks')}">${[['list',_t('List'),'list'],['cal',_t('Calendar|tasks'),'cal']].map(([k,n,i])=>`<button type="button" data-a="tab" data-v="${k}" aria-pressed="${(cal?'cal':'list')==k}" aria-label="${n}" title="${n}">${I(i)}</button>`).join('')}</div></div>`;
 const V={
 goal(){const g=S.g.find(g=>g.id==openG),l=steps(g),n=l.filter(isDone).length,b=g.type=='boss';
- return`<div class="top gtop"><button class="ib" data-a="back" aria-label="${_t('Back|return')}" title="${_t('Back|return')}">${I('prev')}</button><div class="gacts">${g.done?'':`<button class="ib hyb" data-a="hoy" data-v="g:${g.id}" aria-pressed="${!!g.hoy}" aria-label="${_t('Mark for today')}" title="${_t('TODAY|tag')}">☀️</button><button class="ib fav" data-a="fav" data-v="g:${g.id}" aria-pressed="${!!g.fav}" aria-label="${g.fav?_t('Favourite'):_t('Add to favourites')}" title="${g.fav?_t('Favourite'):_t('Add to favourites')}">${I('star')}</button>`}<button class="ib" data-a="gedit" data-v="${g.id}" aria-label="${_t('Edit steps')}" title="${_t('Edit steps')}">${I('pen')}</button><button class="ib red" data-a="delgoal" data-v="${g.id}" aria-label="${_t('Delete')}" title="${_t('Delete')}">${I('x')}</button></div></div>${b?arena(g,l,n):`<div class="arena skill">${svgH(level(S.xp))}<h2>${esc(g.t)}</h2><p>${CAT[g.cat]}. ${g.done?_t('Mastered'):`${n} ${_t('of')} ${l.length} ${_t('done')}`}</p><div class="bar"><i style="width:${n/(l.length||1)*100}%"></i></div></div>`}${g.w?`<p class="warn">${esc(g.w)}</p>`:''}${goalTree(g)}${goalRec(g)}`},
+ return`<div class="top gtop"><button class="ib" data-a="back" aria-label="${_t('Back|return')}" title="${_t('Back|return')}">${I('prev')}</button><div class="gacts">${g.done?'':`<button class="ib hyb" data-a="hoy" data-v="g:${g.id}" aria-pressed="${!!g.hoy}" aria-label="${_t('Mark for today')}" title="${_t('TODAY|tag')}">☀️</button><button class="ib fav" data-a="fav" data-v="g:${g.id}" aria-pressed="${!!g.fav}" aria-label="${g.fav?_t('Favourite'):_t('Add to favourites')}" title="${g.fav?_t('Favourite'):_t('Add to favourites')}">${I('star')}</button>`}<button class="ib" data-a="gedit" data-v="${g.id}" aria-label="${_t('Edit steps')}" title="${_t('Edit steps')}">${I('pen')}</button><button class="ib red" data-a="delgoal" data-v="${g.id}" aria-label="${_t('Delete')}" title="${_t('Delete')}">${I('x')}</button></div></div>${b?arena(g,l,n):`<div class="arena skill">${svgH(level(S.xp))}<h2>${esc(g.t)}</h2><p>${CAT[g.cat]}. ${g.done?_t('Mastered'):`${n} ${_t('of')} ${l.length} ${_t('done')}`}</p><div class="bar"><i style="width:${n/(l.length||1)*100}%"></i></div></div>`}${jtChip('g',g)}${jtOf(g)?.m=='all'?jtList(jtOf(g),g):''}${g.w?`<p class="warn">${esc(g.w)}</p>`:''}${goalTree(g)}${goalRec(g)}`},
 map(){const p=sel||S.at,fk=S.pp.filter(x=>x.b==p),gs=goalsAt(p),ts=at(p).filter(q=>!gs.includes(goal(q))),L=lists(p),all=[...ts,...L,...gs],has=t=>all.filter(o=>o.tg?.includes(t.id)),n=[ts.length&&mis(ts.length),gs.length&&gs.length+' '+(gs.length==1?_t('goal|one'):_t('goals|many')),L.length&&lsN(L.length)].filter(Boolean).join(' · ');
  return`<div class="bph"><h2>${esc(P[p].n)}</h2><button class="ib" data-a="bmenu" data-v="${p}" style="margin-left:auto" aria-label="${_t('More options')}">⋯</button><button class="ib cls" data-a="hide" aria-label="${_t('Close')}">${I('x')}</button></div><div class="bpn"><span class="muted">${n||_t('Nothing pending')}${walking&&p!=S.at?' · '+_t('On the way'):''}</span>${visit?'':gwBtn(p)}</div>`
  +(fk.length?`<div class="folk">${fk.map(x=>`<button data-a="who" data-v="${x.id}">${svgP(x)}${esc(x.n)}</button>`).join('')}</div>`:'')
@@ -535,25 +535,29 @@ const qkOn=()=>$('dlg').classList.contains('quick');
 function qkDraw(){const el=$('qk');if(!el||!qkOn())return;const k=kind(),d=$('fd').value,h=$('fh').value,on=k=='main'&&d,rp=k=='daily',st=TGS.f||{tg:[]},tn=st.tg.map(i=>(S.tg||[]).find(t=>t.id==i)).filter(Boolean),fp=$('fp'),
   c=(a,v,t,on,o)=>`<button type="button" data-a="${a}" data-v="${v}" aria-pressed="${!!on}"${o!=null?` aria-expanded="${qkE==v}"`:''}>${t}</button>`,rt=rp?rpTxt({k,n:+$('fn').value||1,rp:rpv(),wd:[...$('wds').querySelectorAll('[aria-pressed=true]')].map(b=>+b.dataset.v),time:$('frt').value}):'';
  el.innerHTML=`<div class="qkr">${c('qkh','','☀️ '+_t('TODAY|tag'),st.hoy)}${c('qke','d','📅 '+(on?dayName(d)+(h?' '+h:''):_t('Date')),on,1)}${c('qke','r','🔁'+(rt?' '+esc(rt[0].toUpperCase()+rt.slice(1)):''),rp,1)}</div>
- <div class="qkr"><label class="qkp"><span>${fp.value[0]=='p'?'👤':'🏠'} ${esc(fp.selectedOptions[0]?.textContent.trim()||'')}</span>${I('next')}<select id="qkp" aria-label="${_t('Place or person')}">${fp.innerHTML}</select></label>${c('qke','t','🏷️ '+(tn.length?tn.map(t=>esc(t.n)).join(', '):_t('Tag')),tn.length,1)}${S.tp?.length?`<button type="button" data-a="tpl">📋 ${_t('Template')}</button>`:''}<button type="button" class="m" data-a="qkm">${_t('More')}${I('next')}</button></div>`;
+ <div class="qkr"><label class="qkp"><span>${fp.value[0]=='p'?'👤':'🏠'} ${esc(fp.selectedOptions[0]?.textContent.trim()||'')}</span>${I('next')}<select id="qkp" aria-label="${_t('Place or person')}">${fp.innerHTML}</select></label>${c('qke','t','🏷️ '+(tn.length?tn.map(t=>esc(t.n)).join(', '):_t('Tag')),tn.length,1)}${linked()&&!JT.off&&FR.f.length?c('jtq','','👥 '+_t('Share'),JT.nx):''}${S.tp?.length?`<button type="button" data-a="tpl">📋 ${_t('Template')}</button>`:''}<button type="button" class="m" data-a="qkm">${_t('More')}${I('next')}</button></div>`;
  $('qkp').value=fp.value;$('dlg').dataset.e=qkE;const x=$('qkx');x.hidden=!(qkE=='d'&&on||qkE=='r'&&rp);x.textContent=qkE=='r'?_t('Do not repeat'):_t('Remove the date')}
 // Choosing something by hand keeps the title as it reads without the day and the time
 const qkMan=()=>{if(auto){const t=$('ft').value;if(t.trim())$('ft').value=parse(t).t}auto=false};
 const qkFull=()=>{$('dlg').classList.remove('quick');$('dlg').dataset.e=qkE=''};
-function openQ(q){edit=q||null;auto=!q;qkE='';$('dlg').dataset.e='';$('dlg').classList.toggle('quick',!q);$('dlg').querySelector('.qkt .ib').innerHTML=I('x');$('dt').textContent=q?_t('Edit task'):_t('New task');$('hint').hidden=!!q;$('del').hidden=!q;$('tpb').hidden=!!q;$('tps').hidden=!q||!!q.g;$('ft').value=q?q.t:'';$('fc').value=q?.how||'';
+function openQ(q){JT.nx=0;edit=q||null;auto=!q;qkE='';$('dlg').dataset.e='';$('dlg').classList.toggle('quick',!q);$('dlg').querySelector('.qkt .ib').innerHTML=I('x');$('dt').textContent=q?_t('Edit task'):_t('New task');$('hint').hidden=!!q;$('del').hidden=!q;$('tpb').hidden=!!q;$('tps').hidden=!q||!!q.g;$('ft').value=q?q.t:'';$('fc').value=q?.how||'';
  fxT=!!q;if(q)$('fx').value=xpOf(q);
  TGS.f=tagSt(q);tagRow($('ftg'),TGS.f,qkDraw);fill(q?{...q,v:val(q)}:{v:hereV(),k:'side',day:'',time:'',items:[]});
- BS.fat=bsOf(q);barUI('fat');$('fab').hidden=!!q?.g;$('flr').checked=!!q?.learn;lrnV();$('dlg').showModal();kbOk()&&$('ft').focus()}
+ BS.fat=bsOf(q);barUI('fat');$('fab').hidden=!!q?.g;$('flr').checked=!!q?.learn;lrnV();jtLine('jtno',$('ft'),q);$('dlg').showModal();kbOk()&&$('ft').focus()}
+// A line under the name of something shared, in its form
+function jtLine(id,el,o){let p=$(id);const t=o?jtNote(o):'';if(!t){p?.remove();return}if(!p){p=document.createElement('p');p.id=id;p.className='jtno';(el.closest('label')||el).after(p)}p.innerHTML=t}
 // A quest that is a step of a challenge takes its attributes from the challenge; repeating quests cannot be learned
 const lrnV=()=>{$('flr').closest('label').hidden=!!edit?.g||kind()=='daily'};
 $('fx').oninput=()=>fxT=true;$('fn').oninput=when;
 $('ft').oninput=e=>{if(auto&&e.target.value.trim())fill({...parse(e.target.value),v:$('fp').value})};
 $('f').onchange=e=>{if(e.target.id=='qkp'){$('fp').value=e.target.value;return qkDraw()}if(e.target.id=='fx'||e.target.id=='fc'||e.target.closest('.bars'))return;lrnV();if(e.target.id!='ft'){if(auto)$('ft').value=parse($('ft').value||' ').t;auto=false}when();fxA();if(kind()=='main'&&!$('fd').value)$('fd').value=plus(0);qkDraw()};
+// The lines of a task keep what they had (done or not and, if it is shared, who did them), also when you only change one
+const keepIt=(L,old)=>{const u=new Set(),r=L.map(t=>{const i=old.find(i=>i.t==t&&!u.has(i));if(i)u.add(i);return[t,i]});return r.map(([t,i],j)=>{if(!i&&old.length==L.length&&!u.has(old[j])){i=old[j];u.add(i)}return i?{...i,t}:{t,d:false}})};
 $('f').onsubmit=e=>{e.preventDefault();const raw=$('ft').value.trim();if(!raw)return;const k=kind(),old=edit?.items||[];
  const rp=k=='daily'?rpv():'n',wd=[...$('wds').querySelectorAll('[aria-pressed=true]')].map(b=>+b.dataset.v),dl=k!='daily'?$('fdl').value:'';
  if(!edit?.g&&!spOk(BS.fat)){qkFull();return spBad('fat')}
- const o={tg:TGS.f.tg,hoy:TGS.f.hoy,t:auto?parse(raw).t:raw,how:$('fc').value.trim(),...(edit?.g?{}:{ats:BS.fat.ats,sp:spOut(BS.fat),learn:k!='daily'&&$('flr').checked?1:0}),...unval($('fp').value),x:num($('fx').value,5,500,30),k,n:k=='daily'?num($('fn').value,1,30,1):1,rp,wd:rp=='w'?(wd.length?wd:[new Date().getDay()]):[],day:k=='main'?$('fd').value:'',time:k=='main'?$('fh').value:k=='daily'?$('frt').value:'',dl,dlt:dl?$('fdlt').value:'',rem:remOf($('frm')),items:lines().map(t=>({t,d:!!old.find(i=>i.t==t)?.d}))};
- const id=edit?.id;$('dlg').close();act(()=>{id?Object.assign(S.q.find(q=>q.id==id),o):(S.q.push({id:uid(),done:'',...o}),setTimeout(()=>dmHit('newq')))},id?_t('Task updated'):(_t('New task at')+' ')+P[o.p].n)};
+ const o={tg:TGS.f.tg,hoy:TGS.f.hoy,t:auto?parse(raw).t:raw,how:$('fc').value.trim(),...(edit?.g?{}:{ats:BS.fat.ats,sp:spOut(BS.fat),learn:k!='daily'&&$('flr').checked?1:0}),...unval($('fp').value),x:num($('fx').value,5,500,30),k,n:k=='daily'?num($('fn').value,1,30,1):1,rp,wd:rp=='w'?(wd.length?wd:[new Date().getDay()]):[],day:k=='main'?$('fd').value:'',time:k=='main'?$('fh').value:k=='daily'?$('frt').value:'',dl,dlt:dl?$('fdlt').value:'',rem:remOf($('frm')),items:keepIt(lines(),old)};
+ const id=edit?.id;$('dlg').close();act(()=>{id?Object.assign(S.q.find(q=>q.id==id),o):(S.q.push({id:uid(),done:'',...o}),setTimeout(()=>dmHit('newq')))},id?_t('Task updated'):(_t('New task at')+' ')+P[o.p].n);if(!id)jtAfter('t',S.q.at(-1)?.id)};
 
 // --- Your own quest templates: saved from a quest, used to fill a new one ---
 const TPF=['t','p','who','k','n','rp','wd','time','dlt','x','ats','sp','learn','rem','how','tg'];
@@ -594,7 +598,7 @@ const badd=()=>{BD.push({id:'a'+uid(),n:'',nm:'',c:freeC()});barsDraw();[...$('b
 $('barf').onsubmit=e=>{e.preventDefault();const nb=BD.map((b,i)=>{const nm=b.nm.trim()||CAT[b.id]||`${_t('Attribute')} ${i+1}`;return{id:b.id,n:nm==CAT[b.id]?'':nm,c:b.c}});$('bard').close();
  act(()=>{S.bars=nb;for(const b of BD.gone)delete S.st[b.id]},_t('Attributes saved'))};
 // D is the editor draft:{t,cat,w,s:[steps],id?,old?}
-function openGoal(t='',g){const s0=g&&steps(g)[0];D={pl:s0?val(s0):hereV(),id:g?.id,w:g?.w||'',s:g?steps(g).map(q=>({id:q.id,t:q.t,how:q.how,p:q.p,who:q.who,x:xpOf(q),day:q.day||'',time:q.time||'',after:q.after||[],ok:isDone(q)})):[]};
+function openGoal(t='',g){JT.nx=0;jtLine('jtng',$('gn'),g);const s0=g&&steps(g)[0];D={pl:s0?val(s0):hereV(),id:g?.id,w:g?.w||'',s:g?steps(g).map(q=>({id:q.id,t:q.t,how:q.how,p:q.p,who:q.who,x:xpOf(q),day:q.day||'',time:q.time||'',after:q.after||[],ok:isDone(q)})):[]};
  D.bo=g?{f:'flat',...boOf(g),man:1}:{s:boRnd(),th:boTh(t),c:'',f:fin(),man:0};$('gbo').classList.add('cl');$('gbe').setAttribute('aria-expanded','false');$('gbe').textContent='✏️ '+_t('Edit look');$('gbe').previousElementSibling.textContent='🎲 '+_t('Another one');boDraw();BS.gat=bsOf(g);barUI('gat');$('glr').checked=!!g?.learn;
  TGS.g=tagSt(g);tagRow($('gtg'),TGS.g);$('gpl').innerHTML=opts(D.pl);$('gt').textContent=g?_t('Edit goal'):_t('New goal');$('gok').textContent=g?_t('Save'):_t('Create goal');$('gen').hidden=!!g;$('gn').value=g?g.t:t;$('gx').value=g?.x??200;
  $('gdl').value=g?.dl||'';$('gdlt').value=g?.dlt||'';$('grms').innerHTML=remUI(g?.rem||[]);say('');if(!g){slots();ideas()}rows();page(1);$('gd').showModal();$('gd').scrollTop=0;if(!g)kbOk()&&$('gn').focus()}
@@ -669,7 +673,7 @@ const load=(tp,t)=>{const d=fromT(tp);put2({...d,t:t||d.t,s:tidy(d.s)},_t('Templ
 function template(){const t=$('gn').value.trim();if(!t){say(_t('First write what you want to achieve.'));kbOk()&&$('gn').focus();return}
  const tp=TPL.find(x=>x.re.test(norm(t)));if(!tp)return say(_t('No template for this one yet. Write your own steps below.'));D.idea=TPL.indexOf(tp);const own=t.replace(/^(quiero|i want to|i’d like to) /i,'');load(tp,own[0].toUpperCase()+own.slice(1));ideas()} // keeps the user's own title
 // Takes back the reward of a challenge that is no longer complete
-function reopen(g){S.xp=Math.max(0,S.xp-g.won);give(g.wa,-1);g.done='';g.won=0;g.wa=null}
+function reopen(g){S.xp=Math.max(0,S.xp-g.won);give(g.wa,-1);g.done='';g.won=0;g.wa=null;delete g.sby}
 $('gf').onsubmit=e=>{e.preventDefault();const t=$('gn').value.trim(),s=D.s.map(x=>({...x,t:x.t.trim()})).filter(x=>x.t);if(!t||!s.length){say(_t('Write the name and at least one step.'));page(1);$('gm').scrollIntoView({block:'center'});return}
  if(!spOk(BS.gat)){page(1);return spBad('gat')}
  if($('g2').hidden){D.s=D.s.filter(x=>x.t.trim());return page(2)}
@@ -677,7 +681,7 @@ $('gf').onsubmit=e=>{e.preventDefault();const t=$('gn').value.trim(),s=D.s.map(x
  act(()=>{if(!id){const ng=Object.assign(addGoal(d),dd);openG=ng.id;tab='list';return}
   const g=S.g.find(g=>g.id==id),old=steps(g);if(g.done&&(JSON.stringify([atsOf(g),g.sp||'eq'])!=JSON.stringify([d.ats,d.sp])||s.some(x=>!x.ok)))reopen(g);Object.assign(g,{t,ats:d.ats,sp:d.sp,learn:d.learn,x:d.x,...dd});
   const l=s.map((x,i)=>{const q=old.find(q=>q.id==x.id)||stepQ(x,id);return Object.assign(q,{t:x.t,p:x.p,who:x.who||'',x:x.x,after:x.after,fin:i==s.length-1,k:x.day?'main':'side',day:x.day||'',time:x.day&&x.time||''})});
-  S.q=S.q.filter(q=>q.g!=id).concat(l);settle(g)},id?_t('Goal updated'):_t('A goal appears'));$('panel').scrollTop=0};
+  S.q=S.q.filter(q=>q.g!=id).concat(l);settle(g)},id?_t('Goal updated'):_t('A goal appears'));$('panel').scrollTop=0;if(!id)jtAfter('g',openG)};
 
 // --- Mini quests: an easier step right before another one ---
 function halve(t){const m=t.match(/\d+/);if(!m||+m[0]<2)return(_t('Spend 5 minutes on:')+' ')+t[0].toLowerCase()+t.slice(1);const n=Math.ceil(m[0]/2),s=t.replace(m[0],n);return n>1?s:s.replace(/(\b1 )(.*)$/,(x,a,b)=>a+(ES?b.replace(/([aeo])s\b/g,'$1'):b.replace(/^(\S+?)s\b/,'$1')))}
@@ -807,7 +811,7 @@ function setPlace(s){placing=s;$('mv').hidden=s==null;$('tbar').hidden=s!=null;$
 function setMove(id){moving=id;$('mvok').hidden=true;$('mv').hidden=!id;$('tbar').hidden=!!id;document.body.classList.toggle('moving',!!id);if(id)$('mvt').textContent=(_t('Tap a plot to place')+' ')+P[id].n+_t(', or a building to swap them.')}
 function moveTo(s){const id=moving,o=on(s),from=S.b[id].s;setMove(null);if(s==from)return;act(()=>{if(o)S.b[o].s=from;S.b[id].s=s},_t('Building moved'))}
 function node(id){const q=S.q.find(q=>q.id==id),d=isDone(q),lk=locked(q);$('nt').textContent=q.t;
- $('nb').innerHTML=`<button type="button" class="shut" data-a="close" aria-label="${_t('Close')}">${I('x')}</button><p style="margin:10px 0">${esc(q.how||'')}</p><p class="muted">${esc(whoOf(q)?.n||P[q.p].n)}, +${xpOf(q)} XP${lk?(_t('. Locked: first complete')+' ')+q.after.map(i=>S.q.find(x=>x.id==i)).filter(x=>x&&!isDone(x)).map(x=>'«'+esc(x.t)+'»').join((' '+_t('and')+' ')):''}</p>${d||!q.g||steps(goal(q)).length>=MAXS?'':`<h3>${_t('Too big?')}</h3><p class="muted">${_t('Add an easier mini task before it.')}</p><form class="mini" data-mini="${id}"><div class="sr"><input id="mt" maxlength="90" required autocomplete="off" aria-label="${_t('Mini task')}" placeholder="${_t('Something smaller')}"><span class="xpi"><input id="mx" type="number" inputmode="numeric" min="5" max="500" aria-label="${_t('Experience')}" value="${Math.max(5,Math.round(xpOf(q)/10)*5)}"></span></div><p class="muted" id="mm" role="status"></p><div class="row" style="margin:0"><button type="button" class="alt" id="mp" data-a="mprop" data-v="${id}">${_t('Make it smaller')}</button><button class="go">${_t('Add')}</button></div></form>`}<div class="row nact">${d?`<button class="alt" data-a="ndone" data-v="${id}">${_t('Reopen')}</button>`:lk?`<button class="go" data-a="nmany" data-v="${id}">${_t('Completed|one')}<small>${_t('and the {n} steps before').replace('{n}',before(q).length)}</small></button>`:`<button class="go" data-a="ndone" data-v="${id}">${_t('Completed|one')}</button>`}${d||lk?'':`<button class="alt" data-a="nmap" data-v="${q.p}">${_t('See on the map')}</button>`}<button class="alt" data-a="nedit" data-v="${id}">${_t('Edit')}</button></div>`;$('nd').showModal()}
+ $('nb').innerHTML=`<button type="button" class="shut" data-a="close" aria-label="${_t('Close')}">${I('x')}</button><p style="margin:10px 0">${esc(q.how||'')}</p><p class="muted">${d&&q.sby&&jtOf(q)?_t('Done by')+' '+esc(jtN(q.sby,jtOf(q)))+' · ':''}${esc(whoOf(q)?.n||P[q.p].n)}, +${xpOf(q)} XP${lk?(_t('. Locked: first complete')+' ')+q.after.map(i=>S.q.find(x=>x.id==i)).filter(x=>x&&!isDone(x)).map(x=>'«'+esc(x.t)+'»').join((' '+_t('and')+' ')):''}</p>${d||!q.g||steps(goal(q)).length>=MAXS?'':`<h3>${_t('Too big?')}</h3><p class="muted">${_t('Add an easier mini task before it.')}</p><form class="mini" data-mini="${id}"><div class="sr"><input id="mt" maxlength="90" required autocomplete="off" aria-label="${_t('Mini task')}" placeholder="${_t('Something smaller')}"><span class="xpi"><input id="mx" type="number" inputmode="numeric" min="5" max="500" aria-label="${_t('Experience')}" value="${Math.max(5,Math.round(xpOf(q)/10)*5)}"></span></div><p class="muted" id="mm" role="status"></p><div class="row" style="margin:0"><button type="button" class="alt" id="mp" data-a="mprop" data-v="${id}">${_t('Make it smaller')}</button><button class="go">${_t('Add')}</button></div></form>`}<div class="row nact">${d?`<button class="alt" data-a="ndone" data-v="${id}">${_t('Reopen')}</button>`:lk?`<button class="go" data-a="nmany" data-v="${id}">${_t('Completed|one')}<small>${_t('and the {n} steps before').replace('{n}',before(q).length)}</small></button>`:`<button class="go" data-a="ndone" data-v="${id}">${_t('Completed|one')}</button>`}${d||lk?'':`<button class="alt" data-a="nmap" data-v="${q.p}">${_t('See on the map')}</button>`}<button class="alt" data-a="nedit" data-v="${id}">${_t('Edit')}</button></div>`;$('nd').showModal()}
 
 // --- Backup file: the whole game in one JSON file, to keep it safe or move it to another phone ---
 function bkup(){const b=new Blob([JSON.stringify({app:'questby',v:1,at:new Date().toISOString(),S})],{type:'application/json'}),a=document.createElement('a');
@@ -912,7 +916,7 @@ ndone(v){$('nd').close();A.done(v)},
 fd(){fdOpen()},fdpr(v){S.self.pr=v;save();$('dia1').querySelectorAll('[data-a=fdpr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))},fdpre(v){S.self={...People.PRE[v].o,g:S.self.g||'adult',n:S.self.n,pr:S.self.pr};S.fi??='flat';save();draw();$('dia1').querySelectorAll('[data-a=fdpre]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))},fdi(v){$('d1q').value=v;$('dia1').querySelectorAll('[data-a=fdi]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))},fdskip(){fdEnd('')},fsm(){S.fs.m=S.fs.m?0:1;save();fdCard()},fsgo(v){FS().find(([k])=>k==v)?.[4]()},
  // A locked step done in one go: the steps it waits for are done first, in order
  nmany(v){$('nd').close();for(const id of before(S.q.find(q=>q.id==v)))A.done(id);A.done(v)},nmap(v){$('nd').close();openG=null;v==S.at?A.tab('map'):A.pick(v)},nedit(v){$('nd').close();A.edit(v)},
-delgoal(v){act(()=>{S.g=S.g.filter(g=>g.id!=v);S.q=S.q.filter(q=>q.g!=v);openG=null},_t('Goal deleted'))},
+delgoal(v){const m=jtBye(S.g.find(g=>g.id==v),_t('Goal deleted'));act(()=>{S.g=S.g.filter(g=>g.id!=v);S.q=S.q.filter(q=>q.g!=v);openG=null},m)},
 tab(v){hset=false;if(deco)setDeco(false);openG=openP=null;if(moving)setMove(null);if(placing!=null)setPlace(null);if(v=='map'){shown=false;if(!walking)sel=null}tab=v;draw();$('panel').scrollTop=0;if(v=='map')look(P[S.at].x,P[S.at].y)},
 pick(v){if(placing!=null)return;if(moving)return moveTo(P[v].s);if(walking){nextSel=v;return}openG=openP=null;tab='map';shown=true;sel=v==S.at?null:v;draw();$('panel').scrollTop=0;look(P[v].x,P[v].y,true);if(sel)walk()},
 zin(){zoom(kNow()*1.35)},zout(){zoom(kNow()/1.35)},deco(){if(walking)return;if(moving)setMove(null);if(placing!=null)setPlace(null);tab='map';setDeco(!deco)},ddone(){setDeco(false)},dundo(){if(!undo.length)return;S.map=undo.pop();save();repaint();palDraw()},pgrp(v){pg=v;palDraw()},brush(v){brush=v;palDraw()},
@@ -929,11 +933,11 @@ edit(v){openQ(S.q.find(q=>q.id==v))},
 // Postpone: dated quests and deadlines move to tomorrow, keeping their time
 tmrw(v){const q=S.q.find(q=>q.id==v);act(()=>{if(q.k=='side'&&!q.dl)q.k='main';if(q.k=='main')q.day=plus(1);if(q.dl)q.dl=plus(1);q.hoy=0},_t('Moved to tomorrow'))},
 oday(v){const q=S.q.find(q=>q.id==v);openQ(q);if(q.k=='side'){$('km').checked=true;when()}const f=$('fd');if(!f.value)f.value=plus(0);f?.focus();try{f?.showPicker()}catch{}},day(v){day=v;draw()},
-del(){const id=edit.id;$('dlg').close();act(()=>{const g=goal(S.q.find(q=>q.id==id));S.q=S.q.filter(q=>q.id!=id);settle(g)},_t('Task deleted'))},
-rcx(){rcHide()},rcgw(v){rcHide();growOpen(v)},grow(v){growOpen(v)},rcmem(v){rcHide();recAsk('q',v)},medgo(){rcHide();medGo()},lvx(){$('lvu').close()},undo(){rcHide();if(prev){S=JSON.parse(prev);prev=null;fix();if(!P[S.at])S.at='house';save();draw();if($('shp').open)shopDraw(1)}tstE.hidden=true},
-done(v){const q=S.q.find(q=>q.id==v),d=isDone(q),x=xpOf(q),gw0=gwOf(q.p),l0=level(S.xp),l1=level(S.xp+x);
- if(d)act(()=>{const dd=q.done,dl=S.dh?.[dd]||[],di=dl.map(e=>e.t).lastIndexOf(q.t);if(di>=0)dl.splice(di,1);q.done='';const g=goal(q);if(g?.done)reopen(g);const m=q.won||x;S.xp=Math.max(0,S.xp-m);give(q.wa,-1);q.wa=null;uncoin(q.co,dd);q.co=0;S.cnt[q.p]=Math.max(0,(S.cnt[q.p]||0)-1)},_t('Task reopened'));
- else act(()=>{q.done=plus(0);q.won=x;q.wa=awardOf(q,x);{const w=whoOf(q);if(w?.lk&&w.lks=='ok')(S.wt??={})[w.lk]=(S.wt[w.lk]||0)+1}S.xp+=x;give(q.wa);q.co=coin(CO.dif[dif(q)]+(l1-l0)*CO.lvl,1);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));(S.dh??={})[plus(0)]=[...(S.dh[plus(0)]||[]),{t:q.t,x,a:q.wa||undefined}];if(q.k=='daily')q.items.forEach(i=>i.d=false);settle(goal(q))},'',nw=>{const l=level(S.xp),up=l>l0,c=up?Math.min(q.co||0,(l1-l0)*CO.lvl):0,g=$('win').open;
+del(){const id=edit.id;$('dlg').close();act(()=>{const g=goal(S.q.find(q=>q.id==id));S.q=S.q.filter(q=>q.id!=id);settle(g)},jtBye(edit,_t('Task deleted')))},
+rcx(){rcHide()},rcgw(v){rcHide();growOpen(v)},grow(v){growOpen(v)},rcmem(v){rcHide();recAsk('q',v)},medgo(){rcHide();medGo()},lvx(){$('lvu').close()},undo(){rcHide();if(prev){const{jt,jtx}=S;S=JSON.parse(prev);prev=null;Object.assign(S,{jt,jtx});fix();if(!P[S.at])S.at='house';save();draw();if($('shp').open)shopDraw(1)}tstE.hidden=true},
+done(v){const q=S.q.find(q=>q.id==v),d=isDone(q),x=xpOf(q),jl=d&&q.sby&&jtOf(q);if(jl)return toast(_t('{n} did it, so only they can reopen it.').replace('{n}',jtN(q.sby,jl)));const gw0=gwOf(q.p),l0=level(S.xp),l1=level(S.xp+x);
+ if(d)act(()=>{const dd=q.done,dl=S.dh?.[dd]||[],di=dl.map(e=>e.t).lastIndexOf(q.t);if(di>=0)dl.splice(di,1);q.done='';const g=goal(q);if(g?.done)reopen(g);const m=q.sby?0:q.won||x;S.xp=Math.max(0,S.xp-m);give(q.wa,-1);q.wa=null;uncoin(q.co,dd);q.co=0;if(!q.sby)S.cnt[q.p]=Math.max(0,(S.cnt[q.p]||0)-1);delete q.sby},_t('Task reopened'));
+ else act(()=>{delete q.sby;q.done=plus(0);q.won=x;q.wa=awardOf(q,x);{const w=whoOf(q);if(w?.lk&&w.lks=='ok')(S.wt??={})[w.lk]=(S.wt[w.lk]||0)+1}S.xp+=x;give(q.wa);q.co=coin(CO.dif[dif(q)]+(l1-l0)*CO.lvl,1);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));(S.dh??={})[plus(0)]=[...(S.dh[plus(0)]||[]),{t:q.t,x,a:q.wa||undefined}];if(q.k=='daily')q.items.forEach(i=>{i.d=false;delete i.by});settle(goal(q))},'',nw=>{const l=level(S.xp),up=l>l0,c=up?Math.min(q.co||0,(l1-l0)*CO.lvl):0,g=$('win').open;
   afterWin(async f=>{if(up)await lvUp(l0,nw,c);if(g){const n=P[q.p]?gwOf(q.p):0;if(n>gw0)flash(`${GW[n-1][0]} ${GW[n-1][1]} · ${P[q.p].n}`,()=>growOpen(q.p));return f()}doneCard(q,{c:(q.co||0)-c,nw:up?nw.slice(1):nw,up,gw:P[q.p]&&gwOf(q.p)>gw0?gwOf(q.p):0})})})},
 zero(){act(()=>{S={at:'house',xp:0,log:[],cnt:{},q:[],g:[],tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av,em:S.em};openG=null},_t('New game'));sel=null;draw()},demo(){act(()=>{S={...seed(),tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av};openG=null},_t('Sample loaded'));sel=null;draw()}};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('menu').hidden){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false);$('mk').focus()}});document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?.id!='mk'&&!(e.target.closest('#menu .sh')&&!e.target.closest('button'))){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false)}if(b)A[b.dataset.a](b.dataset.v,b)});
@@ -954,7 +958,7 @@ async function linkCloud(){const u=me1();let d;try{d=await Cloud.load()}catch{re
  cloudD=d;const lv=j=>{try{return level(JSON.parse(j).xp)}catch{return 1}};
  acDraw(`<h2>${_t('You have two games')}</h2><p>${_t('Your account already has a game, and this device has another one. Which one do you want to keep? The other will be replaced.')}</p>
  <div class="kp"><button type="button" class="alt" data-a="kcloud"><b>${_t('The one in my account')}</b><span>${_t('Level')} ${lv(d.save)} · ${new Date(d.t).toLocaleDateString(LOC)}</span></button><button type="button" class="alt" data-a="klocal"><b>${_t('The one on this device')}</b><span>${_t('Level')} ${level(S.xp)}</span></button></div>`,false)}
-let pushT;onSave=()=>{if(linked()){setL(DK,'1');clearTimeout(pushT);pushT=setTimeout(push,2500)}};addEventListener('visibilitychange',()=>{if(document.hidden&&getL(DK))push()});addEventListener('online',()=>{if(getL(DK))push()});
+let pushT;onSave=()=>{if(linked()){setL(DK,'1');clearTimeout(pushT);pushT=setTimeout(push,2500);jtSoon()}};addEventListener('visibilitychange',()=>{if(document.hidden&&getL(DK))push()});addEventListener('online',()=>{if(getL(DK))push()});
 // Messages for what can go wrong when signing in
 const authErr=e=>({off:_t('Accounts are not set up yet.'),'auth/invalid-email':_t('That email doesn’t look right.'),'auth/missing-password':_t('Write your password.'),'auth/invalid-credential':_t('Wrong email or password.'),'auth/wrong-password':_t('Wrong password.'),'auth/user-not-found':_t('There is no account with that email.'),
  'auth/email-already-in-use':_t('There is already an account with that email. Sign in instead.'),'auth/weak-password':_t('The password needs at least 6 characters.'),'auth/too-many-requests':_t('Too many tries. Wait a moment and try again.'),'auth/network-request-failed':_t('No connection. Check your internet and try again.'),
@@ -967,7 +971,7 @@ const svI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const beta=()=>`<div class="beta"><i>${svI(LIC.flask)}</i><span><b>${_t('Questby is being tested')}</b>${_t('We recommend signing in with a new Google account, only for Questby. That way your photos and videos use that account’s space and not yours, and your usual email and Drive stay apart.')}</span></div>`;
 // Notices about photos and videos, and what is not built yet
 const drv=()=>Media.on(),chk=(c,i,t)=>`<li class="${c}"><i>${svI(LIC[i])}</i><span>${t}</span></li>`;
-function xOpen(h){const X=$('xd');X.classList.remove('coll','full','snow');fillD(X,h);if(!X.open){X.tabIndex=-1;X.showModal();X.focus({preventScroll:true})}X.scrollTop=0}
+function xOpen(h){const X=$('xd');X.classList.remove('coll','full','snow');delete X.dataset.v;fillD(X,h);if(!X.open){X.tabIndex=-1;X.showModal();X.focus({preventScroll:true})}X.scrollTop=0}
 const SOON={
  login:[_t('Accounts|soon'),[_t('Set up Firebase: create the project and paste its settings (you do this).'),_t('Turn on Google and email sign-in in Firebase.'),_t('Publish the app on a web address with HTTPS.')]],
  photo:[_t('Photos and videos|soon'),[_t('Take or choose a photo or video from your phone.'),_t('Make photos smaller (about 200 KB) and keep videos to 30 seconds.'),_t('Save them on this phone, or in your Drive if you signed in with Google.'),_t('See them in the diary notebook of each skill, next to your notes and by date.'),_t('Use a photo as the skill’s icon.')]],
@@ -1199,31 +1203,31 @@ A.xok=()=>xSave();
 // Lists: a task with things to tick off, a name, an icon and a building (q.shop marks them). The first ones were only for the supermarket
 const LSIC=['📋','🛒','🧳','🎁','💊','🎒','🧹','📚','🍝','🎬','🔧','🎉'];
 const lists=b=>S.q.filter(q=>q.shop&&!isDone(q)&&(!b||q.p==b)),lsOf=id=>S.q.find(q=>q.id==id&&q.shop),lsI=q=>q.li||'🛒',lsN=n=>n+' '+(n==1?_t('list|one'):_t('lists|many'));
-const lsRow=(q,w)=>{const n=q.items.length,d=q.items.filter(i=>i.d).length;return`<button type="button" class="lsr" data-a="listo" data-v="${q.id}"><i>${lsI(q)}</i><span><b>${esc(q.t)}</b><small>${n?`${d} ${_t('of')} ${n}`:_t('Empty')}${w?' · '+esc(P[q.p].n):''}</small>${n?`<u><s style="width:${d/n*100}%"></s></u>`:''}</span>${q.hoy||q.fav?`<span class="qmk">${q.hoy?'☀️':''}${q.fav?'⭐':''}</span>`:''}${I('next')}</button>`};
+const lsRow=(q,w)=>{const n=q.items.length,d=q.items.filter(i=>i.d).length;return`<button type="button" class="lsr" data-a="listo" data-v="${q.id}"><i>${lsI(q)}</i><span><b>${esc(q.t)}</b><small>${n?`${d} ${_t('of')} ${n}`:_t('Empty')}${w?' · '+esc(P[q.p].n):''}</small>${n?`<u><s style="width:${d/n*100}%"></s></u>`:''}</span>${q.hoy||q.fav||jtOf(q)?`<span class="qmk">${q.hoy?'☀️':''}${q.fav?'⭐':''}${jtOf(q)?jtFs(jtOf(q),2):''}</span>`:''}${I('next')}</button>`};
 let shB=null;
 // What you often write is remembered apart for each kind of list
 const lsFr=q=>{if(S.shf){(S.lf??={})['🛒']={...S.lf['🛒'],...S.shf};delete S.shf}return(S.lf??={})[lsI(q)]??={}};
+const lsUl=q=>{const jl=jtOf(q),it=[...q.items.map((x,j)=>({...x,j}))].sort((a,b)=>a.d-b.d);return it.length?it.map(x=>`<li class="${x.d?'on':''}"><label><input type="checkbox" data-shj="${x.j}" ${x.d?'checked':''}><span>${esc(x.t)}</span></label>${x.d&&x.by&&jl?`<span class="jtb" title="${esc(jtN(x.by,jl))}">${jtF(x.by,jl)}</span>`:''}<button type="button" class="ib" data-a="shdel" data-v="${x.j}" aria-label="${_t('Remove')}">${I('x')}</button></li>`).join(''):`<li class="muted">${_t('The list is empty.')}</li>`};
 function listaOpen(id){const q=lsOf(id);if(!q)return;shB=id;
  const fr=Object.entries(lsFr(q)).filter(([t])=>!q.items.some(i=>i.t.toLowerCase()==t)).sort((a,b)=>b[1]-a[1]).slice(0,10);
- const it=[...q.items.map((x,j)=>({...x,j}))].sort((a,b)=>a.d-b.d);
- xOpen(`<div class="lsh"><h2 class="mkh">${lsI(q)} ${esc(q.t)}</h2><span class="tsi"><button type="button" class="ib hyb" data-a="hoy" data-v="q:${id}" aria-pressed="${!!q.hoy}" aria-label="${_t('Mark for today')}" title="${_t('TODAY|tag')}">☀️</button><button type="button" class="ib" data-a="lsfav" data-v="${id}" aria-pressed="${!!q.fav}" aria-label="${q.fav?_t('Remove from favourites'):_t('Add to favourites')}">${I('star')}</button><button type="button" class="ib" data-a="lsedit" data-v="${id}" aria-label="${_t('Edit list')}" title="${_t('Edit list')}">${I('pen')}</button></span></div><p class="muted" style="margin:0 0 10px">${esc(P[q.p].n)}</p><form class="shf" id="shf"><input id="shi" maxlength="200" autocomplete="off" placeholder="${_t('Several, with commas')}" aria-label="${_t('Add to the list')}"><button class="go">${_t('Add')}</button></form>
+ xOpen(`<div class="lsh"><h2 class="mkh">${lsI(q)} ${esc(q.t)}</h2><span class="tsi"><button type="button" class="ib hyb" data-a="hoy" data-v="q:${id}" aria-pressed="${!!q.hoy}" aria-label="${_t('Mark for today')}" title="${_t('TODAY|tag')}">☀️</button><button type="button" class="ib" data-a="lsfav" data-v="${id}" aria-pressed="${!!q.fav}" aria-label="${q.fav?_t('Remove from favourites'):_t('Add to favourites')}">${I('star')}</button><button type="button" class="ib" data-a="lsedit" data-v="${id}" aria-label="${_t('Edit list')}" title="${_t('Edit list')}">${I('pen')}</button></span></div><p class="muted" style="margin:0 0 10px">${esc(P[q.p].n)}</p>${jtChip('l',q)}<form class="shf" id="shf"><input id="shi" maxlength="200" autocomplete="off" placeholder="${_t('Several, with commas')}" aria-label="${_t('Add to the list')}"><button class="go">${_t('Add')}</button></form>
  ${fr.length?`<p class="muted shm">${_t('You often write')}</p><div class="shc">${fr.map(([t])=>`<button type="button" class="alt sm" data-a="shadd" data-v="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>`:''}
- <ul class="shl">${it.length?it.map(x=>`<li class="${x.d?'on':''}"><label><input type="checkbox" data-shj="${x.j}" ${x.d?'checked':''}><span>${esc(x.t)}</span></label><button type="button" class="ib" data-a="shdel" data-v="${x.j}" aria-label="${_t('Remove')}">${I('x')}</button></li>`).join(''):`<li class="muted">${_t('The list is empty.')}</li>`}</ul>
+ <ul class="shl">${lsUl(q)}</ul>
  <div class="xb">${q.items.length?`<button type="button" class="go" data-a="shdone">✅ ${_t('List done')}</button><button type="button" class="alt" data-a="lsempty">${_t('Empty it')}</button>`:''}<button type="button" class="alt" data-a="shclose">${_t('Close')}</button></div>`);
  $('shf').onsubmit=e=>{e.preventDefault();const v=$('shi').value.trim();if(v){shAdd(v);$('shi')?.focus()}};
- $('xd').querySelector('.shl').onchange=e=>{const j=e.target.dataset.shj;if(j==null)return;lsOf(shB).items[j].d=e.target.checked;save();listaOpen(shB)};
+ $('xd').querySelector('.shl').onchange=e=>{const j=e.target.dataset.shj;if(j==null)return;const i=lsOf(shB).items[j];i.d=e.target.checked;delete i.by;save();listaOpen(shB)};$('xd').dataset.v='l:'+id;
  if(kbOk())setTimeout(()=>$('shi')?.focus(),50)}
 function shAdd(v){const q=lsOf(shB),F=lsFr(q);v.split(/,\s+|,(?!\d)/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!q.items.some(i=>i.t.toLowerCase()==x.toLowerCase()&&!i.d))q.items.push({t:x.slice(0,60),d:false});const k=x.toLowerCase().slice(0,40);F[k]=(F[k]||0)+1});
  const e=Object.entries(F);if(e.length>80)S.lf[lsI(q)]=Object.fromEntries(e.sort((a,b)=>b[1]-a[1]).slice(0,60));save();listaOpen(shB)}
 // Create or edit a list. It starts in the building you are in
-function lsForm(id,b){const q=id&&lsOf(id),p=q?q.p:P[b]?b:unval(hereV()).p||S.at,mk=P[p].m=='market';let ic=q?lsI(q):mk?'🛒':'📋';
- xOpen(`<h2 class="mkh">${q?_t('Edit list'):_t('New list')}</h2><form id="lsf"><label>${_t('Name')}<input id="lsn" required maxlength="60" autocomplete="off" value="${esc(q?q.t:mk?_t('Shopping list'):'')}" placeholder="${_t('For example: Christmas suitcase')}"></label><fieldset class="pl0"><legend>${_t('Icon')}</legend><div class="lsi">${LSIC.map(e=>`<button type="button" data-e="${e}" aria-pressed="${e==ic}">${e}</button>`).join('')}</div></fieldset><label>${_t('Building')}<select id="lsp">${ids.map(i=>`<option value="${i}" ${i==p?'selected':''}>${esc(P[i].n)}</option>`).join('')}</select></label><fieldset class="pl0"><legend>${_t('Tags')}</legend><div id="lstg"></div></fieldset>
+function lsForm(id,b){JT.nx=0;const q=id&&lsOf(id),p=q?q.p:P[b]?b:unval(hereV()).p||S.at,mk=P[p].m=='market';let ic=q?lsI(q):mk?'🛒':'📋';
+ xOpen(`<h2 class="mkh">${q?_t('Edit list'):_t('New list')}</h2>${q&&jtOf(q)?`<p class="jtno">${jtNote(q)}</p>`:''}<form id="lsf"><label>${_t('Name')}<input id="lsn" required maxlength="60" autocomplete="off" value="${esc(q?q.t:mk?_t('Shopping list'):'')}" placeholder="${_t('For example: Christmas suitcase')}"></label><fieldset class="pl0"><legend>${_t('Icon')}</legend><div class="lsi">${LSIC.map(e=>`<button type="button" data-e="${e}" aria-pressed="${e==ic}">${e}</button>`).join('')}</div></fieldset><label>${_t('Building')}<select id="lsp">${ids.map(i=>`<option value="${i}" ${i==p?'selected':''}>${esc(P[i].n)}</option>`).join('')}</select></label><fieldset class="pl0"><legend>${_t('Tags')}</legend><div id="lstg"></div></fieldset>
  <div class="xb"><button class="go">${q?_t('Save'):_t('Create list')}</button>${q?`<button type="button" class="alt red" data-a="lsdel" data-v="${id}">${_t('Delete list')}</button>`:''}<button type="button" class="alt" data-a="${q?'listo':'xclose'}" data-v="${id||''}">${_t('Cancel')}</button></div></form>`);
- const lt=tagSt(q);tagRow($('lstg'),lt);
+ if(q)$('xd').dataset.v='f:'+id;const lt=tagSt(q);tagRow($('lstg'),lt);
  $('lsf').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;ic=b.dataset.e;$('lsf').querySelectorAll('[data-e]').forEach(x=>x.setAttribute('aria-pressed',String(x==b)))};
- $('lsf').onsubmit=e=>{e.preventDefault();const t=$('lsn').value.trim(),p=$('lsp').value;if(!t)return;let n=id;if(q)Object.assign(q,{t,p,li:ic,...lt});else{n=uid();S.q.push({id:n,t,p,li:ic,...lt,k:'side',items:[],done:'',shop:1,day:'',time:''})}save();draw();listaOpen(n)}}
+ $('lsf').onsubmit=e=>{e.preventDefault();const t=$('lsn').value.trim(),p=$('lsp').value;if(!t)return;let n=id;if(q)Object.assign(q,{t,p,li:ic,...lt});else{n=uid();S.q.push({id:n,t,p,li:ic,...lt,k:'side',items:[],done:'',shop:1,day:'',time:''})}save();draw();listaOpen(n);if(!q)jtAfter('l',n)}}
 Object.assign(A,{newlist(v){$('menu').hidden=true;lsForm('',v)},listo(v){listaOpen(v)},lsedit(v){lsForm(v)},
- lsdel(v){$('xd').close();act(()=>S.q=S.q.filter(q=>q.id!=v),_t('List deleted'))},
+ lsdel(v){$('xd').close();const m=jtBye(lsOf(v),_t('List deleted'));act(()=>S.q=S.q.filter(q=>q.id!=v),m)},
  lsempty(){const id=shB;$('xd').close();act(()=>lsOf(id).items=[],_t('List emptied'))},
  shadd(v){shAdd(v)},shdel(j){lsOf(shB).items.splice(+j,1);save();listaOpen(shB)},
  shclose(){$('xd').close();draw()},
@@ -1591,7 +1595,8 @@ const DM={q1:_t('Complete a task'),q3:_t('Complete 3 tasks'),visit:_t('Visit any
 const DMC={each:5,all:15};
 function dmDay(){const t=plus(0);if(S.dm?.d!=t){const l=Object.keys(DM).filter(k=>k!='pet'||S.pet);S.dm={d:t,ids:pickN(l,5,'dm'+t),done:{}}}return S.dm}
 // Short notices at the top, one after another so none is missed. With go, a tap takes you to what it is about
-function flash(t,go){if(flQ.some(x=>x.t==t))return;flQ.push({t,go});if(!flOn)flNext()}
+// nt: how many notices it stands for. When several are waiting, they become one
+function flash(t,go,nt){if(flQ.some(x=>x.t==t))return;flQ.push({t,go,nt});const w=flQ.filter((x,i)=>x.nt&&(i||!flOn));if(w.length>2){flQ=flQ.filter(x=>!w.includes(x));const n=w.reduce((a,x)=>a+x.nt,0);flQ.push({t:'🔔 '+_t('You have {n} new notices').replace('{n}',n),go:goNt,nt:n})}if(!flOn)flNext()}
 function flNext(){clearTimeout(flT);const x=flQ[0];if(!x){flOn=0;return}flOn=1;if($('spl')||['td','lvu','dia1','win','ld','foc'].some(i=>$(i)?.open)||document.hidden){flT=setTimeout(flNext,500);return}
  if(!flE){flE=document.createElement('div');flE.id='dmf';flE.className='dmf';flE.setAttribute('role','status')}noteBox().append(flE);
  flE.innerHTML=x.go?`<button type="button" data-a="flgo">${esc(x.t)} ›</button>`:esc(x.t);void flE.offsetWidth;flE.classList.add('on');flT=setTimeout(flOff,x.go?5000:flQ.length>1?1900:2800)}
@@ -1830,6 +1835,7 @@ function pubOf(){const s=frS(),v=s.vis;v.don??=1;const o={mode:s.mode,allow:s.mo
  if(v.don)o.don=doneLast();
  if(v.bos)o.bos=S.g.filter(g=>g.type=='boss'&&!g.pv).slice(-12).map(g=>({t:g.t,d:g.done||'',o:bossO(g)}));
  if(v.town)o.town={b:Object.fromEntries(Object.entries(S.b).map(([i,{nt,...b}])=>[i,{...b,gw:gwOf(i)}])),map:S.map,be:S.be||null,brg:S.brg||null,pp:S.pp.map(p=>({id:p.id,n:p.n,o:p.o,b:p.b}))};
+ if(JT.ok&&(v.has??=1))o.has=ITEMS.filter(x=>has(x.id)).map(x=>x.id).slice(0,400);
  if(S.wt)o.wt=Object.fromEntries(Object.entries(S.wt).filter(([u])=>FR.f.some(f=>f.u==u)).slice(0,200));
  o.ev=(s.ev||[]).filter(e=>e.k=='with'||v[{boss:'bos',lvl:'lvl',med:'med',str:'str'}[e.k]]).slice(-20);return JSON.parse(JSON.stringify(o))}
 const myLook=()=>JSON.parse(JSON.stringify(S.ws||S.self||People.PRE[0].o));
@@ -1869,22 +1875,25 @@ async function frLoad(quiet){if(!linked())return;if(FR.busy||visit){FR.again=1;r
   if(C.length)N.push(CHE[C[0].k][0]+' '+nick(C[0].from)+' '+CHE[C[0].k][1]+(C.length>1?' (+'+(C.length-1)+')':''));s.cok=[...nC.map(d=>d.id),...(s.cok||[])].slice(0,80);
   for(const f of FR.f){const ev=FR.pub[f.u]?.ev||[],nw=ev.filter(e=>e.at>(s.seen[f.u]||0));if(nw.length&&s.seen[f.u])N.push('👥 '+nick(f.u)+' '+evTxt(nw.at(-1)));s.seen[f.u]=Math.max(s.seen[f.u]||1,...ev.map(e=>e.at))}
   for(const g of FR.grp)grpCheck(g);FR.at=now;save();
-  if(s.notif&&!(tab=='fr'&&fTab()=='nt'&&!document.querySelector('dialog[open]'))){if(N.length>3)flash('🔔 '+_t('You have {n} new notices').replace('{n}',N.length),goNt);else N.forEach(t=>flash(t,goNt))}
+  if(s.notif&&!ntSeen()){N.forEach(t=>flash(t,goNt,1))}
   for(const d of[...old,...ch])F.deleteDoc(d.ref).catch(()=>{})}
  catch(e){FR.err=e.code=='out'?'':_t('Could not reach your friends. Check your connection.')}
  finally{FR.busy=0;frDraw();if(FR.again&&!visit){FR.again=0;setTimeout(()=>frLoad(1),400)}}}
 // Draws what has arrived without touching a form you are filling in
+// The page with the notices is already in front of you
+const ntSeen=()=>tab=='fr'&&fTab()=='nt'&&!document.querySelector('dialog[open]');
+const flNt=()=>{flQ=flQ.filter((x,i)=>!i||x.go!=goNt);if(flQ[0]?.go==goNt){if(flE?.classList.contains('on'))flOff();else flQ.shift()}};
 const frDraw=()=>{const a=document.activeElement,t=!!a&&$('panel').contains(a)&&(a.tagName=='TEXTAREA'||a.tagName=='SELECT'||a.tagName=='INPUT'&&!/checkbox|radio/.test(a.type));if(t)navDraw();else draw()};
 // While the app is open, it hears at once about presents, cheers, requests and changes in what you do together
 let liveU='',liveOff=[],liveT=0;
-async function frLive(){const me=myUid();if(!linked()||liveU==me)return;liveOff.forEach(f=>f());liveOff=[];liveU=me;
+async function frLive(){jtLive();const me=myUid();if(!linked()||liveU==me)return;liveOff.forEach(f=>f());liveOff=[];liveU=me;
  try{const{F,db,uid}=await Cloud.fs(),c=(...p)=>F.collection(db,...p),g=k=>F.query(c('groups'),F.where(k,'array-contains',uid)),bell=()=>{clearTimeout(liveT);liveT=setTimeout(()=>frLoad(1),600)};
   const on=(q,all)=>{let first=1;liveOff.push(F.onSnapshot(q,r=>{if(all?!first&&r.docChanges().length:r.docs.some(d=>!FR.ids.has(d.id)))bell();first=0},()=>{liveU=''}))};
   for(const k of['gifts','cheers','req','links'])on(c(k,uid,'in'));on(c('friends',uid,'list'),1);on(g('mem'),1);on(g('inv'),1)}catch{liveU=''}}
 // --- Notices: presents to open, what is waiting for your answer and what your friends have done, with the newest first ---
 const ntAdd=o=>{const s=frS();s.nt=[{at:Date.now(),...o},...(s.nt||[])].sort((a,b)=>b.at-a.at).slice(0,60)};
 // The number on Friends: only what is for you (what your friends do on their own does not count)
-const ntAsk=()=>FR.gf.length+FR.rin.length+FR.lin.length+FR.gin.length,ntN=()=>S.fr&&linked()?ntAsk()+(S.fr.nt||[]).filter(x=>x.k!='gi'&&x.at>(S.fr.ntAt||0)).length:0;
+const ntAsk=()=>FR.gf.length+FR.rin.length+FR.lin.length+FR.gin.length+jtAsks().length,ntN=()=>S.fr&&linked()?ntAsk()+(S.fr.nt||[]).filter(x=>x.k!='gi'&&x.at>(S.fr.ntAt||0)).length:0;
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4),r=new Intl.RelativeTimeFormat(I18n.lang,{numeric:'auto',style:'short'});return m<1?_t('just now'):m<60?r.format(-m,'minute'):iso(new Date(t))==plus(0)?r.format(-Math.round(m/60),'hour'):new Date(t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})};
 // A wrapped present. Its paper depends on who sends it, so the rarity stays a surprise until it opens
 const GPAP=[['#e2476f','#b52c52','#ffd34d'],['#2f8f9d','#1f6a75','#ffe9c7'],['#6b5bd2','#4b3da6','#ffd34d'],['#d8463a','#a62c22','#fff3e6'],['#1f8a5c','#146342','#ffd34d'],['#e58a1f','#b3650c','#fff3e6']];
@@ -1904,11 +1913,12 @@ function ntRow(x){const w=x.n&&nick(x.u)=='?'?x.n:nick(x.u),b=`<b>${esc(w)}</b> 
   go:()=>['🎁',b+_t('has opened your present:')+' '+itN(x.item),itI(x.item)],gi:()=>['🎁',b+_t('gave you:')+' '+itN(x.item)+(x.m?` <q>${esc(x.m)}</q>`:''),itI(x.item)],
   gs:()=>['🎁',_t('You sent {i} to {n}').replace('{i}',`<b>${itN(x.item)}</b>`).replace('{n}',`<b>${esc(w)}</b>`),`<span class="ntw">${_t('Not opened yet')}</span>`],
   tw:()=>['🎉',`<b>${esc(x.t)}</b>: ${_t('done together!')} +${x.x} XP · +${x.c} 🪙`,''],
+  ...Object.fromEntries(Object.entries(JV).map(([k,[i,v]])=>[k,()=>[i,b+v+` «${esc(x.t)}»`+(k=='se'?'. '+_t('Your copy stays with you.'):''),S.jt?.[x.j]&&k!='sl'?`<button type="button" class="alt sm" data-a="jtsee" data-v="${esc(x.j)}">${_t('See|profile')}</button>`:'']])),
   ev:()=>[EVI[x.e.k]||'👥',b+esc(evTxt(x.e)),cheerOf(x.u).e.includes(x.e.at)?'<span class="cdone">✓</span>':`<button type="button" class="mini" data-a="cheer" data-v="${x.u}:clap:${+x.e.at||0}" aria-label="${_t('Clap')}">👏</button>`]}[x.k]?.();
  return R?`<li class="nti${x.at>FR.ntOld&&x.k!='gs'&&x.k!='gi'?' new':''}">${x.k=='tw'?`<span class="ntf"><span class="fpc nof">🤝</span></span>`:ntFace(x.u,R[0],w)}<p>${R[1]}<small>${ago(x.at)}</small></p>${R[2]}</li>`:''}
 function ntView(){const s=frS();if(!FR.ntV){FR.ntV=1;FR.ntOld=s.ntAt||0}if((s.nt||[]).some(x=>x.at>(s.ntAt||0))){clearTimeout(FR.ntT);FR.ntT=setTimeout(save,600)}s.ntAt=Date.now();
  const yn=(y,n,v,t=_t('Accept'))=>`<button class="go" data-a="${y}" data-v="${v}">${t}</button><button class="alt" data-a="${n}" data-v="${v}">${_t('No')}</button>`;
- const Q=[...FR.rin.map(r=>askRow(`<span class="ntf">${faceS(r.look,r.u)}<em>👋</em></span>`,`<b>${esc(r.n)}</b> ${_t('wants to be your friend')}`,'',yn('facc','fno',r.u)+`<button class="alt" data-a="fblk" data-v="${r.u}">${_t('Block|friend')}</button>`)),
+ const Q=[...jtAsks().map(R=>jtAsk(R,yn)),...FR.rin.map(r=>askRow(`<span class="ntf">${faceS(r.look,r.u)}<em>👋</em></span>`,`<b>${esc(r.n)}</b> ${_t('wants to be your friend')}`,'',yn('facc','fno',r.u)+`<button class="alt" data-a="fblk" data-v="${r.u}">${_t('Block|friend')}</button>`)),
   ...FR.lin.map(l=>askRow(ntFace(l.u,'🏘️',l.n),`<b>${esc(nick(l.u))}</b> ${_t('wants you in their town')}`,`${_t('as')} «${esc(l.pn)}»`,yn('lkyes','lkno',l.u))),
   ...FR.gin.map(g=>askRow(ntFace(g.owner,GK[g.kind][0],g.names?.[g.owner]),`<b>${esc(g.names?.[g.owner]||nick(g.owner))}</b> ${_t('invites you:')} <b>${esc(g.t)}</b>`,GK[g.kind][1],yn('gjoin','gno',g.id,_t('Join'))))];
  const L=[...(s.nt||[]),...(s.sg||[]).filter(g=>!g.ok).map(g=>({k:'gs',u:g.u,n:g.n,item:g.item,at:g.at})),...FR.f.flatMap(f=>(FR.pub[f.u]?.ev||[]).filter(e=>EVI[e.k]).map(e=>({k:'ev',u:f.u,at:Math.min(Date.now(),+e.at||0),e})))].sort((a,b)=>b.at-a.at).slice(0,50),t0=plus(0),wk=plus(-6);
@@ -1978,14 +1988,14 @@ V.fr=()=>{const s=frS(),t=fTab();if(!Cloud.ready)return`<h2>${_t('Friends')}</h2
  if(!linked())return`<h2>${_t('Friends')}</h2><div class="fintro">${sv(People.svg(selfO(1),true))}<p>${_t('Add friends with a code or a link, cheer each other on and do tasks and goals together, like going to the gym 3 times a week.')}</p><p class="muted">${_t('You need an account. Your game stays private: friends only see what you choose in Privacy.')}</p><div class="row"><button class="go" data-a="login">${_t('Sign in or create an account')}</button></div></div>`;
  if(!FR.at&&!FR.busy&&!FR.err)setTimeout(()=>frLoad());if(t!='nt')FR.ntV=0;
  let h=frHead()+(FR.err?`<p class="warn">${FR.err} <button type="button" class="alt sm" data-a="frtry">${_t('Try again')}</button></p>`:'')+(FR.busy&&!FR.at?`<p class="muted">${_t('Loading…')}</p>`:'');
- if(t=='nt')h+=ntView();
+ if(t=='nt'){h+=ntView();setTimeout(()=>{if(ntSeen())flNt()})}
  if(t=='f')h+=(FR.f.length?`<div class="fl">${FR.f.map(fCard).join('')}</div>`:FR.at?emp('👋🌙',_t('No friends yet'),_t('Add someone with their code or send them your link.'),'faddw',_t('Add a friend')):'')+(FR.f.length&&s.mode=='none'?`<p class="tip">${_t('Your profile is hidden: friends only see your name and look.')} <button type="button" class="lnk" data-a="ftab" data-v="priv">${_t('Change it')}</button></p>`:'');
  if(t=='tog'){const live=FR.grp.filter(g=>!grpState(g).lost&&!(g.kind=='boss'&&g.hp<=0)),old=FR.grp.filter(g=>!live.includes(g));
-  h+=(FR.f.length?`<button type="button" class="go wide" data-a="gnew">${I('plus')} ${_t('Start something together')}</button>`:'')+(live.map(g=>grpCard(g,1)).join('')||emp('🤝🌙',_t('Nothing together yet'),FR.f.length?_t('A gym week, moving house, a shared goal… Each one does their part and you all win.'):_t('Add a friend first'),FR.f.length?'':'faddw',_t('Add a friend')))
+  const sh=jtTog();h+=(FR.f.length?`<button type="button" class="go wide" data-a="gnew">${I('plus')} ${JT.off?_t('Start something together'):_t('Share something')}</button>`:'')+sh+(live.length?(sh?`<h3 class="ntd">${_t('Every week')}</h3>`:'')+live.map(g=>grpCard(g,1)).join(''):sh?'':emp('🤝🌙',_t('Nothing together yet'),FR.f.length?_t('The shopping list, moving house, the gym 3 times a week… Each one does their part and you all win.'):_t('Add a friend first'),FR.f.length?'':'faddw',_t('Add a friend')))
   +(old.length?`<h3 class="ntd">${_t('Finished')}</h3>${old.map(g=>grpCard(g,1)).join('')}`:'')
   +(FR.grp.length?`<p class="muted cwk">${_t('This week together:')} ${S.cw?.w==wkKey()?S.cw.x:0}/${COOP.x} XP · ${S.cw?.w==wkKey()?S.cw.c:0}/${COOP.c} 🪙</p>`:'')}
- if(t=='priv'){const v=s.vis;v.don??=1;const TG=[['lvl',_t('Level and attributes')],['don',_t('The last 30 things I finished')],['med',_t('Medals')],['lrn',_t('What I have learned')],['bos',_t('Goals')],['town',_t('My town (they can visit it)')]];
-  h+=`<p class="muted">${_t('Your game is always private. Here you choose the small summary your friends can see. Private tasks and goals never show.')}</p>
+ if(t=='priv'){const v=s.vis;v.don??=1;v.has??=1;const TG=[['lvl',_t('Level and attributes')],['don',_t('The last 30 things I finished')],['med',_t('Medals')],['lrn',_t('What I have learned')],['bos',_t('Goals')],['town',_t('My town (they can visit it)')],['has',_t('What I have in my wardrobe, so they do not give me the same')]];
+  h+=`<p class="muted">${_t('Your game is always private. Here you choose the small summary your friends can see. Private tasks and goals never show.')} ${_t('What you share is only seen by the people you choose.')}</p>
   <div class="fsh"><b>${_t('Who sees my profile')}</b></div><div class="seg3">${[['none',_t('No one')],['all',_t('All my friends')],['some',_t('Only the ones I choose')]].map(([k,n])=>`<button type="button" aria-pressed="${s.mode==k}" data-a="fmode" data-v="${k}">${n}</button>`).join('')}</div>
   ${s.mode=='some'?`<div class="fsel2">${FR.f.map(f=>`<label class="lrc"><input type="checkbox" data-fal="${f.u}" ${s.allow.includes(f.u)?'checked':''}><span><b>${esc(nick(f.u))}</b></span></label>`).join('')||`<p class="muted">${_t('No friends yet.')}</p>`}</div>`:''}
   <div class="fsh"><b>${_t('What they see')}</b></div>${TG.map(([k,n])=>`<label class="lrc"><input type="checkbox" data-fvis="${k}" ${v[k]?'checked':''} ${s.mode=='none'?'disabled':''}><span><b>${n}</b></span></label>`).join('')}
@@ -2004,7 +2014,7 @@ function profOpen(u,p,c){const me=!u;p=p||{};const n=me?selfN():nick(u),lk=me?{l
   ${sec(_t('Recently finished'),(p.don||[]).length?`<ul class="pdon">${p.don.map(x=>`<li><i>${x.k=='g'?'🏆':'✓'}</i>${esc(x.t)}<small>${toD(x.d).toLocaleDateString(LOC,{day:'numeric',month:'short'})}</small></li>`).join('')}</ul>`:'')}
   ${sec(_t('What they have learned'),(p.lrn||[]).length?`<ul class="chl2">${p.lrn.map(l=>`<li>${esc(l.t)}</li>`).join('')}</ul>`:'')}
   ${!me?`<div class="fsh"><b>${_t('Cheer')}</b></div><div class="che big">${cheerBtns(u,Object.entries(CHE))}</div>
-  <div class="row">${p.town?`<button class="alt" data-a="fvisit" data-v="${u}">🏘️ ${_t('Visit their town')}</button>`:''}<button class="alt" data-a="fgift" data-v="${u}">🎁 ${_t('Give a present')}</button><button class="alt" data-a="fnick" data-v="${u}">✏️ ${_t('Nickname')}</button></div>
+  <div class="row">${p.town?`<button class="alt" data-a="fvisit" data-v="${u}">🏘️ ${_t('Visit their town')}</button>`:''}<button class="alt" data-a="fgift" data-v="${u}">🎁 ${_t('Give a present')}</button>${JT.off?'':`<button class="alt" data-a="jtnew" data-v="${u}">👥 ${_t('Share something')}</button>`}<button class="alt" data-a="fnick" data-v="${u}">✏️ ${_t('Nickname')}</button></div>
   <div class="row"><button class="alt" data-a="frm" data-v="${u}">${_t('Remove friend')}</button><button class="alt danger" data-a="fblk" data-v="${u}">${_t('Block|friend')}</button></div>`:''}
   <div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
 // Suggestions, with or without an account: they go to Firestore, where only the person who makes Questby can read them (in the console),
@@ -2026,16 +2036,16 @@ A.myid=()=>{const u=myUid();if(u)navigator.clipboard?.writeText(u).then(()=>toas
 var visit=null;
 function visitGo(u){const t=FR.pub[u]?.town;if(!t?.b)return;$('xd').close();visit={S:JSON.stringify(S),n:nick(u)};const k=Object.keys(t.b);S={...S,b:t.b,map:t.map,be:t.be||S.be,brg:t.brg||S.brg,pp:t.pp||[],q:[],g:[],at:k.includes('house')?'house':k[0]};
  document.body.classList.add('visit');let b=$('vbar');if(!b){b=document.createElement('div');b.id='vbar';b.className='vbar';document.body.append(b)}b.innerHTML=`🏘️ ${_t('Town of')} ${esc(visit.n)} <button class="go" data-a="vback">${_t('Go back home')}</button>`;b.hidden=false;sel=null;A.tab('map');sync();draw();look(P[S.at].x,P[S.at].y)}
-function visitEnd(){if(!visit)return;S=JSON.parse(visit.S);visit=null;document.body.classList.remove('visit');$('vbar').hidden=true;sel=null;sync();draw();look(P[S.at].x,P[S.at].y);A.tab('fr');if(FR.again){FR.again=0;frLoad(1)}}
+function visitEnd(){if(!visit)return;S=JSON.parse(visit.S);visit=null;document.body.classList.remove('visit');$('vbar').hidden=true;sel=null;sync();draw();look(P[S.at].x,P[S.at].y);A.tab('fr');if(FR.again){FR.again=0;frLoad(1)}if(JT.wait)jtSoon(300)}
 // Start something together: what, with whom, and how hard
 function gnewOpen(K='wk'){if(!FR.f.length)return toast(_t('Add a friend first'));
- xOpen(`<h2 class="mkh">${_t('Start something together')}</h2><div class="seg3 wrap">${Object.entries(GK).map(([k,v])=>`<button type="button" aria-pressed="${k==K}" data-a="gkind" data-v="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>
+ xOpen(`<h2 class="mkh">${_t('Start something together')}</h2><div class="seg3 wrap">${Object.entries(GK).filter(([k])=>JT.off||k!='boss').map(([k,v])=>`<button type="button" aria-pressed="${k==K}" data-a="gkind" data-v="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>
   <form id="gform" class="gform"><label>${_t('What')}<input id="gt2" required maxlength="80" autocomplete="off" placeholder="${K=='wk'?_t('Go to the gym'):K=='str'?_t('Exercise every day'):_t('Move house')}"></label>
   ${K=='wk'?`<label>${_t('Times a week, each of you')}<input id="gn2" type="number" min="1" max="14" value="3" inputmode="numeric"></label>`:''}
   ${K.includes('boss')?`<label>${_t('Life (steps to defeat it)')}<input id="gn2" type="number" min="2" max="60" value="${K=='wboss'?6:10}" inputmode="numeric"></label><div class="seg3"><button type="button" aria-pressed="true" data-a="gmode" data-v="coop">${_t('Co-op: everyone hits it')}</button><button type="button" aria-pressed="false" data-a="gmode" data-v="split">${_t('Split: each does a share')}</button></div>${K=='wboss'?`<p class="muted">${_t('Every Monday it comes back with full life, for a new week.')}</p>`:''}`:''}
   ${K=='str'?`<label>${_t('Days')}<input id="gn2" type="number" min="3" max="60" value="7" inputmode="numeric"></label><p class="muted">${_t('Every day each of you marks it. If someone misses a day, the group loses a heart, not everything. Three hearts.')}</p>`:''}
   <fieldset class="pl0"><legend>${_t('How hard is it?')}</legend><div class="dif3">${[[20,_t('Easy')],[40,_t('Normal')],[80,_t('Hard')]].map(([x,n])=>`<button type="button" aria-pressed="${x==40}" data-a="gdif" data-v="${x}">${n}</button>`).join('')}</div></fieldset>
-  <fieldset class="pl0"><legend>${_t('With')}</legend>${FR.f.map(f=>`<label class="lrc"><input type="checkbox" data-gw="${f.u}"><span>${faceS(f?.look,f?.u)}<b>${esc(nick(f.u))}</b></span></label>`).join('')}</fieldset>
+  <fieldset class="pl0"><legend>${_t('With')}</legend>${FR.f.map(f=>`<label class="lrc"><input type="checkbox" data-gw="${f.u}" ${JT.pre.includes(f.u)?'checked':''}><span>${faceS(f?.look,f?.u)}<b>${esc(nick(f.u))}</b></span></label>`).join('')}</fieldset>
   <p class="muted">${_t('Each part you do gives its XP and')} ${COOP.tick} 🪙; ${_t('doing it all together gives')} +${COOP.tx} XP ${_t('and')} +${COOP.tc} 🪙 ${_t('each. Up to')} ${COOP.x} XP ${_t('and')} ${COOP.c} 🪙 ${_t('a week from things together.')}</p>
   <div class="row"><button type="button" class="alt" data-a="xclose">${_t('Cancel')}</button><button class="go">${_t('Invite')}</button></div></form>`);const d=$('xd').dataset;$('xd').classList.add('coll');d.gk=K;d.gx=40;d.gm='coop'}
 async function gnewSave(){const d=$('xd').dataset,K=d.gk,t=$('gt2').value.trim(),n=+($('gn2')?.value||0),w=[...document.querySelectorAll('[data-gw]:checked')].map(i=>i.dataset.gw);
@@ -2054,6 +2064,9 @@ async function frWipe({F,db,uid}){const s=S.fr||{},del=r=>F.deleteDoc(r).catch((
  for(const d of await all(F.collection(db,'blocks',uid,'list')))await del(d.ref);
  for(const k of['mem','inv'])for(const d of await all(F.query(F.collection(db,'groups'),F.where(k,'array-contains',uid)))){const g=d.data();
   if(g.owner==uid)await del(d.ref);else await F.updateDoc(d.ref,k=='mem'?{mem:F.arrayRemove(uid)}:{inv:F.arrayRemove(uid)}).catch(()=>{})}
+ // What is shared: yours ends for everyone, and in the rest your name and your marks go with you. The others keep their copies
+ for(const k of['mem','inv'])for(const d of await all(F.query(F.collection(db,'shared'),F.where(k,'array-contains',uid)))){const g=d.data();
+  if(g.owner==uid)await del(d.ref);else await F.updateDoc(d.ref,k=='mem'?{mem:F.arrayRemove(uid),up:Date.now(),['names.'+uid]:F.deleteField(),['dn.'+uid]:F.deleteField()}:{inv:F.arrayRemove(uid),up:Date.now()}).catch(()=>{})}
  await del(F.doc(db,'pub',uid));await del(F.doc(db,'card',uid))}
 const fq=async f=>{try{return await f(await Cloud.fs())}catch(e){toast(_t('Could not reach your friends. Check your connection.'));throw e}};
 const ask=(t,go,body='',safe)=>xOpen(`<h2 class="mkh">${t}</h2>${body}<div class="row"><button class="alt" data-a="xclose">${_t('Cancel')}</button><button class="go${safe?'':' danger'}" data-a="fok">${_t('Yes')}</button></div>`,okFn=go);let okFn=null,gfK='';
@@ -2065,8 +2078,8 @@ Object.assign(A,{fok(){$('xd').close();okFn?.();okFn=null},ftab(v){frS().tab=v;s
  fshare(v){if(navigator.share)navigator.share({title:'Questby',text:_t('Be my friend in Questby'),url:v}).catch(()=>{});else navigator.clipboard?.writeText(v).then(()=>toast(_t('Link copied')),()=>{})},
  async facc(u){const s=frS();s.known=[...new Set([...(s.known||[]),u])];await fq(async({F,db,uid})=>{const b=F.writeBatch(db);b.set(F.doc(db,'friends',uid,'list',u),{at:Date.now()});b.set(F.doc(db,'friends',u,'list',uid),{at:Date.now()});await b.commit();await F.deleteDoc(F.doc(db,'req',uid,'in',u))});toast(_t('You are now friends'));frLoad()},
  async fno(u){await fq(({F,db,uid})=>F.deleteDoc(F.doc(db,'req',uid,'in',u)));frLoad()},
- fblk(u){ask(_t('Block them? They will not be able to send you requests, and they stop being your friend.'),()=>fq(async({F,db,uid})=>{await F.setDoc(F.doc(db,'blocks',uid,'list',u),{at:Date.now()});for(const r of[F.doc(db,'req',uid,'in',u),F.doc(db,'friends',uid,'list',u),F.doc(db,'friends',u,'list',uid)])await F.deleteDoc(r).catch(()=>{});frLoad()}))},
- frm(u){ask(_t('Remove this friend?'),()=>fq(async({F,db,uid})=>{for(const r of[F.doc(db,'friends',uid,'list',u),F.doc(db,'friends',u,'list',uid)])await F.deleteDoc(r).catch(()=>{});frLoad()}))},
+ fblk(u){ask(_t('Block them? They will not be able to send you requests, and they stop being your friend.'),()=>fq(async({F,db,uid})=>{await F.setDoc(F.doc(db,'blocks',uid,'list',u),{at:Date.now()});for(const r of[F.doc(db,'req',uid,'in',u),F.doc(db,'friends',uid,'list',u),F.doc(db,'friends',u,'list',uid)])await F.deleteDoc(r).catch(()=>{});jtOut(u,1);frLoad()}))},
+ frm(u){ask(_t('Remove this friend?'),()=>fq(async({F,db,uid})=>{for(const r of[F.doc(db,'friends',uid,'list',u),F.doc(db,'friends',u,'list',uid)])await F.deleteDoc(r).catch(()=>{});jtOut(u);frLoad()}))},
  // A friend can be cheered once a day, and once more for each new thing they do (a boss, a medal…)
  async cheer(v){const[u,k,e]=v.split(':'),at=+e||0,c=cheerOf(u);if(!CHE[k]||(at?c.e.includes(at):c.d==plus(0)))return;
   await fq(({F,db,uid})=>F.setDoc(F.doc(db,'cheers',u,'in',uid+'_'+(at?'e'+at:'d'+plus(0))),{from:uid,n:selfN().slice(0,40),k,at:Date.now()}));
@@ -2076,9 +2089,9 @@ Object.assign(A,{fok(){$('xd').close();okFn?.();okFn=null},ftab(v){frS().tab=v;s
  fopen(u){profOpen(u,FR.pub[u],FR.f.find(f=>f.u==u))},fme(){profOpen('',pubOf())},
  fnick(u){xOpen(`<h2 class="mkh">✏️ ${_t('Nickname for')} ${esc(FR.f.find(f=>f.u==u)?.n||'')}</h2><p class="muted" style="text-align:center">${_t('Only you see it.')}</p><form id="nkf" data-u="${u}"><input id="nk" maxlength="30" autocomplete="off" value="${esc(frS().nick[u]||'')}"><div class="row"><button type="button" class="alt" data-a="fopen" data-v="${u}">${_t('Cancel')}</button><button class="go">${_t('Save')}</button></div></form>`);$('nk').focus()},
  fvisit(u){visitGo(u)},vback(){visitEnd()},
- fgift(v){const[u,k]=v.split('|');if(k!=null)gfK=k;const all=ITEMS.filter(x=>buyable(x)&&(!x.s||inSea())),K=[['',_t('All')],['skin',_t('Skins')],['pet',_t('Pets')],['wear',_t('Clothes')],['pa',_t('For pets')],['fx',_t('Trails')],['deco',_t('Decorations')],['bld',_t('Buildings')]],kd=x=>({hat:'wear',cape:'wear'})[x.k]||x.k,l=[...all].filter(x=>!gfK||kd(x)==gfK).sort((a,b)=>fullP(a)-fullP(b)),top=$('xd').querySelector('.gfl')?.scrollLeft||0;
+ fgift(v){const[u,k]=v.split('|');if(k!=null)gfK=k;const all=ITEMS.filter(x=>buyable(x)&&(!x.s||inSea())),K=[['',_t('All')],['skin',_t('Skins')],['pet',_t('Pets')],['wear',_t('Clothes')],['pa',_t('For pets')],['fx',_t('Trails')],['deco',_t('Decorations')],['bld',_t('Buildings')]],kd=x=>({hat:'wear',cape:'wear'})[x.k]||x.k,l=[...all].filter(x=>!gfK||kd(x)==gfK).sort((a,b)=>fullP(a)-fullP(b)),top=$('xd').querySelector('.gfl')?.scrollLeft||0,th=FR.pub[u]?.has||[];l.sort((a,b)=>th.includes(a.id)-th.includes(b.id));
   xOpen(`<h2 class="mkh">🎁 ${_t('A present for')} ${esc(nick(u))}</h2><p class="mkp muted">${_t('You have')} <b>🪙 ${S.co||0}</b></p><div class="ftb gfl">${K.map(([k,n])=>`<button type="button" aria-selected="${k==gfK}" data-a="fgift" data-v="${u}|${k}">${n}</button>`).join('')}</div>
-  <div class="g3">${l.map(x=>`<button type="button" class="tl ${rC(x.t)}${(S.co||0)<fullP(x)?' far':''}" data-a="fgift2" data-v="${u}|${x.id}"><span class="rk">${RAR[x.t]}</span>${artOf(x)}<span class="nm">${esc(nameOf(x))}<i>🪙 ${fullP(x)}</i></span></button>`).join('')}</div><div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);$('xd').classList.add('coll');$('xd').querySelector('.gfl').scrollLeft=top},
+  <div class="g3">${l.map(x=>`<button type="button" class="tl ${rC(x.t)}${(S.co||0)<fullP(x)?' far':''}${th.includes(x.id)?' jth':''}" data-a="fgift2" data-v="${u}|${x.id}"><span class="rk">${th.includes(x.id)?_t('They have it'):RAR[x.t]}</span>${artOf(x)}<span class="nm">${esc(nameOf(x))}<i>🪙 ${fullP(x)}</i></span></button>`).join('')}</div><div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);$('xd').classList.add('coll');$('xd').querySelector('.gfl').scrollLeft=top},
  fgift2(v){const[u,id]=v.split('|'),x=IT[id];if(!x)return;const p=fullP(x),no=p-(S.co||0);xOpen(`<div class="buy ${rC(x.t)}"><span class="rk">${RAR[x.t]}</span>${artOf(x)}</div><h2 class="mkh">${esc(nameOf(x))}</h2>
   ${no>0?`<p class="muted mkp">${_t('It costs')} 🪙 ${p}. ${_t('You need')} ${no} ${_t('more coins')}.</p>`:`<label>${_t('Message (optional)')}<textarea id="gm" rows="2" maxlength="140" placeholder="${_t('Write something to')} ${esc(nick(u))}"></textarea></label><p class="fine">${_t('It arrives wrapped. If they already have it, they get its coins.')}</p>`}
   <div class="row"><button class="alt" data-a="fgift" data-v="${u}">${_t('Back|return')}</button>${no>0?'':`<button class="go" data-a="fgift3" data-v="${v}">${_t('Send')} · 🪙 ${p}</button>`}</div>`)},
@@ -2089,7 +2102,7 @@ Object.assign(A,{fok(){$('xd').close();okFn?.();okFn=null},ftab(v){frS().tab=v;s
   catch{const s=frS();delete s.gp;S.co+=p;save();toast(_t('It could not be sent. Your coins are back.'))}finally{FR.snd=0;draw()}},
  gfopen(id){giftGo(id)},gfuse(id){const x=IT[id];$('xd').close();if(x&&has(id))act(()=>{if(!isOn(x))wWear(wCat(x),x)},_t('You are wearing it:')+' '+nameOf(x))},gfput(id){$('xd').close();A.wtown(id)},frtry(){FR.err='';frLoad()},
  fmode(v){frS().mode=v;save();frPubSoon();draw()},
- gnew(){gnewOpen()},gkind(v){gnewOpen(v)},gdif(v){$('xd').dataset.gx=v;document.querySelectorAll('[data-a=gdif]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))},gmode(v){$('xd').dataset.gm=v;document.querySelectorAll('[data-a=gmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))},
+ gnew(){JT.off?gnewOpen():A.jtnew()},gkind(v){gnewOpen(v)},gdif(v){$('xd').dataset.gx=v;document.querySelectorAll('[data-a=gdif]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))},gmode(v){$('xd').dataset.gm=v;document.querySelectorAll('[data-a=gmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))},
  async gtick(id){await fq(()=>grpTick(id))},
  async gjoin(id){await fq(({F,db,uid})=>F.updateDoc(F.doc(db,'groups',id),{mem:F.arrayUnion(uid),inv:F.arrayRemove(uid),['names.'+uid]:selfN().slice(0,40)}));toast(_t('You joined'));frS().tab='tog';frLoad()},
  async gno(id){await fq(({F,db,uid})=>F.updateDoc(F.doc(db,'groups',id),{inv:F.arrayRemove(uid)}));frLoad()},
@@ -2118,6 +2131,162 @@ function frStart(){if(new URLSearchParams(location.search).get('go')=='nt'){hist
  const g=S.fr?.gp;if(g){delete S.fr.gp;S.co=(S.co||0)+(+g.p||0);save()}frLoad(1);frLive()}
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data=='go:nt'&&linked()&&!visit)goNt()});
 addEventListener('visibilitychange',()=>{if(!document.hidden&&linked()&&Date.now()-FR.at>6e4){frLoad(1);frLive()}});addEventListener('online',()=>{if(linked()){frLoad(1);frLive()}});
+// --- Shared with friends: one task, list or goal that several people keep at the same time. Its document (shared/{id}) has the name,
+// the day, the comment, the steps and who has done what, and share.js joins it with your copy, which is still a normal one. The place,
+// the tags, the attributes, the person, the reminders, the notes and the photos never leave your game.
+// S.jt: {document: {id, k, m, l: your copy, own, mem, inv, names, b: the last version both sides knew}}. S.jtx: the ones being left ---
+const JT={doc:{},inv:[],pend:{},fly:{},bad:{},un:[],u:'',ok:0,off:0,t:0,open:'',nx:0,pre:[]};
+const JK={t:['📝',_t('Task')],l:['📋',_t('List')],g:['🏆',_t('Goal|add')]},JM={one:['🤝',_t('As a team')],all:['👯',_t('Each their own')]},
+ JD={tone:_t('It is enough for one of you to do it. The XP goes to whoever does it.'),tall:_t('Each of you does your own and sees how the others are doing. If you all do it: +20 XP and +5 🪙.'),
+  gone:_t('You share out the steps, and the final prize is for everyone.'),gall:_t('Each of you does all the steps and sees how the others are doing. If you all finish: +120 XP and +40 🪙.')};
+const jtAt=(k,id)=>(k=='g'?S.g:S.q).find(o=>o.id==id),jtObj=l=>jtAt(l.k,l.l),jtId=q=>q.si||q.id,jtOth=l=>l.mem.filter(u=>u!=myUid());
+function jtOf(o){if(!o||!S.jt)return;const g=o.g||o.id;for(const l of Object.values(S.jt))if(l.l==g)return l}
+const jtN=(u,l)=>u==myUid()?_t('You'):nick(u)!='?'?nick(u):l?.names?.[u]||'?';
+const jtF=(u,l)=>{const f=u==myUid()?{look:myLook()}:FR.f.find(f=>f.u==u);return f?faceS(f.look,u):`<span class="fpc nof">${esc([...jtN(u,l)][0]||'?')}</span>`};
+function jtWith(l){const n=[...jtOth(l),...l.inv].map(u=>jtN(u,l));return _t('With')+' '+(n.length<2?n[0]||'…':n.length==2?`${n[0]} ${_t('and')} ${n[1]}`:`${n[0]} ${_t('and {n} more').replace('{n}',n.length-1)}`)}
+// The faces of the others, one over the other. Whoever has not answered yet looks faded
+function jtFs(l,n=3){const o=[...jtOth(l),...l.inv];return o.length?`<span class="jtf" role="img" aria-label="${esc(jtWith(l))}">${o.slice(0,n).map(u=>l.inv.includes(u)?`<i>${jtF(u,l)}</i>`:jtF(u,l)).join('')}${o.length>n?`<b>+${o.length-n}</b>`:''}</span>`:''}
+// The button on a task, a list or a goal: to share it, or who has it
+function jtChip(k,o){const l=jtOf(o);if(l)return`<button type="button" class="jtc on" data-a="jtw" data-v="${k}:${o.id}">${jtFs(l)}<span><b>${esc(jtWith(l))}</b><small>${l.inv.length&&!jtOth(l).length?_t('Waiting for an answer'):JM[l.m][1]}</small></span>${I('next')}</button>`;
+ return Cloud.ready&&!JT.off&&!visit&&!isDone(o)?`<button type="button" class="jtc" data-a="jtw" data-v="${k}:${o.id}">${I('padd')}<span>${_t('Share with a friend')}</span></button>`:''}
+const jtNote=o=>{const l=jtOf(o);return l?`👥 ${esc(jtWith(l))}: ${_t('what you change here changes for everyone.')}`:''};
+const jtBye=(o,m)=>{const l=jtOf(o);return l&&!o.g&&jtOth(l).length?_t('Deleted only from your town: the others keep it.'):m};
+// How each one is doing. Yours comes from your game, which is always up to date
+function jtPg(l,u,o){const me=u==myUid(),d=l.b.dn[u]||{},T=Object.keys(l.b.it),L=l.k=='g'?steps(o):o.items,of=me?L.length:T.length,by=x=>l.k=='g'?isDone(x)&&!x.sby:x.d&&!x.by,
+  n=me?L.filter(by).length:T.filter(i=>d[i]).length,w=me?(o.sby?'':o.done):d._,f=!!w&&(l.k=='g'||isDone({...o,done:w}));return{n,of,f,p:f?1:of?n/of:0,t:f?'✓ '+dayName(w):l.m=='one'?(n?_t('Has done {n}').replace('{n}',n):''):of?`${n} ${_t('of')} ${of}`:_t('Pending')}}
+const jtList=(l,o,own)=>`<ul class="jtl">${l.mem.map(u=>{const p=jtPg(l,u,o);return`<li>${jtF(u,l)}<span><b>${esc(jtN(u,l))}</b>${p.t?`<small${p.f?' class="ok"':''}>${esc(p.t)}</small>`:''}${l.m=='all'&&p.of?`<span class="bar"><i style="width:${p.p*100}%"></i></span>`:''}</span>${own&&u!=myUid()?`<button type="button" class="ib" data-a="jtk" data-v="${u}" aria-label="${_t('Take out')}: ${esc(jtN(u,l))}">${I('x')}</button>`:''}</li>`}).join('')}${l.inv.map(u=>`<li class="w">${jtF(u,l)}<span><b>${esc(jtN(u,l))}</b><small>${_t('Has not answered yet')}</small></span>${own?`<button type="button" class="ib" data-a="jtk" data-v="${u}" aria-label="${_t('Take out')}: ${esc(jtN(u,l))}">${I('x')}</button>`:''}</li>`).join('')}</ul>`;
+// The window: with whom and how, or how it is going once it is shared
+let JW=null;
+function jtWin(k,id){if(!jtAt(k,id))return;JW={k,id,to:new Set(JT.pre),m:'one'};JT.pre=[];jtWd()}
+function jtWd(){const{k,id,to,m}=JW,o=jtAt(k,id),X=$('xd');if(!o)return X.close();const l=jtOf(o),me=myUid(),own=l?.own==me,y=X.open&&X.dataset.v=='w'?X.scrollTop:0,h2=`<h2 class="mkh">${esc(o.t)}</h2>`,
+  bk=k=='g'?`<button type="button" class="alt" data-a="xclose">${_t('Close')}</button>`:`<button type="button" class="alt" data-a="jtback">${_t('Back|return')}</button>`,
+  pick=L=>`<div class="jtg">${L.map(f=>`<button type="button" data-a="jtu" data-v="${f.u}" aria-pressed="${to.has(f.u)}">${faceS(f.look,f.u)}<b>${esc(nick(f.u))}</b></button>`).join('')}</div>`;let h;
+ if(!linked())h=emp('👥',_t('Share with friends'),_t('You need an account so that your friends can see it. Your game stays private.'),'login',_t('Sign in or create an account'))+`<div class="xb">${bk}</div>`;
+ else if(!l&&!FR.f.length&&!FR.at){h=`<p class="jtt">${_t('Share')}</p>${h2}<p class="muted mkp">${FR.err||_t('Loading…')}</p><div class="xb">${bk}</div>`;if(!FR.busy&&!FR.err)frLoad();if(!FR.err)setTimeout(()=>{if(X.open&&X.dataset.v=='w'&&JW?.id==id)jtWd()},700)}
+ else if(!l&&!FR.f.length)h=emp('👋',_t('Add a friend first'),_t('Then you can share tasks, lists and goals with them.'),'jtadd',_t('Add a friend'))+`<div class="xb">${bk}</div>`;
+ else if(!l)h=`<p class="jtt">${_t('Share')}</p>${h2}<h3>${_t('With whom?')}</h3>${pick(FR.f)}${k=='l'?`<div class="jtm jt1"><div><i>🤝</i><span><b>${JM.one[1]}</b><small>${_t('You all add things and tick them off on the same list.')}</small></span></div></div>`:`<h3>${_t('How?')}</h3><div class="jtm">${Object.entries(JM).map(([v,[i,n]])=>`<button type="button" data-a="jtmd" data-v="${v}" aria-pressed="${m==v}"><i>${i}</i><span><b>${n}</b><small>${JD[k+v]}</small></span></button>`).join('')}</div>`}
+  <p class="fine jti">🔒 ${k=='l'?_t('They see the name and what is on the list. Your tags and the building stay with you.'):_t('They see the name, the day, the comment and the steps. Your notes, photos, tags and attributes stay with you.')}</p><div class="xb"><button type="button" class="go" data-a="jtok">${_t('Share')}</button>${bk}</div>`;
+ else{const F=own?FR.f.filter(f=>!l.mem.includes(f.u)&&!l.inv.includes(f.u)):[];h=`<p class="jtt">${JM[l.m].join(' ')}</p>${h2}${own||!l.mem.includes(l.own)?'':`<p class="muted mkp">${_t('Shared by')} ${esc(jtN(l.own,l))}</p>`}${jtList(l,o,own)}
+  ${F.length&&l.mem.length+l.inv.length<7?`<h3>${_t('Add someone else')}</h3>${pick(F)}${to.size?`<div class="xb"><button type="button" class="go" data-a="jtok">${_t('Invite')}</button></div>`:''}`:''}<div class="xb"><button type="button" class="alt red" data-a="jtx">${own?_t('Stop sharing'):_t('Leave it')}</button>${bk}</div>`}
+ xOpen(h);X.dataset.v='w';X.scrollTop=y}
+// Your copy, in the shape of the document
+function jtRaw(l,o){const B=l.b.dn,me=myUid(),at=o.k=='side'&&o.dl;
+ if(l.k=='g'){const s=Share.order(steps(o),'so'),b=boOf(o);return{f:{t:o.t,w:o.w,x:o.x??200,bo:{s:b.s,th:b.th,c:b.c||Bosses.COL[b.th]},learn:o.learn,day:o.dl,time:o.dlt},
+  it:s.map(q=>[jtId(q),{t:q.t,o:q.so,how:q.how,x:xpOf(q),kd:q.k,day:q.day,time:q.time,a:(q.after||[]).map(i=>{const a=s.find(x=>x.id==i);return a&&jtId(a)}).filter(Boolean)},isDone(q)?q.done:'',q.sby||'']),done:o.done||'',by:o.sby||''}}
+ for(const i of o.items)i.id??=uid();Share.order(o.items,'o');
+ return{f:{t:o.t,how:o.how,x:xpOf(o),li:o.shop?lsI(o):'',kd:at?'main':o.k,day:at?o.dl:o.day,time:at?o.dlt:o.time,n:o.n,rp:o.rp,wd:o.wd},it:o.items.map(i=>[i.id,{t:i.t,o:i.o},i.d?B[i.by||me]?.[i.id]||plus(0):'',i.by||'']),done:o.done||'',by:o.sby||'',rep:o.k=='daily'}}
+// Something done by someone else gives you nothing by itself, and taking it back does not take anything from you
+function jtDone(o,a,b,N,t){if(b.d>a.d){o.won=0;o.wa=null;o.co=0;if(b.by)N?.push({k:'sd',u:b.by,t})}else if(!b.d&&o.won&&!a.by){S.xp=Math.max(0,S.xp-o.won);give(o.wa,-1);uncoin(o.co,a.d);o.won=0;o.wa=null;o.co=0}
+ o.done=b.d;if(b.by)o.sby=b.by;else delete o.sby}
+// Two people can say at the same time «this step goes after that one» and the opposite. The step that is first in the list wins
+function jtLoop(s){const at=new Map(s.map((q,i)=>[q.id,i])),K=new Map(s.map(q=>[q.id,[]])),far=(a,b,seen=new Set())=>a==b||!seen.has(a)&&!!seen.add(a)&&K.get(a).some(x=>far(x,b,seen));
+ for(const back of[1,0])for(const q of s)for(const i of q.after||[])if(at.has(i)&&(at.get(i)<at.get(q.id))==!!back&&!far(i,q.id))K.get(q.id).push(i);
+ for(const q of s)if(q.after?.length!=K.get(q.id).length)q.after=K.get(q.id)}
+// Puts in your copy (L) what has changed (n). N gathers the news; without it, it is a new copy and gives nothing
+function jtApply(l,o,L,n,N,p){const me=myUid(),F=n.f,df=k=>!Share.eq(L.f[k],F[k]),mine=(D,i,r)=>Share.mine(l,me,D,i,r),gone=i=>L.it[i]&&!n.it[i],dif=(a,b)=>a.d!=b.d||a.by!=b.by;
+ if(df('t'))o.t=F.t;
+ if(l.k!='g'){if(df('how'))o.how=F.how||'';if(df('x')&&F.x)o.x=F.x;if(df('li')&&LSIC.includes(F.li))o.li=F.li;
+  if(['kd','day','time','n','rp','wd'].some(df))Object.assign(o,{k:F.kd||'side',day:F.day||'',time:F.time||'',n:F.n||1,rp:F.rp||'n',wd:F.wd||[],dl:'',dlt:''});
+  const it=o.items.filter(i=>!gone(i.id));for(const[id,x]of Object.entries(n.it)){let i=it.find(y=>y.id==id);if(!i)it.push(i={id,t:x.t,o:x.o,d:false});else if(!Share.eq(L.it[id],x)){i.t=x.t;i.o=x.o}
+   const a=mine(L.dn,id),b=mine(n.dn,id);if(dif(a,b)||!L.it[id]){i.d=!!b.d;if(b.by)i.by=b.by;else delete i.by}}
+  o.items=it.sort((a,b)=>(a.o||0)-(b.o||0)||(a.id<b.id?-1:1));const r=o.k=='daily',a=mine(L.dn,'_',r),b=mine(n.dn,'_',r);if(dif(a,b))jtDone(o,a,b,N,o.t);return}
+ if(df('w'))o.w=F.w||'';if(df('x')&&F.x)o.x=F.x;if(df('learn'))o.learn=F.learn?1:0;if(df('day')||df('time')){o.dl=F.day||'';o.dlt=F.time||''}
+ if(df('bo')&&F.bo&&Bosses.SHAPES.includes(F.bo.s)&&Bosses.THEMES.includes(F.bo.th))o.bo={...F.bo,f:o.bo?.f||fin()};
+ let s=steps(o);p??=s[0]?.p||'house';s=s.filter(q=>!gone(jtId(q)));const nw=[];
+ for(const[id,x]of Object.entries(n.it)){let q=s.find(q=>jtId(q)==id),is=!!q;if(!q){const free=![...S.q,...S.g].some(y=>y.id==id);q={...Q(x.t,p,'side'),g:o.id,how:'',who:'',after:[],...(free?{id}:{si:id})};s.push(q)}
+  if(!is||!Share.eq(L.it[id],x)){Object.assign(q,{t:x.t,so:x.o,how:x.how||'',x:x.x,k:x.kd||'side',day:x.day||'',time:x.time||'',...(x.kd=='daily'?{n:x.n||1,rp:x.rp||'n',wd:x.wd||[]}:{})});nw.push([q,x])}}
+ for(const[q,x]of nw)q.after=(x.a||[]).map(i=>s.find(y=>jtId(y)==i)?.id).filter(Boolean);
+ for(const q of s){const i=jtId(q);if(!n.it[i])continue;const a=mine(L.dn,i),b=mine(n.dn,i);if(dif(a,b))jtDone(q,a,b,N,q.t+' · '+o.t)}
+ s.sort((a,b)=>(a.so||0)-(b.so||0)||(a.id<b.id?-1:1));s.forEach((q,i)=>q.fin=i==s.length-1);jtLoop(s);S.q=S.q.filter(q=>q.g!=o.id).concat(s);
+ // The goal: when someone else finishes it, or you both finish the last steps apart, everyone wins it
+ const a=mine(L.dn,'_'),b=mine(n.dn,'_'),win=(d,by)=>{o.done=d;if(by)o.sby=by;else delete o.sby;const r=N&&(by||l.m=='one')?coopGive(o.x??200,COOP.tc):{x:0,c:0};o.won=r.x;o.wa=share(r.x,atsOf(o),o.sp);give(o.wa);o.co=r.c;if(r.x||r.c)N.push({k:'tw',t:o.t,x:r.x,c:r.c})};
+ if(b.d&&!o.done)win(b.d,b.by);else if(!b.d&&o.done&&a.d){if(o.sby)uncoin(o.co,'');reopen(o);o.co=0}else if(dif(a,b)){o.done=b.d;if(b.by)o.sby=b.by;else delete o.sby}
+ if(l.m=='one'&&!o.done&&s.length&&s.every(isDone)&&N)win(plus(0),'')}
+// When each one has done their own, there is a bit more for everyone, once (or once each time, if it repeats)
+function jtAll(l,R,o,N){if(l.m!='all'||R.mem.length<2)return;const rep=l.k!='g'&&o.k=='daily',ok=d=>!!d&&(!rep||isDone({...o,done:d}));if(ok(l.pd)||!R.mem.every(u=>ok(R.dn[u]?._)))return;
+ l.pd=plus(0);const r=l.k=='g'?coopGive(COOP.tx,COOP.tc):coopGive(20,5);N.push({k:'tw',t:o.t,x:r.x,c:r.c})}
+// A week after finishing it, it stops being shared and stays as one of your own things
+function jtOld(l,R,o){if(l.k!='g'&&o.k=='daily'||!o.done)return false;if(l.m=='one')return o.done<=plus(-7);const d=R.mem.map(u=>R.dn[u]?._||'');return o.done<=plus(-30)||d.every(Boolean)&&d.every(x=>x<=plus(-7))}
+// While you have its form open, what others change waits, so that saving the form does not take it back
+const jtBusy=(l,o)=>$('dlg').open&&edit&&(edit.id==o.id||edit.g==o.id)||$('gd').open&&D?.id==o.id||$('xd').open&&$('xd').dataset.v=='f:'+o.id;
+const jtSoon=(t=1200)=>{if(!S.jt&&!S.jtx&&!JT.ok)return;clearTimeout(JT.t);JT.t=setTimeout(jtSync,t)};
+function jtSync(){clearTimeout(JT.t);if(!JT.ok||!linked())return;if(visit){JT.wait=1;return}const me=myUid(),T=S.jt??={},t0=JSON.stringify([T,S.jtx]),l0=level(S.xp),N=[];let ch=0,late=0;JT.wait=0;
+ for(const id of Object.keys(S.jtx||{}))if(!JT.fly['x'+id]){if(JT.doc[id])jtGo2(id,S.jtx[id]);else delete S.jtx[id]}
+ for(const[id,R]of Object.entries(JT.doc))if(!T[id]&&!S.jtx?.[id]&&R.mem.includes(me)){jtTake(id,R);ch=1}
+ for(const[id,l]of Object.entries(T)){const R=JT.doc[id],o=jtObj(l),nw=k=>N.push({...k,t:o?.t||'?',l});
+  if(!R&&(JT.pend[id]||l.nw&&Date.now()-l.nw<6e4))continue;
+  if(!R||!R.mem.includes(me)){if(!l.nw&&o&&!o.done&&l.own!=me&&l.mem.includes(me))nw({k:'se',u:l.own});delete T[id];ch=1;continue}
+  delete l.nw;
+  // Your copy is gone: when it can no longer be undone, you leave
+  if(!o){l.gone??=Date.now();if(Date.now()-l.gone>9e3)jtLeave(id);else late=1;continue}
+  delete l.gone;if(jtBusy(l,o)){JT.wait=1;continue}
+  const L=Share.local(l,me,jtRaw(l,o)),{n,up}=Share.merge(l.b,L,R),M=[];if(!Share.same(n,L)){jtApply(l,o,L,n,M);ch=1}
+  if(!o.done||o.k=='daily'){for(const u of R.mem)if(u!=me&&!l.mem.includes(u))nw({k:'sj',u});for(const u of l.mem)if(u!=me&&!R.mem.includes(u))nw({k:'sl',u})}
+  if(l.mem.length!=R.mem.length||l.inv.length!=R.inv.length)ch=1;
+  Object.assign(l,{mem:R.mem,inv:R.inv,names:{...l.names,...R.names},b:{f:R.f,it:R.it,dn:R.dn}});jtAll(l,R,o,M);N.push(...M.map(x=>({...x,l})));
+  if(jtOld(l,R,o)||R.mem.length<2&&!R.inv.length)jtLeave(id);else if(Object.keys(up).length)jtSend(id,up)}
+ if(late)JT.t=setTimeout(jtSync,3e3);
+ if(ch||N.length)noUndo();jtNews(N);if(ch||JSON.stringify([T,S.jtx])!=t0)save();
+ if(ch||N.length){if(level(S.xp)>l0)flash(`⬆️ ${_t('You have reached level')} ${level(S.xp)}`,()=>A.tab('hero'));jtRe()}
+ if(JT.open&&T[JT.open]){const l=T[JT.open];JT.open='';jtSee(l)}}
+// The news: one notice for each thing (the last one), and a short message while the app is open
+function jtNews(N){const s=frS(),F=[];for(const{k,u,t,x,c,l}of N){const n=u?jtN(u,l):'';if(u||k=='tw'){s.nt=(s.nt||[]).filter(y=>!(y.j==l.id&&y.k==k&&y.u==u));ntAdd({k,j:l.id,t:String(t).slice(0,160),...(u?{u,n}:{x,c})})}
+  if(k=='tw'||!ntSeen())F.push([k=='tw'?`🎉 ${t}: ${_t('done together!')} +${x} XP · +${c} 🪙`:JV[k][0]+` ${n} ${JV[k][1]} «${t}»`,l,k])}
+ if(!s.notif)return;F.forEach(([t,l,k])=>flash(t,()=>jtSee(l),k=='tw'?0:1))}
+const JV={sd:['✅',_t('has done')],sj:['🤝',_t('has joined')],sl:['👋',_t('has left')],se:['🔓',_t('has stopped sharing')]};
+// Draws what has arrived: the page, and the sheet you have open, without taking away what you are writing
+function jtRe(){sync();frDraw();const X=$('xd'),[k,id]=(X.open&&X.dataset.v||'').split(':');if(!k)return;const y=X.scrollTop;
+ if(k=='l'&&lsOf(id)&&!lsOf(id).done){if(document.activeElement==$('shi')){X.querySelector('.shl').innerHTML=lsUl(lsOf(id));return}listaOpen(id)}else if(k=='t'&&S.q.some(q=>q.id==id&&!isDone(q)))tskOpen(id);else if(k=='w')jtWd();else if(k!='f')X.close();X.scrollTop=y}
+const jtSee=l=>{const o=jtObj(l);if(!o||visit)return;for(const d of document.querySelectorAll('dialog[open]'))d.close();if(l.k=='g'){A.tab('list');A.goal(o.id)}else{if(tab=='fr'||tab=='shop')A.tab('list');isDone(o)?A.edit(o.id):l.k=='l'?listaOpen(o.id):tskOpen(o.id)}};
+// Something that has been shared with you, or an older copy of your game that did not know it was shared
+function jtTake(id,R){const me=myUid(),l={id,k:R.k,m:R.m,own:R.owner,mem:R.mem,inv:R.inv,names:R.names,l:'',b:{f:{},it:{},dn:{}}},p=ids.find(i=>P[i].m==R.b)||guess(R.f.t).p||'house';
+ let o=(R.k=='g'?S.g:S.q).find(o=>o.jd==id)||R.owner==me&&jtAt(R.k,R.lid);if(!o||jtOf(o)||R.k!='g'&&(R.k=='l')!=!!o.shop||o.g){o=R.k=='g'?{id:uid(),type:'boss',t:R.f.t,ats:[],sp:'eq',learn:0,w:'',x:200,done:'',won:0,c:plus(0)}:{...Q(R.f.t,p,'side'),how:'',...(R.k=='l'?{shop:1,li:LSIC[0]}:{ats:[],sp:'eq',x:R.f.x})};(R.k=='g'?S.g:S.q).push(o)}
+ l.l=o.id;o.jd=id;S.jt[id]=l;const L=Share.local(l,me,jtRaw(l,o)),t=new Set(Object.values(R.it).map(i=>i.t)),n={f:R.f,it:{...R.it},dn:{...R.dn,[me]:{...R.dn[me]}}};
+ for(const[i,x]of Object.entries(L.it))if(!n.it[i]&&!t.has(x.t))n.it[i]=x;for(const[i,d]of Object.entries(L.dn[me]||{}))if(i=='_'||n.it[i])n.dn[me][i]??=d;
+ jtApply(l,o,L,n,null,p);l.b={f:R.f,it:R.it,dn:R.dn}}
+// What the server refuses is not sent again for a minute, so that a mistake cannot go round in circles
+const jtNo=(k,j)=>JT.bad[k]?.j==j&&Date.now()-JT.bad[k].t<6e4;
+async function jtSend(id,up){const j=JSON.stringify(up);if(JT.fly[id]==j||jtNo(id,j))return;JT.fly[id]=j;
+ try{const{F,db}=await Cloud.fs(),a=['up',Date.now()];for(const[p,v]of Object.entries(up))a.push(new F.FieldPath(...p.split('.')),v===Share.DEL?F.deleteField():v);await F.updateDoc(F.doc(db,'shared',id),...a)}catch{JT.bad[id]={j,t:Date.now()}}finally{if(JT.fly[id]==j)delete JT.fly[id]}}
+// Leaving (1) or, for whoever shared it, ending it for everyone (2). Your copy stays with you, and theirs with them
+function jtLeave(id,end){const l=S.jt?.[id];if(!l)return;const o=jtObj(l);if(o)delete o.jd;delete S.jt[id];(S.jtx??={})[id]=end||l.mem.length<2?2:1;jtGo2(id,S.jtx[id])}
+async function jtGo2(id,w){const k='x'+id;if(JT.fly[k]||jtNo(k,w))return;JT.fly[k]=1;try{const{F,db,uid}=await Cloud.fs(),r=F.doc(db,'shared',id);if(w==2)await F.deleteDoc(r);else await F.updateDoc(r,{mem:F.arrayRemove(uid),up:Date.now()});if(S.jtx?.[id]){delete S.jtx[id];save()}}catch{JT.bad[k]={j:w,t:Date.now()}}finally{delete JT.fly[k]}}
+async function jtMake(k,id,m,to){const o=jtAt(k,id),me=myUid();if(!o||jtOf(o))return;if(!navigator.onLine)return toast(_t('You need a connection to share.'));
+ const no=()=>toast(_t('It could not be shared. Check your connection.')),c=await Cloud.fs().catch(()=>{});if(!c)return no();const{F,db}=c,r=F.doc(F.collection(db,'shared')),now=Date.now(),names={[me]:selfN().slice(0,40)},l={id:r.id,k,m:k=='l'?'one':m,l:id,own:me,mem:[me],inv:to,names,nw:now,b:{f:{},it:{},dn:{}}},L=Share.local(l,me,jtRaw(l,o));
+ (S.jt??={})[r.id]=l;o.jd=r.id;noUndo();save();
+ try{await Promise.race([F.setDoc(r,{k,m:l.m,owner:me,mem:[me],inv:to,names,lid:id,b:String(P[k=='g'?steps(o)[0]?.p:o.p]?.m||'').slice(0,40),at:now,up:now,...L}),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),12000))]);return 1}
+ catch{delete S.jt[r.id];(S.jtx??={})[r.id]=2;delete o.jd;save();no()}}
+// While the app is open, it hears at once what the others change. Without the new rules in Firestore, sharing stays off and hidden
+async function jtLive(){const me=myUid();if(!linked()||JT.u==me)return;JT.un.forEach(f=>f());Object.assign(JT,{un:[],u:me,ok:0,doc:{},inv:[],pend:{}});
+ try{const{F,db,uid}=await Cloud.fs(),q=k=>F.query(F.collection(db,'shared'),F.where(k,'array-contains',uid)),bad=e=>{JT.u='';JT.ok=0;if(e?.code=='permission-denied'&&!JT.off){JT.off=1;draw()}};
+  JT.un.push(F.onSnapshot(q('mem'),{includeMetadataChanges:true},r=>{if(r.metadata.fromCache)return;const D={};JT.pend={};
+   for(const d of r.docs){if(!Share.id(d.id))continue;if(d.metadata.hasPendingWrites){JT.pend[d.id]=1;if(JT.doc[d.id])D[d.id]=JT.doc[d.id];continue}const R=Share.read(d.data());if(R)D[d.id]=R}JT.doc=D;JT.ok=1;JT.off=0;jtSync()},bad),
+  F.onSnapshot(q('inv'),r=>{if(r.metadata.fromCache)return;const s=frS();JT.inv=r.docs.map(d=>{const R=Share.id(d.id)&&Share.read(d.data());return R&&{...R,id:d.id}}).filter(R=>R&&!R.mem.includes(uid)).sort((a,b)=>b.at-a.at).slice(0,20);
+   const nw=JT.inv.filter(R=>!(s.jseen||[]).includes(R.id));s.jseen=JT.inv.map(R=>R.id);if(nw.length){save();if(s.notif&&!ntSeen())flash('🤝 '+(nw.length>1?_t('You have {n} new invitations').replace('{n}',nw.length):jtN(nw[0].owner,nw[0])+' '+_t('wants to share with you:')+' '+nw[0].f.t),goNt)}frDraw()},bad))}catch{JT.u=''}}
+const jtAsks=()=>JT.inv.filter(R=>!FR.at||FR.f.some(f=>f.u==R.owner));
+const jtAsk=(R,yn)=>{const n=Object.keys(R.it).length;return askRow(ntFace(R.owner,JK[R.k][0],jtN(R.owner,R)),`<b>${esc(jtN(R.owner,R))}</b> ${_t('wants to share with you:')} <b>${esc(R.f.t)}</b>`,[JK[R.k][1],n?R.k=='g'?`${n} ${n==1?_t('step'):_t('steps')}`:`${n} ${n==1?_t('thing'):_t('things')}`:'',R.k=='l'?'':JM[R.m][1]].filter(Boolean).join(' · '),yn('jty','jtn',R.id))};
+// What you share, in Together
+function jtTog(){const l=Object.values(S.jt||{}).map(l=>[l,jtObj(l)]).filter(([,o])=>o),on=l.filter(([,o])=>!o.done||o.k=='daily');return on.length?`<h3 class="ntd">${_t('Shared')}</h3><div class="jts">${on.map(([,o])=>anyRow(o,1)).join('')}</div>`:''}
+const jtMn=(a,v,i,n,s)=>`<button type="button" class="jtr" data-a="${a}" data-v="${v}"><i>${i}</i><span><b>${n}</b><small>${s}</small></span>${I('next')}</button>`;
+function jtNew(){xOpen(`<h2 class="mkh">${_t('What do you want to share?')}</h2>${jtMn('jtp','t','📝',_t('A task'),_t('Taking out the rubbish, buying the tickets…'))}${jtMn('jtp','l','📋',_t('A list'),_t('Shopping, a suitcase, presents…'))}${jtMn('jtp','g','🏆',_t('A goal'),_t('Moving house, a trip, a race…'))}${jtMn('gkind','wk',...GK.wk,_t('For example, the gym 3 times a week'))}${jtMn('gkind','wboss',...GK.wboss,_t('Something you do between all of you, every week'))}<div class="xb"><button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
+function jtPick(k){const l=(k=='g'?S.g.filter(g=>!g.done):S.q.filter(q=>!q.g&&!isDone(q)&&!!q.shop==(k=='l')).sort(ord)).filter(o=>!jtOf(o)).slice(0,40);
+ xOpen(`<h2 class="mkh">${k=='t'?_t('Which task?'):k=='l'?_t('Which list?'):_t('Which goal?')}</h2><div class="xb"><button type="button" class="go" data-a="jtnw" data-v="${k}">${I('plus')} ${_t('Create a new one')}</button></div>${l.length?`<h3>${_t('One you already have')}</h3>${l.map(o=>jtMn('jtw',k+':'+o.id,k=='l'?lsI(o):JK[k][0],esc(o.t),k=='g'?`${steps(o).length} ${_t('steps')}`:esc([P[o.p]?.n,o.day?dayName(o.day):''].filter(Boolean).join(' · ')))).join('')}`:''}<div class="xb"><button type="button" class="alt" data-a="jtnew">${_t('Back|return')}</button></div>`)}
+// An answer that could not be sent: the question is there again
+const jtBk=R=>{if(!JT.inv.some(x=>x.id==R.id))JT.inv.unshift(R);draw()};
+// Creating something to share: when it is saved, the window to choose with whom opens
+const jtAfter=(k,id)=>{if(!JT.nx)return;JT.nx=0;setTimeout(()=>jtWin(k,id),350)};
+// Someone who stops being your friend leaves what you share, and you leave what they share (or, if you block them, everything with them)
+const jtOut=(u,all)=>{for(const l of Object.values(S.jt||{})){if(l.own==myUid()&&[...l.mem,...l.inv].includes(u))Cloud.fs().then(({F,db})=>F.updateDoc(F.doc(db,'shared',l.id),{mem:F.arrayRemove(u),inv:F.arrayRemove(u),up:Date.now()})).catch(()=>{});else if(l.own==u||all&&l.mem.includes(u))jtLeave(l.id)}save()};
+Object.assign(A,{jtw(v){const i=v.indexOf(':');jtWin(v.slice(0,i),v.slice(i+1))},jtu(u){JW.to.has(u)?JW.to.delete(u):JW.to.add(u);jtWd()},jtmd(m){JW.m=m;jtWd()},jtback(){JW.k=='l'?listaOpen(JW.id):tskOpen(JW.id)},jtadd(){$('xd').close();A.faddw()},
+ async jtok(){const{k,id,to,m}=JW,o=jtAt(k,id),l=jtOf(o),T=[...to].slice(0,6);if(!T.length)return toast(_t('Choose at least one friend'));if(JT.bz)return;JT.bz=1;
+  try{if(l){const inv=[...new Set([...l.inv.filter(u=>FR.f.some(f=>f.u==u)),...T])].slice(0,6);await fq(({F,db})=>F.updateDoc(F.doc(db,'shared',l.id),{inv,up:Date.now()})).then(()=>{l.inv=inv;save()})}else if(!await jtMake(k,id,m,T))return;JW.to.clear();toast(_t('Invitation sent'));draw();if($('xd').open&&$('xd').dataset.v=='w')jtWd()}catch{}finally{JT.bz=0}},
+ jtk(u){const l=jtOf(jtAt(JW.k,JW.id));if(l)ask(_t('Take {n} out?').replace('{n}',esc(jtN(u,l))),()=>fq(({F,db})=>F.updateDoc(F.doc(db,'shared',l.id),{mem:F.arrayRemove(u),inv:F.arrayRemove(u),up:Date.now()})).catch(()=>{}),`<p class="muted mkp">${_t('They keep their copy, but it no longer changes with yours.')}</p>`)},
+ jtx(){const l=jtOf(jtAt(JW.k,JW.id));if(!l)return;const own=l.own==myUid();ask(own?_t('Stop sharing it?'):_t('Leave it?'),()=>{noUndo();jtLeave(l.id,own);save();draw();toast(own?_t('No longer shared. Everyone keeps their copy.'):_t('You have left it. Your copy stays with you.'))},`<p class="muted mkp">${own?_t('Everyone keeps their own copy, and from now on each one goes its own way.'):_t('Your copy stays with you, but it no longer changes with the others.')}</p>`)},
+ async jty(id){const R=JT.inv.find(x=>x.id==id);if(!R)return;JT.inv=JT.inv.filter(x=>x!=R);draw();try{await fq(({F,db,uid})=>F.updateDoc(F.doc(db,'shared',id),{mem:F.arrayUnion(uid),inv:F.arrayRemove(uid),['names.'+uid]:selfN().slice(0,40),up:Date.now()}))}catch{return jtBk(R)}JT.open=id;toast(_t('You now share it'));jtSoon(50)},
+ async jtn(id){const R=JT.inv.find(x=>x.id==id);if(!R)return;JT.inv=JT.inv.filter(x=>x!=R);draw();try{await fq(({F,db,uid})=>F.updateDoc(F.doc(db,'shared',id),{inv:F.arrayRemove(uid),up:Date.now()}))}catch{jtBk(R)}},
+ jtsee(id){const l=S.jt?.[id];if(l)jtSee(l)},jtnew(u){if(!FR.f.length)return toast(_t('Add a friend first'));JT.pre=u?[u]:[];jtNew()},jtp(k){jtPick(k)},jtq(){JT.nx=JT.nx?0:1;qkDraw()},
+ jtnw(k){$('xd').close();const p=JT.pre;k=='t'?openQ():k=='g'?openGoal():lsForm('');JT.nx=1;JT.pre=p;if(k=='t')qkDraw()}});
+document.addEventListener('close',()=>{if(JT.wait)jtSoon(300)},true);
 // Tapping Friends with something new goes straight to Notices
 {const tb=A.tab;A.tab=v=>{if(v=='fr'){FR.ntV=0;if(linked()&&ntN())frS().tab='nt'}tb(v)}}
 
