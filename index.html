@@ -53,7 +53,7 @@
 <div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button type="button" class="alt" id="del" data-a="del">Delete</button><button class="go">Save</button></div>
 </form></dialog>
 <dialog id="gd" aria-labelledby="gt"><form id="gf">
-<h2 id="gt">New challenge</h2><p class="muted gpg" id="gpg"></p>
+<h2 id="gt">New goal</h2><p class="muted gpg" id="gpg"></p>
 <div id="g1">
 <label>What do you want to achieve?<input id="gn" required maxlength="120" autocomplete="off" placeholder="I want to do a backflip"></label>
 <label>Building<select id="gpl"></select></label>
@@ -73,12 +73,12 @@
 <fieldset class="pl0" id="grm"><legend>Remind me</legend><div class="rms" id="grms"></div></fieldset>
 <fieldset class="pl0"><legend>Attributes it raises</legend><div class="bars" id="gat"></div></fieldset>
 <div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button class="go" id="gnx">Next</button></div></div>
-<div id="g2" hidden><p class="muted">Choose the experience of each step. Tap a step to give it a day. Beating the whole challenge gives an extra reward.</p>
+<div id="g2" hidden><p class="muted">Choose the experience of each step. Tap a step to give it a day. Reaching the whole goal gives an extra reward.</p>
 <fieldset class="pl0"><legend>The same for every step</legend><div class="dif"><button type="button" data-a="gall" data-v="20">Easy</button><button type="button" data-a="gall" data-v="40">Normal</button><button type="button" data-a="gall" data-v="80">Hard</button><button type="button" data-a="gall" data-v="150">Epic</button><span class="xpi"><input type="number" id="ga" min="5" max="500" inputmode="numeric" aria-label="Experience for every step"></span></div></fieldset>
 <fieldset class="pl0"><legend>Or step by step</legend><ol id="gxl"></ol></fieldset>
 <label>Reward for finishing<span class="xpi"><input type="number" id="gx" min="0" max="1000" required inputmode="numeric"></span></label>
 <p class="gsum" id="gsum" role="status"></p>
-<div class="top"><button type="button" class="alt" data-a="gprev">Back</button><button class="go" id="gok">Create challenge</button></div></div></form></dialog>
+<div class="top"><button type="button" class="alt" data-a="gprev">Back</button><button class="go" id="gok">Create goal</button></div></div></form></dialog>
 <dialog id="bd" class="ed" aria-labelledby="bt"><form id="bf"><div class="pv gr"><h2 id="bt"></h2><div class="fv" id="zv"></div><button type="button" class="alt" data-a="zr">Random</button></div>
 <label class="nm">Name<input id="bn" required maxlength="30" autocomplete="off" placeholder="For example: Bakery"></label>
 <div class="tb" id="zn" role="group" aria-label="Parts"></div><div class="bdy" id="zb"></div>
@@ -86,7 +86,7 @@
 <dialog id="pd" aria-labelledby="pt"><form id="pf"><h2 id="pt"></h2>
 <div class="two"><label>Name<input id="pn" required maxlength="30" autocomplete="off" placeholder="Their name"></label><label>Who they are<input id="pr" maxlength="30" autocomplete="off" placeholder="Brother, boss..."></label></div>
 <div class="look"><div id="pm"></div><button type="button" class="alt" data-a="plook">Change look</button></div>
-<div class="lbl">Birthday</div><div id="pbdw"></div>
+<div class="lbl">Birthday (the year is optional)</div><div id="pbdw"></div>
 <label>Where they live<select id="pb"></select></label>
 <label id="pfrw" hidden>Their Questby friend<select id="pfr"></select></label>
 <div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button type="button" class="alt" id="pdel" data-a="pdel">Delete</button><button class="go" id="pok"></button></div></form></dialog>
@@ -110,7 +110,7 @@
 <dialog id="xd" class="xsh" aria-label="Notice"></dialog>
 <dialog id="shp" aria-label="Shop"><div class="shw"></div></dialog>
 <dialog id="ward" class="wrd" aria-labelledby="wdt"><div id="wbd"></div></dialog>
-<dialog id="bard" aria-labelledby="bart"><form id="barf"><h2 id="bart">Your attributes</h2><p class="muted">Each one is a bar that goes up with the tasks and challenges you choose. Tap the colour to change it.</p>
+<dialog id="bard" aria-labelledby="bart"><form id="barf"><h2 id="bart">Your attributes</h2><p class="muted">Each one is a bar that goes up with the tasks and goals you choose. Tap the colour to change it.</p>
 <div id="barl"></div><button type="button" class="alt" id="badd" data-a="badd">Add attribute</button><p class="warn" id="bgone" hidden></p>
 <div class="top"><button type="button" class="alt" data-a="close">Cancel</button><button class="go">Save</button></div></form></dialog>
 <dialog id="win"><div id="wb"></div><button class="go" data-a="close">Continue</button></dialog>
