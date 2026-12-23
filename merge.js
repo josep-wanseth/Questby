@@ -46,6 +46,8 @@ function join(b,l,c,newest='l'){nb=b?0:1;nw=newest;const m=cp(three(b||undefined
  // The same task or goal finished on both sides counts once
  if(b)for(const k of['q','g']){const B=by(b,k),C=by(c,k);for(const x of l[k]||[]){const y=C.get(x.id),z=B.get(x.id);if(!y||!x.done||x.done!==y.done||z?.done===x.done)continue;
   const less=(o,i,n)=>{if(n>0&&o&&own(o,i))o[i]=Math.max(0,o[i]-n)};less(m,'xp',Math.min(x.won||0,y.won||0));less(m,'co',Math.min(x.co||0,y.co||0));for(const a in x.wa||{})less(m.st,a,Math.min(x.wa[a]||0,y.wa?.[a]||0));if(k=='q')less(m.cnt,x.p,x.p==y.p?1:0)}}
+ // The stars of the Tió, too
+ if(b&&!b.tc?.s&&l.tc?.s&&c.tc?.s)m.ss=Math.max(0,(m.ss||0)-Math.min(l.tc.s,c.tc.s))
  return tidy(m)}
 // After joining, everything has to have a home: a building, a person or a goal may be gone on the other side
 function tidy(S){const B=S.b;if(!isO(B)||!Object.keys(B).length)return S;const h=own(B,'house')?'house':Object.keys(B)[0],P=new Set((S.pp||[]).map(x=>x.id)),G=new Set((S.g||[]).map(x=>x.id)),Q=new Set((S.q||[]).map(x=>x.id)),T=new Set((S.tg||[]).map(x=>x.id)),used=new Set;

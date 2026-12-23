@@ -182,6 +182,18 @@ function grown(n,x,y,o,night,be,i=0){const{f}=norm(o),l=[],add=(z,s)=>l.push([y+
  if(n>4)add(-7,G(x+66,y-8,.86,O(0,3,27,v('shadow'),7)+O(0,-4,25,v('stone2'),9.5)+O(0,-7,21,v('water'),7)+R(-3,-27,6,20,v('stone'),2)+O(0,-26,12.5,v('stone2'),4.6)+O(0,-28,10,v('water2'),3.3)+ln('M-2-31q-10-9-13 6M2-31q10-9 13 6M0-31v-8',v('water2'),2.2)));
  if(n>0)add(19,flow(x-54,y+15,i,.95)+flow(x+53,y+17,i+1,.95)+flow(x-80,y+1,i+1,.75)+flow(x+82,y+3,i,.75));
  return l}
+// The big tree of the season, as tall as a building: snow on its branches, a string of lights on each layer that glows from sunset, a star and presents at its foot.
+// a: how far from the middle it stands, to leave room for the Tió beside it
+function fir(l,a=0){const nt=l=='night',c=(h,k=.4)=>nt?mx(h,'#10205c',k):l=='dusk'?mx(h,'#ff8a5a',.12):h,g1=c('#43a963'),g2=c('#2f8a52'),g3=c('#226a45'),sn=c('#ffffff',.18),C5=['#ffd34d','#ff5d73','#7db8ff','#ffffff','#ff9a3d'];
+ const lobe=(w,h,n)=>`q${-w/5} ${h} ${-w*.4} 0`.repeat(n),tier=([b,w,h],i)=>{const d=h*.17,top=b-h,A=w*.66,ya=b-h*.34,ym=b+h*.06;
+  return D(`M0 ${top}Q${w*.3} ${b-h*.4} ${w} ${b}${lobe(w,d,5)}Q${-w*.3} ${b-h*.4} 0 ${top}z`,g1)+D(`M0 ${top}Q${w*.3} ${b-h*.4} ${w} ${b}${lobe(w,d,2)}Q${w*.12} ${b-h*.5} 0 ${top}z`,g2)
+   +[0,1,2,3,4].map(j=>D(`M${w-j*w*.4} ${b}q${-w/5} ${d} ${-w*.4} 0q${w/5} ${d-9} ${w*.4} 0z`,sn)).join('')
+   +ln(`M${-A} ${ya}Q0 ${ym} ${A} ${ya}`,c('#ffe9a8',.2),1.8)+[0,1,2,3,4].map(j=>{const t=.06+j*.22,X=-A+2*A*t,Y=ya+2*t*(1-t)*(ym-ya)+3,k=C5[(j+i*2)%5];return(l?O(X,Y,7.5,k,7.5,`opacity="${nt?.3:.18}"`):'')+O(X,Y,3.7,k,4.4)+(l?'':O(X-1.1,Y-1.4,1.1,'#fff',1.3,'opacity=".8"'))}).join('')};
+ const T4=[[-16,60,66],[-53,49,58],[-87,38,50],[-117,27,42]],gift=(x,y,w,h,k,r)=>R(x-w/2,y-h,w,h,c(k,.3),2.5)+R(x,y-h,w/2,h,'#0001',2.5)+R(x-2,y-h,4,h,c(r,.2))+R(x-w/2,y-h*.62,w,3.6,c(r,.2))+D(`M${x} ${y-h}q-10-9-9 0zM${x} ${y-h}q10-9 9 0z`,c(r,.2));
+ const pts=[...Array(10)].map((_,i)=>{const r=i%2?6.4:15,t=-Math.PI/2+i*Math.PI/5;return[(r*Math.cos(t)).toFixed(1),(-161+r*Math.sin(t)).toFixed(1)]}),st=pts.map((p,i)=>(i?'L':'M')+p.join(' ')).join('')+'z';
+ return`<g transform="translate(${a} 0)">`+O(4,6,70,v('shadow'),14)+O(0,3,64,sn,11)+O(-8,1,46,c('#dfeaf6',.22),6)+R(-6,-22,12,18,c('#7a4a2c'),2)+D('M-20-15h40l-5 18q-15 5-30 0z',c('#c23b3f'))+D('M0-15h20l-5 18q-7 2.500-15 2.500z','#0002')+R(-23,-19,46,8,c('#e4565a'),4)
+  +T4.map((t,i)=>(i?O(0,t[0]+5,t[1]*.86,g3,7):'')+tier(t,i)).join('')+(l?O(0,-161,44,'url(#lgp)',44,`opacity="${nt?1:.7}"`):'')+D(st,'#ffd34d','stroke="#ffd34d" stroke-width="3" stroke-linejoin="round"')+D(`M0-176L${pts[1]}L${pts[2]}L${pts[3]}L${pts[4]}L${pts[5]}z`,'#f2b01e')
+  +gift(-47,8,24,20,'#e2476f','#ffd34d')+gift(-28,11,17,14,'#4c8fe0','#ffffff')+(a?'':gift(40,9,22,17,'#7a5bd6','#ffd34d'))+'</g>'}
 // A piece by itself, for the palette
 // How much room each thing takes (left, top, right, bottom), so that alone in the shop it fills its tile
 const IB={X:[-24,-71,24,5],Y:[-24,-57,24,4],Z:[-29,-42,29,2],J:[-22,-33,22,5],K:[-20,-52,27,5],W:[-21,-60,21,5],I:[-24,-59,24,5],B:[-24,-32,24,2],M:[-11,-47,17,2],p:[-14,-44,14,2],F:[-32,-32,32,2],H:[-19,-37,19,2],L:[-24,-32,24,2],A:[-11,-62,12,2],S:[-22,-45,22,2],C:[-27,-52,27,2],O:[-30,-19,30,1],V:[-24,-57,23,2],N:[-13,-70,14,1],U:[-27,-58,27,2]};
@@ -228,4 +240,4 @@ function svg(o,dark,box='260 450 800 533',extra=''){const l=light(o,dark),n=l=='
  const b=SHOW.map(([m,s,c])=>[SL[s][1],`<g transform="translate(${SL[s][0]} ${SL[s][1]-19})scale(.8)">${Buildings.draw({m,e:o.house||'iso',c,w:0,x:'none'},n)}</g>`]);
   const Rd=roads(M,occ,20);
  return`<svg viewBox="${box}" preserveAspectRatio="xMidYMid slice" style="${vars(o,dark)}" aria-hidden="true">${l=='day'?'':`<defs><radialGradient id="${id}">${POOL}</radialGradient></defs>`}${draw(o,clear(M,occ),Rd)}${SHOW.map(s=>pool(...SL[s[1]],l,id)).join('')}${[...things(o,clear(M,occ),n,o.house,Rd),...b].sort((a,c)=>a[0]-c[0]).map(x=>x[1]).join('')}${extra}${tint(l)}</svg>`}
-return{grown,POOL,pool,BRG,span,brIcon,T,C,SR,SZ,fit,CN,RN,W,H,N,SL,door,siteT,siteOf,cor,at,cxy,old2new,PC,GR,fresh,buildable,clear,put,roads,way,draw,things,icon,vars,light,tint,norm,svg,MUN,EST,LUZ}})();
+return{fir,grown,POOL,pool,BRG,span,brIcon,T,C,SR,SZ,fit,CN,RN,W,H,N,SL,door,siteT,siteOf,cor,at,cxy,old2new,PC,GR,fresh,buildable,clear,put,roads,way,draw,things,icon,vars,light,tint,norm,svg,MUN,EST,LUZ}})();

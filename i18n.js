@@ -1,6 +1,26 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"It waits by the big tree, near your home. On the 22nd and 23rd feed it and cover it with its blanket; on the 24th and 25th hit it with the stick: it gives 10 ⭐ for the snow path and, the more you look after it, the better the presents.":"Te espera junto al árbol grande, cerca de tu casa. El 22 y el 23 dale de comer y tápalo con su manta; el 24 y el 25 golpéalo con el bastón: te da 10 ⭐ para el camino de nieve y, cuanto más lo cuides, mejores regalos.",
+"The Tió and its big tree":"El Tió y su gran árbol",
+"They have a corner of their own near your home, and there is more room at the door. The tree opens the snow path, and hitting the Tió gives 10 ⭐. Also, completed lists can go back to pending.":"Tienen su propio rincón cerca de tu casa, y en la puerta hay más sitio. El árbol abre el camino de nieve y golpear al Tió da 10 ⭐. Además, las listas completadas pueden volver a pendientes.",
+
+"The Tió":"El Tió",
+"The five challenges of the day":"Los cinco retos del día",
+"Done today. Tomorrow, five more":"Hechos por hoy. Mañana, otros cinco",
+"Today: {n} of {m}":"Hoy: {n} de {m}",
+"a day":"al día",
+"It has left you its presents":"Ya te ha dejado sus regalos",
+"Hit it on 24 or 25 December":"Golpéalo el 24 o el 25 de diciembre",
+
+"The list is pending again":"La lista vuelve a estar pendiente",
+"thing|one":"cosa",
+"things|many":"cosas",
+"List completed":"Lista completada",
+"Back to pending":"Volver a pendientes",
+"Untick everything":"Desmarcar todo",
+"Everything unticked":"Todo desmarcado",
+
 "Pets and skins, better than ever":"Mascotas y skins, mejor que nunca",
 "All redrawn: your hats show your hair, and you and your pet breathe, blink and waddle as you walk. And there is no limit any more on the coins you can keep.":"Todo redibujado: con los gorros se te ve el pelo, y tú y tu mascota respiráis, parpadeáis y os balanceáis al andar. Y ya no hay límite de monedas en la hucha.",
 
@@ -210,7 +230,7 @@ const ES={
 
 "Progress":"Progreso",
 "History":"Historial",
-"{a} of {b} started. Tap one to see what is next.":"Llevas {a} de {b}. Toca una para ver qué falta.",
+"{a} of {b} started. Tap one to see what is next.":"Llevas {a} de {b}. Pulsa una para ver qué falta.",
 "Not yet":"Aún no",
 "Open the diary":"Abrir el diario",
 "Signed in|state":"Con cuenta",
@@ -249,7 +269,7 @@ const ES={
 "Not now|skip":"Ahora no",
 "What do you have to do today?":"¿Qué tienes que hacer hoy?",
 "Buy bread":"Comprar pan",
-"Or tap one to start:":"O toca una para empezar:",
+"Or tap one to start:":"O pulsa una para empezar:",
 "Put it in my house":"Ponerla en mi casa",
 "Create your first task":"Crea tu primera tarea",
 "Complete it|task":"Complétala",
@@ -379,8 +399,8 @@ const ES={
 "Everything you have":"Todo lo que tienes",
 "Place it":"Colocar",
 "Build it":"Construir",
-"Tap one to put it in your town.":"Toca uno para ponerlo en tu pueblo.",
-"Tap one to build it.":"Toca uno para construirlo.",
+"Tap one to put it in your town.":"Pulsa uno para ponerlo en tu pueblo.",
+"Tap one to build it.":"Pulsa uno para construirlo.",
 "Each style is bought for one pet.":"Cada estilo se compra para una mascota.",
 "It shows on the map while you walk.":"Se ve en el mapa mientras caminas.",
 "The cape goes over your clothes.":"La capa va encima de la ropa.",
@@ -405,7 +425,7 @@ const ES={
 "Mark for today":"Marcar para hoy",
 "Later on":"Más adelante",
 "Next 7 days":"Próximos 7 días",
-"Nothing for today. Tap a task and mark it with ☀️ TODAY.":"Nada para hoy. Toca una tarea y márcala con ☀️ HOY.",
+"Nothing for today. Tap a task and mark it with ☀️ TODAY.":"Nada para hoy. Pulsa una tarea y márcala con ☀️ HOY.",
 "Another day":"Otro día",
 "Task done":"Hecha",
 "If you delete it, what is inside is not lost: it only loses the tag.":"Si la borras, lo de dentro no se pierde: solo se queda sin la etiqueta.",
@@ -420,7 +440,6 @@ const ES={
 "TODAY|tag":"HOY",
 "Look after it by your home and hit it on the 24th. Also: the new Wardrobe in Character, with everything you and your pet wear, how rare it is and outfits you can save. Tags to keep each building tidy, things marked as TODAY, your favourites in Tasks, lists in every building and comments in tasks. News, season and decorating are now in the ☰ button at the top.":"Cuídalo al lado de tu casa y golpéalo el 24. Además: el nuevo Armario en Personaje, con todo lo que lleváis tú y tu mascota, su rareza y conjuntos que puedes guardar. Etiquetas para ordenar cada edificio, cosas marcadas como HOY, tus favoritos en Tareas, listas en todos los edificios y comentarios en las tareas. Novedades, Temporada y Decorar están ahora en el botón ☰ de arriba.",
 "Version 1.0.5: the Tió is here!":"Versión 1.0.5: ¡ha llegado el Tió!",
-"It is next to your home. On the 22nd and 23rd feed it and cover it with its blanket; on the 24th and 25th hit it with the stick. The more you look after it, the better the presents.":"Está al lado de tu casa. El 22 y el 23 dale de comer y tápalo con su manta; el 24 y el 25 golpéalo con el bastón. Cuanto más lo cuides, mejores regalos.",
 "The Tió · 22 to 25 December":"El Tió · del 22 al 25 de diciembre",
 "Great!":"¡Genial!",
 "Your chests are waiting in the shop.":"Tus cofres te esperan en la tienda.",
