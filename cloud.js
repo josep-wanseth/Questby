@@ -43,9 +43,11 @@ return{ready,init,
  // Saves the game only over the one this device already knows (seen: its moment). If another device saved meanwhile, nothing is written and that game comes back.
  // hs: the moments of the last saves, each one made by someone who had seen the one before
  // ok looks at the game that is there: if this one must not take its place, it comes back too
- swap:(d,seen,ok,meta)=>go(()=>F.runTransaction(db,async t=>{const s=await t.get(ref()),o=s.exists()?s.data():null;if(o?.save&&((+o.t||0)!=seen||ok&&!ok(o.save)))return o;
-  const cp=meta&&o?.save?await copies(o,d,meta):null;
-  t.set(ref(),{...d,...(cp?{cp}:{}),hs:[d.t,...(o?.save?o.hs?.[0]===o.t?o.hs:[+o.t||0]:[])].slice(0,60)},{merge:true});return null})),
+ // If the copies were ever refused (too big, say), the game is saved anyway, without a new one
+ swap:(d,seen,ok,meta)=>{const f=m=>go(()=>F.runTransaction(db,async t=>{const s=await t.get(ref()),o=s.exists()?s.data():null;if(o?.save&&((+o.t||0)!=seen||ok&&!ok(o.save)))return o;
+  const cp=m&&o?.save?await copies(o,d,m):null;
+  t.set(ref(),{...d,...(cp?{cp}:{}),hs:[d.t,...(o?.save?o.hs?.[0]===o.t?o.hs:[+o.t||0]:[])].slice(0,60)},{merge:true});return null}));
+  return meta?f(meta).catch(e=>{if(['unavailable','cancelled','deadline-exceeded','permission-denied','unauthenticated'].includes(e?.code))throw e;return f()}):f()},
  unpack,
  // Friends and things done together use Firestore directly: its functions, the database and who you are
  fs:()=>go(()=>user?{F,db,uid:user.uid}:Promise.reject(Object.assign(new Error('out'),{code:'out'}))),
