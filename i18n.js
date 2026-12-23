@@ -1,6 +1,9 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"Pets and skins, better than ever":"Mascotas y skins, mejor que nunca",
+"All redrawn: your hats show your hair, and you and your pet breathe, blink and waddle as you walk. And there is no limit any more on the coins you can keep.":"Todo redibujado: con los gorros se te ve el pelo, y tú y tu mascota respiráis, parpadeáis y os balanceáis al andar. Y ya no hay límite de monedas en la hucha.",
+
 "Your account keeps a copy of another game, with more in it than this one:":"Tu cuenta guarda una copia de otra partida, más completa que esta:",
 "That copy could not be opened.":"No se ha podido abrir esa copia.",
 "In your account":"En tu cuenta",
@@ -1009,7 +1012,6 @@ const ES={
 "Go to the season":"Ir a la temporada",
 "News notices":"Avisos de novedades",
 "The number on the bell and a short notice when something new arrives.":"El número en la campana y un aviso corto cuando llega algo nuevo.",
-"Your piggy bank is full.":"Tu hucha está llena.",
 "Wooden chest":"Cofre de madera",
 "Silver chest":"Cofre de plata",
 "Gold chest":"Cofre de oro",

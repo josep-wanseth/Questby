@@ -45,7 +45,9 @@ function paint(){const u=wxLook(),d=document.body.dataset;Theme.put(document.doc
  $('map').style.setProperty('--way',u.f=='treasure'?'var(--route)':'var(--acc)');$('map').style.background=u.f=='islands'?'var(--water)':u.f=='treasure'?'var(--paper)':'';$('tint').innerHTML=Worlds.tint(Worlds.light(u,isDark()));const wk=u.f+u.e+S.map+[...RD]+JSON.stringify(S.brg);if(world!=wk){world=wk;$('bg').innerHTML=Worlds.draw(u,S.map,RD,S.brg)}if(deco)palDraw()}
 
 // Your pet: it walks behind you on the map, stands beside you in Character and peeks out in the header
-const petO=()=>S.pet.sk?People.ready({sk:S.pet.sk,v:S.pet.v,so:S.pet.so},S.pet.f):People.ready({pet:S.pet.k,pa:S.pet.pa},S.pet.f),petMap=()=>S.pet?`<g transform="translate(-50 3)scale(-1.06 1.06)">${People.g(petO(),true)}</g>`:'';
+const petO=()=>S.pet.sk?People.ready({sk:S.pet.sk,v:S.pet.v,so:S.pet.so},S.pet.f):People.ready({pet:S.pet.k,pa:S.pet.pa},S.pet.f),
+ // While you walk, pets and skins waddle; their shadow stays on the ground
+ mapG=(o,w)=>People.shd(o)+`<g${w?' class="wk"':''}>${People.g({...o,ns:1},true)}</g>`,petMap=w=>S.pet?`<g transform="translate(-50 3)scale(-1.06 1.06)">${mapG(petO(),w)}</g>`:'';
 const selfO=(l,x)=>People.ready(S.ws||S.self||People.PRE[0].o,fin(),x),selfN=()=>S.self?.n||_t('My character');
 // A boss has a shape, a theme and a colour, and its size follows its number of steps
 const boOf=g=>g.bo||{s:'drop',th:'std',c:Bosses.oldColour(g.t)},bossO=(g,dead)=>({...boOf(g),tier:Bosses.tierOf(steps(g).length),dead});
@@ -148,8 +150,9 @@ const gidOf=g=>g?.gid||(g?.fr?.code?'c'+g.fr.code:''),lessG=(n,o)=>(o?.xp||0)>=1
 // The page is about to start again with another game (j). From then on it writes nothing: the game it still has in memory would end up on top of the new one
 let gone=false;const leave=j=>{if(j!=null){if(!wr(KEY,j)){toast(_t('There is no room left on this device and your game could not be saved. Free some space.'));return false}lastJ=j}gone=true;location.reload();return true};
 // The coin counters (header, shop and wardrobe) follow every change at once, counting up or down. What comes out of a chest or a present waits until it opens
-let coHold=0,coV=null,coA=0;const coN=()=>Math.max(0,(S.co||0)-coHold),coB=()=>`🪙 <b>${coV??coN()}</b>`;
-function coDraw(){const to=coN(),set=v=>{coV=v;document.querySelectorAll('.coh>b').forEach(b=>b.textContent=v)};cancelAnimationFrame(coA);
+let coHold=0,coV=null,coA=0;const coN=()=>Math.max(0,(S.co||0)-coHold),coB=()=>`🪙 <b>${coF(coV??coN())}</b>`,
+ coF=n=>n<1e6?n.toLocaleString(LOC):new Intl.NumberFormat(LOC,{notation:'compact',maximumFractionDigits:1}).format(n);
+function coDraw(){const to=coN(),set=v=>{coV=v;document.querySelectorAll('.coh>b').forEach(b=>b.textContent=coF(v))};cancelAnimationFrame(coA);
  if(coV==null||coV==to||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return set(to);
  const from=coV,t0=performance.now();document.querySelectorAll('.coh').forEach(e=>{e.classList.remove('cup','cdn');void e.offsetWidth;e.classList.add(to>from?'cup':'cdn')});
  const go=t=>{const p=Math.min(1,Math.max(0,(t-t0)/450));set(Math.round(from+(to-from)*(1-(1-p)**3)));if(p<1)coA=requestAnimationFrame(go)};coA=requestAnimationFrame(go)}
@@ -193,10 +196,10 @@ const whoOf=q=>q.who&&S.pp.find(p=>p.id==q.who),barSrc=q=>goal(q)||q,awardOf=(q,
 const xpOf=q=>q.x??({main:50,side:30,daily:20})[q.k]+q.items.length*5;
 const level=x=>Math.floor(x/200)+1;
 // Coins, for the shop. Quests pay by difficulty, not by XP, and playing pays at most CO.day a day, so made-up quests can't make anyone rich.
-// Bosses pay only if they are CO.age days old, at most CO.wk a week. The piggy bank holds CO.max at most
-const CO={max:3000,day:70,boss:50,wk:2,age:3,medal:10,lvl:25,dif:{1:2,2:3,3:5,4:8}};
+// Bosses pay only if they are CO.age days old, at most CO.wk a week. There is no limit to how many you can have
+const CO={day:70,boss:50,wk:2,age:3,medal:10,lvl:25,dif:{1:2,2:3,3:5,4:8}};
 function coin(n,play){if(n<=0)return 0;if(play){const t=plus(0);if(S.cd?.d!=t)S.cd={d:t,n:0};n=Math.min(n,CO.day-S.cd.n);if(n<=0)return 0}
- n=Math.min(n,CO.max-(S.co||0));if(n<=0)return 0;S.co=(S.co||0)+n;if(play)S.cd.n+=n;return n}
+ S.co=(S.co||0)+n;if(play)S.cd.n+=n;return n}
 function uncoin(n,day){if(!n)return;S.co=Math.max(0,(S.co||0)-n);if(S.cd?.d==day)S.cd.n=Math.max(0,S.cd.n-n)}
 const bossPays=g=>{const wk=(S.bw||[]).filter(d=>d>plus(-7)).length;return wk<CO.wk&&(!g.c||g.c<=plus(-CO.age))};
 // A day counts when you finished something that day; days do not need to be in a row
@@ -478,14 +481,14 @@ function draw(){
  if(sel&&!isZone()&&!P[sel])sel=null;if(!S.pp.some(p=>p.id==openP))openP=null;
  document.body.dataset.tab=tab;const zone=isZone();document.body.classList.toggle('clean',tab=='map'&&!shown&&!openP&&!S.g.some(g=>g.id==openG));
  $('panel').innerHTML=V[S.g.some(g=>g.id==openG)?'goal':tab=='map'&&openP?'who':tab=='map'&&zone?'zone':tab]();
- $('avh').innerHTML=svgA()+(S.pet?`<i class="hpet">${People.svg(petO())}</i>`:'');$('lvt').textContent=(_t('Level')+' ')+level(S.xp);$('lvx').textContent=`${S.xp%200} / 200 XP`;$('lvb').style.width=S.xp%200/2+'%';$('coh').innerHTML=coB();$('coh').setAttribute('aria-label',_t('Coins: open the shop'));if(dmReady){seaBtn();bell()}$('coh').classList.toggle('full',(S.co||0)>=CO.max);
+ $('avh').innerHTML=svgA()+(S.pet?`<i class="hpet">${People.svg(petO())}</i>`:'');$('lvt').textContent=(_t('Level')+' ')+level(S.xp);$('lvx').textContent=`${S.xp%200} / 200 XP`;$('lvb').style.width=S.xp%200/2+'%';$('coh').innerHTML=coB();$('coh').setAttribute('aria-label',_t('Coins: open the shop'));if(dmReady){seaBtn();bell()}
  navDraw();fdCard();
  for(const i of ids){const l=at(i),b=$('pin-'+i);b.setAttribute('aria-pressed',zone?P[i].z==sel:i==(sel||S.at));b.setAttribute('aria-label',P[i].n+', '+mis(l.length));
   // Small marks over the building: your boss's face if a boss step is here, a tick for other missions (red when late)
   const bq=l.find(q=>goal(q)?.type=='boss'),tk=l.filter(q=>goal(q)?.type!='boss');
   b.innerHTML=(l.length?`<span class="mki">${bq?`<i class="bf">${Bosses.svg({...bossO(goal(bq)),fit:1})}</i>`:''}${tk.length?`<i class="tk${tk.some(late)?' late':''}">${I('ok')}</i>`:''}</span>`:'<i></i>')+`<b>${dmReady?pstM('b:'+i):''}${esc(P[i].n)}</b>`+fdBub(i,l)}
  const FX=Extras.fx(S.fx?.tr,S.fx?.au,People.tall(selfO(1)),walking);
- $('me').innerHTML=FX.b+petMap()+'<g id="meb">'+People.g(selfO(level(S.xp),walking?{p:'walk'}:{}),true)+'</g>'+FX.f+(S.av.map?`<g transform="translate(-58 ${-People.tall(selfO(1))-4})scale(.62)"><path d="M22 34L58 46 38 18z" fill="#fff"/>${Avatar.g(S.av,meO(),fin())}</g>`:'');
+ $('me').innerHTML=`<g class="bn">${FX.b}</g>${petMap(walking)}<g class="bn"><g id="meb">${mapG(selfO(level(S.xp),walking?{p:'walk'}:{}),walking&&S.ws?.sk)}</g>`+FX.f+(S.av.map?`<g transform="translate(-58 ${-People.tall(selfO(1))-4})scale(.62)"><path d="M22 34L58 46 38 18z" fill="#fff"/>${Avatar.g(S.av,meO(),fin())}</g>`:'')+'</g>';
  if(!walking){$('way').setAttribute('d','');put(P[S.at].x,P[S.at].y)}
  if(TU)tDraw();if($('ward').open)wDraw()}
 // Tapping the map outside a building or plot leaves only the map
@@ -525,8 +528,10 @@ function look(x,y,smooth){const m=$('map'),w=$('world'),k=w.clientWidth/W;m.scro
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const hop=(a,b)=>new Promise(ok=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',seg(a,b));
  const L=p.getTotalLength(),T=calm()?0:Math.min(L*3.4,5000),t0=performance.now();let end=false;const fin=()=>{if(!end){end=true;put(...SL[b]);ok()}};setTimeout(fin,T+300);
- const f=t=>{if(end)return;const k=Math.min(1,Math.max(0,(t-t0)/(T||1))),q=p.getPointAtLength(L*k);put(q.x,q.y-Math.abs(Math.sin(k*L/14))*5);look(q.x,q.y);k<1?requestAnimationFrame(f):fin()};requestAnimationFrame(f)});
+ const f=t=>{if(end)return;const k=Math.min(1,Math.max(0,(t-t0)/(T||1))),q=p.getPointAtLength(L*k),b=S.ws?.sk?0:-Math.abs(Math.sin(k*L/14))*7.35;put(q.x,q.y);document.querySelectorAll('#me>.bn').forEach(e=>e.setAttribute('transform',`translate(0 ${b.toFixed(2)})`));look(q.x,q.y);k<1?requestAnimationFrame(f):fin()};requestAnimationFrame(f)});
 let nextSel=null;
+// You and your pet blink every few seconds where you see them big. It is a short animation each time: one that never stops would redraw the whole picture on every frame
+setInterval(()=>{if(document.hidden||calm())return;document.querySelectorAll('.hst,.wst,.buy').forEach(e=>{e.classList.add('eyb');setTimeout(()=>e.classList.remove('eyb'),500)})},4200);
 async function walk(){if(walking||!sel||isZone())return;const to=sel,a=P[S.at].s,z=P[to].s,r=[a,z];walking=true;draw();if(S.mv=='tp'&&a!=z){put(...SL[z]);look(...SL[z]);await new Promise(o=>setTimeout(o,150))}else
  for(let i=1;i<r.length;i++){await hop(r[i-1],r[i]);const b=on(r[i]);if(!b)continue;S.at=b;}
  walking=false;if(P[to])S.at=to;sel=null;save();if(nextSel&&P[nextSel]){const n=nextSel;nextSel=null;return A.pick(n)}draw()}
@@ -1130,7 +1135,7 @@ const splOff=()=>{$('spl')?.remove();document.body.classList.remove('spl')};
 // foc = {id, m minutes, end time or left ms when paused, f: 1 time is up, 2 finished early, b coins given} ---
 const FOCK='questby-focus',FOCM=[15,25,45],FOCB={15:3,25:5,45:8};let foc=null,focT=0,focW=null,focP=null;try{foc=JSON.parse(getL(FOCK)||'null')}catch{}
 const focQ=()=>foc&&S.q.find(q=>q.id==foc.id),focLeft=()=>foc?.end?Math.max(0,foc.end-Date.now()):foc?.left||0,mmss=t=>{const s=Math.ceil(t/1000);return`${s/60|0}:${String(s%60).padStart(2,'0')}`},focSave=()=>setL(FOCK,foc?JSON.stringify(foc):null);
-const coinLeft=n=>Math.min(n,Math.max(0,CO.day-(S.cd?.d==plus(0)?S.cd.n:0)),Math.max(0,CO.max-(S.co||0)));
+const coinLeft=n=>Math.min(n,Math.max(0,CO.day-(S.cd?.d==plus(0)?S.cd.n:0)));
 function focRow(q){if(foc&&foc.id==q.id)return`<button type="button" class="fcs on" data-a="focgo"><span>⏱️ ${foc.f?_t('Time is up!'):foc.end?_t('Focusing'):_t('Paused')}</span>${foc.f?'':`<b>${mmss(focLeft())}</b>`}${I('next')}</button>`;
  return`<div class="fcs"><span>⏱️ ${_t('Focus')}</span>${FOCM.map(m=>`<button type="button" data-a="foc" data-v="${q.id}:${m}" aria-label="${_t('Focus for {n} minutes').replace('{n}',m)}">${m}</button>`).join('')}<small>min</small></div>`}
 function focWake(on){if(!on){focW?.then?.(w=>w?.release()).catch(()=>{});focW=null}else if(!focW&&navigator.wakeLock&&!document.hidden)focW=navigator.wakeLock.request('screen').catch(()=>null)}
@@ -1494,8 +1499,8 @@ const firstPet=()=>!Object.keys(own().p).some(k=>!own().g?.[k]);
 const fullP=x=>PRI[x.t][x.k=='bld'?2:['skin','pet'].includes(x.k)?1:0],price=x=>x.k=='pet'&&x.t=='br'&&firstPet()?0:fullP(x);
 const nameOf=x=>x.k=='skin'?Skins.SK[x.sk].M[x.v]:x.k=='pet'?Pets.PETS[x.pet].n:x.k=='hat'?People.HT[x.h]:x.k=='wear'?People.WE[x.w][0]:x.k=='pa'?Pets.ACC[x.pa]:x.k=='cape'?_t('Aurora cape'):x.k=='fx'?FXN[x.f]:x.k=='bld'?Buildings.MOD[x.b]:Worlds.PC.find(p=>p[0]==x.d)?.[1]||'';
 const meL=()=>S.self||People.PRE[0].o;
-function artOf(x){const R=(l,f='flat')=>People.svg(People.ready(l,f));
- return x.k=='skin'?R({sk:x.sk,v:x.v}):x.k=='pet'?R({pet:x.pet}):x.k=='hat'?R({...meL(),t:x.h}):x.k=='wear'?R({...meL(),w:x.w,c:0}):x.k=='pa'?R({pet:S.pet?.k||'dog',pa:x.pa}):x.k=='cape'?R({...meL(),cp:x.c}):x.k=='fx'?fxArt(x.f):x.k=='bld'?Buildings.svg({m:x.b}):Worlds.icon(S.ui,x.d).replace('<svg ',`<svg style="${Worlds.vars(wxLook(),isDark())}" `)}
+function artOf(x){const R=(l,f='flat')=>People.svg(People.ready(l,f),'fit');
+ return x.k=='skin'?R({sk:x.sk,v:x.v}):x.k=='pet'?R({pet:x.pet}):x.k=='hat'?wHead({...meL(),t:x.h}):x.k=='wear'?R({...meL(),w:x.w,c:0}):x.k=='pa'?R({pet:S.pet?.k||'dog',pa:x.pa}):x.k=='cape'?R({...meL(),cp:x.c}):x.k=='fx'?fxArt(x.f):x.k=='bld'?Buildings.svg({m:x.b}):Worlds.icon(S.ui,x.d,1).replace('<svg ',`<svg style="${Worlds.vars(wxLook(),isDark())}" `)}
 // A trail or an aura, around your character
 function fxArt(f){const o=People.ready(meL(),'flat'),t=People.tall(o),F=Extras.fx(f,f,t,true);return`<svg viewBox="-62 ${-t-30} 124 ${t+38}" aria-hidden="true">${F.b}${People.g(o)}${F.f}</svg>`}
 const fxK=f=>Extras.FX[f]?.k;
@@ -1530,7 +1535,7 @@ function shopPages(){const t=plus(0),wk=Math.floor((toD(t)-toD('2026-01-05'))/(7
  return P}
 let shopPg=0;
 function shopDraw(keep){const P=shopPages(),d=$('shp'),sc=d.querySelector('.pgs')?.scrollLeft||0,tops=[...d.querySelectorAll('.pg')].map(p=>p.scrollTop);shopPg=Math.min(shopPg,P.length-1);
- d.firstElementChild.innerHTML=`<div class="shd"><b>${_t('Shop')}</b><span class="coh">${coB()}<small> / ${CO.max}</small></span><button type="button" class="ib" data-a="shopx" aria-label="${_t('Close')}">${I('x')}</button></div>
+ d.firstElementChild.innerHTML=`<div class="shd"><b>${_t('Shop')}</b><span class="coh">${coB()}</span><button type="button" class="ib" data-a="shopx" aria-label="${_t('Close')}">${I('x')}</button></div>
  <div class="stb" role="tablist">${P.map(([k,n],i)=>`<button type="button" role="tab" data-a="shopg" data-v="${i}" aria-selected="${i==shopPg}">${n}</button>`).join('')}</div>
  <div class="pgs">${P.map(([k,n,h])=>`<section class="pg" aria-label="${n.replace(/<[^>]*>/g,'')}">${h}</section>`).join('')}</div>`;
  const pg=d.querySelector('.pgs');if(keep){pg.scrollLeft=sc;d.querySelectorAll('.pg').forEach((p,i)=>p.scrollTop=tops[i]||0)}else requestAnimationFrame(()=>{pg.scrollLeft=shopPg*pg.clientWidth;const t=d.querySelector('.stb [aria-selected=true]'),b=t?.parentNode;if(t)b.scrollLeft=t.offsetLeft-(b.clientWidth-t.offsetWidth)/2});
@@ -1540,7 +1545,7 @@ let shopOpen=pg=>{if(pg!=null)shopPg=pg;S.seen??={};S.seen.shop=plus(0);save();s
 function buyOpen(id,st){const x=IT[id];if(!x)return;const sp=SURP.has(id)&&!has(id),hv=has(id),e=EARN[id];
  if(x.k=='pet'&&hv&&st==null)st=Object.keys(STT).find(f=>!hasSt(x.pet,f));
  const sty=x.k=='pet'?(st||'flat'):null,stP=x.k=='pet'&&hv&&sty!='flat'?PRI[STT[sty]][0]:null,p=stP??price(x),can=(S.co||0)>=p;
- const art=x.k=='pet'?People.svg(People.ready({pet:x.pet},sty),true):artOf(x);
+ const art=x.k=='pet'?People.svg(People.ready({pet:x.pet},sty),'fit'):artOf(x);
  const styRow=x.k=='pet'?`<h3>${hv?_t('Buy another style'):_t('Comes with this style')}</h3><div class="row sty">${['flat',...Object.keys(STT)].map(f=>`<button type="button" class="alt xh" data-a="buy" data-v="${id}|${f}" aria-pressed="${f==sty}"${hasSt(x.pet,f)&&hv?' disabled':''}>${People.FI[f][0]}${hv&&f!='flat'&&!hasSt(x.pet,f)?` · 🪙 ${PRI[STT[f]][0]}`:hasSt(x.pet,f)&&hv?' ✓':''}</button>`).join('')}</div>`:'';
  const done=hv&&(x.k!='pet'||!st||hasSt(x.pet,sty));
  xOpen(`<div class="buy ${sp?'se sil':rC(x.t)}"><span class="rk">${RAR[x.t]}</span>${sp?'<span class="q">?</span>':''}${art}</div><h2 class="mkh">${sp?'???':esc(nameOf(x))}</h2>
@@ -1580,24 +1585,24 @@ const wOn=x=>isOn(x)&&!wUnder(wCat(x)||'wear');
 // A gem in the colour of the rarity, to tell it apart at a glance
 const rC=t=>'r-'+(t||'fr'),gemI=t=>`<svg class="gmi ${rC(t)}" viewBox="0 0 20 18" aria-hidden="true"><path d="M5 1h10l4 6-9 10L1 7z" fill="var(--t)"/><path d="M5 1L1 7h5.500L10 1zM15 1l4 6h-5.500z" fill="#fff" fill-opacity=".45"/><path d="M6.500 7L10 17l3.500-10z" fill="#000" fill-opacity=".14"/></svg>`;
 // What each thing looks like in a tile: hats on your head, clothes on a hanger, trails and accessories on their own
-function wHead(l){const o=People.ready(l,'flat'),h=People.head(o),r=h.r,d=l.t=='scarf'?r*.55:0;return`<svg viewBox="${-r*1.7} ${h.y-r*2.35+d} ${r*3.4} ${r*3.5}" aria-hidden="true">${People.g(o)}</svg>`}
+function wHead(l){const o=People.ready(l,'flat'),h=People.head(o),r=h.r,d=l.t=='scarf'?r*.55:0;const b=h.y+r*1.15+d,H=Math.max(r*3.5,['wizard','elf'].includes(l.t)?b+People.tall(o):0);return`<svg viewBox="${-H*.4857} ${b-H} ${H*.9714} ${H}" aria-hidden="true">${People.g(o)}</svg>`}
 // An aura: from the shoulders up, where it can be seen
-function wAura(f){const o=People.ready({...meL(),t:'none',cp:''},'flat'),t=People.tall(o),F=Extras.fx('',f,t);return`<svg viewBox="-44 ${-t-20} 88 72" aria-hidden="true">${F.b}${People.g(o)}${F.f}</svg>`}
+function wAura(f){const o=People.ready({...meL(),t:'none',cp:''},'flat'),t=People.tall(o),F=Extras.fx('',f,t);return`<svg class="wau" viewBox="-44 ${-t-20} 88 72" aria-hidden="true">${F.b}${People.g(o)}${F.f}</svg>`}
 const wArt=x=>x.k=='hat'?wHead({...meL(),t:x.h}):x.k=='wear'?Extras.gar(x.w,People.CC[meL().c]||People.CC[0]):x.k=='cape'?Extras.capeA(x.c):x.k=='pa'?Pets.one(x.pa):x.k=='fx'&&fxK(x.f)=='tr'?Extras.trail(x.f):x.k=='fx'?wAura(x.f):artOf(x);
 // What a slot holds now: {x, t: rarity, n: name, a: drawing}. Null when it is empty
 function wWorn(c){const s=meL(),p=S.pet,of=id=>{const x=IT[id];return x?{x,t:x.t,n:nameOf(x),a:wArt(x)}:null};
  if(c=='hat')return of('h:'+s.t);if(c=='skin')return S.ws?.sk?of(`sk:${S.ws.sk}:${S.ws.v|0}`):null;if(c=='tr'||c=='au')return of('f:'+S.fx?.[c]);
  if(c=='wear'){const x=IT['w:'+s.w]||CLO.find(y=>y.w==s.w)||CLO[0],cp=IT['c:'+s.cp];return{x:cp||x,t:cp?cp.t:x.t||'',n:nameOf(x)+(cp?' + '+nameOf(cp):''),a:(cp?wArt(cp):'')+wArt(x),two:!!cp}}
- if(c=='pet')return p?.k?{...of('p:'+p.k),a:People.svg(People.ready({pet:p.k},p.f))}:null;if(c=='pa')return p?.k?of('pa:'+p.pa):null;
+ if(c=='pet')return p?.k?{...of('p:'+p.k),a:People.svg(People.ready({pet:p.k},p.f),'fit')}:null;if(c=='pa')return p?.k?of('pa:'+p.pa):null;
  if(c=='sty')return p?.k?{t:STT[p.f]||'',n:People.FI[p.f][0],a:I('brush')}:null;
- if(c=='psk')return p?.sk?{...of(`sk:${p.sk}:${p.v|0}`),a:People.svg(petO())}:null;return null}
+ if(c=='psk')return p?.sk?{...of(`sk:${p.sk}:${p.v|0}`),a:People.svg(petO(),'fit')}:null;return null}
 const wRar=t=>t?RAR[t]:_t('Basic|clothes'),wBest=l=>[...RO].find(t=>l.includes(t))||'';
 let wC='',wB='',wPop=0; // the open slot ('all': the count of everything), where back returns to, and whether you just changed something
 function wSlot(c){const w=wWorn(c),u=w&&wUnder(c);
  return`<button type="button" class="wsl ${w?rC(w.t):'e'}${u?' un':''}" data-a="wcat" data-v="${c}" aria-expanded="${wC==c}" aria-label="${WCAT[c][1]}: ${w?esc(w.n)+(c=='sty'&&!w.t?'':', '+wRar(w.t)):_t('empty')}"><i class="${w?.two?'dbl':''}">${w?w.a:I(wC?WCAT[c][0]:'plus')}${w&&(w.t||c=='wear')?`<b>${wRar(w.t)}</b>`:''}</i><span>${WCAT[c][1]}</span></button>`}
 // You, with your trail and your aura. The box leaves room for tall hats
 function wMe(x){const o=selfO(1,x),t=People.tall(o),F=Extras.fx(S.fx?.tr,S.fx?.au,t,true);return`<svg class="wme${wPop?' pop':''}" viewBox="-62 ${-t-34} 124 ${t+44}" style="--h:${t+44}" aria-hidden="true">${F.b}${People.g(o)}${F.f}</svg>`}
-const wPet=()=>S.pet?`<svg class="wpe${wPop?' pop':''}" viewBox="-58 -112 120 121" aria-hidden="true">${People.g(petO())}</svg>`:'';
+const wPet=()=>{if(!S.pet)return'';const b=Pets.FB[S.pet.sk||Pets.ok(S.pet.k)];return`<svg class="wpe${wPop?' pop':''}" viewBox="${b?Math.round((b[0]+b[2]/2)*1.25)-60:-58} -112 120 121" aria-hidden="true">${People.g(petO())}</svg>`};
 const wHead2=t=>`<div class="whd"><button type="button" class="wbk" data-a="wback" aria-label="${_t('Back|return')}">${I('prev')}</button><h2 id="wdt" tabindex="-1">${t}</h2><span class="coh">${coB()}</span></div>`;
 // Three colours: you, your pet and your town
 const wBar=()=>{const N=wCnt(...WYOU,...WPET,...WTOWN)[1];return`<span class="wbr" aria-hidden="true">${[WYOU,WPET,WTOWN].map((l,i)=>`<i class="k${i}" style="width:${wCnt(...l)[0]/N*100}%"></i>`).join('')}</span>`};
@@ -1754,7 +1759,7 @@ const RCOL={br:'#d39462',sl:'#e6ecf6',go:'#ffd34d',di:'#8af0ff',my:'#ff7a7a'};
 function chestGo(t,buy){if(buy){if((S.co||0)<CH[t].p)return;S.co-=CH[t].p}else{if(!(chs()[t]>0))return;S.ch[t]--}
  const c0=S.co||0,r=roll(t);coHold=(S.co||0)-c0;S.chO=(S.chO||0)+1;noUndo();save();draw();if($('shp').open)shopDraw(1);const x=r.x,fin=x?x.t:r.tier||'br',L=['br','sl','go','di','my'].slice(0,['br','sl','go','di','my'].indexOf(fin)+1);
  const show=()=>{coHold=0;coDraw();xOpen(`<div class="buy ${rC(fin)} pop"><span class="rk">${x?RAR[x.t]+(r.dup?' · '+_t('Repeated'):''):_t('Coins')}</span>${x?artOf(x):chestSvg(t,{open:1,glow:RCOL[fin]})}</div>
-  <h2 class="mkh">${x?esc(nameOf(x)):'+'+r.n+' 🪙'}</h2>${r.dup&&x?`<p class="muted" style="text-align:center">${_t('You already had it: you get half its price.')} +${r.n} 🪙</p>`:''}${!x&&!r.n?`<p class="muted" style="text-align:center">${_t('Your piggy bank is full.')}</p>`:''}<p class="muted" style="text-align:center">${x&&!r.dup?(x.k=='deco'?_t('You will find it in Decorate.'):_t('Put it on in your wardrobe, in Character.'))+(r.bonus?` +${r.bonus} 🪙`:''):!x&&r.dup?_t('You had everything of this rarity, so you get half its price.'):''}</p>
+  <h2 class="mkh">${x?esc(nameOf(x)):'+'+r.n+' 🪙'}</h2>${r.dup&&x?`<p class="muted" style="text-align:center">${_t('You already had it: you get half its price.')} +${r.n} 🪙</p>`:''}<p class="muted" style="text-align:center">${x&&!r.dup?(x.k=='deco'?_t('You will find it in Decorate.'):_t('Put it on in your wardrobe, in Character.'))+(r.bonus?` +${r.bonus} 🪙`:''):!x&&r.dup?_t('You had everything of this rarity, so you get half its price.'):''}</p>
   <div class="row">${chs()[t]>0?`<button class="go" data-a="chop" data-v="${t}">${_t('Open another')}</button>`:''}<button class="alt" data-a="xclose">${_t('Close')}</button></div>`);seaCheck();draw();if($('shp').open)shopDraw(1)};
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return show();
  xOpen(`<div class="chv cha"><div id="chst"></div><p class="chl" id="chl"></p></div><h2 class="mkh">${_t('Opening…')}</h2>`);
@@ -1859,7 +1864,8 @@ Object.assign(A,{week(){weekOpen()},wkget(){if(!wkDue())return;S.wk=wkLast();con
   xOpen(`<h2 class="mkh">🎁 ${_t('The Tió left you presents!')}</h2>${tioSc('🎁','<i class="tfx">🎁</i>')}${tioHp()}${got.map(g=>tioRow(g,1)).join('')}${got.length>1?`<p class="muted">${_t('Your chests are waiting in the shop.')}</p>`:''}<div class="xb">${got.length>1?`<button class="go" data-a="chest" data-v="${got.at(-1)[2]}">${_t('Open a chest')}</button>`:''}<button class="${got.length>1?'alt':'go'}" data-a="xclose">${_t('Great!')}</button></div>`)}});
 // --- News: a bell in the header with the number of unread news. Tapping one opens it or takes you there.
 // The number and the notice on opening the app can be turned off in Settings ---
-const NEWS=[{id:'safe1',d:'2026-12-23',i:'🛟',t:_t('Your town, safer'),s:_t('Signing in on another device could leave you with a new town at level 1. It is fixed. If it happened to you, open Questby on the device where you had your town and it comes back.'),hot:1},
+const NEWS=[{id:'art1',d:'2026-12-23',i:'🎨',t:_t('Pets and skins, better than ever'),s:_t('All redrawn: your hats show your hair, and you and your pet breathe, blink and waddle as you walk. And there is no limit any more on the coins you can keep.'),hot:1,go:()=>A.collo()},
+ {id:'safe1',d:'2026-12-23',i:'🛟',t:_t('Your town, safer'),s:_t('Signing in on another device could leave you with a new town at level 1. It is fixed. If it happened to you, open Questby on the device where you had your town and it comes back.'),hot:1},
  {id:'v110',d:'2026-12-23',i:'🎁',t:_t('Version 1.1: better with friends'),s:_t('Share tasks, lists and goals, open your presents, stick notes and watch your town grow. Tap to see it all.'),hot:1,pg:()=>v11Open()},
  {id:'v105',d:'2026-12-22',i:'🪵',t:_t('Version 1.0.5: the Tió is here!'),s:_t('Look after it by your home and hit it on the 24th. Also: the new Wardrobe in Character, with everything you and your pet wear, how rare it is and outfits you can save. Tags to keep each building tidy, things marked as TODAY, your favourites in Tasks, lists in every building and comments in tasks. News, season and decorating are now in the ☰ button at the top.'),hot:1,go:()=>A.tio()},
  {id:'v104',d:'2026-12-19',i:'✨',t:_t('What is new in version 1.0.4'),s:_t('Create no longer opens the keyboard by itself, the back button asks before leaving, the create button works in every tab and the challenge form is tidier.'),hot:1},
@@ -1882,6 +1888,7 @@ function v11Open(){const box=(i,t,b)=>`<section class="nws"><h3>${i} ${t}</h3>${
  ${box('🔔',_t('Presents and notices'),`<div class="nwi">${giftSvg('v110')}${p(_t('What your friends do waits in Friends, under Notices. You open the presents there and, if you already had one, you get its coins.'))}</div>`)}
  ${box('🗒️',_t('Notes|post'),`<div class="nwi">${PSART}${p(_t('Stick them on people and buildings: their size, what they like, the door code. Only you see them.'))}</div>`)}
  ${box('🌷',_t('A town that grows'),`<div class="nwg">${[0,2,4].map(n=>gwPic('house',n)).join('')}</div>${p(_t('Every 5 tasks in a building bring something new: flowers, a letterbox, a garden, lights and a fountain. At night its windows light up.'))}`)}
+ ${box('🎨',_t('Pets and skins, better than ever'),`<div class="nwg">${[{k:'pet',pet:'redpanda'},{k:'skin',sk:'santa',v:0},{k:'pet',pet:'dragon'}].map(artOf).join('')}</div>${p(_t('All redrawn: your hats show your hair, and you and your pet breathe, blink and waddle as you walk. And there is no limit any more on the coins you can keep.'))}`)}
  ${box('⚡',_t('Quicker'),p(_t('Write a task in one line, focus with a timer and see how your week went every Monday.')))}
  ${box('🧥',_t('Everything in its place'),p(_t('Character has tabs, Settings fit on one screen, the snow path is in sight from start to end and the shop shows better how rare each thing is.')))}
  ${box('💾',_t('Nothing gets lost'),p(_t('Play on several devices at once and your games join. Before every big change, a copy stays in Settings, under Backups.')))}
@@ -1927,7 +1934,9 @@ function mornTxt(d){const{q,g}=dayPlan(d),n=q.length,names=q.slice(0,3).map(x=>x
 // rules (firestore.rules): your game stays private, friends only read what you share ---
 const FR={f:[],pub:{},rin:[],lin:[],grp:[],gin:[],gf:[],ids:new Set(),busy:0,err:'',at:0,gnames:{}},frS=()=>S.fr??={vis:{lvl:1,att:1,med:1,lrn:1,str:1,bos:1,town:1,ph:0},mode:'none',allow:[],nick:{},out:[],ev:[],paid:{},seen:{},notif:1,tab:'nt',nt:[],ntAt:Date.now()};
 const wkKey=()=>{const d=toD(plus(0));return plus(-((d.getDay()+6)%7))},COOP={x:1500,c:200,tick:3,tx:120,tc:40};
-const nick=u=>frS().nick[u]||FR.f.find(f=>f.u==u)?.n||FR.gnames[u]||'?';
+// Questby itself can send coins with a note. QB is not a user ID, so the rules let nobody else send a present in its name
+const QB='questby',coOf=i=>+/^co:([1-9]\d{0,5})$/.exec(i)?.[1]||0;
+const nick=u=>u==QB?'Questby':frS().nick[u]||FR.f.find(f=>f.u==u)?.n||FR.gnames[u]||'?';
 const rnd=(n,a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789')=>[...crypto.getRandomValues(new Uint32Array(n))].map(x=>a[x%a.length]).join('');
 const myUid=()=>Cloud.user?.uid;
 // Everything that comes from other players is cleaned before it is drawn: no characters that could break out of the
@@ -1978,7 +1987,7 @@ async function frLoad(quiet){if(!linked())return;if(FR.busy||visit){FR.again=1;r
   FR.gnames=Object.assign({},...FR.grp.map(g=>g.names||{}),...FR.gin.map(g=>g.names||{}));
   for(const g of FR.gin)if(!(s.iseen||[]).includes(g.id))N.push('🤝 '+(g.names?.[g.owner]||nick(g.owner))+' '+_t('invites you:')+' '+g.t);s.iseen=FR.gin.map(g=>g.id);
   // Presents wait in Firestore until you open them. The ones already opened (no internet to delete them then) go now
-  const old=gf.filter(d=>(s.gok||[]).includes(d.id));FR.gf=gf.filter(d=>!old.includes(d)).map(data).filter(g=>typeof g.item=='string').map(g=>({...g,at0:g.at,at:when(g.at)})).sort((a,b)=>b.at-a.at);
+  const old=gf.filter(d=>(s.gok||[]).includes(d.id));FR.gf=gf.filter(d=>!old.includes(d)).map(data).filter(g=>typeof g.item=='string'&&(g.from==QB||!coOf(g.item))).map(g=>({...g,at0:g.at,at:when(g.at)})).sort((a,b)=>b.at-a.at);
   const nG=FR.gf.filter(g=>!(s.gseen||[]).includes(g.id));s.gseen=FR.gf.map(g=>g.id);if(nG.length)N.unshift(nG.length>1?'🎁 '+_t('You have {n} presents to open').replace('{n}',nG.length):'🎁 '+nick(nG[0].from)+' '+_t('has sent you a present'));
   // Cheers are kept as notices. One with the time of a present of yours means they have opened it
   const nC=ch.filter(d=>CHE[d.data().k]&&!(s.cok||[]).includes(d.id)),C=[];for(const d of nC){const c=data(d),e=+(c.id.split('_e')[1]||0),g=e&&(s.sg||[]).find(g=>g.u==c.from&&g.at==e);
@@ -2012,12 +2021,12 @@ function giftSvg(u,f={}){const[c,d,r]=GPAP[hsh('g'+u)%GPAP.length],K='stroke="#2
  const rays=f.ray?`<g opacity=".55">${[...Array(12)].map((_,i)=>{const p=a=>`${(Math.cos(a*Math.PI/180)*120).toFixed(0)} ${(Math.sin(a*Math.PI/180)*120-14).toFixed(0)}`;return P(`M0-14L${p(i*30)}L${p(i*30+13)}z`,f.ray)}).join('')}</g>`:'';
  const box=P('M-37-14H37V22Q37 27 32 27H-32Q-37 27-37 22z',c,K)+P('M-37-14H37V-5H-37z',d)+[[-24,4],[-22,18],[24,6],[22,19]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" fill-opacity=".45"/>`).join('')+P('M-8-14H8V27H-8z',r,K);
  const lid=P('M-43-32Q-43-35-40-35H40Q43-35 43-32V-14H-43z',c,K)+P('M-43-20H43V-14H-43z',d)+P('M-8-35H8V-14H-8z',r,K)+P('M0-36Q-9-62-27-57-37-49-22-40-12-35 0-36z',r,K)+P('M0-36Q9-62 27-57 37-49 22-40 12-35 0-36z',r,K)+P('M-22-50Q-15-50-8-41M22-50Q15-50 8-41','none','stroke="#2a1a22" stroke-width="2" stroke-linecap="round" opacity=".5"')+`<rect x="-8" y="-44" width="16" height="13" rx="5" fill="${r}" ${K}/>`;
- return`<svg viewBox="-80 -100 160 135" aria-hidden="true">${rays}<ellipse cy="27" rx="46" ry="7" fill="#0005"/>${box}${f.open?`<ellipse cy="-14" rx="35" ry="6" fill="${f.glow||'#fff6c8'}"/><g transform="translate(30 -34)rotate(28 0 -14)">${lid}</g>`:(f.glow?P('M-40-17H40V-12H-40z',f.glow):'')+lid}</svg>`}
+ return`<svg viewBox="-80 -100 160 135" aria-hidden="true">${rays}<ellipse cy="27" rx="46" ry="7" fill="#0005"/>${box}${f.open?`<ellipse cy="-14" rx="35" ry="6" fill="${f.glow||'#fff6c8'}"/><g transform="translate(30 -34)rotate(28 0 -14)">${lid}</g>${f.co?'<g stroke="#2a1a22" stroke-width="2.4">'+[[-13,-37],[11,-35],[-25,-23],[25,-22],[0,-24],[-13,-15],[13,-15]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="#ffc629"/><circle cx="${x}" cy="${y}" r="7" fill="#ffe07a" stroke="#d99a12" stroke-width="2"/>`).join('')+'</g>'+P('M-37-14H37V-5H-37z',c,K)+P('M-8-14H8V-5H-8z',r,K):''}`:(f.glow?P('M-40-17H40V-12H-40z',f.glow):'')+lid}</svg>`}
 // Who it is about: their face with a small sign of what happened
-const ntFace=(u,e,n)=>{const f=FR.f.find(f=>f.u==u);return`<span class="ntf">${f?faceS(f?.look,f?.u):`<span class="fpc nof">${esc((n||'?')[0])}</span>`}${e?`<em>${e}</em>`:''}</span>`};
+const ntFace=(u,e,n)=>{const f=FR.f.find(f=>f.u==u);return`<span class="ntf">${f?faceS(f?.look,f?.u):u==QB?'<img class="fpc" src="icons/icon.svg" alt="">':`<span class="fpc nof">${esc((n||'?')[0])}</span>`}${e?`<em>${e}</em>`:''}</span>`};
 const gfCard=g=>`<div class="ntg"><i class="bob">${giftSvg(g.from)}</i><div><b>${esc(nick(g.from)=='?'?g.n||'?':nick(g.from))} ${_t('has sent you a present')}</b><small>${ago(g.at)}</small>${g.m?`<q>${esc(g.m)}</q>`:''}<button type="button" class="go" data-a="gfopen" data-v="${g.id}">${_t('Open')}</button></div></div>`;
 const askRow=(face,t,sub,b)=>`<div class="ntq"><div>${face}<p>${t}${sub?`<small>${sub}</small>`:''}</p></div><div class="row">${b}</div></div>`;
-const itI=id=>{const x=IT[id];return x?`<i class="nth ${rC(x.t)}">${wArt(x)}</i>`:''},itN=id=>IT[id]?esc(nameOf(IT[id])):'';
+const itI=id=>{const x=IT[id];return x?`<i class="nth ${rC(x.t)}">${wArt(x)}</i>`:coOf(id)?'<i class="nth r-go"><span>🪙</span></i>':''},itN=id=>IT[id]?esc(nameOf(IT[id])):coOf(id)?coF(coOf(id))+' 🪙':'';
 const EVI={boss:'🏆',lvl:'⬆️',med:'🏅',str:'🔥',with:'🤝'};
 function ntRow(x){const w=x.n&&nick(x.u)=='?'?x.n:nick(x.u),b=`<b>${esc(w)}</b> `,R={
   c:()=>[CHE[x.c]?.[0]||'👋',b+(CHE[x.c]?.[1]||''),''],f:()=>['👋',b+_t('is now one of your friends'),`<button type="button" class="alt sm" data-a="fopen" data-v="${x.u}">${_t('See|profile')}</button>`],lk:()=>['🏘️',b+_t('is now in your town as')+` «${esc(x.t||'')}»`,''],
@@ -2036,21 +2045,21 @@ function ntView(){const s=frS();if(!FR.ntV){FR.ntV=1;FR.ntOld=s.ntAt||0}if((s.nt
  let day='',h='';for(const x of L){const d=iso(new Date(x.at)),g=d>=t0?_t('Today'):d==plus(-1)?_t('Yesterday'):d>=wk?_t('This week'):_t('Earlier'),r=ntRow(x);if(!r)continue;if(g!=day){h+=(day?'</ul>':'')+`<h3 class="ntd">${g}</h3><ul class="ntl">`;day=g}h+=r}
  return FR.gf.map(gfCard).join('')+(Q.length?`<h3 class="ntd">${_t('Waiting for your answer')}</h3>${Q.join('')}`:'')+(h?h+'</ul>':'')||(FR.at?emp('📬🌙',_t('No notices yet'),_t('Presents, cheers and invitations from your friends arrive here.'),FR.f.length?'':'faddw',_t('Add a friend')):'')}
 // Opening a present: it is yours at once (even if the app closes), and only then the wrapping comes off. If you already had it, you get all it costs
-function giftGo(id){const s=frS(),g=FR.gf.find(x=>x.id==id),x=g&&IT[g.item];if(!g||visit)return;if(!x)return toast(_t('Update Questby to open this present.'));
- const dup=has(x.id),p=dup?fullP(x):0;if(dup){S.co=(S.co||0)+p;coHold=p}else if(x.k=='pet'){own().p[x.pet]=['flat'];(own().g??={})[x.pet]=1}else own().i[x.id]=plus(0);
+function giftGo(id){const s=frS(),g=FR.gf.find(x=>x.id==id),x=g&&IT[g.item],co=g?coOf(g.item):0;if(!g||visit)return;if(!x&&!co)return toast(_t('Update Questby to open this present.'));
+ const dup=!co&&has(x.id),p=co||(dup?fullP(x):0),T=co?'go':x.t;if(p){S.co=(S.co||0)+p;coHold=p}else if(x.k=='pet'){own().p[x.pet]=['flat'];(own().g??={})[x.pet]=1}else own().i[x.id]=plus(0);
  s.gok=[id,...(s.gok||[])].slice(0,200);ntAdd({k:'gi',u:g.from,n:g.n,item:g.item,...(g.m?{m:g.m}:{})});FR.gf=FR.gf.filter(y=>y!=g);noUndo();save();
  // The game goes to the cloud first; then the present is taken away and its sender knows it is open
- push().then(ok=>ok?Cloud.fs():Promise.reject()).then(async({F,db,uid})=>{await F.deleteDoc(F.doc(db,'gifts',uid,'in',id));await F.setDoc(F.doc(db,'cheers',g.from,'in',uid+'_e'+(+g.at0||0)),{from:uid,n:selfN().slice(0,40),k:'clap',at:Date.now()})}).catch(()=>{});
- const from=esc(nick(g.from)=='?'?g.n||'?':nick(g.from)),L=['br','sl','go','di','my'].slice(0,['br','sl','go','di','my'].indexOf(x.t)+1),town=WTOWN.includes(wCat(x)),more=FR.gf[0];
- const show=()=>{coHold=0;coDraw();draw();xOpen(`<div class="buy ${rC(x.t)} pop"><span class="rk">${RAR[x.t]+(dup?' · '+_t('Repeated'):'')}</span>${artOf(x)}</div><h2 class="mkh">${esc(nameOf(x))}</h2>
+ push().then(ok=>ok?Cloud.fs():Promise.reject()).then(async({F,db,uid})=>{await F.deleteDoc(F.doc(db,'gifts',uid,'in',id));if(g.from!=QB)await F.setDoc(F.doc(db,'cheers',g.from,'in',uid+'_e'+(+g.at0||0)),{from:uid,n:selfN().slice(0,40),k:'clap',at:Date.now()})}).catch(()=>{});
+ const from=esc(nick(g.from)=='?'?g.n||'?':nick(g.from)),L=['br','sl','go','di','my'].slice(0,['br','sl','go','di','my'].indexOf(T)+1),town=!co&&WTOWN.includes(wCat(x)),more=FR.gf[0];
+ const show=()=>{coHold=0;coDraw();draw();xOpen(`<div class="buy ${rC(T)} pop"><span class="rk">${co?_t('Coins'):RAR[T]+(dup?' · '+_t('Repeated'):'')}</span>${co?giftSvg(g.from,{open:1,co:1,glow:'#fff6c8'}):artOf(x)}</div><h2 class="mkh">${co?`+${coF(co)} 🪙`:esc(nameOf(x))}</h2>
   <div class="gfm">${ntFace(g.from,'🎁',g.n)}<p>${g.m?`<b>${from}</b><q>${esc(g.m)}</q>`:`<b>${from}</b> ${_t('gave it to you')}`}</p></div>
-  ${dup?`<p class="muted" style="text-align:center">${_t('You already had it, so you get all it costs:')} <b>+${p} 🪙</b></p>`:''}<div class="xb">${dup?'':`<button type="button" class="go" data-a="${town?'gfput':'gfuse'}" data-v="${x.id}">${x.k=='bld'?_t('Build it'):town?_t('Place it'):_t('Put it on')}</button>${town?'':`<button type="button" class="alt" data-a="wgo" data-v="${x.id}">${_t('See it in the wardrobe')}</button>`}`}
-  ${more?`<button type="button" class="${dup?'go':'alt'}" data-a="gfopen" data-v="${more.id}">${_t('Open the next one')}</button>`:''}<button type="button" class="alt" data-a="xclose">${_t('Close')}</button></div>`)};
+  ${dup?`<p class="muted" style="text-align:center">${_t('You already had it, so you get all it costs:')} <b>+${p} 🪙</b></p>`:''}<div class="xb">${co?`<button type="button" class="go" data-a="xclose">${_t('Great!')}</button>`:dup?'':`<button type="button" class="go" data-a="${town?'gfput':'gfuse'}" data-v="${x.id}">${x.k=='bld'?_t('Build it'):town?_t('Place it'):_t('Put it on')}</button>${town?'':`<button type="button" class="alt" data-a="wgo" data-v="${x.id}">${_t('See it in the wardrobe')}</button>`}`}
+  ${more?`<button type="button" class="${dup?'go':'alt'}" data-a="gfopen" data-v="${more.id}">${_t('Open the next one')}</button>`:''}${co?'':`<button type="button" class="alt" data-a="xclose">${_t('Close')}</button>`}</div>`)};
  if(calm())return show();
  xOpen(`<div class="chv cha"><div id="chst"></div><p class="chl" id="chl"></p></div><h2 class="mkh">${_t('A present from')} ${from}</h2>${g.m?`<p class="muted mkp">«${esc(g.m)}»</p>`:''}`);
  const st=(k,last)=>{const e=$('chst');if(!e)return;e.parentNode.className=`chv cha ${rC(k)}${last?' fin':''}`;e.innerHTML=giftSvg(g.from,k?{ray:RCOL[k],glow:RCOL[k]}:{});$('chl').textContent=k?RAR[k]+(last?'!':'…'):''};
  st('');L.forEach((k,i)=>setTimeout(()=>st(k,i==L.length-1),700+i*420));const end=700+L.length*420+380;
- setTimeout(()=>{const e=$('chst');if(!e)return;e.parentNode.classList.add('op');$('chl').textContent=RAR[x.t];e.innerHTML=giftSvg(g.from,{open:1,ray:RCOL[x.t],glow:RCOL[x.t]})+`<div class="chi">${artOf(x)}</div>`},end);setTimeout(show,end+850)}
+ setTimeout(()=>{const e=$('chst');if(!e)return;e.parentNode.classList.add('op');$('chl').textContent=co?_t('Coins'):RAR[T];e.innerHTML=giftSvg(g.from,{open:1,co,ray:RCOL[T],glow:RCOL[T]})+(co?'':`<div class="chi">${artOf(x)}</div>`)},end);setTimeout(show,end+850)}
 const CHE={five:['🙌',_t('gave you a high five')],clap:['👏',_t('is clapping for you')],go:['💪',_t('says: come on!')],well:['🎉',_t('says: well done!')],can:['⭐',_t('says: you can do it!')],beast:['🔥',_t('says: what a machine!')]};
 const evTxt=e=>e.k=='boss'?_t('reached their goal')+' «'+e.t+'»':e.k=='lvl'?_t('reached level')+' '+e.t:e.k=='med'?_t('earned the medal')+' «'+e.t+'»':e.k=='str'?_t('has a streak of')+' '+e.t+' '+_t('days'):e.k=='with'?_t('did something with you:')+' «'+e.t+'»':'';
 // My news for friends, noticed after every action
@@ -2201,7 +2210,7 @@ Object.assign(A,{fok(){$('xd').close();okFn?.();okFn=null},ftab(v){frS().tab=v;s
  fnick(u){xOpen(`<h2 class="mkh">✏️ ${_t('Nickname for')} ${esc(FR.f.find(f=>f.u==u)?.n||'')}</h2><p class="muted" style="text-align:center">${_t('Only you see it.')}</p><form id="nkf" data-u="${u}"><input id="nk" maxlength="30" autocomplete="off" value="${esc(frS().nick[u]||'')}"><div class="row"><button type="button" class="alt" data-a="fopen" data-v="${u}">${_t('Cancel')}</button><button class="go">${_t('Save')}</button></div></form>`);$('nk').focus()},
  fvisit(u){visitGo(u)},vback(){visitEnd()},
  fgift(v){const[u,k]=v.split('|');if(k!=null)gfK=k;const all=ITEMS.filter(x=>buyable(x)&&(!x.s||inSea())),K=[['',_t('All')],['skin',_t('Skins')],['pet',_t('Pets')],['wear',_t('Clothes')],['pa',_t('For pets')],['fx',_t('Trails')],['deco',_t('Decorations')],['bld',_t('Buildings')]],kd=x=>({hat:'wear',cape:'wear'})[x.k]||x.k,l=[...all].filter(x=>!gfK||kd(x)==gfK).sort((a,b)=>fullP(a)-fullP(b)),top=$('xd').querySelector('.gfl')?.scrollLeft||0,th=FR.pub[u]?.has||[];l.sort((a,b)=>th.includes(a.id)-th.includes(b.id));
-  xOpen(`<h2 class="mkh">🎁 ${_t('A present for')} ${esc(nick(u))}</h2><p class="mkp muted">${_t('You have')} <b>🪙 ${S.co||0}</b></p><div class="ftb gfl">${K.map(([k,n])=>`<button type="button" aria-selected="${k==gfK}" data-a="fgift" data-v="${u}|${k}">${n}</button>`).join('')}</div>
+  xOpen(`<h2 class="mkh">🎁 ${_t('A present for')} ${esc(nick(u))}</h2><p class="mkp muted">${_t('You have')} <b>🪙 ${coF(S.co||0)}</b></p><div class="ftb gfl">${K.map(([k,n])=>`<button type="button" aria-selected="${k==gfK}" data-a="fgift" data-v="${u}|${k}">${n}</button>`).join('')}</div>
   <div class="g3">${l.map(x=>`<button type="button" class="tl ${rC(x.t)}${(S.co||0)<fullP(x)?' far':''}${th.includes(x.id)?' jth':''}" data-a="fgift2" data-v="${u}|${x.id}"><span class="rk">${th.includes(x.id)?_t('They have it'):RAR[x.t]}</span>${artOf(x)}<span class="nm">${esc(nameOf(x))}<i>🪙 ${fullP(x)}</i></span></button>`).join('')}</div><div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`);$('xd').classList.add('coll');$('xd').querySelector('.gfl').scrollLeft=top},
  fgift2(v){const[u,id]=v.split('|'),x=IT[id];if(!x)return;const p=fullP(x),no=p-(S.co||0);xOpen(`<div class="buy ${rC(x.t)}"><span class="rk">${RAR[x.t]}</span>${artOf(x)}</div><h2 class="mkh">${esc(nameOf(x))}</h2>
   ${no>0?`<p class="muted mkp">${_t('It costs')} 🪙 ${p}. ${_t('You need')} ${no} ${_t('more coins')}.</p>`:`<label>${_t('Message (optional)')}<textarea id="gm" rows="2" maxlength="140" placeholder="${_t('Write something to')} ${esc(nick(u))}"></textarea></label><p class="fine">${_t('It arrives wrapped. If they already have it, they get its coins.')}</p>`}

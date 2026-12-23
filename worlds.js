@@ -183,8 +183,12 @@ function grown(n,x,y,o,night,be,i=0){const{f}=norm(o),l=[],add=(z,s)=>l.push([y+
  if(n>0)add(19,flow(x-54,y+15,i,.95)+flow(x+53,y+17,i+1,.95)+flow(x-80,y+1,i+1,.75)+flow(x+82,y+3,i,.75));
  return l}
 // A piece by itself, for the palette
-function icon(o,k){const{f}=norm(o),gk=isW(k)?'water':isS(k)?'sand':isN(k)?'snow':k=='r'?'road':'grass';
- return`<svg viewBox="-42 -64 84 88" aria-hidden="true"><rect x="-36" y="-30" width="72" height="52" rx="12" fill="${v(gk)}" stroke="${gk=='road'?v('edge'):'none'}" stroke-width="4"/>${'wsnr'.includes(k)?'':thing(k,0,-16,k=='h'?0:7,f,k,-1,false)}</svg>`}
+// How much room each thing takes (left, top, right, bottom), so that alone in the shop it fills its tile
+const IB={X:[-24,-71,24,5],Y:[-24,-57,24,4],Z:[-29,-42,29,2],J:[-22,-33,22,5],K:[-20,-52,27,5],W:[-21,-60,21,5],I:[-24,-59,24,5],B:[-24,-32,24,2],M:[-11,-47,17,2],p:[-14,-44,14,2],F:[-32,-32,32,2],H:[-19,-37,19,2],L:[-24,-32,24,2],A:[-11,-62,12,2],S:[-22,-45,22,2],C:[-27,-52,27,2],O:[-30,-19,30,1],V:[-24,-57,23,2],N:[-13,-70,14,1],U:[-27,-58,27,2]};
+// alone: just the thing, without the ground behind
+function icon(o,k,alone){const{f}=norm(o),b=alone&&IB[k];if(b){const h=Math.max(b[3]-b[1],(b[2]-b[0])*.86,44)+7;return`<svg viewBox="${(b[0]+b[2]-h)/2} ${b[3]+3-h} ${h} ${h}" aria-hidden="true">${thing(k,0,-16,7,f,k,-1,false)}</svg>`}
+ const gk=isW(k)?'water':isS(k)?'sand':isN(k)?'snow':k=='r'?'road':'grass';
+ return`<svg viewBox="-42 -64 84 88" style="overflow:visible" aria-hidden="true"><rect x="-36" y="-30" width="72" height="52" rx="12" fill="${v(gk)}" stroke="${gk=='road'?v('edge'):'none'}" stroke-width="4"/>${'wsnr'.includes(k)?'':thing(k,0,-16,k=='h'?0:7,f,k,-1,false)}</svg>`}
 
 // --- Colours: by day, per world and season. Light tints them afterwards ---
 const LAND={
