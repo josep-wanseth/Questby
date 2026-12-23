@@ -455,7 +455,7 @@ function weekOpen(){const m=wkLast(),w=wkData(m),b=wkData(plus(-7,toD(m))).tot,d
  <div class="xb">${due?`<button class="go" data-a="wkget">${_t('Collect')} +${WKC} 🪙</button>`:`<button class="alt" data-a="xclose">${_t('Close')}</button>`}</div></div>`
  :`<div class="wko">${emp('📊',_t('Your week'),_t('On Mondays you will see here what you did the week before.'))}<div class="xb"><button class="alt" data-a="xclose">${_t('Close')}</button></div></div>`)}
 // Opens by itself the first time you come in a new week, never over another window. The first time ever it only takes note, so it does not surprise anyone in the middle of a week
-let wkT=0;function wkTry(){clearTimeout(wkT);if(visit||!S.tu||!S.self?.n)return;const m=wkLast();if(S.wkS==m)return;if($('spl')||document.hidden||document.querySelector('dialog[open]')){wkT=setTimeout(wkTry,1500);return}
+let wkT=0;function wkTry(){clearTimeout(wkT);if(visit||!S.tu||!S.self?.n)return;const m=wkLast();if(S.wkS==m)return;if(document.hidden||document.querySelector('dialog[open]')){wkT=setTimeout(wkTry,1500);return}
  const first=!S.wkS;S.wkS=m;save();if(!first&&wkDue())weekOpen()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wkT=setTimeout(wkTry,1200)});
 const hHis=()=>{const W=learned(),dt=d=>toD(d).toLocaleDateString(LOC,{day:'numeric',month:'short',year:'numeric'});return`${calBox()}<button type="button" class="wkr" data-a="week"><i>📊</i><span><b>${_t('Your week')}</b><small>${wkDue()?_t('You have +{n} 🪙 to collect').replace('{n}',WKC):_t('What you did last week')}</small></span>${wkDue()?'<em>1</em>':''}${I('next')}</button>
@@ -1033,7 +1033,7 @@ let linkP=null;const linkCloud=()=>linkP??=link1().finally(()=>{linkP=null});
 async function link1(){const u=me1();let d;try{d=await Cloud.load()}catch{return'off'}if(gone)return;cpL=d?.cp||[];pullAt=Date.now();
  const mine=getL(AK)==u.uid,own=!!S.tu&&!S.ex&&(S.xp>0||S.q.length>0);if(!mine)for(const k of[SK,BSK,PNK])setL(k,null);setL(AK,u.uid);
  if(!d||!d.save)return push();if(d.save==getL(KEY)){agreed(d.t,d.save);setL(DK,null);return}
- if(mine){if(d.t==(+getL(SK)||0)){if(!getL(BSK))agreed(d.t,d.save);return getL(DK)||getL(BSK)!=getL(KEY)?push():undefined}if(own){meet(d);draw();return getL(DK)?push():undefined}}
+ if(mine){if(d.t==(+getL(SK)||0)){if(!getL(BSK))agreed(d.t,d.save);return getL(DK)||getL(BSK)!=getL(KEY)?push():undefined}if(own){meet(d);calmDraw();return getL(DK)?push():undefined}}
  if(!own)return apply(d);
  cloudD=d;const lv=j=>{try{return level(JSON.parse(j).xp)}catch{return 1}};
  acDraw(`<h2>${_t('You have two games')}</h2><p>${_t('Your account already has a game, and this device has another one. Which one do you want to keep? A copy of the other one stays in Settings, in Backups.')}</p>
@@ -1119,7 +1119,7 @@ function lgOpen(free=false){lg={m:free?'in':'hello',free,email:lg.email};lgDraw(
 const lgVals=()=>{lg.email=$('lem').value.trim();return[lg.email,$('lpw').value]};
 async function lgDone(){const u=me1();if(!u)return;lgDraw(_t('Bringing your town…'),true);
  // Without the game of the account the sign-in page stays, to try again: nobody should start a new town by mistake
- if(await linkCloud()=='off')throw{code:'load'};if(gone)return;$('ld').close();splOff();pushSetup();draw();frStart();toast(_t('Signed in as')+' '+u.email);if(!lg.free)start2();setTimeout(ntfAsk,1200)}
+ if(await linkCloud()=='off')throw{code:'load'};if(gone)return;$('ld').close();pushSetup();draw();frStart();toast(_t('Signed in as')+' '+u.email);if(!lg.free)start2();setTimeout(ntfAsk,1200)}
 // After signing in, once: a sheet offers notifications (the browser only shows its own question after a tap)
 const ntfAsk=()=>{if(!canN()||Notification.permission!='default'||getL('questby-nask'))return;setL('questby-nask','1');ask(_t('Shall we notify you?'),()=>askNotify(true),`<p>${_t('Reminders for your tasks, cheers from friends and gifts, even with the app closed. You can change it in Settings.')}</p>`,true)};
 async function lgMail(e){e.preventDefault();if(!Cloud.ready){lgVals();return soon('login')}const[em,pw]=lgVals(),b=e.target.querySelector('.go');b.disabled=true;try{await(lg.m=='up'?Cloud.signUp(em,pw):Cloud.signIn(em,pw));await lgDone()}catch(x){lgDraw(authErr(x))}}
@@ -1132,16 +1132,9 @@ const acct=()=>{const u=me1();return`<h3>${_t('Account')}</h3>`+(u?`<p class="mu
 // This device forgets the game. The copies stay for when the same person signs in again; deleting the account (all) removes them too
 function wipe(all){const u=getL(AK);if(all){const l=bkList().filter(c=>c.u&&c.u!=u);l.length?wr(BK,JSON.stringify(l)):setL(BK,null)}else if(u&&u!='guest'){const l=bkList();if(l.length){l.forEach(c=>c.u??=u);wr(BK,JSON.stringify(l))}}[KEY,AK,SK,DK,PK,FOCK,BSK,PNK].forEach(k=>setL(k,null));lastJ=null;setL(OUK,Date.now());leave()}
 async function start(){let u=null,up=true;if(Cloud.ready)try{u=await Cloud.init()}catch{up=false}
- if(u){const r=await linkCloud();if(gone)return;if(r=='off'&&!mineAc()){lgOpen();return lgDraw(authErr({code:'load'}))}pushSetup();frStart();return splash()}setTimeout(frStart,50);const a=getL(AK);
- if(a=='guest'||a&&!up)return splash();lgOpen()}
-// Start screen: your town behind, your character, who is signed in and a big Play. The event line and the version change with each release
-let verName='';fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{verName=j.name||'';const e=$('splv');if(e)e.textContent='v'+verName}).catch(()=>{});
-function splash(){const u=me1(),n=S.self?.n||'',d=document.createElement('div');d.id='spl';document.body.classList.add('spl');
- let sn='';for(let i=0;i<30;i++)sn+=`<i style="left:${(i*37)%100}%;animation-delay:-${(i*7)%10}s;animation-duration:${8+(i%5)*2}s"></i>`;
- d.innerHTML=`<div class="sn" aria-hidden="true">${inSea()?sn:''}</div><span class="vr" id="splv">${verName?'v'+verName:''}</span><div class="lg"><img src="icons/icon.svg" alt=""><h1>Questby</h1></div>${inSea()?`<span class="ev">❄ ${_t('Snow path')} ❄</span>`:''}`+
-  `<div class="hero"><span class="pic">${svgA()}</span><b>${n?_t('Hi,')+' '+esc(n)+'!':_t('Hi!')}</b><small>${_t('Level')} ${level(S.xp)} · ${u?(u.google?_t('with Google'):_t('with email')):_t('without an account')}</small><button type="button" class="alt" data-a="splsw">${u?_t('Change account'):_t('Sign in')}</button></div>`+
-  `<button type="button" class="go big" data-a="splgo">${_t('Play')}</button>`;document.body.append(d);d.querySelector('[data-a=splgo]').focus()}
-const splOff=()=>{$('spl')?.remove();document.body.classList.remove('spl')};
+ if(u){const r=await linkCloud();if(gone)return;if(r=='off'&&!mineAc()){lgOpen();return lgDraw(authErr({code:'load'}))}pushSetup();frStart();return start2()}setTimeout(frStart,50);const a=getL(AK);
+ if(a=='guest'||a&&!up)return start2();lgOpen()}
+let verName='';fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{verName=j.name||''}).catch(()=>{});
 // --- Focus: a timer for one task. It lives on this device only (FOCK) and keeps the end time, so closing the app does not stop it.
 // foc = {id, m minutes, end time or left ms when paused, f: 1 time is up, 2 finished early, b coins given} ---
 const FOCK='questby-focus',FOCM=[15,25,45],FOCB={15:3,25:5,45:8};let foc=null,focT=0,focW=null,focP=null;try{foc=JSON.parse(getL(FOCK)||'null')}catch{}
@@ -1161,14 +1154,15 @@ function focOpen(){const q=focQ();if(!q)return focEnd();let d=$('foc');if(!d){d=
 // Once a second: the time, the ring and, with the window closed, the button that brings it back
 function focTick(){clearTimeout(focT);const d=$('foc'),q=!visit&&focQ();if(foc&&!visit&&(!q||isDone(q)))return focEnd();
  if(q&&foc.end&&focLeft()<=0){foc={...foc,end:0,left:0,f:1,b:coin(FOCB[foc.m]||0,1)};focSave();save();draw();focWake(0);navigator.vibrate?.([180,90,180]);if(document.hidden&&window.Notification?.permission=='granted')navigator.serviceWorker?.ready.then(r=>r.showNotification('⏱️ '+_t('Time is up!'),{body:q.t,tag:'focus',icon:'icons/icon-192.png'})).catch(()=>{});
-  if(d?.open||!document.querySelector('dialog[open]')&&!$('spl'))return focOpen()}
+  if(d?.open||!document.querySelector('dialog[open]'))return focOpen()}
  if(d?.open&&q&&!foc.f){const l=focLeft();$('fctm').textContent=mmss(l);d.style.setProperty('--p',(100-l/foc.m/600).toFixed(2)+'%');if(foc.end)focWake(1)}
  if(!focP){focP=document.createElement('button');focP.id='focp';focP.dataset.a='focgo';document.body.append(focP)}focP.hidden=!q||!!d?.open;if(q&&!d?.open)focP.innerHTML=`⏱️ <b>${foc.f?_t('Time is up!'):mmss(focLeft())}</b>${foc.end||foc.f?'':' ⏸'}<span>${esc(q.t)}</span>`;
  if(foc)focT=setTimeout(focTick,foc.end?(foc.end-Date.now())%1000+20:5000)}
 function focEnd(){foc=null;focSave();focWake(0);clearTimeout(focT);if(focP)focP.hidden=true;if($('foc')?.open)$('foc').close()}
-const focBack=()=>{if(foc)setTimeout(()=>{if(foc.f&&!document.querySelector('dialog[open]')&&!$('spl'))focOpen();else focTick()},300)};
+const focBack=()=>{if(foc)setTimeout(()=>{if(foc.f&&!document.querySelector('dialog[open]'))focOpen();else focTick()},300)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&foc)focTick()});
-const start2=()=>{if(lostOpen())return;ring();if(!S.tu||!S.self?.n)fdOpen();focBack();wkT=setTimeout(wkTry,1500)};
+// The town opens straight away. What the app has to say waits until you close what you opened or stop typing meanwhile
+const start2=()=>{if(gone)return;if(typing()||document.querySelector('dialog[open]'))return setTimeout(start2,800);if(lostOpen())return;ring();if(!S.tu||!S.self?.n)fdOpen();focBack();wkT=setTimeout(wkTry,1500)};
 A.bkback=v=>{const c=bkList()[+v];if(!c)return;ask(_t('Go back to the copy of')+' '+dayName(c.d).toLowerCase()+'?',()=>{bkAdd(JSON.stringify(S),'bk');if(leave(JSON.stringify({...jp(c.s),rst:Date.now()}))&&mineAc())setL(DK,'1')},`<p>${_t('Your game becomes that copy, also in your account if you have one. How it is now stays as another copy, in case you change your mind.')}</p>`)};
 // A game of yours that another one took the place of may still be among the copies here or in the account (z: packed). It offers to bring it back: both are put together. LFK: the ones you chose to leave
 const LFK='questby-left',leftG=g=>setL(LFK,[gidOf(g)||'?',...(getL(LFK)||'').split(',')].slice(0,20).join(','));
@@ -1201,7 +1195,7 @@ const fAddBody=()=>{const s=frS();return`<h2 class="mkh">${_t('Add a friend')}</
   ${(s.out||[]).length?`<div class="fsh"><b>${_t('Waiting for an answer')}</b></div><ul class="chl2">${s.out.map(o=>`<li>${esc(o.c)}</li>`).join('')}</ul>`:''}`+`<div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`};
 A.faddw=()=>xOpen(fAddBody());
 A.dmclaim=v=>dmClaim(v);const smClaim=(k,q)=>{const m=SM.find(x=>x[0]==k);if(!S.smU?.[k]||!m)return;noUndo();delete S.smU[k];S.sm[k]=1;mcUp('rc');S.ss=(S.ss||0)+m[2];save();if(q)return;flash(`⭐ ${m[1]} · +${m[2]}`);seaCheck();draw();if($('xd').open&&$('xd').querySelector('.sml'))seaOpen(1)};A.smclaim=k=>smClaim(k);
-A.splgo=()=>{splOff();start2()};A.splsw=()=>me1()?A.lout():lgOpen(true);
+
 // Linked character: one person of your town is a real friend. They accept; then it wears their look and what you do with them counts for both
 function lkBox(u,p){const me=myUid(),mine=S.pp.find(x=>x.lk==u),n=(S.wt?.[u]||0)+(+p?.wt?.[me]||0);
  return`<div class="lkb">${n?`<p>🤝 <b>${n}</b> ${n==1?_t('task done together'):_t('tasks done together')}</p>`:''}${mine?`<p class="muted">${mine.lks=='ok'?_t('In your town as'):_t('Waiting for them to accept, as')} «${esc(mine.n)}»</p><div class="row"><button class="alt" data-a="lkoff" data-v="${u}">${_t('Unlink')}</button></div>`
@@ -1707,7 +1701,7 @@ function dmDay(){const t=plus(0);if(S.dm?.d!=t){const l=Object.keys(DM).filter(k
 // Short notices at the top, one after another so none is missed. With go, a tap takes you to what it is about
 // nt: how many notices it stands for. When several are waiting, they become one
 function flash(t,go,nt){if(flQ.some(x=>x.t==t))return;flQ.push({t,go,nt});const w=flQ.filter((x,i)=>x.nt&&(i||!flOn));if(w.length>2){flQ=flQ.filter(x=>!w.includes(x));const n=w.reduce((a,x)=>a+x.nt,0);flQ.push({t:'🔔 '+_t('You have {n} new notices').replace('{n}',n),go:goNt,nt:n})}if(!flOn)flNext()}
-function flNext(){clearTimeout(flT);const x=flQ[0];if(!x){flOn=0;return}flOn=1;if($('spl')||['td','lvu','dia1','win','ld','foc'].some(i=>$(i)?.open)||document.hidden){flT=setTimeout(flNext,500);return}
+function flNext(){clearTimeout(flT);const x=flQ[0];if(!x){flOn=0;return}flOn=1;if(['td','lvu','dia1','win','ld','foc'].some(i=>$(i)?.open)||document.hidden){flT=setTimeout(flNext,500);return}
  if(!flE){flE=document.createElement('div');flE.id='dmf';flE.className='dmf';flE.setAttribute('role','status')}noteBox().append(flE);
  flE.innerHTML=x.go?`<button type="button" data-a="flgo">${esc(x.t)} ›</button>`:esc(x.t);void flE.offsetWidth;flE.classList.add('on');flT=setTimeout(flOff,x.go?5000:flQ.length>1?1900:2800)}
 function flOff(){clearTimeout(flT);flE.classList.remove('on');flQ.shift();flT=setTimeout(flNext,260)}
@@ -1846,7 +1840,7 @@ A.snst=v=>{const i=+v,n=seaN(),r=TRACK[i],need=(i+1)*STEP;if(i==n&&stars()>=need
 function smList(){return`<ul class="sml">${SM.map(([k,n,st,f,g])=>{const v=Math.min(f(),g),d=S.sm?.[k];return`<li class="${d?'ok':''}"><i>${d?'✓':''}</i><span>${n}${g>1?` <small>${v}/${g}</small>`:''}</span>${S.smU?.[k]?`<button class="go clm" data-a="smclaim" data-v="${k}">${_t('Collect')} +${st} ⭐</button>`:`<b>+${st} ⭐</b>`}</li>`}).join('')}</ul>`}
 function smBox(){seaCheck();return`<div class="dmc smb"><div class="dmh"><b>❄️ ${_t('Season challenges')}</b><span>${SM.filter(m=>S.sm?.[m[0]]).length}/${SM.length}</span></div>${smList()}<p class="muted">${_t('Each one gives ⭐ stars to climb the snow path.')}</p><div class="row"><button class="go" data-a="season">${_t('Go to the season')}</button></div></div>`}
 // The season is over: what you had earned and not collected comes to you by itself, once
-let seaT=0;function seaEnd(){clearTimeout(seaT);if(S.seE==SEA.to||visit||!S.tu||plus(0)<=SEA.to)return;if($('spl')||document.hidden||document.querySelector('dialog[open]')){seaT=setTimeout(seaEnd,900);return}
+let seaT=0;function seaEnd(){clearTimeout(seaT);if(S.seE==SEA.to||visit||!S.tu||plus(0)<=SEA.to)return;if(document.hidden||document.querySelector('dialog[open]')){seaT=setTimeout(seaEnd,900);return}
  const L=[];for(const m of SM)if(S.smU?.[m[0]]){delete S.smU[m[0]];(S.sm??={})[m[0]]=1;S.ss=(S.ss||0)+m[2]}
  if(SM.every(m=>S.sm?.[m[0]])&&!has('sk:santa:2')){L.push([artOf(IT['sk:santa:2']),grant('sk:santa:2')])}
  for(let i=seaN();i<TRACK.length&&stars()>=(i+1)*STEP;i++){const r=TRACK[i],a=r[0]=='c'?'<i>🪙</i>':r[0]=='ch'?chestSvg(r[1]):artOf(IT[r[1]]);L.push([a,stepGo(i)]);(S.sc??=[]).push(i)}
