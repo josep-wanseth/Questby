@@ -8,7 +8,7 @@ const V='10.12.2',U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js
 let A,F,fb,auth,db,user=null,started=null;
 // Google's own account picker: it works inside the installed app too, where the Firebase window cannot report back
 const GID=!EMU&&window.GOOGLE_CLIENT_ID,gsi=GID&&new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=no;document.head.append(s)});
-gsi?.catch(()=>{});
+if(gsi)gsi.catch(()=>{});
 const gToken=()=>new Promise((ok,no)=>google.accounts.oauth2.initTokenClient({client_id:GID,scope:'openid email profile',
  callback:r=>r.error?no(Object.assign(new Error(r.error),{code:'auth/'+r.error})):ok(r.access_token),
  error_callback:e=>no(Object.assign(new Error(e.type),{code:e.type=='popup_closed'?'auth/popup-closed-by-user':e.type=='popup_failed_to_open'?'auth/popup-blocked':'auth/'+e.type}))}).requestAccessToken());

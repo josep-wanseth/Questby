@@ -1,4 +1,4 @@
-// Sends the reminders that are due to every device of every player.
+// Sends the reminders that are due, and what has arrived from friends, to every device of every player.
 // GitHub runs it every 10 minutes (.github/workflows/reminders.yml) with the Firebase service account as a secret.
 // Each player's document keeps the reminders of the next two weeks (al), the devices to send them to (tok),
 // and when the last ones were sent (sent).
@@ -11,7 +11,17 @@ if(!key){console.log('No service account: reminders are off.');process.exit(0)}
 initializeApp({credential:cert(JSON.parse(key))});
 const db=getFirestore(),fcm=getMessaging(),now=Date.now(),LATE=60*60e3;
 const GONE=['messaging/registration-token-not-registered','messaging/invalid-registration-token','messaging/invalid-argument'];
-let n=0;
+let n=0,m=0;
+// Presents, friend requests and cheers that arrived since the last run. Cheers go as soon as the app shows them, so only what
+// has not been seen yet is sent. fn is the setting «Notices from friends»
+const CHEER={five:'🙌',clap:'👏',go:'💪',well:'🎉',can:'⭐',beast:'🔥'},T={
+  es:{gifts:n=>['🎁 '+n+' te ha enviado un regalo','Ábrelo en Amigos › Avisos'],req:n=>['👋 '+n+' quiere añadirte a sus amigos','Respóndele en Amigos › Avisos'],cheers:(n,k)=>[k+' '+n+' te manda ánimos','Míralo en Amigos › Avisos'],many:n=>['🔔 Tienes '+n+' avisos de tus amigos','Míralos en Amigos › Avisos']},
+  en:{gifts:n=>['🎁 '+n+' has sent you a present','Open it in Friends › Notices'],req:n=>['👋 '+n+' wants to be your friend','Answer in Friends › Notices'],cheers:(n,k)=>[k+' '+n+' is cheering you on','See it in Friends › Notices'],many:n=>['🔔 You have '+n+' notices from friends','See them in Friends › Notices']}};
+async function fromFriends(uid,u,since){
+  if(u.fn===0)return[];const t=T[u.lang]||T.en,out=[];
+  for(const k of ['gifts','req','cheers'])for(const d of (await db.collection(`${k}/${uid}/in`).where('at','>',since).where('at','<=',now).limit(10).get()).docs){
+    const x=d.data(),name=String(x.n||'').slice(0,40)||'?';if(k!='cheers'||CHEER[x.k])out.push(t[k](name,CHEER[x.k]))}
+  return out.length>3?[t.many(out.length)]:out}
 for(const doc of (await db.collection('users').get()).docs){
   const u=doc.data(),tokens=Object.keys(u.tok||{}),sent=u.sent||now,bad=new Set();
   // Only what fell due since the last run, and not reminders more than an hour old
@@ -20,10 +30,14 @@ for(const doc of (await db.collection('users').get()).docs){
     const r=await fcm.sendEachForMulticast({tokens,data:{title:String(a.t),body:String(a.b),tag:String(a.k)},webpush:{headers:{Urgency:'high',TTL:'3600'}}});
     r.responses.forEach((x,i)=>{if(x.success)n++;else if(GONE.includes(x.error?.code))bad.add(tokens[i])});
   }
+  if(tokens.length)for(const [i,[title,body]] of (await fromFriends(doc.id,u,sent).catch(()=>[])).entries()){
+    const r=await fcm.sendEachForMulticast({tokens,data:{title,body,go:'nt',tag:`fr-${now}-${i}`},webpush:{headers:{Urgency:'high',TTL:'86400'}}});
+    r.responses.forEach((x,j)=>{if(x.success)m++;else if(GONE.includes(x.error?.code))bad.add(tokens[j])});
+  }
   // Devices that no longer exist are forgotten
   await doc.ref.update('sent',now,...[...bad].flatMap(t=>[new FieldPath('tok',t),FieldValue.delete()]));
 }
-console.log(`Sent ${n} reminders.`);
+console.log(`Sent ${n} reminders and ${m} notices from friends.`);
 
 // New suggestions go as a notice to the phone of whoever makes Questby (their user ID is the QB_ADMIN_UID secret).
 // They stay in Firestore to read them whole in the console; each one is sent only once

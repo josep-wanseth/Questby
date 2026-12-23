@@ -13,6 +13,6 @@ async function fresh(r){const c=await caches.open(V);
  catch{return await c.match(r,{ignoreSearch:true})||(r.mode=='navigate'&&await c.match('./'))||Response.error()}}
 async function kept(r){const c=await caches.open(V),m=await c.match(r);if(m)return m;const n=await fetch(r);if(n.ok||n.type=='opaque')c.put(r,n.clone());return n}
 self.addEventListener('push',e=>{let d={};try{const j=e.data.json();d=j.data||j.notification||j}catch{}
- e.waitUntil(self.registration.showNotification(d.title||'Questby',{body:d.body||'',tag:d.tag||undefined}))});
-self.addEventListener('notificationclick',e=>{e.notification.close();
- e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>l.length?l[0].focus():clients.openWindow('./')))});
+ e.waitUntil(self.registration.showNotification(d.title||'Questby',{body:d.body||'',tag:d.tag||undefined,data:{go:d.go||''}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const go=e.notification.data?.go;
+ e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{if(!l.length)return clients.openWindow(go?'./?go='+go:'./');if(go)l[0].postMessage('go:'+go);return l[0].focus()}))});
