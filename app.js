@@ -1055,7 +1055,7 @@ const splOff=()=>{$('spl')?.remove();document.body.classList.remove('spl')};
 const FOCK='questby-focus',FOCM=[15,25,45],FOCB={15:3,25:5,45:8};let foc=null,focT=0,focW=null,focP=null;try{foc=JSON.parse(getL(FOCK)||'null')}catch{}
 const focQ=()=>foc&&S.q.find(q=>q.id==foc.id),focLeft=()=>foc?.end?Math.max(0,foc.end-Date.now()):foc?.left||0,mmss=t=>{const s=Math.ceil(t/1000);return`${s/60|0}:${String(s%60).padStart(2,'0')}`},focSave=()=>setL(FOCK,foc?JSON.stringify(foc):null);
 const coinLeft=n=>Math.min(n,Math.max(0,CO.day-(S.cd?.d==plus(0)?S.cd.n:0)),Math.max(0,CO.max-(S.co||0)));
-function focRow(q){if(foc&&foc.id==q.id)return`<button type="button" class="fcs on" data-a="fopen"><span>⏱️ ${foc.f?_t('Time is up!'):foc.end?_t('Focusing'):_t('Paused')}</span>${foc.f?'':`<b>${mmss(focLeft())}</b>`}${I('next')}</button>`;
+function focRow(q){if(foc&&foc.id==q.id)return`<button type="button" class="fcs on" data-a="focgo"><span>⏱️ ${foc.f?_t('Time is up!'):foc.end?_t('Focusing'):_t('Paused')}</span>${foc.f?'':`<b>${mmss(focLeft())}</b>`}${I('next')}</button>`;
  return`<div class="fcs"><span>⏱️ ${_t('Focus')}</span>${FOCM.map(m=>`<button type="button" data-a="foc" data-v="${q.id}:${m}" aria-label="${_t('Focus for {n} minutes').replace('{n}',m)}">${m}</button>`).join('')}<small>min</small></div>`}
 function focWake(on){if(!on){focW?.then?.(w=>w?.release()).catch(()=>{});focW=null}else if(!focW&&navigator.wakeLock&&!document.hidden)focW=navigator.wakeLock.request('screen').catch(()=>null)}
 // The scene: the building of the task inside the ring, you beside it, and the time
@@ -1071,7 +1071,7 @@ function focTick(){clearTimeout(focT);const d=$('foc'),q=!visit&&focQ();if(foc&&
  if(q&&foc.end&&focLeft()<=0){foc={...foc,end:0,left:0,f:1,b:coin(FOCB[foc.m]||0,1)};focSave();save();draw();focWake(0);navigator.vibrate?.([180,90,180]);if(document.hidden&&window.Notification?.permission=='granted')navigator.serviceWorker?.ready.then(r=>r.showNotification('⏱️ '+_t('Time is up!'),{body:q.t,tag:'focus',icon:'icons/icon-192.png'})).catch(()=>{});
   if(d?.open||!document.querySelector('dialog[open]')&&!$('spl'))return focOpen()}
  if(d?.open&&q&&!foc.f){const l=focLeft();$('fctm').textContent=mmss(l);d.style.setProperty('--p',(100-l/foc.m/600).toFixed(2)+'%');if(foc.end)focWake(1)}
- if(!focP){focP=document.createElement('button');focP.id='focp';focP.dataset.a='fopen';document.body.append(focP)}focP.hidden=!q||!!d?.open;if(q&&!d?.open)focP.innerHTML=`⏱️ <b>${foc.f?_t('Time is up!'):mmss(focLeft())}</b>${foc.end||foc.f?'':' ⏸'}<span>${esc(q.t)}</span>`;
+ if(!focP){focP=document.createElement('button');focP.id='focp';focP.dataset.a='focgo';document.body.append(focP)}focP.hidden=!q||!!d?.open;if(q&&!d?.open)focP.innerHTML=`⏱️ <b>${foc.f?_t('Time is up!'):mmss(focLeft())}</b>${foc.end||foc.f?'':' ⏸'}<span>${esc(q.t)}</span>`;
  if(foc)focT=setTimeout(focTick,foc.end?(foc.end-Date.now())%1000+20:5000)}
 function focEnd(){foc=null;focSave();focWake(0);clearTimeout(focT);if(focP)focP.hidden=true;if($('foc')?.open)$('foc').close()}
 const focBack=()=>{if(foc)setTimeout(()=>{if(foc.f&&!document.querySelector('dialog[open]')&&!$('spl'))focOpen();else focTick()},300)};
@@ -1745,7 +1745,7 @@ function tioOpen(say,fx){const c=tioDay(),k=S.tc?.k||0;
 
 Object.assign(A,{week(){weekOpen()},wkget(){if(!wkDue())return;S.wk=wkLast();const c=coin(WKC);save();$('xd').close();draw();if(c)flash(`+${c} 🪙 · ${_t('Have a good week!')}`)},
  foc(v){const i=v.lastIndexOf(':'),id=v.slice(0,i),m=+v.slice(i+1),go=()=>{foc={id,m,end:Date.now()+m*6e4};focSave();$('xd').close();focOpen()},o=focQ();if(o&&o.id!=id&&!isDone(o)&&!foc.f)ask(_t('Change the timer?'),go,`<p class="muted">${_t('It is running with «{t}».').replace('{t}',esc(o.t))}</p>`,1);else go()},
- fopen(){if($('xd').open)$('xd').close();focOpen()},focx(){$('foc').close()},focp(){if(!foc||foc.f)return;if(foc.end){foc.left=focLeft();foc.end=0;focWake(0)}else{foc.end=Date.now()+foc.left;foc.left=0}focSave();focOpen()},
+ focgo(){if($('xd').open)$('xd').close();focOpen()},focx(){$('foc').close()},focp(){if(!foc||foc.f)return;if(foc.end){foc.left=focLeft();foc.end=0;focWake(0)}else{foc.end=Date.now()+foc.left;foc.left=0}focSave();focOpen()},
  foce(){if(!foc)return;foc.left=focLeft();foc.end=0;foc.f=2;focSave();focWake(0);focOpen()},focm(){foc={id:foc.id,m:15,end:Date.now()+15*6e4};focSave();focOpen()},focn(){focEnd()},focd(){const q=focQ();focEnd();if(q&&!isDone(q))A.done(q.id)},
  season(){seaOpen()},step(v){const i=+v;if(i!=seaN()||stars()<(i+1)*STEP)return;const t=stepGo(i);(S.sc??=[]).push(i);save();flash('❄️ '+_t('Step')+' '+(i+1)+': '+t);seaOpen(1);draw()},
  chest(v){chestOpen(v)},chop(v){chestGo(v)},chbuy(v){chestGo(v,1)},
