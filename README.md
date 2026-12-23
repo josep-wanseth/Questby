@@ -43,7 +43,6 @@ Write down what you have to do, put it in order and keep it in an illustrated to
   - Completing every season challenge gives Mother Christmas. Doing something on 30 days gives the Nordic gnome, and every 7 days with something done gives a wooden chest. On 24 December the Tió de Nadal turns up next to your home; hit it with the stick to get it. A Christmas tree placed in the town also opens the season.
 - **Chests:** wood, silver, gold and diamond, the same chest getting finer. They come from the snow path and every 7 days with something done, or can be bought for 80, 250, 600 and 1000 coins. The odds are shown and diamond is rare. Coins from a chest are always a quarter to a half of its price, and something you already have gives half its price. After 15 gold or diamond chests without a diamond, the next one brings one. Mythic things never come from chests, only from events and from what you do in the app. When one opens, its glow climbs the rarities and stops on the one that came out; then the lid pops and the prize rises.
 - **Updates:** version.json holds the latest version (v), the oldest one still allowed (min) and the name shown on the start screen (name, for example 1.0). Raise v on every release; raise min too when people must update. Open apps show a bar to update, or a sheet that cannot be skipped below min.
-- **Daily copies:** the first save of each day keeps a copy of the game in the browser, the last 7. Settings › Data lists them and can go back to one.
 - **News:** an envelope in the header counts the unread news. The Christmas news opens a page to read about the season, the skins, the event rewards, the Tió night, the daily challenges, chests and decorations, with nothing to tap inside but the way to the season, the shop or out; the rest take you where the news is. The number and the notice on opening the app can be turned off in Settings.
 - **Morning summary:** a reminder at the hour you choose (8:00 by default) with the tasks and goal deadlines of the day. It can be turned off in Settings.
 - **Dictation:** a microphone in the task title. Say “buy bread tomorrow at 6” and the date and time fill themselves in. The browser does the listening; in Chrome the sound goes to Google to turn it into text.
@@ -54,11 +53,12 @@ Write down what you have to do, put it in order and keep it in an illustrated to
 - **Sharing:** any task, list or goal can be shared with friends from its own page. As a team, it is enough for one person to do each thing (a shopping list, a move with its steps); or each does their own and everyone sees how the others are doing. Changes arrive at once, two people can edit at the same time without losing anything, and if someone leaves, everyone keeps their own copy. Tags, attributes, reminders, notes and photos never leave your game.
 - **Privacy:** your game is always private. You choose who sees your profile (no one, all friends or only some) and what they see: level and attributes, the last 30 things finished, medals, what you learned, goals and town. Private tasks and goals never show, and photos never leave your phone or your Drive. You can see your profile as a friend sees it.
 - **Updates:** version.json holds the latest version (v), the oldest one still allowed (min) and the name shown on the start screen (name, for example 1.0). Raise v on every release; raise min too when people must update. Open apps show a bar to update, or a sheet that cannot be skipped below min.
-- **Daily copies:** the first save of each day keeps a copy of the game in the browser, the last 7. Settings › Data lists them and can go back to one.
+- **Copies:** the first save of each day keeps a copy of the game in the browser, the last 7, and there is another one before anything that replaces it: an update, choosing between two games, going back to a copy. Settings › Backups lists them and can go back to one. If the browser runs out of room, the oldest copies go first, never the game.
 - **News:** an envelope in the header with what is new; one button marks everything as read.
 - **Friend notices:** when someone sends you a request or adds you, a notice inside the app lets you accept, say no, remove or block them; the Friends tab shows how many are waiting.
 - **Suggestions:** in Settings, anyone can send an idea or tell what does not work, with an account or without one. Only the owner of the Firebase project can read them, in the console, and each new one arrives as a notice on their phone.
 - **Backup file:** save your whole game in a file and load it again, on this phone or another.
+- **Several devices at once:** the same account can be used on a phone, a tablet and a computer, also without connection, and the app can be open in two windows. Before saving over what another one saved, both games are put together, starting from the last one they had in common: tasks, notes, coins and buildings from both sides stay.
 - **Accounts:** sign in with Google or with email and password to keep your game in the cloud and open it on any device, or play without an account in this browser only. Log out and delete the account from Settings.
 - **Clear notices:** before signing in, a screen explains what is saved where with Google, with email and without an account, and that the app is in testing. Parts that are not built yet show «Coming soon» with what is missing.
 
@@ -128,6 +128,8 @@ Every 10 minutes, `.github/workflows/reminders.yml` runs `tools/send-reminders.m
 | `skins.js` | Closed skins: drawings that replace a character or a pet |
 | `i18n.js` | Interface language and the Spanish texts |
 | `cloud.js`, `firebase-config.js`, `firestore.rules` | Accounts and cloud saves |
+| `merge.js` | Puts together two games of the same person, from two devices or two windows |
+| `share.js` | Puts together what several people change in something shared |
 | `sw.js` | Copy of the app for offline use, and reminders that arrive with the app closed |
 | `manifest.json`, `tools/`, `.github/workflows/` | Reminders that arrive with the app closed |
 | `design/` | Interactive design catalogues; start with `design/art-guide.html` |

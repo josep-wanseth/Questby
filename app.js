@@ -109,7 +109,7 @@ const fix=()=>{S.st??={};
  if(typeof S.map!='string'||S.map.length%Worlds.CN){if(S.map==null)Object.values(S.b).forEach(b=>b.s=Worlds.old2new(b.s));S.map=Worlds.fresh()}else if(S.map.length!=Worlds.N)S.map=Worlds.fit(S.map);
  // After making the map smaller, buildings that were at the bottom move to the nearest free plot
  const used=new Set(Object.values(S.b).map(b=>b.s)),gap=(a,b)=>Math.abs(a%C-b%C)+Math.abs((a/C|0)-(b/C|0));
- for(const b of Object.values(S.b))if(b.s>=SL.length){const sp=SL.map((_,i)=>i).filter(i=>!used.has(i)).sort((x,y)=>gap(x,b.s)-gap(y,b.s)),i=sp.find(i=>Worlds.buildable(S.map,i))??sp[0];if(i!=null){used.add(i);b.s=i}}
+ for(const b of Object.values(S.b))if(b.s>=SL.length){const at=b.s%1e4,sp=SL.map((_,i)=>i).filter(i=>!used.has(i)).sort((x,y)=>gap(x,at)-gap(y,at)),i=sp.find(i=>Worlds.buildable(S.map,i))??sp[0];if(i!=null){used.add(i);b.s=i}}
  S.av=Avatar.norm(S.av);
  // The season follows the date unless you choose one in Design. Towns where it had stayed fixed go back to the date once (ui.sn)
  {const u=S.ui,by=!u?.e||u.e=='real'||!u.sn&&S.wx?.on!==0;S.ui={...Worlds.norm(u),...Theme.norm(u),sn:1,...(by?{e:'real'}:{})}}
@@ -119,18 +119,45 @@ function setLang(l){if(l==I18n.lang)return;const m=I18n.map(l),f=x=>Object.hasOw
  Object.values(S.b).forEach(b=>b.n=f(b.n));S.pp.forEach(p=>{p.n=f(p.n);p.r=f(p.r)});S.g.forEach(g=>{g.t=long(g.t);g.w=long(g.w)});
  S.q.forEach(q=>{q.t=long(q.t);q.how=long(q.how);q.items.forEach(i=>i.t=long(i.t))});if(TU)S.tu=0;save();I18n.set(l);location.reload()}
 const APP={dark:_t('Dark|appearance'),light:_t('Light|appearance'),auto:_t('Like the phone')},apSet=()=>`<h3>${_t('Appearance')}</h3><div class="apg">${Object.entries(APP).map(([k,n])=>`<button type="button" data-a="ap" data-v="${k}" aria-pressed="${k==S.ap}"><i class="apv ${k}"></i>${n}</button>`).join('')}</div>`,langs=()=>`<h3>${_t('Language')}</h3><div class="cho">${[['en','English'],['es','Español']].map(([k,n])=>`<button type="button" data-a="lang" data-v="${k}" lang="${k}" aria-pressed="${k==I18n.lang}">${n}</button>`).join('')}</div>`;
-let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch{} if(!S?.q)S={at:'house',xp:0,log:[],cnt:{},q:[]};
+// What is kept in this browser: AK whose game it is, SK the moment of the last save this device and the account agreed on, BSK that game,
+// DK something still has to go up, PNK what is on its way up, VRK the last version opened here, OUK someone logged out in another window
+const AK='questby-account',SK='questby-sync',DK='questby-dirty',IK='questby-intro',DRK='questby-drive',BSK='questby-base',PNK='questby-sent',VRK='questby-version',OUK='questby-out',getL=k=>{try{return localStorage.getItem(k)}catch{}},setL=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+const RAW=getL(KEY),T0=Date.now(),jp=j=>{try{return JSON.parse(j)}catch{return null}};
+// lastJ: the game as this window last read or wrote it
+let S=jp(RAW),lastJ=RAW;
 let hset=false,placing=null,shown=false,openG=null,openP=null,moving=null,D=null,tab='map',sel=null,day=plus(0),walking=false,prev=null,edit=null,auto=false,tt;
-let onSave=()=>{};// Daily copies in this browser: the first save of each day keeps a copy, the last 7 stay, so a bad day can be undone
-const BK='questby-copies',bkList=()=>{try{return JSON.parse(localStorage.getItem(BK))||[]}catch{return[]}},
- bkDay=j=>{const l=bkList();if(l[0]?.d==plus(0))return;l.unshift({d:plus(0),s:j});try{localStorage.setItem(BK,JSON.stringify(l.slice(0,7)))}catch{try{localStorage.setItem(BK,JSON.stringify(l.slice(0,2)))}catch{}}};
+let onSave=()=>{};
+// Copies in this browser. The first save of each day keeps the game as it was (the last 7 days stay), and there is another one before anything that replaces it (w): an update, another game, going back
+const BK='questby-copies',bkList=()=>{const l=jp(getL(BK));return Array.isArray(l)?l:[]},
+ // Writes in this browser. If there is no room the oldest copies go first: the game itself always comes before them
+ wr=(k,v)=>{for(;;)try{localStorage.setItem(k,v);return true}catch{if(k==BK)return false;const l=bkList();if(l.pop())try{l.length?localStorage.setItem(BK,JSON.stringify(l)):localStorage.removeItem(BK)}catch{setL(BK,null)}else if(k==KEY&&getL(BSK))setL(BSK,null);else return false}},
+ bkAdd=(s,w='')=>{if(!jp(s)?.q)return;const l=bkList(),d=plus(0),u=getL(AK),n={};if(l.some(c=>(c.w||'')==w&&(w?c.s==s||w=='up'&&c.d==d:c.d==d)))return;l.unshift({d,s,...(w?{w,at:Date.now()}:{}),...(u&&u!='guest'?{u}:{})});
+  const k=l.filter(c=>{const x=c.w||'';return(n[x]=(n[x]||0)+1)<=(x?3:7)});while(k.length&&!wr(BK,JSON.stringify(k)))k.pop()};
+// A game that cannot be read (it should never happen): the newest copy takes its place, and the damaged one is kept apart
+if(RAW&&!S?.q){setL('questby-damaged',RAW);for(const c of bkList())if(jp(c.s)?.q){S=jp(c.s);break}}
+if(!S?.q)S={at:'house',xp:0,log:[],cnt:{},q:[]};
 // The coin counters (header, shop and wardrobe) follow every change at once, counting up or down. What comes out of a chest or a present waits until it opens
 let coHold=0,coV=null,coA=0;const coN=()=>Math.max(0,(S.co||0)-coHold),coB=()=>`🪙 <b>${coV??coN()}</b>`;
 function coDraw(){const to=coN(),set=v=>{coV=v;document.querySelectorAll('.coh>b').forEach(b=>b.textContent=v)};cancelAnimationFrame(coA);
  if(coV==null||coV==to||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return set(to);
  const from=coV,t0=performance.now();document.querySelectorAll('.coh').forEach(e=>{e.classList.remove('cup','cdn');void e.offsetWidth;e.classList.add(to>from?'cup':'cdn')});
  const go=t=>{const p=Math.min(1,Math.max(0,(t-t0)/450));set(Math.round(from+(to-from)*(1-(1-p)**3)));if(p<1)coA=requestAnimationFrame(go)};coA=requestAnimationFrame(go)}
-const save=()=>{if(visit)return;try{const j=JSON.stringify(S);bkDay(localStorage.getItem(KEY)||j);localStorage.setItem(KEY,j)}catch{}coDraw();onSave()};
+// Every change ends here. If another window of the app saved meanwhile (the installed one and a browser tab, for example), its changes come in first
+const save=()=>{if(visit)return;if(+getL(OUK)>T0)return location.reload();catchUp();keep();coDraw();onSave()};
+let noRoom=0;const keep=()=>{const j=JSON.stringify(S);bkAdd(lastJ||j);if(wr(KEY,j))lastJ=j;else if(!noRoom++)setTimeout(()=>toast(_t('There is no room left on this device and your game could not be saved. Free some space.')),900)};
+function catchUp(){const j=getL(KEY);if(!j||j==lastJ||visit)return false;const c=jp(j),b=jp(lastJ);if(!c?.q)return false;lastJ=j;take(Merge.join(b?.q?b:null,JSON.parse(JSON.stringify(S)),c),b?.q?b:null,c);return true}
+// The game becomes m without breaking what is open on screen. b and c are what it was joined from: what can still be undone gets the same changes
+function take(m,b,c){if(visit){visit.S=JSON.stringify(m);return}
+ // Another size of town needs the app to start again
+ if((m.ms||10)!=Worlds.SR){wr(KEY,JSON.stringify(m));lastJ=getL(KEY);return location.reload()}
+ if(edit?.id&&S.q.some(q=>q.id==edit.id)&&!m.q.some(q=>q.id==edit.id))m.q.push(edit);
+ if(prev)prev=JSON.stringify(Merge.join(b,JSON.parse(prev),c));
+ Merge.into(S,m);fix();if(openG&&!S.g.some(g=>g.id==openG))openG=null;if(openP&&!S.pp.some(x=>x.id==openP))openP=null;if(sel&&!isZone()&&!P[sel])sel=null}
+// Draws again as soon as nobody is writing
+const typing=()=>{const e=document.activeElement;return!!e&&(e.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&!/^(checkbox|radio|button|range|file|color)$/.test(e.type))};
+let calmT;const calmDraw=()=>{clearTimeout(calmT);if(typing())calmT=setTimeout(calmDraw,1500);else{draw();if($('shp').open)shopDraw(1)}};
+addEventListener('storage',e=>{if(e.key==OUK&&e.newValue)location.reload();else if(e.key==KEY&&catchUp())calmDraw()});
+addEventListener('visibilitychange',()=>{if(!document.hidden&&catchUp())calmDraw()});
 // A repeating quest stays done for n days, or, on chosen days of the week, until the next of those days
 const wkly=q=>q.k=='daily'&&q.rp=='w'&&q.wd?.length,lastOcc=q=>{for(let i=0;i<7;i++){const d=plus(-i);if(q.wd.includes(toD(d).getDay()))return d}return plus(-6)};
 const isDone=q=>q.k=='daily'?!!q.done&&(wkly(q)?q.done>=lastOcc(q):q.done>plus(-(q.n||1))):!!q.done;
@@ -414,7 +441,7 @@ const hHis=()=>{const W=learned(),dt=d=>toD(d).toLocaleDateString(LOC,{day:'nume
 function medOpen(id){const M=MED.find(m=>m[0]==id);if(!M)return;const[,n,d,v,f]=M,t=medTier(M),x=f(),nx=v[t];
  xOpen(`<div class="mds">${medI(id,t-1,'xl')}<h2>${n}</h2><p class="muted">${d}</p><div class="mdt">${v.map((m,i)=>`<div class="${i<t?'ok':''}">${medI(id,i<t?i:-1)}<b>${m}</b><small>${TIER[i]}</small></div>`).join('')}</div>${nx!=null?`<div class="bar"><i style="width:${Math.min(x,nx)/nx*100}%"></i></div><p><b>${Math.min(x,nx)} ${_t('of')} ${nx}</b> · ${_t('next:')} ${TIER[t]} · +${CO.medal} 🪙</p>`:`<p><b>${_t('Highest level!')}</b></p>`}<div class="xb"><button class="go" data-a="xclose">${_t('Close')}</button></div></div>`)}
 // Settings: a list where each row says how it is set, and its own page behind it
-const setRows=()=>{const u=me1(),m=morn(),b=S.bd,l=bkList()[0],on=canN()&&Notification.permission=='granted'&&getL(PK);return[[
+const setRows=()=>{const u=me1(),m=morn(),b=S.bd,l=bkMine()[0]?.[0],on=canN()&&Notification.permission=='granted'&&getL(PK);return[[
  ['acc','👤',_t('Account'),u?u.email||_t('Signed in|state'):_t('No account')],['ntf','🔔',_t('Notices'),m.on?_t('Summary')+' '+m.h:on?_t('On|state'):_t('Off|state')],['lang','🌍',_t('Language'),I18n.lang.startsWith('es')?'Español':'English']],[
  ['look','🎨',_t('Appearance'),APP[S.ap]],['town','🏘️',_t('Town and weather'),S.wx?.on===0?_t('No weather'):S.wx?.city?.n||_t('No city')],['bd','🎂',_t('Your birthday'),b?`${b.d} ${toD(`2000-${String(b.m).padStart(2,'0')}-01`).toLocaleDateString(LOC,{month:'short'})}`:_t('Not set')]],[
  ['pho','📷',_t('My photos|settings'),Media.on()?_t('In your Drive'):_t('On this phone')],['bk','💾',_t('Backups'),l?_t('Last one:')+' '+dayName(l.d).toLowerCase():_t('None yet')]],[
@@ -425,7 +452,7 @@ const no1=h=>h.replace(/^\s*<h3>.*?<\/h3>/,''),setP={
  look:()=>no1(apSet())+`<h3>${_t('Design')}</h3><button type="button" class="lkc" data-a="ui">${Worlds.svg({...wxLook(),house:S.be||'iso'},isDark(),'300 560 640 300')}<span><b>${Worlds.MUN[S.ui.f][0]}</b><small>${_t('Change the map world, font, colours and buttons.')}</small></span>${I('next')}</button>`,
  town:()=>`${no1(wxBox())}<h3>${_t('Moving around the town')}</h3><div class="seg3">${[['walk','🚶 '+_t('Walk')],['tp','✨ '+_t('Teleport')]].map(([k,n])=>`<button type="button" aria-pressed="${(S.mv||'walk')==k}" data-a="mvset" data-v="${k}">${n}</button>`).join('')}</div><h3>${_t('Map size')}</h3><p class="muted">${_t('A smaller map runs better on slow phones.')}</p><div class="cho">${Worlds.SZ.map((r,i)=>`<button type="button" data-a="msz" data-v="${r}" aria-pressed="${r==Worlds.SR}">${[_t('Small'),_t('Medium size'),_t('Large')][i]} <small>${r*C} ${_t('plots')}</small></button>`).join('')}</div>`,
  bd:()=>`<p class="muted">${_t('It shows in your calendar.')}</p>${bdIn('s',S.bd)}`,
- bk:()=>`<p class="muted">${_t('Every day this browser keeps a copy of your game as it was when the day began, the last 7. Go back to one if something went wrong.')}</p><div class="row">${bkList().map((c,i)=>`<button class="alt" data-a="bkback" data-v="${i}">${dayName(c.d)}</button>`).join('')||`<span class="muted">${_t('No copies yet.')}</span>`}</div><h3>${_t('In a file')}</h3><p class="muted">${_t('Save a copy of your game in a file, to keep it safe or take it to another phone.')}</p><div class="row"><button class="alt" data-a="bkup">${_t('Save a copy')}</button><label class="alt" for="bkf">${_t('Load a copy')}</label><input type="file" id="bkf" accept=".json,application/json" hidden></div><h3>${_t('Start again')}</h3>${S.ex?`<p class="muted">${_t('You are seeing sample tasks and progress.')}</p>`:''}<div class="row"><button class="alt danger" data-a="zero">${_t('Start from scratch')}</button></div>`};
+ bk:()=>`<p class="muted">${_t('Every day this browser keeps a copy of your game as it was when the day began, the last 7. Go back to one if something went wrong.')}</p><div class="row">${bkMine().filter(([c])=>!c.w).map(([c,i])=>`<button class="alt" data-a="bkback" data-v="${i}">${dayName(c.d)}</button>`).join('')||`<span class="muted">${_t('No copies yet.')}</span>`}</div>${bkMine().some(([c])=>c.w)?`<h3>${_t('Before a big change')}</h3><div class="kp">${bkMine().filter(([c])=>c.w).map(([c,i])=>`<button class="alt" data-a="bkback" data-v="${i}"><b>${BKW()[c.w]||''}</b><span>${dayName(c.d)}${c.at?', '+new Date(c.at).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):''} · ${_t('Level')} ${level(jp(c.s)?.xp||0)}</span></button>`).join('')}</div>`:''}<h3>${_t('In a file')}</h3><p class="muted">${_t('Save a copy of your game in a file, to keep it safe or take it to another phone.')}</p><div class="row"><button class="alt" data-a="bkup">${_t('Save a copy')}</button><label class="alt" for="bkf">${_t('Load a copy')}</label><input type="file" id="bkf" accept=".json,application/json" hidden></div><h3>${_t('Start again')}</h3>${S.ex?`<p class="muted">${_t('You are seeing sample tasks and progress.')}</p>`:''}<div class="row"><button class="alt danger" data-a="zero">${_t('Start from scratch')}</button></div>`};
 function setsV(){const R=setRows(),x=setP[hset]&&R.flat().find(r=>r[0]==hset);return`<div class="sth"><button class="ib" data-a="setb" aria-label="${_t('Back|return')}">${I('prev')}</button><h2>${x?x[2]:_t('Settings')}</h2></div>`+(x?`<div class="setp">${setP[hset]()}</div>`:R.map(g=>`<div class="setl">${g.map(([k,i,n,v])=>`<button type="button" data-a="${k=='tut'?'tu':k=='mk'?'mkco':'sett'}" data-v="${k}"><i>${i}</i><b>${n}</b>${v?`<small>${esc(v)}</small>`:''}${k=='mk'?'':I('next')}</button>`).join('')}</div>`).join('')+`<p class="muted setv">Questby ${esc(verName)}</p>`)}
 // The town grows with you: what each building earns every 5 tasks, and its window
 const GW=[['🌷',_t('Flowers'),_t('the flowers arrive')],['📮',_t('Letterbox and fence'),_t('the letterbox and the fence arrive')],['🌳',_t('Garden'),_t('the garden grows')],['✨',_t('Lights'),_t('the lights arrive')],['⛲',_t('Fountain'),_t('the fountain arrives')]];
@@ -821,7 +848,7 @@ function bkup(){const b=new Blob([JSON.stringify({app:'questby',v:1,at:new Date(
  a.href=URL.createObjectURL(b);a.download=`questby-${plus(0)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);toast(_t('Copy saved in your downloads'))}
 async function restore(f){let d=null;try{d=JSON.parse(await f.text())}catch{}const o=(d?.app=='questby'||d?.app=='questby')&&d.S;
  if(!o||typeof o!='object'||!Array.isArray(o.q)||!Array.isArray(o.g)||typeof o.b!='object'){toast(_t('That file is not a Questby copy'));return}
- act(()=>{S=o},_t('Copy loaded'))}
+ bkAdd(JSON.stringify(S),'sw');act(()=>{S=o},_t('Copy loaded'))}
 
 // --- Calendar import ---
 async function ics(file){const txt=(await file.text()).replace(/\r?\n[ \t]/g,''),un=s=>s.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').trim();let l=[],rep=0;
@@ -942,26 +969,50 @@ done(v){const q=S.q.find(q=>q.id==v),d=isDone(q),x=xpOf(q),jl=d&&q.sby&&jtOf(q);
  if(d)act(()=>{const dd=q.done,dl=S.dh?.[dd]||[],di=dl.map(e=>e.t).lastIndexOf(q.t);if(di>=0)dl.splice(di,1);q.done='';const g=goal(q);if(g?.done)reopen(g);const m=q.sby?0:q.won||x;S.xp=Math.max(0,S.xp-m);give(q.wa,-1);q.wa=null;uncoin(q.co,dd);q.co=0;if(!q.sby)S.cnt[q.p]=Math.max(0,(S.cnt[q.p]||0)-1);delete q.sby},_t('Task reopened'));
  else act(()=>{delete q.sby;q.done=plus(0);q.won=x;q.wa=awardOf(q,x);{const w=whoOf(q);if(w?.lk&&w.lks=='ok')(S.wt??={})[w.lk]=(S.wt[w.lk]||0)+1}S.xp+=x;give(q.wa);q.co=coin(CO.dif[dif(q)]+(l1-l0)*CO.lvl,1);S.cnt[q.p]=(S.cnt[q.p]||0)+1;if(!S.log.includes(plus(0)))S.log.push(plus(0));(S.dh??={})[plus(0)]=[...(S.dh[plus(0)]||[]),{t:q.t,x,a:q.wa||undefined}];if(q.k=='daily')q.items.forEach(i=>{i.d=false;delete i.by});settle(goal(q))},'',nw=>{const l=level(S.xp),up=l>l0,c=up?Math.min(q.co||0,(l1-l0)*CO.lvl):0,g=$('win').open;
   afterWin(async f=>{if(up)await lvUp(l0,nw,c);if(g){const n=P[q.p]?gwOf(q.p):0;if(n>gw0)flash(`${GW[n-1][0]} ${GW[n-1][1]} · ${P[q.p].n}`,()=>growOpen(q.p));return f()}doneCard(q,{c:(q.co||0)-c,nw:up?nw.slice(1):nw,up,gw:P[q.p]&&gwOf(q.p)>gw0?gwOf(q.p):0})})})},
-zero(){act(()=>{S={at:'house',xp:0,log:[],cnt:{},q:[],g:[],tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av,em:S.em};openG=null},_t('New game'));sel=null;draw()},demo(){act(()=>{S={...seed(),tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av};openG=null},_t('Sample loaded'));sel=null;draw()}};
+zero(){if(!S.ex)bkAdd(JSON.stringify(S),'sw');act(()=>{S={at:'house',xp:0,log:[],cnt:{},q:[],g:[],tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av,em:S.em};openG=null},_t('New game'));sel=null;draw()},demo(){act(()=>{S={...seed(),tu:S.tu,self:S.self,fi:S.fi,be:S.be,ui:S.ui,av:S.av};openG=null},_t('Sample loaded'));sel=null;draw()}};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('menu').hidden){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false);$('mk').focus()}});document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b?.id!='mk'&&!(e.target.closest('#menu .sh')&&!e.target.closest('button'))){$('menu').hidden=true;$('mk').setAttribute('aria-expanded',false)}if(b)A[b.dataset.a](b.dataset.v,b)});
 $('panel').addEventListener('change',e=>{const c=e.target;if(c.id=='ics'&&c.files[0])ics(c.files[0]);else if(c.id=='bkf'&&c.files[0]){restore(c.files[0]);c.value=''}});
 {const m=S.map;fix();if(S.map.length!=m?.length)save()}setAp();$('mk').innerHTML=I('plus')+_t('Create');$('dcb').innerHTML=I('pen')+_t('Decorate');$('zin').innerHTML=I('plus');$('zout').innerHTML=I('minus');$('zin').setAttribute('aria-label',_t('Zoom in'));$('zout').setAttribute('aria-label',_t('Zoom out'));$('dundo').innerHTML=I('undo')+_t('Undo');const TASKI='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="5" width="30" height="38" rx="6" fill="#fffaf0" stroke="#d8cfe8" stroke-width="2"/><circle cx="17" cy="16" r="4.5" fill="#4fb37d"/><path d="M15 16l1.6 1.6 3-3.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 16h9M14 26h19M14 33h13" stroke="#b9aed3" stroke-width="3" stroke-linecap="round"/></svg>',mi=(a,p,t,d)=>`<button data-a="${a}" type="button"><span class="ic">${p}</span><span class="tx"><b>${_t(t)}</b><small>${_t(d)}</small></span>${I('next')}</button>`;const mkM=()=>`<div class="sh" role="group" aria-labelledby="mkh"><i class="hd"></i><h2 id="mkh">${_t('What do you want to create?')}</h2>${mi('newb',svgM({m:'house',c:COL[0],e:S.be||'iso'}),'Create building','A new place for your tasks')}${mi('newp',svgP({o:People.PRE[6].o}),'Create person','Someone to do tasks with')}${mi('ui',Worlds.svg({...S.ui,house:S.be},isDark(),"420 640 200 190"),'Change design','Colours, fonts and the look of your town')}<button type="button" class="alt">${_t('Cancel')}</button></div>`;
  const addM=()=>{const p=tab=='map'&&shown&&!openP&&!isZone()&&(sel||S.at),x=(a,i,n,v='')=>`<button type="button" data-a="${a}" data-v="${v}"><i>${i}</i>${n}</button>`;return`<div class="sh" role="group" aria-labelledby="mkh"><i class="hd"></i><h2 id="mkh">${p?_t('Create at')+' '+esc(P[p].n):_t('What do you want to add?')}</h2>${mi('new',TASKI,'Create task','Something to do: with or without a date')}${mi('newgoal',Bosses.svg({s:'drop',th:'std',c:Bosses.oldColour('Goal'),tier:1,fit:1}),'Create goal','Something big, split into steps')}${mi('newlist','<span style="font-size:30px">📋</span>','Create list','Shopping, a suitcase, presents… things to tick off')}<div class="mkx">${x('pstn','🗒️',_t('Note'),openP?'p:'+openP:p?'b:'+p:'')}${x('tgnew','🏷️',_t('Tag'),p||'')}${x('newp','🙂',_t('Person'),p||'')}${x('newb','🏠',_t('Building'))}${x('ideasm','💡',_t('Ideas'))}</div><button type="button" class="alt">${_t('Cancel')}</button></div>`};$('menu').innerHTML=mkM();
 // --- Accounts: the game always lives in this browser, and also in the cloud once you sign in ---
-const AK='questby-account',SK='questby-sync',DK='questby-dirty',IK='questby-intro',DRK='questby-drive',getL=k=>{try{return localStorage.getItem(k)}catch{}},setL=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 const me1=()=>Cloud.ready?Cloud.user:null,linked=()=>me1()&&getL(AK)==me1().uid;
-async function push(){if(!linked())return;const t=Date.now();try{await Cloud.put({save:getL(KEY),lang:I18n.lang,t,fn:S.fr?.notif??1,al:alarms(t,t+14*864e5).slice(0,300).map(({k,at,t,b})=>({k,at,t,b}))});setL(SK,t);setL(DK,null)}catch{}}
-function apply(d){setL(KEY,d.save);if(d.lang)setL('questby-lang',d.lang);setL(SK,d.t);setL(DK,null);location.reload()}
+// The game of this device and the one in the account are the same
+const agreed=(t,save)=>{setL(SK,t);setL(PNK,null);if(!wr(BSK,save))setL(BSK,null)},mineAc=()=>{const a=getL(AK);return!!a&&a!='guest'};
+let pushT,pushing=null,pushF=0,pullAt=0,backT=0;
+// Sends the game up, but only over the one this device already knows: if another device saved meanwhile, both are put together first. True when everything is up there
+function push(){if(!linked()||navigator.onLine===false)return Promise.resolve(false);clearTimeout(pushT);return pushing??=(async()=>{try{for(let i=0;i<6;i++){const save=getL(KEY),seen=+getL(SK)||0,t=Math.max(Date.now(),seen+1);if(!save)return false;
+  if(!wr(PNK,JSON.stringify({t,save})))setL(PNK,null);
+  const o=await Cloud.swap({save,lang:I18n.lang,t,fn:S.fr?.notif??1,al:alarms(t,t+14*864e5).slice(0,300).map(({k,at,t,b})=>({k,at,t,b}))},seen);
+  if(o){if(+o.t!=+getL(SK)){meet(o);calmDraw()}continue}
+  pushF=0;agreed(t,save);if(getL(KEY)==save){setL(DK,null);return true}}}
+ // No connection: again later, each time a little further
+ catch{clearTimeout(pushT);pushT=setTimeout(push,Math.min(3e5,15e3*2**pushF++))}return false})().finally(()=>{pushing=null})}
+function apply(d){setL(DK,null);wr(KEY,d.save);lastJ=d.save;agreed(d.t,d.save);if(d.lang)setL('questby-lang',d.lang);location.reload()}
+// Another device saved in this account: its game and this one are put together. o is what the account has
+function meet(o){const c=jp(o.save);if(!c?.q)return;const sent=jp(getL(PNK)),hs=o.hs?.[0]===o.t?o.hs:[o.t],l=JSON.parse(visit?visit.S:JSON.stringify(S));let seen=+getL(SK)||0,b=getL(BSK);
+ // The last thing sent from here did arrive, although the answer got lost on the way
+ if(sent&&hs.includes(sent.t)){seen=sent.t;b=sent.save}
+ // An old version of the app writes without looking: then there is no game in common, and nothing counts as removed
+ const sure=hs.includes(seen)||hs.length>=60,B=sure?jp(b):null,clean=B?Merge.eq(l,B):!getL(DK);
+ if(!clean||!sure)bkAdd(JSON.stringify(l),'sy');
+ const m=clean&&sure?c:Merge.join(B,l,JSON.parse(o.save),clean?'c':'l');take(m,clean&&sure?l:B,c);
+ const j=visit?visit.S:JSON.stringify(S);if(wr(KEY,j))lastJ=j;agreed(o.t,o.save);setL(DK,Merge.eq(JSON.parse(j),jp(o.save))?null:'1');coDraw();if(S.jt)jtSoon()}
 let cloudD=null;
 // After signing in: bring the cloud game here, send this one up, or ask which to keep when both have progress
-async function linkCloud(){const u=me1();let d;try{d=await Cloud.load()}catch{return}
- const mine=getL(AK)==u.uid,sync=+getL(SK)||0,dirty=!!getL(DK),own=!!S.tu&&!S.ex&&(S.xp>0||S.q.length>0);setL(AK,u.uid);
- if(!d||!d.save)return push();if(d.save==getL(KEY)){setL(SK,d.t);setL(DK,null);return}
- if(mine){if(d.t<=sync)return dirty?push():undefined;if(!dirty)return apply(d)}else if(!own)return apply(d);
+async function linkCloud(){const u=me1();let d;try{d=await Cloud.load()}catch{return}pullAt=Date.now();
+ const mine=getL(AK)==u.uid,own=!!S.tu&&!S.ex&&(S.xp>0||S.q.length>0);if(!mine)for(const k of[SK,BSK,PNK])setL(k,null);setL(AK,u.uid);
+ if(!d||!d.save)return push();if(d.save==getL(KEY)){agreed(d.t,d.save);setL(DK,null);return}
+ if(mine){if(d.t==(+getL(SK)||0)){if(!getL(BSK))agreed(d.t,d.save);return getL(DK)||getL(BSK)!=getL(KEY)?push():undefined}if(own){meet(d);draw();return getL(DK)?push():undefined}}
+ if(!own)return apply(d);
  cloudD=d;const lv=j=>{try{return level(JSON.parse(j).xp)}catch{return 1}};
- acDraw(`<h2>${_t('You have two games')}</h2><p>${_t('Your account already has a game, and this device has another one. Which one do you want to keep? The other will be replaced.')}</p>
+ acDraw(`<h2>${_t('You have two games')}</h2><p>${_t('Your account already has a game, and this device has another one. Which one do you want to keep? A copy of the other one stays in Settings, in Backups.')}</p>
  <div class="kp"><button type="button" class="alt" data-a="kcloud"><b>${_t('The one in my account')}</b><span>${_t('Level')} ${lv(d.save)} · ${new Date(d.t).toLocaleDateString(LOC)}</span></button><button type="button" class="alt" data-a="klocal"><b>${_t('The one on this device')}</b><span>${_t('Level')} ${level(S.xp)}</span></button></div>`,false)}
-let pushT;onSave=()=>{if(linked()){setL(DK,'1');clearTimeout(pushT);pushT=setTimeout(push,2500);jtSoon()}};addEventListener('visibilitychange',()=>{if(document.hidden&&getL(DK))push()});addEventListener('online',()=>{if(getL(DK))push()});
+// Back on screen: what another device saved meanwhile comes in, and what is waiting here goes up. Started without connection: the account is joined as soon as there is one
+async function back(){if(document.hidden||visit||cloudD||pushing)return;if(!linked()){if(!mineAc()||me1()||!Cloud.ready||backT)return;backT=1;try{if(await Cloud.init()){await linkCloud();pushSetup();frStart();draw()}}catch{}finally{backT=0}return}
+ if(getL(DK))return push();if(Date.now()-pullAt<15e3)return;pullAt=Date.now();let d;try{d=await Cloud.load()}catch{return}
+ if(!d?.save||pushing||!linked()||d.t==(+getL(SK)||0))return;meet(d);calmDraw();if(getL(DK))push()}
+onSave=()=>{if(!mineAc())return;setL(DK,'1');if(linked()){clearTimeout(pushT);pushT=setTimeout(push,2500);jtSoon()}};
+addEventListener('visibilitychange',()=>{if(document.hidden){if(getL(DK))push()}else back()});addEventListener('online',()=>back());setInterval(back,3e5);
 // Messages for what can go wrong when signing in
 const authErr=e=>({off:_t('Accounts are not set up yet.'),'auth/invalid-email':_t('That email doesn’t look right.'),'auth/missing-password':_t('Write your password.'),'auth/invalid-credential':_t('Wrong email or password.'),'auth/wrong-password':_t('Wrong password.'),'auth/user-not-found':_t('There is no account with that email.'),
  'auth/email-already-in-use':_t('There is already an account with that email. Sign in instead.'),'auth/weak-password':_t('The password needs at least 6 characters.'),'auth/too-many-requests':_t('Too many tries. Wait a moment and try again.'),'auth/network-request-failed':_t('No connection. Check your internet and try again.'),
@@ -1045,7 +1096,8 @@ function acDraw(h,close=true){fillD($('ad'),(close?`<button type="button" class=
 $('ad').addEventListener('cancel',e=>{if(cloudD)e.preventDefault()});
 const acct=()=>{const u=me1();return`<h3>${_t('Account')}</h3>`+(u?`<p class="muted">${_t('Signed in as')} <b>${esc(u.email||'')}</b>. ${_t('Your game is saved in your account, so you can open it on any device.')}</p><div class="row"><button class="alt" data-a="lout">${_t('Log out')}</button><button class="alt danger" data-a="ldel">${_t('Delete account')}</button></div>`
  :emp(CLART,_t('Keep your town safe'),_t('Your game is saved only in this browser. If you clear the browser’s data or change phone, you will lose it.')+' '+_t('With an account you can open it on any phone.'),'login',_t('Sign in or create an account'),'go'))};
-function wipe(){[KEY,AK,SK,DK,PK,FOCK].forEach(k=>setL(k,null));location.reload()}
+// This device forgets the game. The copies stay for when the same person signs in again; deleting the account (all) removes them too
+function wipe(all){const u=getL(AK);if(all){const l=bkList().filter(c=>c.u&&c.u!=u);l.length?wr(BK,JSON.stringify(l)):setL(BK,null)}else if(u&&u!='guest'){const l=bkList();if(l.length){l.forEach(c=>c.u??=u);wr(BK,JSON.stringify(l))}}[KEY,AK,SK,DK,PK,FOCK,BSK,PNK].forEach(k=>setL(k,null));lastJ=null;setL(OUK,Date.now());location.reload()}
 async function start(){let u=null,up=true;if(Cloud.ready)try{u=await Cloud.init()}catch{up=false}
  if(u){await linkCloud();pushSetup();frStart();return splash()}setTimeout(frStart,50);const a=getL(AK);
  if(a=='guest'||a&&!up)return splash();lgOpen()}
@@ -1084,13 +1136,17 @@ function focEnd(){foc=null;focSave();focWake(0);clearTimeout(focT);if(focP)focP.
 const focBack=()=>{if(foc)setTimeout(()=>{if(foc.f&&!document.querySelector('dialog[open]')&&!$('spl'))focOpen();else focTick()},300)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&foc)focTick()});
 const start2=()=>{ring();if(!S.tu||!S.self?.n)fdOpen();focBack();wkT=setTimeout(wkTry,1500)};
-A.bkback=v=>{const c=bkList()[+v];if(!c)return;ask(_t('Go back to the copy of')+' '+dayName(c.d).toLowerCase()+'?',()=>{localStorage.setItem(KEY,c.s);location.reload()},`<p>${_t('What you did from the start of that day is lost. Your game is in the cloud too: if you have an account, it is replaced there as well.')}</p>`)};
+A.bkback=v=>{const c=bkList()[+v];if(!c)return;ask(_t('Go back to the copy of')+' '+dayName(c.d).toLowerCase()+'?',()=>{bkAdd(JSON.stringify(S),'bk');wr(KEY,c.s);lastJ=c.s;if(mineAc())setL(DK,'1');location.reload()},`<p>${_t('Your game becomes that copy, also in your account if you have one. How it is now stays as another copy, in case you change your mind.')}</p>`)};
+// The copies of whoever plays now (another person may have used this device), with their place in the list
+const bkMine=()=>{const u=getL(AK);return bkList().map((c,i)=>[c,i]).filter(([c])=>!c.u||c.u==u)},BKW=()=>({up:_t('Before an update'),sw:_t('The game that was replaced'),bk:_t('Before going back to a copy'),sy:_t('Before joining two devices')});
 A.mkco=()=>{if(maker())act(()=>{S.co=(S.co||0)+1000},'+1000 🪙')};
 A.ntfoff=async()=>{const t=getL(PK);setL('questby-noff','1');localStorage.removeItem(PK);try{if(t)await Cloud.untoken(t)}catch{}toast(_t('Notifications are off on this phone'));draw()};
 // New versions: version.json says the latest version (v) and the oldest one still allowed (min).
 // When the app comes back to the screen it checks: a newer one shows a bar to update; below min it cannot go on without updating
 let verNow=0;const verGet=()=>fetch('version.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
-verGet().then(j=>{if(j)verNow=j.v});
+verGet().then(j=>{if(!j)return;verNow=j.v;
+ // The first time each version opens, the game stays in a copy exactly as the version before left it
+ if(+getL(VRK)!=j.v){bkAdd(RAW,'up');setL(VRK,j.v)}});
 async function verCheck(){if(!verNow||document.hidden)return;const j=await verGet();if(!j||j.v<=verNow)return;
  if(j.min>verNow){xOpen(`<h2 class="mkh">${_t('Update Questby')}</h2><p>${_t('There is an important new version. Your game is saved: it only takes a second.')}</p><div class="row"><button class="go wide" data-a="verup">${_t('Update')}</button></div>`);$('xd').oncancel=e=>e.preventDefault();return}
  let b=$('upd');if(!b){b=document.createElement('div');b.id='upd';b.innerHTML=`<span>${_t('There is a new version of Questby')}</span><button class="go" data-a="verup">${_t('Update')}</button><button class="alt" data-a="verno" aria-label="${_t('Close')}">${I('x')}</button>`;document.body.append(b)}}
@@ -1330,12 +1386,13 @@ nsave(v){const t=$('ntx').value.trim(),[k,...r]=v.split(':'),id=r.join(':');if(k
  lguest(){if($('lem'))lgVals();lg.m='guest';lgDraw()},lback(){lg.m=lg.free?'in':'hello';lgDraw();$('ld').scrollTop=0},lmail(){lg.m=getL(IK)?'in':'up';lgDraw();$('ld').scrollTop=0},
  linfo(){if($('lem'))lgVals();lg.m='info';lgDraw();$('ld').scrollTop=0},lintro(){lg.m=lg.free?'in':'hello';lgDraw();$('ld').scrollTop=0},
  lguestok(){setL(AK,'guest');$('ld').close();start2()},lclose(){$('ld').close()},login(){lgOpen(true)},
- kcloud(){apply(cloudD)},async klocal(){cloudD=null;$('ad').close();await push();toast(_t('Saved in your account'))},acx(){if(!cloudD)$('ad').close()},
+ kcloud(){bkAdd(JSON.stringify(S),'sw');apply(cloudD)},async klocal(){const d=cloudD;cloudD=null;$('ad').close();bkAdd(d.save,'sw');agreed(d.t,d.save);setL(DK,'1');toast(await push()?_t('Saved in your account'):_t('No connection. It will be saved in your account later.'))},acx(){if(!cloudD)$('ad').close()},
  lout(){acDraw(`<h2>${_t('Log out?')}</h2><p>${_t('Your game stays safe in your account. This device will forget it until you sign in again.')}</p><div class="row"><button type="button" class="alt" data-a="acx">${_t('Cancel')}</button><button type="button" class="go" data-a="loutok">${_t('Log out')}</button></div>`)},
- async loutok(){if(getL(DK))await push();const t=getL(PK);try{if(t)await Cloud.untoken(t);await Cloud.out()}catch{}wipe()},
+ async loutok(v,b){if(v!='now'&&getL(DK)){if(b)b.disabled=true;if(!await Promise.race([push(),new Promise(r=>setTimeout(r,9e3))]))return acDraw(`<h2>${_t('Your last changes are not in your account yet')}</h2><p>${_t('There is no connection, or something went wrong. If you log out now, they stay in a copy on this device: you will find it in Settings, in Backups, when you sign in again.')}</p><div class="row"><button type="button" class="alt" data-a="loutok" data-v="now">${_t('Log out anyway')}</button><button type="button" class="go" data-a="acx">${_t('Stay')}</button></div>`)}
+  if(getL(DK))bkAdd(getL(KEY),'sw');const t=getL(PK);try{if(t)await Cloud.untoken(t);await Cloud.out()}catch{}wipe()},
  ldel(){const g=me1()?.google;acDraw(`<h2>${_t('Delete your account?')}</h2><p class="warn">${_t('Your Questby game is deleted: tasks, goals, town, characters and achievements.')} <b>${_t('This cannot be undone.')}</b></p><ul class="chk">${drv()?chk('y','folder','<b>'+_t('Your photos and videos are not deleted.')+'</b> '+_t('They stay in your Google Drive, in the «Questby» folder. If you want to remove them, delete them from Drive.'))+chk('','phone',_t('The copies on this phone are deleted.')):chk('','phone',_t('Your photos and videos on this phone are deleted too.'))}</ul>${g?`<p class="muted">${_t('Google will ask you to confirm it’s you.')}</p>`:`<label>${_t('Write your password to confirm')}<input id="dpw" type="password" autocomplete="current-password"></label>`}<p id="derr" class="err" role="alert" hidden></p>
   <div class="row"><button type="button" class="alt" data-a="acx">${_t('Cancel')}</button><button type="button" class="go danger" data-a="ldelok">${_t('Delete for ever')}</button></div>`)},
- async ldelok(){const p=$('dpw')?.value,e=$('derr');try{await Cloud.remove(p,frWipe);wipe()}catch(x){const m=authErr(x);if(m){e.textContent=m;e.hidden=false}}}});
+ async ldelok(){const p=$('dpw')?.value,e=$('derr');try{await Cloud.remove(p,frWipe);wipe(1)}catch(x){const m=authErr(x);if(m){e.textContent=m;e.hidden=false}}}});
 // --- Reminders: worked out from the dates, shown while the app is open and sent by push when it is closed ---
 const dur=m=>({10:'10 min',30:'30 min',60:_t('1 hour'),1440:_t('1 day'),2880:_t('2 days'),10080:_t('1 week')})[m];
 // Every reminder that falls between two moments: quests (their day and deadline), repeating quests and bosses
@@ -1741,7 +1798,7 @@ function seaBtn(){let b=$('seab');if(!inSea()){b?.remove();return}seaCheck();if(
 // The Tió: only on 24 December. Tap it with the stick until it leaves you presents
 // The Tió lives by your home from 22 to 25 December. On 22 and 23 you look after it (4 things a day, 2 hearts each, so one day
 // is enough to fill the 8); on 24 and 25 you hit it 5 times and it leaves presents, better ones the more hearts it has. S.tc: d day, c cares of that day, h hearts, k hits, g presents given
-const tioOn=()=>{const d=plus(0);return d>='2026-12-22'&&d<='2026-12-25'&&!S.tc?.g},tioHit=()=>plus(0)>='2026-12-24',tioDay=()=>S.tc?.d==plus(0)?S.tc.c:[],tioH=()=>S.tc?.h||0;
+const tioOn=()=>{const d=plus(0);return !visit&&d>='2026-12-22'&&d<='2026-12-25'&&!S.tc?.g},tioHit=()=>plus(0)>='2026-12-24',tioDay=()=>S.tc?.d==plus(0)?S.tc.c:[],tioH=()=>S.tc?.h||0;
 const TIOC4=[['or','🍊',_t('Tangerine'),_t('Yum, a tangerine!')],['co','🍪',_t('Biscuits'),_t('Crunchy biscuits!')],['mi','🥛',_t('Milk'),_t('Warm milk, delicious!')],['bl','🧣',_t('Cover it'),_t('So warm! Thank you.')]];
 const tioSvg=()=>`<svg viewBox="-40 -46 80 52">${Skins.draw('tio',0,{nb:!tioHit()&&!tioDay().includes('bl')})}</svg>`;
 const tioSay=()=>tioHit()?'🎁 '+_t('Today is the day!'):tioDay().length==4?'💤 '+_t('How cosy!'):tioDay().length==3&&!tioDay().includes('bl')?'🥶 '+_t('I am cold'):'🍪 '+_t('I am hungry');
@@ -1934,7 +1991,7 @@ function giftGo(id){const s=frS(),g=FR.gf.find(x=>x.id==id),x=g&&IT[g.item];if(!
  const dup=has(x.id),p=dup?fullP(x):0;if(dup){S.co=(S.co||0)+p;coHold=p}else if(x.k=='pet'){own().p[x.pet]=['flat'];(own().g??={})[x.pet]=1}else own().i[x.id]=plus(0);
  s.gok=[id,...(s.gok||[])].slice(0,200);ntAdd({k:'gi',u:g.from,n:g.n,item:g.item,...(g.m?{m:g.m}:{})});FR.gf=FR.gf.filter(y=>y!=g);noUndo();save();
  // The game goes to the cloud first; then the present is taken away and its sender knows it is open
- push().then(()=>Cloud.fs()).then(async({F,db,uid})=>{await F.deleteDoc(F.doc(db,'gifts',uid,'in',id));await F.setDoc(F.doc(db,'cheers',g.from,'in',uid+'_e'+(+g.at0||0)),{from:uid,n:selfN().slice(0,40),k:'clap',at:Date.now()})}).catch(()=>{});
+ push().then(ok=>ok?Cloud.fs():Promise.reject()).then(async({F,db,uid})=>{await F.deleteDoc(F.doc(db,'gifts',uid,'in',id));await F.setDoc(F.doc(db,'cheers',g.from,'in',uid+'_e'+(+g.at0||0)),{from:uid,n:selfN().slice(0,40),k:'clap',at:Date.now()})}).catch(()=>{});
  const from=esc(nick(g.from)=='?'?g.n||'?':nick(g.from)),L=['br','sl','go','di','my'].slice(0,['br','sl','go','di','my'].indexOf(x.t)+1),town=WTOWN.includes(wCat(x)),more=FR.gf[0];
  const show=()=>{coHold=0;coDraw();draw();xOpen(`<div class="buy ${rC(x.t)} pop"><span class="rk">${RAR[x.t]+(dup?' · '+_t('Repeated'):'')}</span>${artOf(x)}</div><h2 class="mkh">${esc(nameOf(x))}</h2>
   <div class="gfm">${ntFace(g.from,'🎁',g.n)}<p>${g.m?`<b>${from}</b><q>${esc(g.m)}</q>`:`<b>${from}</b> ${_t('gave it to you')}`}</p></div>
@@ -2040,8 +2097,8 @@ A.myid=()=>{const u=myUid();if(u)navigator.clipboard?.writeText(u).then(()=>toas
 // Visiting a friend's town: their buildings and decorations on your map; nothing can be changed or saved, and you come back as you were
 var visit=null;
 function visitGo(u){const t=FR.pub[u]?.town;if(!t?.b)return;$('xd').close();visit={S:JSON.stringify(S),n:nick(u)};const k=Object.keys(t.b);S={...S,b:t.b,map:t.map,be:t.be||S.be,brg:t.brg||S.brg,pp:t.pp||[],q:[],g:[],at:k.includes('house')?'house':k[0]};
- document.body.classList.add('visit');let b=$('vbar');if(!b){b=document.createElement('div');b.id='vbar';b.className='vbar';document.body.append(b)}b.innerHTML=`🏘️ ${_t('Town of')} ${esc(visit.n)} <button class="go" data-a="vback">${_t('Go back home')}</button>`;b.hidden=false;sel=null;A.tab('map');sync();draw();look(P[S.at].x,P[S.at].y)}
-function visitEnd(){if(!visit)return;S=JSON.parse(visit.S);visit=null;document.body.classList.remove('visit');$('vbar').hidden=true;sel=null;sync();draw();look(P[S.at].x,P[S.at].y);A.tab('fr');if(FR.again){FR.again=0;frLoad(1)}if(JT.wait)jtSoon(300)}
+ document.body.classList.add('visit');let b=$('vbar');if(!b){b=document.createElement('div');b.id='vbar';b.className='vbar';document.body.append(b)}b.innerHTML=`<span>🏘️ ${_t('Town of')} ${esc(visit.n)}</span><button class="go" data-a="vback">${_t('Go back home')}</button>`;b.hidden=false;sel=null;A.tab('map');sync();draw();look(P[S.at].x,P[S.at].y)}
+function visitEnd(){if(!visit)return;S=JSON.parse(visit.S);visit=null;catchUp();document.body.classList.remove('visit');$('vbar').hidden=true;sel=null;sync();draw();look(P[S.at].x,P[S.at].y);A.tab('fr');if(FR.again){FR.again=0;frLoad(1)}if(JT.wait)jtSoon(300)}
 // Start something together: what, with whom, and how hard
 function gnewOpen(K='wk'){if(!FR.f.length)return toast(_t('Add a friend first'));
  xOpen(`<h2 class="mkh">${_t('Start something together')}</h2><div class="seg3 wrap">${Object.entries(GK).filter(([k])=>JT.off||k!='boss').map(([k,v])=>`<button type="button" aria-pressed="${k==K}" data-a="gkind" data-v="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>

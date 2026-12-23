@@ -1,6 +1,19 @@
 // Interface language: English in the code, Spanish here. 'text|context' tells apart words that share the English form
 (()=>{
 const ES={
+"There is no room left on this device and your game could not be saved. Free some space.":"No queda sitio en este dispositivo y tu partida no se ha podido guardar. Libera algo de espacio.",
+"Your account already has a game, and this device has another one. Which one do you want to keep? A copy of the other one stays in Settings, in Backups.":"Tu cuenta ya tiene una partida y este dispositivo tiene otra. ¿Cuál quieres conservar? De la otra queda una copia en Ajustes, en Copias de la partida.",
+"No connection. It will be saved in your account later.":"Sin conexión. Se guardará en tu cuenta más tarde.",
+"Your last changes are not in your account yet":"Tus últimos cambios aún no están en tu cuenta",
+"There is no connection, or something went wrong. If you log out now, they stay in a copy on this device: you will find it in Settings, in Backups, when you sign in again.":"No hay conexión o algo ha fallado. Si cierras sesión ahora, se quedan en una copia en este dispositivo: la encontrarás en Ajustes, en Copias de la partida, cuando vuelvas a entrar.",
+"Log out anyway":"Cerrar sesión igualmente",
+"Before a big change":"Antes de un cambio grande",
+"Before an update":"Antes de actualizar",
+"The game that was replaced":"La partida que se cambió",
+"Before going back to a copy":"Antes de volver a una copia",
+"Before joining two devices":"Antes de juntar dos dispositivos",
+"Your game becomes that copy, also in your account if you have one. How it is now stays as another copy, in case you change your mind.":"Tu partida pasa a ser esa copia, también en tu cuenta si tienes una. Como está ahora se queda en otra copia, por si cambias de idea.",
+
 "Keep your town safe":"Pon a salvo tu pueblo",
 "With an account you can open it on any phone.":"Con una cuenta puedes abrirla en cualquier móvil.",
 

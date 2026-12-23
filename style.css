@@ -290,7 +290,7 @@ body.far .plot{scale:.6}
 button.li{cursor:pointer}.li strong{font-size:15px;line-height:1.2}.li small{font-size:13px;color:var(--soft)}
 .lp{width:84px;height:84px;border-radius:16px;display:grid;place-items:end center;overflow:hidden;position:relative;background:var(--sky)}
 .lp:before{content:"";position:absolute;left:8px;right:8px;bottom:6px;height:20px;border-radius:50%;background:light-dark(#8fd27f,#3f7a55)}.lp svg{position:relative;width:76px;height:78px;margin-bottom:4px}
-.lp .md{position:relative;width:54px;height:54px;font-size:24px;color:#fff;background:var(--acc);margin-bottom:16px;box-shadow:0 0 0 4px var(--gold)}
+.lp .md{position:relative;width:54px;height:54px;font-size:24px;color:var(--btnt);background:var(--acc);margin-bottom:16px;box-shadow:0 0 0 4px var(--gold)}
 .sth{display:flex;align-items:center;gap:10px;margin:0 0 6px}.sth h2{margin:0;font:var(--fw) 26px var(--ft)}.sth .alt{min-width:44px;justify-content:center;padding:4px 10px}
 #win .wl{margin:-8px 0 16px;color:var(--gold);font-weight:800}
 /* Attribute picker in the forms */
@@ -835,3 +835,5 @@ body:not([data-tab=map]) .dmf,body.deco .dmf{top:calc(10px + env(safe-area-inset
 /* Easier to read */
 :root:not([data-theme=light]) .thp .n{filter:grayscale(1) brightness(2.600);opacity:.34}.sml li>b{color:light-dark(#8a5b00,#f5c63c)}.cd.fu{opacity:light-dark(.8,.6);opacity:.68}.shl li.on span{opacity:.72}.scht small{color:#fff;text-shadow:0 1px 2px #0009}.md[style]{color:#1a1630}
 @media(max-width:372px){.setl button{gap:9px;padding:6px 11px}.setl button b{font-size:15px}.setl small{font-size:13px}.fcs{gap:5px;padding:5px 6px 5px 11px}.fcs small{display:none}}
+.vbar>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar .go{flex:none}
+@media(max-width:699px){.che.big{flex-wrap:nowrap;justify-content:space-between}.che.big button{flex:0 1 48px;height:48px;font-size:22px}}
