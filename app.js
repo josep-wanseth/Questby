@@ -1489,7 +1489,7 @@ function shopPages(){const t=plus(0),wk=Math.floor((toD(t)-toD('2026-01-05'))/(7
  const sea=ITEMS.filter(x=>x.s),all=ITEMS.filter(x=>!x.s),P=[];
  if(inSea()){const sb=sea.filter(buyable);
   P.push(['sea','🎄 '+_t('Christmas'),`<div class="season"><div class="sh"><b>${_t('Featured')}</b><span class="tm">⏱ ${_t('until')} ${toD(SEA.to).toLocaleDateString(LOC,{day:'numeric',month:'short'})}</span></div><div class="g2">${['sk:santa:0','sk:rudolf:0'].map(i=>tile(IT[i],{big:1,tag:_t('NEW')})).join('')}</div>
-   ${bundle(['sk:gnome:0','sk:rudolf:1','d:X'],.3,_t('Christmas bundle'),'#120e2688')}
+   ${bundle(['sk:gnome:0','sk:rudolf:1','d:X'],.3,_t('Christmas bundle'),'linear-gradient(120deg,#123a5c,#2a6f8f)')}
    ${sec(_t('Skins'),sea.filter(x=>x.k=='skin'))}${sec(_t('Clothes'),sea.filter(x=>x.k=='wear'||x.k=='hat'))}${sec(_t('Town'),sea.filter(x=>x.k=='deco'))}${sec(_t('Event mythics'),sea.filter(x=>x.t=='my'))}</div>`])}
  const ab=all.filter(x=>!has(x.id)),f3=Math.floor((toD(t)-toD('2026-01-01'))/(3*864e5));
  const feat=pickN(ab.filter(x=>['di','go'].includes(x.t)),2,'f'+f3),bl=pickN(all.filter(x=>x.k!='pet'),3,'b'+wk).map(x=>x.id);
@@ -2131,7 +2131,7 @@ async function frWipe({F,db,uid}){const s=S.fr||{},del=r=>F.deleteDoc(r).catch((
   if(g.owner==uid)await del(d.ref);else await F.updateDoc(d.ref,k=='mem'?{mem:F.arrayRemove(uid),up:Date.now(),['names.'+uid]:F.deleteField(),['dn.'+uid]:F.deleteField()}:{inv:F.arrayRemove(uid),up:Date.now()}).catch(()=>{})}
  await del(F.doc(db,'pub',uid));await del(F.doc(db,'card',uid))}
 const fq=async f=>{try{return await f(await Cloud.fs())}catch(e){toast(_t('Could not reach your friends. Check your connection.'));throw e}};
-const ask=(t,go,body='',safe)=>xOpen(`<h2 class="mkh">${t}</h2>${body}<div class="row"><button class="alt" data-a="xclose">${_t('Cancel')}</button><button class="go${safe?'':' danger'}" data-a="fok">${_t('Yes')}</button></div>`,okFn=go);let okFn=null,gfK='';
+const ask=(t,go,body='',safe)=>xOpen(`<h2 class="mkh">${t}</h2>${body}<div class="row askb"><button class="alt" data-a="xclose">${_t('Cancel')}</button><button class="go${safe?'':' danger'}" data-a="fok">${_t('Yes')}</button></div>`,okFn=go);let okFn=null,gfK='';
 Object.assign(A,{fok(){$('xd').close();okFn?.();okFn=null},ftab(v){frS().tab=v;save();draw();$('panel').scrollTop=0},
  fcopy(){navigator.clipboard?.writeText(frS().code).then(()=>toast(_t('Code copied')),()=>{})},
  async fnewc(){const s=frS(),old=s.code;await fq(async({F,db})=>{s.code='';await frPub();if(old)await F.deleteDoc(F.doc(db,'codes',old)).catch(()=>{})});save();toast(_t('New code. The old one no longer works.'));draw();if($('fcode'))A.faddw()},
