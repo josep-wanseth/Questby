@@ -1330,6 +1330,7 @@ const kbOk=()=>!matchMedia('(pointer:coarse)').matches&&!/Android|iPhone|iPad/i.
   if(tab=='hero'&&hset)return A.setb();
   if(tab!='map')return A.tab('map');
   if(shown||openP)return A.hide();
+  if(visit)return visitEnd();
   xOpen(`<h2>${_t('Leave Questby?')}</h2><p class="muted">${_t('Your game is saved.')}</p><div class="xb"><button class="go" data-a="xclose">${_t('Stay')}</button><button class="alt" data-a="byebye">${_t('Leave')}</button></div>`)});
  A.byebye=()=>{bye=true;$('xd').close();history.go(-2);setTimeout(()=>{try{window.close()}catch{}},300)}})();
 // Difficulty: Easy, Normal, Hard by default; «+» opens Epic, the exact XP and (in challenges) step by step
@@ -1474,7 +1475,7 @@ const fxK=f=>Extras.FX[f]?.k;
 // A number from a text, to pick the day's things the same way all day
 const hsh=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const pickN=(l,n,seed)=>{const a=[...l],o=[];let h=hsh(seed);while(a.length&&o.length<n){h=(h*1103515245+12345)>>>0;o.push(a.splice(h%a.length,1)[0])}return o};
-const buyable=x=>!EARN[x.id];
+const buyable=x=>!EARN[x.id],onSale=x=>!x.s||inSea();
 function tile(x,o={}){const sp=SURP.has(x.id)&&!has(x.id),hv=has(x.id),e=EARN[x.id],p=price(x);
  return`<button type="button" class="tl ${sp?'se sil':rC(x.t)}${o.big?' big':''}" data-a="buy" data-v="${x.id}">${o.tag?`<span class="tag">${o.tag}</span>`:''}<span class="rk">${RAR[x.t]}</span>${hv?'<span class="ok">✓</span>':''}${sp?'<span class="q">?</span>':''}${artOf(x)}<span class="nm">${sp?'???':esc(nameOf(x))}<i>${hv?_t('Yours'):e?(sp?_t('Surprise'):'🔒 '+_t('Earned only')):p?'🪙 '+p:_t('Free')}</i></span></button>`}
 const cnt=l=>{const n=l.filter(x=>has(x.id)).length;return`<span class="cnt">${n} ${_t('of')} ${l.length}</span>`};
@@ -1497,7 +1498,7 @@ function shopPages(){const t=plus(0),wk=Math.floor((toD(t)-toD('2026-01-05'))/(7
   ${bundle(bl,.25,_t('Bundle of the week'),'linear-gradient(120deg,#3a2f8a,#7a3fb0)')}`]);
  P.push(['ch','🧰 '+_t('Chests'),chestSec?chestSec():'']);
  P.push(['char','🧑 '+_t('Character'),`<p class="muted">${_t('Hairstyles, faces, colours and drawing styles are free in Character. Here: hats and clothes.')}</p>${byR(all.filter(x=>x.k=='hat'||x.k=='wear'))}<h3 class="shs">${_t('Trails and auras')}</h3><p class="muted">${_t('Trails show while you walk on the map; auras are always with you.')}</p>${byR(all.filter(x=>x.k=='fx'))}`]);
- P.push(['pet','<i class="paw">🐾</i> '+_t('Pets'),`<p class="muted">${firstPet()?_t('Your first bronze pet is free.'):_t('Each pet comes with a drawing style of your choice.')}</p>${byR(all.filter(x=>x.k=='pet'))}${sec(_t('For your pet'),ITEMS.filter(x=>x.k=='pa'))}`]);
+ P.push(['pet','<i class="paw">🐾</i> '+_t('Pets'),`<p class="muted">${firstPet()?_t('Your first bronze pet is free.'):_t('Each pet comes with a drawing style of your choice.')}</p>${byR(all.filter(x=>x.k=='pet'))}${sec(_t('For your pet'),ITEMS.filter(x=>x.k=='pa'&&onSale(x)))}`]);
  P.push(['town','🏠 '+_t('Town'),byR(all.filter(x=>x.k=='deco'))+`<h3 class="shs">${_t('Buildings')}</h3><p class="muted">${_t('Choose them when you create or edit a building, in Model.')}</p>`+byR(all.filter(x=>x.k=='bld'))]);
  return P}
 let shopPg=0;
@@ -1518,9 +1519,10 @@ function buyOpen(id,st){const x=IT[id];if(!x)return;const sp=SURP.has(id)&&!has(
  xOpen(`<div class="buy ${sp?'se sil':rC(x.t)}"><span class="rk">${RAR[x.t]}</span>${sp?'<span class="q">?</span>':''}${art}</div><h2 class="mkh">${sp?'???':esc(nameOf(x))}</h2>
   <p class="muted" style="text-align:center">${x.s?'❄ '+SEA.n+' · ':''}${x.k=='skin'?(Skins.SK[x.sk].k=='pet'?_t('Pet skin'):_t('Character skin'))+'. '+_t('A closed skin: it takes no clothes, only the drawing style.'):x.k=='pa'?_t('For any of your pets.'):x.k=='deco'?_t('Buy it once and place as many as you like.'):''}</p>${styRow}
   ${e?`<p class="earn">🔒 ${_t('Not for sale.')} ${esc(e)}</p>`:done?`<p class="earn">✓ ${_t('It is yours.')} ${x.k=='deco'?_t('You will find it in Decorate.'):x.k=='bld'?_t('Choose it when you create or edit a building, in Model.'):_t('Put it on in your wardrobe, in Character.')}</p>${WTOWN.includes(wCat(x))||$('ward').open?'':`<div class="row"><button class="go" data-a="wgo" data-v="${id}">${I('hang')} ${_t('Open the wardrobe')}</button></div>`}`
+  :!onSale(x)?`<p class="earn">❄ ${_t('Only on sale during the winter season.')}</p>`
   :`<div class="row"><button class="go" data-a="buyok" data-v="${id}|${sty||''}"${can?'':' disabled'}>${p?_t('Buy')+' · 🪙 '+p:_t('Take it, it is free')}</button></div>${can?'':`<p class="muted" style="text-align:center">${_t('You need')} ${p-(S.co||0)} ${_t('more coins. Complete tasks and the daily challenges.')}</p>`}`}
   <div class="row"><button class="alt" data-a="xclose">${_t('Close')}</button></div>`)}
-function buyOk(v){const[id,sty]=v.split('|'),x=IT[id];if(!x||EARN[id])return;const hv=has(id),p=x.k=='pet'&&hv?PRI[STT[sty]]?.[0]:price(x);if(p==null||(S.co||0)<p)return;
+function buyOk(v){const[id,sty]=v.split('|'),x=IT[id];if(!x||EARN[id]||!onSale(x))return;const hv=has(id),p=x.k=='pet'&&hv?PRI[STT[sty]]?.[0]:price(x);if(p==null||(S.co||0)<p)return;
  act(()=>{S.co-=p;if(x.k=='pet'){const l=own().p[x.pet]??=['flat'];if(sty&&!l.includes(sty))l.push(sty);S.pet={...(S.pet?.k==x.pet?S.pet:{}),k:x.pet,f:sty||'flat'};delete S.pet.sk}else{own().i[id]=plus(0);if($('ward').open&&!WTOWN.includes(wCat(x))){wPop=1;wWear(wCat(x),x)}}},
   x.k=='pet'?(hv?_t('New style for your pet'):_t('New pet!')+' '+nameOf(x)):_t('Bought:')+' '+nameOf(x));$('xd').close();if($('shp').open)shopDraw(true);if($('bd').open)zDraw()}
 function bunOk(v){const[ids,off]=v.split('|'),l=ids.split(',').map(i=>IT[i]).filter(x=>x&&!has(x.id)),p=Math.round(l.reduce((a,x)=>a+price(x),0)*(1-off));if(!l.length||(S.co||0)<p)return toast(_t('You need')+' '+(p-(S.co||0))+' '+_t('more coins'));
@@ -1592,7 +1594,7 @@ function wMain(){const l=S.fit||[],k=fitK(fitNow()),[n,m]=wCnt(...WYOU,...WPET,.
 // --- A slot open: you (or your pet) above, wearing it, and only what fits in it below ---
 const wNone=c=>`<button type="button" class="wti nn${(c=='pet'?!S.pet:!wWorn(c))&&!wUnder(c)?' on':''}" data-a="wput" data-v="${c}|" aria-pressed="${(c=='pet'?!S.pet:!wWorn(c))&&!wUnder(c)}"><span class="wa">${I('no')}</span><b>${WCAT[c][4]}</b></button>`;
 function wTile(c,x){const hv=has(x.id),town=WTOWN.includes(c),sp=SURP.has(x.id)&&!hv,on=hv&&!town&&wOn(x),e=EARN[x.id],p=hv?0:price(x);
- return`<button type="button" class="wti ${rC(x.t)}${sp?' wsi':''}${hv?'':' no'}${on?' on':''}" data-a="${!hv?'buy':town?'wtown':'wput'}" data-v="${hv&&!town?c+'|':''}${x.id}"${hv&&!town?` aria-pressed="${on}"`:''}>${on?'<i class="v">✓</i>':''}<span class="wa">${wArt(x)}${sp?'<u>?</u>':''}</span><b>${sp?'???':esc(nameOf(x))}</b>${hv?town?`<small>${c=='deco'?_t('Place it'):_t('Build it')}</small>`:'':`<small>${e?'🔒 '+(sp?_t('Surprise'):_t('Earned only')):p?'🪙 '+p:_t('Free')}</small>`}<em>${wRar(x.t)}</em></button>`}
+ return`<button type="button" class="wti ${rC(x.t)}${sp?' wsi':''}${hv?'':' no'}${on?' on':''}" data-a="${!hv?'buy':town?'wtown':'wput'}" data-v="${hv&&!town?c+'|':''}${x.id}"${hv&&!town?` aria-pressed="${on}"`:''}>${on?'<i class="v">✓</i>':''}<span class="wa">${wArt(x)}${sp?'<u>?</u>':''}</span><b>${sp?'???':esc(nameOf(x))}</b>${hv?town?`<small>${c=='deco'?_t('Place it'):_t('Build it')}</small>`:'':`<small>${e?'🔒 '+(sp?_t('Surprise'):_t('Earned only')):!onSale(x)?'❄ '+_t('Winter'):p?'🪙 '+p:_t('Free')}</small>`}<em>${wRar(x.t)}</em></button>`}
 // Your pet in each drawing style: plain comes with it and the rest are bought for each pet
 function wStyles(){const p=S.pet;if(!p?.k)return`<p class="muted">${_t('Choose an animal first.')}</p><div class="row"><button type="button" class="alt" data-a="wcat" data-v="pet">${_t('Choose a pet')}</button></div>`;
  const l=['flat',...Object.keys(STT)],n=l.filter(f=>hasSt(p.k,f)).length,o=f=>People.svg(People.ready({pet:p.k,pa:p.pa},f)),t=f=>{const hv=hasSt(p.k,f),on=p.f==f,r=STT[f];
@@ -1666,7 +1668,7 @@ function flOff(){clearTimeout(flT);flE.classList.remove('on');flQ.shift();flT=se
 A.flgo=()=>{const g=flQ[0]?.go;flOff();g?.()};
 // Done challenges wait to be collected with a tap (a number on Tasks says how many)
 const claimN=()=>{const m=dmReady?dmDay():{};return Object.keys(m.pend||{}).length+(inSea()?Object.keys(S.smU||{}).length:0)};
-function dmHit(id){const m=dmDay();if(!m.ids.includes(id)||m.done[id]||m.pend?.[id])return;(m.pend??={})[id]=1;save();flash('☀️ '+DM[id]+' · '+_t('Collect it in Tasks'));setTimeout(()=>draw())}
+function dmHit(id){if(visit)return;const m=dmDay();if(!m.ids.includes(id)||m.done[id]||m.pend?.[id])return;(m.pend??={})[id]=1;save();flash('☀️ '+DM[id]+' · '+_t('Collect it in Tasks'));setTimeout(()=>draw())}
 function dmClaim(id,q){const m=dmDay();if(!m.pend?.[id])return 0;noUndo();delete m.pend[id];m.done[id]=1;mcUp('rc');let n=coin(DMC.each),t='☀️ '+DM[id]+' · +'+DMC.each+' 🪙';
  if(m.ids.every(i=>m.done[i])){n+=coin(DMC.all);(S.dmA??=[]).push(m.d);if(inSea())S.ss=(S.ss||0)+1;t='☀️ '+_t('All daily challenges done!')+' +'+DMC.all+' 🪙'+(inSea()?' · +1 ⭐':'')}
  save();if(q)return n;flash(t);setTimeout(()=>{sync();draw()});return n}
@@ -1791,8 +1793,15 @@ A.seat=v=>{S.seaT=v;save();seaOpen()};
 A.snst=v=>{const i=+v,n=seaN(),r=TRACK[i],need=(i+1)*STEP;if(i==n&&stars()>=need)return A.step(v);toast((S.sc||[]).includes(i)?`✓ ${snName(r)}`:`${snName(r)} · ${stars()>=need?_t('first collect the one before'):_t('{n} ⭐ to go').replace('{n}',need-stars())}`)};
 function smList(){return`<ul class="sml">${SM.map(([k,n,st,f,g])=>{const v=Math.min(f(),g),d=S.sm?.[k];return`<li class="${d?'ok':''}"><i>${d?'✓':''}</i><span>${n}${g>1?` <small>${v}/${g}</small>`:''}</span>${S.smU?.[k]?`<button class="go clm" data-a="smclaim" data-v="${k}">${_t('Collect')} +${st} ⭐</button>`:`<b>+${st} ⭐</b>`}</li>`}).join('')}</ul>`}
 function smBox(){seaCheck();return`<div class="dmc smb"><div class="dmh"><b>❄️ ${_t('Season challenges')}</b><span>${SM.filter(m=>S.sm?.[m[0]]).length}/${SM.length}</span></div>${smList()}<p class="muted">${_t('Each one gives ⭐ stars to climb the snow path.')}</p><div class="row"><button class="go" data-a="season">${_t('Go to the season')}</button></div></div>`}
+// The season is over: what you had earned and not collected comes to you by itself, once
+let seaT=0;function seaEnd(){clearTimeout(seaT);if(S.seE==SEA.to||visit||!S.tu||plus(0)<=SEA.to)return;if($('spl')||document.hidden||document.querySelector('dialog[open]')){seaT=setTimeout(seaEnd,900);return}
+ const L=[];for(const m of SM)if(S.smU?.[m[0]]){delete S.smU[m[0]];(S.sm??={})[m[0]]=1;S.ss=(S.ss||0)+m[2]}
+ if(SM.every(m=>S.sm?.[m[0]])&&!has('sk:santa:2')){L.push([artOf(IT['sk:santa:2']),grant('sk:santa:2')])}
+ for(let i=seaN();i<TRACK.length&&stars()>=(i+1)*STEP;i++){const r=TRACK[i],a=r[0]=='c'?'<i>🪙</i>':r[0]=='ch'?chestSvg(r[1]):artOf(IT[r[1]]);L.push([a,stepGo(i)]);(S.sc??=[]).push(i)}
+ S.seE=SEA.to;save();if(!L.length)return;draw();
+ xOpen(`<h2 class="mkh">❄️ ${_t('The winter season is over')}</h2><p class="muted">${_t('You had earned this and had not collected it yet. It is yours:')}</p><div class="sed">${L.map(([a,n])=>`<div>${a}<b>${n}</b></div>`).join('')}</div><div class="xb"><button class="go" data-a="xclose">${_t('Great!')}</button></div>`)}
 // Round season button on the map, with a ring that fills as you climb the path
-function seaBtn(){let b=$('seab');if(!inSea()){b?.remove();return}seaCheck();if(!b){b=document.createElement('button');b.id='seab';b.className='seab';b.dataset.a='season';($('bel')||$('coh')).before(b)}
+function seaBtn(){let b=$('seab');if(!inSea()){b?.remove();seaEnd();return}seaCheck();if(!b){b=document.createElement('button');b.id='seab';b.className='seab';b.dataset.a='season';($('bel')||$('coh')).before(b)}
  const p=seaN()/TRACK.length*100,can=stars()>=(seaN()+1)*STEP&&seaN()<TRACK.length;b.setAttribute('aria-label',SEA.n+', '+seaN()+' '+_t('of')+' '+TRACK.length);
  b.style.setProperty('--p',p+'%');b.innerHTML=`<span>🎄</span>${can?'<i>!</i>':''}`}
 // The Tió: only on 24 December. Tap it with the stick until it leaves you presents
@@ -1814,7 +1823,7 @@ Object.assign(A,{week(){weekOpen()},wkget(){if(!wkDue())return;S.wk=wkLast();con
  foc(v){const i=v.lastIndexOf(':'),id=v.slice(0,i),m=+v.slice(i+1),go=()=>{foc={id,m,end:Date.now()+m*6e4};focSave();$('xd').close();focOpen()},o=focQ();if(o&&o.id!=id&&!isDone(o)&&!foc.f)ask(_t('Change the timer?'),go,`<p class="muted">${_t('It is running with «{t}».').replace('{t}',esc(o.t))}</p>`,1);else go()},
  focgo(){if($('xd').open)$('xd').close();focOpen()},focx(){$('foc').close()},focp(){if(!foc||foc.f)return;if(foc.end){foc.left=focLeft();foc.end=0;focWake(0)}else{foc.end=Date.now()+foc.left;foc.left=0}focSave();focOpen()},
  foce(){if(!foc)return;foc.left=focLeft();foc.end=0;foc.f=2;focSave();focWake(0);focOpen()},focm(){foc={id:foc.id,m:15,end:Date.now()+15*6e4};focSave();focOpen()},focn(){focEnd()},focd(){const q=focQ();focEnd();if(q&&!isDone(q))A.done(q.id)},
- season(){seaOpen()},step(v){const i=+v;if(i!=seaN()||stars()<(i+1)*STEP)return;const t=stepGo(i);(S.sc??=[]).push(i);save();flash('❄️ '+_t('Step')+' '+(i+1)+': '+t);seaOpen(1);draw()},
+ season(){inSea()?seaOpen():toast(_t('The winter season is over'))},step(v){const i=+v;if(i!=seaN()||stars()<(i+1)*STEP)return;const t=stepGo(i);(S.sc??=[]).push(i);save();flash('❄️ '+_t('Step')+' '+(i+1)+': '+t);seaOpen(1);draw()},
  chest(v){chestOpen(v)},chop(v){chestGo(v)},chbuy(v){chestGo(v,1)},
  tio(){if(tioOn())tioOpen()},tiop(){tioOpen('❤️','<i class="tfx">❤️</i>')},
  tioc(v){if(!tioOn()||tioHit())return;const t=S.tc??={d:'',c:[],h:0},x=TIOC4.find(x=>x[0]==v);if(t.d!=plus(0)){t.d=plus(0);t.c=[]}if(!x||t.c.includes(v))return;t.c.push(v);t.h=Math.min(8,t.h+2);save();sync();draw();tioOpen(x[3],`<i class="tfx">${x[1]}</i>`)},

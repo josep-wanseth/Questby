@@ -42,7 +42,7 @@ function person(o){
  const lc=W=='dress'?sk:'#33406b',lx=sw*.46,lw=Math.max(5.5,sw*.48),shoe=(x,y)=>D(`M${x-lw*.6} ${y}q0-5.500 ${lw*.6}-5.500 ${lw*.95} .5 ${lw*1.050} 5.500z`,W=='adventure'?'#8a4f2c':'#fff',e);
  let g=cl(limb(`M${-lx} ${hip-3}L${-lx-(walk?5:0)} -4`,lw,lc)+limb(`M${lx} ${hip-3}L${lx+(walk?5:0)} ${walk?-7:-4}`,lw,dk(lc,.12))+shoe(-lx-(walk?5:0),0)+shoe(lx+(walk?5:0),walk?-3:0));
  // cape and back hair
- const cape=W=='adventure'?D(`M${-sw*.8} ${sh+2}Q${-sw*1.900} ${hip-4} ${-sw*1.700} ${hip+leg*.4}Q0 ${hip+leg*.6} ${sw*1.700} ${hip+leg*.4}Q${sw*1.900} ${hip-4} ${sw*.8} ${sh+2}z`,c=='#f39b1d'?'#1c7ed6':'#f7b928',e):'';
+ const cape=W=='adventure'&&!XT().CAPE[o.cp]?D(`M${-sw*.8} ${sh+2}Q${-sw*1.900} ${hip-4} ${-sw*1.700} ${hip+leg*.4}Q0 ${hip+leg*.6} ${sw*1.700} ${hip+leg*.4}Q${sw*1.900} ${hip-4} ${sw*.8} ${sh+2}z`,c=='#f39b1d'?'#1c7ed6':'#f7b928',e):'';
  const cov=XT().COVER.has(o.t),xc=XT().CAPE[o.cp];
  g=(xc?cl(xc.b(cy,r,tall(o))):'')+cl(cape)+(cov?'':cl(u(back(o.h,hair,eu))))+g;
  // arms

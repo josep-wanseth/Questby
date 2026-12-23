@@ -837,6 +837,8 @@ body:not([data-tab=map]) .dmf,body.deco .dmf,dialog .dmf{top:calc(10px + env(saf
 :root:not([data-theme=light]) .thp .n{filter:grayscale(1) brightness(2.600);opacity:.34}.sml li>b{color:light-dark(#8a5b00,#f5c63c)}.cd.fu{opacity:light-dark(.8,.6);opacity:.68}.shl li.on span{opacity:.72}.scht small{color:#fff;text-shadow:0 1px 2px #0009}.md[style]{color:#1a1630}
 @media(max-width:372px){.setl button{gap:9px;padding:6px 11px}.setl button b{font-size:15px}.setl small{font-size:13px}.fcs{gap:5px;padding:5px 6px 5px 11px}.fcs small{display:none}}
 .vbar>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vbar .go{flex:none}
+body.visit header>*{visibility:hidden}
+@media(max-width:599px){.vbar{left:8px;right:8px;top:calc(6px + env(safe-area-inset-top));transform:none;max-width:none;justify-content:space-between}}
 @media(max-width:699px){.che.big{flex-wrap:nowrap;justify-content:space-between}.che.big button{flex:0 1 48px;height:48px;font-size:22px}}
 /* The shop, the presents and the buy window show rarity like the wardrobe: a ring and a ribbon of its colour */
 .tl{padding:8px 5px 25px;border-radius:16px;box-shadow:inset 0 0 0 3px var(--t)}
@@ -854,6 +856,8 @@ body:not([data-tab=map]) .dmf,body.deco .dmf,dialog .dmf{top:calc(10px + env(saf
 /* Over a sheet, short messages come from the top: its buttons are at the bottom */
 @media(max-width:599px){#xd #toast,#ad #toast,#dlg #toast,#gd #toast,#pd #toast,#bd #toast{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto}}
 @media(max-width:372px){.gwl{gap:5px}.gwl div{font-size:11.3px}}
+/* What the season still owed you */
+.sed{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:12px 0 4px}.sed>div{display:grid;justify-items:center;align-content:space-between;gap:4px;padding:10px 6px;border-radius:15px;background:var(--tint);text-align:center;font-size:13px;line-height:1.2}.sed svg{width:64px;height:64px}.sed i{font-style:normal;font-size:40px;line-height:64px}
 /* Less motion: nothing keeps moving on its own */
 @media(prefers-reduced-motion:reduce){.hid,.seab i,.clm,.xtip,.mic.on,.tio i,.chv.shake svg,.cha #chst svg,#spl .sn i{animation:none!important}}
 /* A phone on its side has little height: the drawing goes on the left and the options on the right */
